@@ -538,8 +538,11 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    final view = PlatformDispatcher.instance.views.first;
-    final topPadding = view.padding.top / view.devicePixelRatio;
+    final topPadding = MediaQuery.maybePaddingOf(context)?.top ??
+        (PlatformDispatcher.instance.views.isNotEmpty
+            ? PlatformDispatcher.instance.views.first.padding.top /
+                PlatformDispatcher.instance.views.first.devicePixelRatio
+            : 0.0);
 
     return SizedBox(
       height: maxExtent,
@@ -597,8 +600,10 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   double get maxExtent {
     if (!isScrolled) return _totalHeight;
-    final view = PlatformDispatcher.instance.views.first;
-    final topPadding = view.padding.top / view.devicePixelRatio;
+    final topPadding = PlatformDispatcher.instance.views.isNotEmpty
+        ? PlatformDispatcher.instance.views.first.padding.top /
+            PlatformDispatcher.instance.views.first.devicePixelRatio
+        : 0.0;
     return _totalHeight + topPadding;
   }
 
@@ -917,6 +922,8 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
       if (_ownsTabController) {
         _tabController.removeListener(_onTabChange);
         _tabController.dispose();
+      } else {
+        oldWidget.tabController?.removeListener(_onTabChange);
       }
       _initializeTabController();
     }
@@ -976,8 +983,12 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
     );
     if (selectedBrandIndex != -1 &&
         _tabController.index != selectedBrandIndex) {
-      _tabController.index = selectedBrandIndex;
-      _selectedTabIndex = selectedBrandIndex;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _tabController.index != selectedBrandIndex) {
+          _tabController.index = selectedBrandIndex;
+          _selectedTabIndex = selectedBrandIndex;
+        }
+      });
     }
   }
 

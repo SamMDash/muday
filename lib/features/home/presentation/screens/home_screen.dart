@@ -27,6 +27,7 @@ import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
+import 'package:zemen/shared/services/seller_service.dart';
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
 /// Uses Riverpod for state management and AppDesignSystem for consistent design.
@@ -56,8 +57,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     super.initState();
     _scrollManager = HomeScrollManager();
 
-    // Initialize TabController with default length - will be updated when brands load
-    _tabController = TabController(length: 1, vsync: this);
+    // Initialize TabController matching supported categories length so initial render doesn't require controller swap
+    _tabController = TabController(
+      length: SellerService.supportedCategories.length,
+      vsync: this,
+    );
 
     _initializeData();
 
@@ -279,51 +283,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         });
   }
 
-  String _normalizePrimaryCategory(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) {
-      return 'OTHERS';
-    }
-
-    final value = trimmed.toLowerCase();
-    if (value.contains('habesha') || value.contains('kemis')) {
-      return 'HABESHA KEMIS';
-    }
-    if (value.contains('chiffon')) {
-      return 'CHIFFON';
-    }
-    if (value.contains('leather')) {
-      return 'LEATHER';
-    }
-    if (value.contains('jewell') ||
-        value.contains('jewel') ||
-        value.contains('jewelry')) {
-      return 'JEWELLERY';
-    }
-    if (value.contains('other') || value.contains('misc')) {
-      return 'OTHERS';
-    }
-
-    // Preserve custom or unknown brands as-is instead of collapsing to OTHERS.
-    return trimmed.replaceAll('_', ' ').toUpperCase();
-  }
-
-  bool _matchesPrimaryCategory(dynamic product, String primaryCategory) {
-    final selected = _normalizePrimaryCategory(primaryCategory);
-
-    final fromCategory = _normalizePrimaryCategory(
-      (product.category ?? '').toString(),
-    );
-    if (fromCategory == selected) {
-      return true;
-    }
-
-    final fromBrand = _normalizePrimaryCategory(
-      (product.brand ?? '').toString(),
-    );
-    return fromBrand == selected;
-  }
-
   List<dynamic> _filterProductsForPrimaryCategory(
     List<dynamic> products,
     String primaryCategory,
@@ -508,27 +467,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
       );
     }
-    // Update TabController length if needed. Create the new controller
-    // first and then dispose the old one to avoid passing a disposed
-    // controller to children during the rebuild (which caused
-    // 'Unexpected null value' in TabBar internals).
+    // Update TabController length if brands count changes.
+    // Dispose the old controller post-frame so child widgets (TabBar/TabBarView)
+    // can safely clean up listeners during didUpdateWidget without hitting null animations.
     if (_tabController.length != brands.length) {
       final oldIndex = _tabController.index;
       final oldController = _tabController;
-      final newController = TabController(
+      _tabController = TabController(
         length: brands.length,
         vsync: this,
         initialIndex: oldIndex < brands.length ? oldIndex : 0,
       );
-      _tabController = newController;
-      // Dispose old controller after swapping to ensure any widgets
-      // still referencing it during this frame won't hit a disposed
-      // controller.
-      try {
-        oldController.dispose();
-      } catch (_) {
-        // Ignore any dispose-time errors; the swap prevents the main issue.
-      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          oldController.dispose();
+        } catch (_) {}
+      });
     }
     return Scaffold(
       backgroundColor: AppDesignSystem.background,

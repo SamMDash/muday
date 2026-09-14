@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:zemen/core/utils/app_logger.dart';
-import 'package:zemen/app/config/config.dart';
 import '../models/navigation_model.dart';
 import '../../core/services/api/api_service.dart';
 
@@ -194,43 +193,6 @@ class NavigationService {
       return _cachedBrands!;
     }
 
-    try {
-      final response = await _apiService.get(
-        ApiConfig.getUrl('/products/brands'),
-      );
-      final responseData = response.data;
-
-      List<String> brands = [];
-      if (responseData is List) {
-        brands =
-            responseData
-                .map((e) => e.toString().trim())
-                .where((e) => e.isNotEmpty)
-                .toList();
-      } else if (responseData is Map<String, dynamic>) {
-        final data = responseData['data'];
-        if (data is List) {
-          brands =
-              data
-                  .map((e) => e.toString().trim())
-                  .where((e) => e.isNotEmpty)
-                  .toList();
-        }
-      }
-
-      if (brands.isNotEmpty) {
-        _cachedBrands = brands;
-        _lastFetched = DateTime.now();
-        return brands;
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        AppLogger.debug(
-          'NavigationService: Falling back to local brands due to API error: $e',
-        );
-      }
-    }
-
     // Use simplified category structure as primary source (local data)
     final categories = _simplifiedCategories.keys.toList();
     _cachedBrands = categories;
@@ -244,71 +206,20 @@ class NavigationService {
     return categories;
   }
 
-  /// Get secondary categories for a primary category - local first, server fallback
+  /// Get secondary categories for a primary category - local category definitions
   static Future<List<CatalogItem>> getSecondaryCategories(
     String primaryCategory,
   ) async {
-    try {
-      final response = await _apiService.get(
-        ApiConfig.getUrl('/products/categories'),
-        queryParameters: {'brand': primaryCategory},
-      );
-
-      final responseData = response.data;
-      List<String> categories = [];
-
-      if (responseData is List) {
-        categories =
-            responseData
-                .map((e) => e.toString().trim())
-                .where((e) => e.isNotEmpty)
-                .toList();
-      } else if (responseData is Map<String, dynamic>) {
-        final data = responseData['data'];
-        if (data is List) {
-          categories =
-              data
-                  .map((e) => e.toString().trim())
-                  .where((e) => e.isNotEmpty)
-                  .toList();
-        }
-      }
-
-      if (categories.isNotEmpty) {
-        return categories
-            .asMap()
-            .entries
-            .map(
-              (entry) => CatalogItem(
-                id:
-                    '${primaryCategory.toLowerCase().replaceAll(' ', '-')}-${entry.value.toLowerCase().replaceAll(' ', '-')}',
-                name: entry.value,
-                brand: primaryCategory,
-                categoryType: 'secondary',
-                isSelected: entry.key == 0,
-              ),
-            )
-            .toList();
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        AppLogger.debug(
-          'NavigationService: Falling back to local categories due to API error: $e',
-        );
-      }
-    }
-
-    // Use simplified category structure as primary source (local data)
+    // 1. Check direct match in simplified category structure
     final categoryData = _simplifiedCategories[primaryCategory];
     if (categoryData != null) {
-      final results = _createSimplifiedCatalogItems(
+      return _createSimplifiedCatalogItems(
         categoryData,
         primaryCategory,
       );
-      return results;
     }
 
-    // Try fallback mapping for legacy categories
+    // 2. Check fallback mapping for standard categories (e.g. JEWELLERY -> accessories)
     final mappedCategory =
         _fallbackPrimaryCategoryMappings.entries
             .firstWhere(
@@ -321,42 +232,7 @@ class NavigationService {
     if (mappedCategory.isNotEmpty) {
       final fallbackData = _simplifiedCategories[mappedCategory];
       if (fallbackData != null) {
-        return _createSimplifiedCatalogItems(fallbackData, mappedCategory);
-      }
-    }
-
-    // Only try server as last resort fallback
-    try {
-      final navigationData = await _apiService.getPrimaryCategoryNavigation(
-        primaryCategory,
-      );
-
-      final primaryCategoryData =
-          navigationData['primaryCategory'] as Map<String, dynamic>?;
-      if (primaryCategoryData != null) {
-        final secondaryCategories =
-            primaryCategoryData['secondaryCategories'] as List<dynamic>? ?? [];
-
-        final results =
-            secondaryCategories.map((categoryData) {
-              final category = categoryData as Map<String, dynamic>;
-              return _createCatalogItemFromServer(category, primaryCategory);
-            }).toList();
-
-        if (kDebugMode) {
-          AppLogger.debug(
-            'NavigationService: Loaded ${results.length} secondary categories from server (fallback)',
-          );
-        }
-        return results;
-      }
-    } catch (e, stackTrace) {
-      if (kDebugMode) {
-        AppLogger.error(
-          'NavigationService: Server fallback also failed',
-          e,
-          stackTrace,
-        );
+        return _createSimplifiedCatalogItems(fallbackData, primaryCategory);
       }
     }
 

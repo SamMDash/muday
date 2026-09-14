@@ -115,26 +115,38 @@ class CrashReportingService {
     _sendOrQueueCrashReport(report);
   }
 
+  static bool _remoteCrashTableAvailable = true;
+
   /// Send report to remote backend or save to offline queue
   static Future<void> _sendOrQueueCrashReport(Map<String, dynamic> report) async {
-    try {
-      // Attempt sending to Supabase error telemetry table if available
-      final supabase = Supabase.instance.client;
-      await supabase.from('app_crash_logs').insert(report).timeout(const Duration(seconds: 5));
-    } catch (e) {
-      // If offline or table not configured yet, persist locally
+    if (_remoteCrashTableAvailable) {
       try {
-        final prefs = await SharedPreferences.getInstance();
-        final queue = prefs.getStringList(_crashReportsKey) ?? [];
-        queue.add(jsonEncode(report));
-        if (queue.length > 50) queue.removeAt(0);
-        await prefs.setStringList(_crashReportsKey, queue);
-      } catch (_) {}
+        final supabase = Supabase.instance.client;
+        await supabase.from('app_crash_logs').insert(report).timeout(const Duration(seconds: 5));
+        return;
+      } catch (e) {
+        final errStr = e.toString();
+        if (errStr.contains('404') || errStr.contains('42P01') || errStr.contains('PGRST204')) {
+          _remoteCrashTableAvailable = false;
+          AppLogger.debug('CrashReportingService: app_crash_logs table unavailable, logging locally only');
+        }
+      }
     }
+
+    // If offline or table not configured yet, persist locally
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final queue = prefs.getStringList(_crashReportsKey) ?? [];
+      queue.add(jsonEncode(report));
+      if (queue.length > 50) queue.removeAt(0);
+      await prefs.setStringList(_crashReportsKey, queue);
+    } catch (_) {}
   }
 
   /// Flush saved offline reports when connectivity is restored
   static Future<void> _flushOfflineCrashReports() async {
+    if (!_remoteCrashTableAvailable) return;
+
     try {
       final prefs = await SharedPreferences.getInstance();
       final queue = prefs.getStringList(_crashReportsKey);
@@ -147,7 +159,12 @@ class CrashReportingService {
         try {
           final reportMap = jsonDecode(reportStr);
           await supabase.from('app_crash_logs').insert(reportMap).timeout(const Duration(seconds: 3));
-        } catch (_) {
+        } catch (e) {
+          final errStr = e.toString();
+          if (errStr.contains('404') || errStr.contains('42P01') || errStr.contains('PGRST204')) {
+            _remoteCrashTableAvailable = false;
+            return;
+          }
           remaining.add(reportStr);
         }
       }
