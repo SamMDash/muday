@@ -568,59 +568,75 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               if (isLargeScreen) {
                 return [
                   // Combined responsive navigation header for large screens
-                  SliverPersistentHeader(
-                    delegate: StickyResponsiveNavigationDelegate(
-                      tabController: _tabController,
-                      onTabChanged: (index) {
-                        ref
-                            .read(selectedSecondaryCategoryProvider.notifier)
-                            .clearSelection();
-                        ref
-                            .read(selectedTertiaryCategoryProvider.notifier)
-                            .clearSelection();
-                      },
-                      onShareTap: _shareApp,
-                      showHistoryButton: false,
-                      isScrolled: innerBoxIsScrolled, // Pass scroll state
+                  SliverOverlapAbsorber(
+                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                      context,
                     ),
-                    pinned: true,
+                    sliver: SliverPersistentHeader(
+                      delegate: StickyResponsiveNavigationDelegate(
+                        tabController: _tabController,
+                        onTabChanged: (index) {
+                          ref
+                              .read(selectedSecondaryCategoryProvider.notifier)
+                              .clearSelection();
+                          ref
+                              .read(selectedTertiaryCategoryProvider.notifier)
+                              .clearSelection();
+                        },
+                        onShareTap: _shareApp,
+                        showHistoryButton: false,
+                        isScrolled: innerBoxIsScrolled,
+                      ),
+                      pinned: true,
+                    ),
                   ),
                 ];
               }
 
               return [
-                // Custom App Bar that stays at the top (mobile only)
-                CustomSliverAppBar(
-                  onScroll: _handleScrollChange,
-                  onShareTap: _shareApp,
-                  isScrolled: innerBoxIsScrolled, // Pass scroll state
-                ),
-                // Search bar that will stick below the app bar (mobile only)
-                SliverPersistentHeader(
-                  delegate: StickySearchBarDelegate(
-                    isScrolled: innerBoxIsScrolled, // Pass scroll state
-                    child:
-                        SizedBox(), // Empty as we build it in the delegate now
+                SliverOverlapAbsorber(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    context,
                   ),
-                  pinned: true,
-                ),
-
-                // Navigation section with brand tabs and categories (mobile only)
-                SliverPersistentHeader(
-                  delegate: StickyNavigationDelegate(
-                    child: NavigationSection(
-                      tabController: _tabController,
-                      onTabChanged: (index) {
-                        ref
-                            .read(selectedSecondaryCategoryProvider.notifier)
-                            .clearSelection();
-                        ref
-                            .read(selectedTertiaryCategoryProvider.notifier)
-                            .clearSelection();
-                      },
-                    ),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      // Custom App Bar that stays at the top (mobile only)
+                      CustomSliverAppBar(
+                        onScroll: _handleScrollChange,
+                        onShareTap: _shareApp,
+                        isScrolled: innerBoxIsScrolled,
+                      ),
+                      // Search bar that will stick below the app bar (mobile only)
+                      SliverPersistentHeader(
+                        delegate: StickySearchBarDelegate(
+                          isScrolled: innerBoxIsScrolled,
+                          child: SizedBox(),
+                        ),
+                        pinned: true,
+                      ),
+                      // Navigation section with brand tabs and categories (mobile only)
+                      SliverPersistentHeader(
+                        delegate: StickyNavigationDelegate(
+                          child: NavigationSection(
+                            tabController: _tabController,
+                            onTabChanged: (index) {
+                              ref
+                                  .read(
+                                    selectedSecondaryCategoryProvider.notifier,
+                                  )
+                                  .clearSelection();
+                              ref
+                                  .read(
+                                    selectedTertiaryCategoryProvider.notifier,
+                                  )
+                                  .clearSelection();
+                            },
+                          ),
+                        ),
+                        pinned: true,
+                      ),
+                    ],
                   ),
-                  pinned: true, // Pinned so it stays at top when scrolled
                 ),
               ];
             },
@@ -786,6 +802,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Remove the separate scroll controller to work with NestedScrollView
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
+              SliverOverlapInjector(
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                  context,
+                ),
+              ),
               // Main Content Sections
               SliverToBoxAdapter(
                 child: Column(
@@ -924,6 +945,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                     context,
                                     title: "Shop the Latest",
                                     products: shopDisplayProducts,
+                                    categories: categories,
                                     createCartItemCallback:
                                         ProductGrid.createDefaultCartItem,
                                   );

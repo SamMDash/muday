@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zemen/features/home/presentation/screens/section_detail_screen.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/home/presentation/constants/section_styles.dart';
+import 'package:zemen/shared/models/navigation_model.dart';
 
 /// Helper class for navigating to section detail screens
 class SectionNavigator {
@@ -14,6 +15,7 @@ class SectionNavigator {
     String? backgroundImageUrl,
     Color? backgroundColor,
     CartItem Function(dynamic)? createCartItemCallback,
+    List<CatalogItem>? categories,
   }) {
     // Get theme for this section
     final sectionTheme = SectionStyles.getThemeForSection(title);
@@ -28,6 +30,7 @@ class SectionNavigator {
                   backgroundImageUrl ?? sectionTheme.backgroundImageUrl,
               backgroundColor: backgroundColor ?? sectionTheme.backgroundColor,
               createCartItemCallback: createCartItemCallback,
+              categories: categories,
             ),
       ),
     );
