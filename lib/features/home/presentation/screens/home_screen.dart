@@ -27,7 +27,6 @@ import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
-import 'package:zemen/shared/services/seller_service.dart';
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
 /// Uses Riverpod for state management and AppDesignSystem for consistent design.
@@ -43,6 +42,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     with AutomaticKeepAliveClientMixin, TickerProviderStateMixin {
   late final HomeScrollManager _scrollManager;
   late TabController _tabController;
+  bool _tabControllerUpdateScheduled = false;
+  int? _pendingTabControllerLength;
   bool _isLoadingMore = false;
   bool _isScrolled = false; // Track scroll state
   // Home screen load-more behaviour
@@ -57,11 +58,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     super.initState();
     _scrollManager = HomeScrollManager();
 
-    // Initialize TabController matching supported categories length so initial render doesn't require controller swap
-    _tabController = TabController(
-      length: SellerService.supportedCategories.length,
-      vsync: this,
-    );
+    _tabController = TabController(length: 1, vsync: this);
 
     _initializeData();
 
@@ -467,22 +464,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
       );
     }
-    // Update TabController length if brands count changes.
-    // Dispose the old controller post-frame so child widgets (TabBar/TabBarView)
-    // can safely clean up listeners during didUpdateWidget without hitting null animations.
     if (_tabController.length != brands.length) {
-      final oldIndex = _tabController.index;
-      final oldController = _tabController;
-      _tabController = TabController(
-        length: brands.length,
-        vsync: this,
-        initialIndex: oldIndex < brands.length ? oldIndex : 0,
-      );
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        try {
-          oldController.dispose();
-        } catch (_) {}
-      });
+      _scheduleTabControllerUpdate(brands.length);
+      return _buildSkeletonContent(context, isMobile);
     }
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -674,6 +658,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               )
               : null,
     );
+  }
+
+  void _scheduleTabControllerUpdate(int length) {
+    _pendingTabControllerLength = length;
+    if (_tabControllerUpdateScheduled) return;
+
+    _tabControllerUpdateScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tabControllerUpdateScheduled = false;
+      final targetLength = _pendingTabControllerLength;
+      _pendingTabControllerLength = null;
+
+      if (!mounted || targetLength == null || targetLength <= 0) return;
+      if (_tabController.length == targetLength) return;
+
+      final oldController = _tabController;
+      final initialIndex = oldController.index < targetLength
+          ? oldController.index
+          : 0;
+
+      // The mismatch frame renders no tab widgets, so it is now safe to tear
+      // down the old controller before the next frame builds the replacement.
+      oldController.dispose();
+      setState(() {
+        _tabController = TabController(
+          length: targetLength,
+          vsync: this,
+          initialIndex: initialIndex,
+        );
+      });
+    });
   }
 
   Widget _buildSkeletonContent(BuildContext context, bool isMobile) {
