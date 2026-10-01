@@ -8,6 +8,7 @@ import 'package:zemen/features/profile/presentation/screens/profile_screen.dart'
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Added import for TabsScreen navigation
 import 'package:zemen/shared/widgets/app_logo.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -90,6 +91,19 @@ class HeaderWidget extends ConsumerWidget {
               icon: Icons.search,
               theme: theme,
               onPressed: () => context.push('/search'),
+            ),
+            const SizedBox(width: 4),
+            Consumer(
+              builder: (context, ref, _) {
+                final unreadCount = ref.watch(chatProvider).unreadCount;
+                return _buildActionButton(
+                  icon: Icons.forum_outlined,
+                  badgeCount: unreadCount,
+                  theme: theme,
+                  onPressed: () => context.push('/chats'),
+                  label: 'Messages',
+                );
+              },
             ),
             const SizedBox(width: 4),
             Consumer(
@@ -209,6 +223,23 @@ class HeaderWidget extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
 
+            // Messages
+            Consumer(
+              builder: (context, ref, _) {
+                final unreadCount = ref.watch(chatProvider).unreadCount;
+
+                return _buildActionButton(
+                  icon: Icons.forum_outlined,
+                  theme: theme,
+                  badgeCount: unreadCount,
+                  onPressed: () => context.push('/chats'),
+                  showLabel: false,
+                  label: 'Messages',
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+
             // Cart
             Consumer(
               builder: (context, ref, _) {
@@ -313,9 +344,7 @@ class HeaderWidget extends ConsumerWidget {
                       ? AppDesignSystem.ethiopianGradient
                       : null,
               color:
-                  authState.isAuthenticated
-                      ? null
-                      : theme.colorScheme.surface,
+                  authState.isAuthenticated ? null : theme.colorScheme.surface,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
@@ -326,14 +355,17 @@ class HeaderWidget extends ConsumerWidget {
                   offset: const Offset(0, 2),
                 ),
               ],
-              image: hasPhoto
-                  ? DecorationImage(
-                      image: NetworkImage(
-                        normalizeImageUrlForDisplay(authState.user!.photoUrl!),
-                      ),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
+              image:
+                  hasPhoto
+                      ? DecorationImage(
+                        image: NetworkImage(
+                          normalizeImageUrlForDisplay(
+                            authState.user!.photoUrl!,
+                          ),
+                        ),
+                        fit: BoxFit.cover,
+                      )
+                      : null,
             ),
             width: 40,
             height: 40,
@@ -450,7 +482,11 @@ class HeaderWidget extends ConsumerWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: IconButton(
-        icon: const Icon(Icons.tune_rounded, size: 18, color: Colors.black), // Dark icon on gold background
+        icon: const Icon(
+          Icons.tune_rounded,
+          size: 18,
+          color: Colors.black,
+        ), // Dark icon on gold background
         onPressed: () => context.push('/search'),
         tooltip: 'Advanced Search',
         padding: EdgeInsets.zero,

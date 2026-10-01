@@ -3,16 +3,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 class ProductMessageCard extends StatelessWidget {
   final ProductSnapshot product;
   final VoidCallback? onTap;
 
-  const ProductMessageCard({
-    super.key,
-    required this.product,
-    this.onTap,
-  });
+  const ProductMessageCard({super.key, required this.product, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -45,17 +42,25 @@ class ProductMessageCard extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: CachedNetworkImage(
-                    imageUrl: product.imageUrl ?? '',
+                    imageUrl: normalizeImageUrlForDisplay(
+                      product.imageUrl ?? '',
+                    ),
                     width: 70,
                     height: 70,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      color: AppDesignSystem.surfaceContainer,
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      color: AppDesignSystem.surfaceContainer,
-                      child: const Icon(Icons.inventory_2_outlined, size: 24),
-                    ),
+                    fit: BoxFit.contain,
+                    color: AppDesignSystem.surfaceContainer,
+                    colorBlendMode: BlendMode.dstOver,
+                    placeholder:
+                        (context, url) =>
+                            Container(color: AppDesignSystem.surfaceContainer),
+                    errorWidget:
+                        (context, url, error) => Container(
+                          color: AppDesignSystem.surfaceContainer,
+                          child: const Icon(
+                            Icons.inventory_2_outlined,
+                            size: 24,
+                          ),
+                        ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -76,16 +81,41 @@ class ProductMessageCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       PriceDisplay(
                         product.price,
+                        sourceCurrency: product.currency,
                         style: AppDesignSystem.bodyLarge.copyWith(
                           color: AppDesignSystem.primary,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
+                      if (product.originalPrice != null &&
+                          product.originalPrice! > product.price) ...[
+                        const SizedBox(height: 2),
+                        PriceDisplay(
+                          product.originalPrice!,
+                          sourceCurrency: product.currency,
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            decoration: TextDecoration.lineThrough,
+                            color: AppDesignSystem.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
               ],
             ),
+            if (product.category != null && product.category!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                product.category!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppDesignSystem.labelSmall.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             const Divider(height: 1, color: AppDesignSystem.outlineVariant),
             const SizedBox(height: 8),

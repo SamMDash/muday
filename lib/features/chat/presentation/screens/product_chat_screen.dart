@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/chat/services/chat_service.dart';
+import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/chat/presentation/widgets/product_message_card.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/features/moderation/data/models/report_model.dart';
@@ -101,11 +102,12 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
 
     // Auto-send product context if provided and not already resent
     if (widget.initialProduct != null && mounted) {
-      final lastMessage = _messages.isNotEmpty ? _messages.last : null;
-      final isDuplicate =
-          lastMessage != null &&
-          lastMessage.type == 'product_reference' &&
-          lastMessage.productId == widget.initialProduct!.id;
+      final isDuplicate = _messages.any(
+        (message) =>
+            message.type == 'product_reference' &&
+            (message.productId == widget.initialProduct!.id ||
+                message.productSnapshot?.id == widget.initialProduct!.id),
+      );
 
       if (!isDuplicate) {
         _sendProductContext();
@@ -199,6 +201,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
           sellerId: _resolvedSellerId,
           buyerId: _resolvedBuyerId,
         );
+        await ref.read(chatProvider.notifier).fetchUnreadCount();
       }
 
       if (mounted && (initial || wasNearBottom)) {

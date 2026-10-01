@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +8,9 @@ import 'package:intl/intl.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/chat/services/chat_service.dart';
+import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
+import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 class ChatInboxScreen extends ConsumerStatefulWidget {
   const ChatInboxScreen({super.key});
@@ -40,6 +43,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         _page = 1;
         _hasMore = true;
       });
+      await ref.read(chatProvider.notifier).fetchUnreadCount();
     }
 
     try {
@@ -89,9 +93,9 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     return DateFormat('MMM d').format(dateTime);
   }
 
-  void _openConversation(ChatConversationSummary item) {
+  Future<void> _openConversation(ChatConversationSummary item) async {
     if (item.productId.isEmpty) {
-      context.push(
+      await context.push(
         '/seller/${item.sellerId}/chat',
         extra: {
           'sellerId': item.sellerId,
@@ -99,10 +103,11 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
           'sellerName': item.sellerName ?? item.buyerName,
         },
       );
+      await ref.read(chatProvider.notifier).fetchUnreadCount();
       return;
     }
 
-    context.push(
+    await context.push(
       '/product/${item.productId}/chat',
       extra: {
         'sellerId': item.sellerId,
@@ -111,11 +116,13 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         'sellerName': item.sellerName ?? '',
       },
     );
+    await ref.read(chatProvider.notifier).fetchUnreadCount();
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
+    final unreadCount = ref.watch(chatProvider).unreadCount;
 
     return Scaffold(
       body: Stack(
@@ -146,7 +153,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
 
           Column(
             children: [
-              _buildAppBar(),
+              _buildAppBar(unreadCount),
               Expanded(
                 child:
                     !authState.isAuthenticated
@@ -160,7 +167,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     );
   }
 
-  Widget _buildAppBar() {
+  Widget _buildAppBar(int unreadCount) {
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
@@ -179,13 +186,21 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             automaticallyImplyLeading: true,
-            title: Text(
-              'Messages',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.5,
-              ),
+            title: Row(
+              children: [
+                Text(
+                  'Messages',
+                  style: AppDesignSystem.titleMedium.copyWith(
+                    color: AppDesignSystem.warmBrown,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                if (unreadCount > 0) ...[
+                  const SizedBox(width: 8),
+                  _UnreadBadge(count: unreadCount),
+                ],
+              ],
             ),
           ),
         ),
@@ -410,30 +425,24 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                 horizontal: 16,
                 vertical: 8,
               ),
-              leading: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                      AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                  ),
-                ),
-                child: CircleAvatar(
-                  backgroundColor: Colors.transparent,
-                  child: Text(
-                    name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      color: AppDesignSystem.warmBrown,
-                    ),
-                  ),
-                ),
-              ),
+              leading:
+                  item.productThumbnailUrl?.trim().isNotEmpty == true
+                      ? ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: CachedNetworkImage(
+                          imageUrl: normalizeImageUrlForDisplay(
+                            item.productThumbnailUrl!,
+                          ),
+                          width: 54,
+                          height: 54,
+                          fit: BoxFit.contain,
+                          color: AppDesignSystem.surfaceContainer,
+                          colorBlendMode: BlendMode.dstOver,
+                          errorWidget:
+                              (context, url, error) => _buildAvatar(name),
+                        ),
+                      )
+                      : _buildAvatar(name),
               title: Row(
                 children: [
                   Expanded(
@@ -458,6 +467,10 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                       fontSize: 11,
                     ),
                   ),
+                  if (item.unreadCount > 0) ...[
+                    const SizedBox(width: 8),
+                    _UnreadBadge(count: item.unreadCount),
+                  ],
                 ],
               ),
               subtitle: Column(
@@ -536,6 +549,55 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAvatar(String name) {
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppDesignSystem.warmGold.withValues(alpha: 0.12),
+        border: Border.all(
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+        ),
+      ),
+      child: CircleAvatar(
+        backgroundColor: Colors.transparent,
+        child: Text(
+          name.isNotEmpty ? name[0].toUpperCase() : 'U',
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            color: AppDesignSystem.warmBrown,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UnreadBadge extends StatelessWidget {
+  final int count;
+
+  const _UnreadBadge({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.error,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        count > 99 ? '99+' : '$count',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );

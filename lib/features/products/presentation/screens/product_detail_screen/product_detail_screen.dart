@@ -184,7 +184,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -195,7 +197,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                     onRestrictedTap:
                                         () => _openRegistrationFeeGate(context),
                                   ),
-                                  if (isLimitedAccess) const SizedBox(height: 10),
+                                  if (isLimitedAccess)
+                                    const SizedBox(height: 10),
                                   if (isLimitedAccess)
                                     Text(
                                       'Limited preview: complete payment to unlock full shopping actions.',
@@ -209,9 +212,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                     title: 'Description',
                                     content: Text(
                                       product.description,
-                                      style: AppDesignSystem.bodyMedium.copyWith(
-                                        height: 1.6,
-                                      ),
+                                      style: AppDesignSystem.bodyMedium
+                                          .copyWith(height: 1.6),
                                     ),
                                   ),
                                   if (product.material.isNotEmpty ||
@@ -220,9 +222,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                       title: 'Materials & Care',
                                       content: Text(
                                         '${product.material.isNotEmpty ? 'Material: ${product.material}\n' : ''}${product.style.isNotEmpty ? 'Style: ${product.style}' : ''}',
-                                        style: AppDesignSystem.bodyMedium.copyWith(
-                                          height: 1.6,
-                                        ),
+                                        style: AppDesignSystem.bodyMedium
+                                            .copyWith(height: 1.6),
                                       ),
                                     ),
                                   const SizedBox(height: 32),
@@ -232,7 +233,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ReviewSection(product: product),
                             const SizedBox(height: 40),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
                               child: _RecommendationList(
                                 relatedProductsFuture: _relatedProductsFuture,
                                 isLimitedAccess: isLimitedAccess,
@@ -1156,10 +1159,20 @@ class _BottomBar extends ConsumerWidget {
   }
 
   void _openInAppChat(BuildContext context, dynamic authState) {
+    final sellerId = product.sellerId?.trim();
+    if (sellerId == null || sellerId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This product has no available seller chat'),
+        ),
+      );
+      return;
+    }
+
     context.push(
       '/product/${product.id}/chat',
       extra: {
-        'sellerId': product.sellerId ?? '',
+        'sellerId': sellerId,
         'buyerId': authState.user?.id,
         'productName': product.name,
         'sellerName': product.sellerName,
@@ -1167,7 +1180,11 @@ class _BottomBar extends ConsumerWidget {
           id: product.id,
           name: product.name,
           imageUrl: product.images.isNotEmpty ? product.images.first : null,
-          price: product.price,
+          price: product.finalPrice,
+          originalPrice: product.discountPercentage > 0 ? product.price : null,
+          currency: product.currency,
+          category: product.category,
+          description: product.description,
         ),
       },
     );

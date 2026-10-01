@@ -73,12 +73,20 @@ class ProductSnapshot {
   final String name;
   final String? imageUrl;
   final double price;
+  final double? originalPrice;
+  final String currency;
+  final String? category;
+  final String? description;
 
   const ProductSnapshot({
     required this.id,
     required this.name,
     this.imageUrl,
     required this.price,
+    this.originalPrice,
+    this.currency = 'ETB',
+    this.category,
+    this.description,
   });
 
   factory ProductSnapshot.fromJson(Map<String, dynamic> json) {
@@ -87,11 +95,30 @@ class ProductSnapshot {
       name: json['name']?.toString() ?? '',
       imageUrl: (json['imageUrl'] ?? json['image_url'])?.toString(),
       price: double.tryParse((json['price'])?.toString() ?? '0') ?? 0,
+      originalPrice: double.tryParse(
+        (json['originalPrice'] ?? json['original_price'])?.toString() ?? '',
+      ),
+      currency:
+          (json['currency']?.toString().trim().isNotEmpty ?? false)
+              ? json['currency'].toString()
+              : 'ETB',
+      category: (json['category'] ?? json['subcategory'])?.toString(),
+      description: json['description']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {'id': id, 'name': name, 'imageUrl': imageUrl, 'price': price};
+    return {
+      'id': id,
+      'name': name,
+      'imageUrl': imageUrl,
+      'price': price,
+      if (originalPrice != null) 'originalPrice': originalPrice,
+      'currency': currency,
+      if (category != null && category!.isNotEmpty) 'category': category,
+      if (description != null && description!.isNotEmpty)
+        'description': description,
+    };
   }
 }
 
