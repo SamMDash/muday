@@ -325,8 +325,6 @@ class ProductCardState extends ConsumerState<ProductCard>
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
-                          _buildPriceSection(hasDiscount),
-                          const SizedBox(height: 4),
                           Text(
                             widget.description,
                             style: AppDesignSystem.bodySmall.copyWith(
@@ -335,6 +333,8 @@ class ProductCardState extends ConsumerState<ProductCard>
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: 4),
+                          _buildPriceSection(hasDiscount),
                           if (!isSmallScreen &&
                               widget.showTrustIndicators &&
                               widget.product != null) ...[
