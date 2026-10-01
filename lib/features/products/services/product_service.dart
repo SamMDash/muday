@@ -97,6 +97,9 @@ class ProductService {
         if (filter.brandIds != null && filter.brandIds!.isNotEmpty) {
           query = query.in_('brand', filter.brandIds!);
         }
+        if (filter.sellerId != null && filter.sellerId!.isNotEmpty) {
+          query = query.eq('seller_id', filter.sellerId!);
+        }
         if (filter.onSaleOnly == true) {
           query = query.eq('is_on_sale', true);
         }

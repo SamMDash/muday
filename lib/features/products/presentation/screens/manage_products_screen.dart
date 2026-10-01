@@ -98,7 +98,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
       if (mounted) {
         setState(() {
-          List<Product> allProducts =
+            final fetchedProducts =
               (result['products'] as List<dynamic>?)
                   ?.map((item) {
                     if (item is Product) return item;
@@ -106,6 +106,12 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                   })
                   .toList()
                   ?? [];
+            final allProducts =
+              user != null && user.isSeller && !user.isAdmin
+                ? fetchedProducts
+                  .where((product) => product.sellerId == user.id)
+                  .toList()
+                : fetchedProducts;
 
           _allProducts = allProducts;
           _products = _applyFilters();
