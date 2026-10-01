@@ -180,60 +180,68 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 setState(() => _currentImageIndex = index),
                       ),
                       SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 24),
-                              _ProductInfo(
-                                product: product,
-                                isLimitedAccess: isLimitedAccess,
-                                onRestrictedTap:
-                                    () => _openRegistrationFeeGate(context),
-                              ),
-                              if (isLimitedAccess) const SizedBox(height: 10),
-                              if (isLimitedAccess)
-                                Text(
-                                  'Limited preview: complete payment to unlock full shopping actions.',
-                                  style: AppDesignSystem.bodySmall.copyWith(
-                                    color: AppDesignSystem.warmBrown,
-                                    fontWeight: FontWeight.w600,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: 24),
+                                  _ProductInfo(
+                                    product: product,
+                                    isLimitedAccess: isLimitedAccess,
+                                    onRestrictedTap:
+                                        () => _openRegistrationFeeGate(context),
                                   ),
-                                ),
-                              const SizedBox(height: 32),
-                              _ExpandableSection(
-                                title: 'Product Details',
-                                content: Text(
-                                  product.description,
-                                  style: AppDesignSystem.bodyMedium.copyWith(
-                                    height: 1.6,
-                                  ),
-                                ),
-                              ),
-                              if (product.material.isNotEmpty ||
-                                  product.style.isNotEmpty)
-                                _ExpandableSection(
-                                  title: 'Materials & Care',
-                                  content: Text(
-                                    '${product.material.isNotEmpty ? 'Material: ${product.material}\n' : ''}${product.style.isNotEmpty ? 'Style: ${product.style}' : ''}',
-                                    style: AppDesignSystem.bodyMedium.copyWith(
-                                      height: 1.6,
+                                  if (isLimitedAccess) const SizedBox(height: 10),
+                                  if (isLimitedAccess)
+                                    Text(
+                                      'Limited preview: complete payment to unlock full shopping actions.',
+                                      style: AppDesignSystem.bodySmall.copyWith(
+                                        color: AppDesignSystem.warmBrown,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  const SizedBox(height: 32),
+                                  _ExpandableSection(
+                                    title: 'Description',
+                                    content: Text(
+                                      product.description,
+                                      style: AppDesignSystem.bodyMedium.copyWith(
+                                        height: 1.6,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              const SizedBox(height: 32),
-                              ReviewSection(product: product),
-                              const SizedBox(height: 40),
-                              _RecommendationList(
+                                  if (product.material.isNotEmpty ||
+                                      product.style.isNotEmpty)
+                                    _ExpandableSection(
+                                      title: 'Materials & Care',
+                                      content: Text(
+                                        '${product.material.isNotEmpty ? 'Material: ${product.material}\n' : ''}${product.style.isNotEmpty ? 'Style: ${product.style}' : ''}',
+                                        style: AppDesignSystem.bodyMedium.copyWith(
+                                          height: 1.6,
+                                        ),
+                                      ),
+                                    ),
+                                  const SizedBox(height: 32),
+                                ],
+                              ),
+                            ),
+                            ReviewSection(product: product),
+                            const SizedBox(height: 40),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              child: _RecommendationList(
                                 relatedProductsFuture: _relatedProductsFuture,
                                 isLimitedAccess: isLimitedAccess,
                                 onRestrictedTap:
                                     () => _openRegistrationFeeGate(context),
                               ),
-                              const SizedBox(height: 40),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(height: 40),
+                          ],
                         ),
                       ),
                     ],
@@ -740,13 +748,6 @@ class ReviewSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Reviews',
-          style: AppDesignSystem.headlineSmall.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 16),
         ReviewsSection(productId: product.id),
         const SizedBox(height: 16),
         SizedBox(
@@ -761,7 +762,7 @@ class ReviewSection extends StatelessWidget {
                         body: SafeArea(
                           child: SingleChildScrollView(
                             child: Padding(
-                              padding: const EdgeInsets.all(16.0),
+                              padding: const EdgeInsets.all(4.0),
                               child: ReviewsSection(productId: product.id),
                             ),
                           ),

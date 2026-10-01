@@ -258,12 +258,8 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
         final reviewCount = (stats['totalReviews'] ?? 0) as int;
 
         return Container(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.64),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.black.withValues(alpha: 0.07)),
-          ),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
