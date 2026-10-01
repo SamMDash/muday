@@ -1,4 +1,5 @@
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/shared/constants/catalog_taxonomy.dart';
 
 final _logger = AppLogger.getModuleLogger('ProductOptionsFetcher');
 
@@ -250,32 +251,13 @@ class ProductOptionsFetcher {
   ];
 
   List<String> _getDefaultMainCategories() => [
-    'CHIFFON',
-    'HABESHA KEMIS',
-    'LEATHER',
-    'JEWELLERY',
-    'OTHERS',
+    ...CatalogTaxonomy.primaryCategories,
   ];
 
-  List<String> _getDefaultSubCategories() => [
-    'TRADITIONAL DRESS',
-    'CULTURAL ACCESSORIES',
-    'WEDDING KEMIS',
-    'CASUAL KEMIS',
-    'DRESSES',
-    'SCARVES',
-    'EVENING WEAR',
-    'CASUAL WEAR',
-    'BAGS',
-    'BELTS',
-    'SHOES',
-    'JACKETS',
-    'NECKLACES',
-    'EARRINGS',
-    'BRACELETS',
-    'RINGS',
-    'GENERAL',
-  ];
+  List<String> _getDefaultSubCategories() => CatalogTaxonomy.subcategories.values
+      .expand((items) => items)
+      .toSet()
+      .toList();
 
   List<String> _getDefaultSections() => [
     'Tops',

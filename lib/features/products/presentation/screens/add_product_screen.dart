@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/shared/constants/catalog_taxonomy.dart';
 import '../../presentation/providers/product_management_provider.dart';
 import '../../services/product_management_service.dart';
 import '../../services/product_service.dart';
@@ -51,9 +52,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _bulkPrice3Controller = TextEditingController();
   final _bulkQuantity3Controller = TextEditingController();
 
-  // Enhanced brand selection (brand serves as primary category)
-  String? _selectedBrand; // Selected brand/category from dropdown
-  String? _selectedCategory;
+  // Backend columns remain brand/category for compatibility; the form uses
+  // them as category/subcategory.
+  String? _selectedBrand; // Selected primary category
+  String? _selectedCategory; // Selected subcategory
   bool _isLoadingBrandCategory = false;
   List<String> _availableBrands = const [];
   List<String> _availableCategories = const [];
@@ -191,9 +193,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _isNewArrival = product.isNewArrival;
         _isBestseller = product.isBestseller;
         _isOnSale = product.isOnSale;
-        _discountController.text = product.discountPercentage.toString() ?? '';
+        _discountController.text = product.discountPercentage.toString();
         _skuController.text = product.sku ?? '';
-        _manufacturerController.text = product.manufacturer ?? '';
+        _manufacturerController.text = product.manufacturer;
         // For images: we'll need to handle existing images later
         // For now, just mark as loading complete
         _isPublishing = false;
@@ -254,13 +256,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isLoadingBrandCategory = true;
     });
 
-    const homeBrands = [
-      'HABESHA KEMIS',
-      'CHIFFON',
-      'LEATHER',
-      'JEWELLERY',
-      'OTHERS',
-    ];
+    const homeBrands = CatalogTaxonomy.primaryCategories;
 
     try {
       // Always show home brands - they are the primary catalog structure
@@ -304,20 +300,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     } catch (e) {
       AppLogger.debug('Failed to load categories for brand $brand: $e');
       if (!mounted) return;
-      final fallback = <String, List<String>>{
-        'HABESHA KEMIS': const [
-          'TRADITIONAL DRESS',
-          'CULTURAL ACCESSORIES',
-          'WEDDING KEMIS',
-          'CASUAL KEMIS',
-        ],
-        'CHIFFON': const ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
-        'LEATHER': const ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
-        'JEWELLERY': const ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
-      };
-
       setState(() {
-        _availableCategories = fallback[brand] ?? const ['GENERAL'];
+        _availableCategories = CatalogTaxonomy.subcategoriesFor(brand);
       });
     }
   }
@@ -453,10 +437,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   /// Load a draft into the form
   void _loadDraft(ProductDraft draft) {
-    final normalizedDraftBrand = (draft.brand ?? '')
-        .trim()
-        .toUpperCase()
-        .replaceAll('_', ' ');
+    final normalizedDraftBrand = CatalogTaxonomy.normalizePrimary(
+      (draft.brand ?? '').replaceAll('_', ' '),
+    );
 
     setState(() {
       _draftId = draft.id;
@@ -1544,17 +1527,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Brand and category stay as seller-provided product details.
+                  // Category and subcategory are stored in the legacy product
+                  // columns brand and category for backward compatibility.
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                         DropdownButtonFormField<String>(
                           initialValue: _selectedBrand,
                           decoration: InputDecoration(
-                            labelText: 'Brand *',
-                            hintText: 'Select product brand',
-                            helperText:
-                                'Home/Search tabs are built from brands',
+                            labelText: 'Category *',
+                            hintText: 'Select product category',
+                            helperText: 'Choose the main product category',
                             prefixIcon: const Icon(Icons.category_outlined),
                             suffixIcon:
                                 _isLoadingBrandCategory
@@ -1597,7 +1580,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Brand is required';
+                              return 'Category is required';
                             }
                             return null;
                           },
@@ -1606,8 +1589,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         DropdownButtonFormField<String>(
                           initialValue: _selectedCategory,
                           decoration: const InputDecoration(
-                            labelText: 'Category *',
-                            hintText: 'Select category under selected brand',
+                            labelText: 'Subcategory *',
+                            hintText: 'Select a subcategory',
                             prefixIcon: Icon(Icons.list_alt_outlined),
                             filled: true,
                             border: OutlineInputBorder(
@@ -1631,7 +1614,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Category is required';
+                              return 'Subcategory is required';
                             }
                             return null;
                           },
@@ -2101,15 +2084,15 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             step: 1,
           ),
           _buildValidationItem(
-            'Brand Selected',
+            'Category Selected',
             hasBrand,
-            'Select a product brand',
+            'Select a product category',
             step: 0,
           ),
           _buildValidationItem(
-            'Category Selected',
+            'Subcategory Selected',
             hasCategory,
-            'Select a category under the selected brand',
+            'Select a subcategory under the selected category',
             step: 0,
           ),
           _buildValidationItem(

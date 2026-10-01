@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import '../models/navigation_model.dart';
+import '../constants/catalog_taxonomy.dart';
 import '../../core/services/api/api_service.dart';
 
 /// Navigation Service for store navigation
@@ -194,7 +195,7 @@ class NavigationService {
     }
 
     // Use simplified category structure as primary source (local data)
-    final categories = _simplifiedCategories.keys.toList();
+    final categories = CatalogTaxonomy.primaryCategories;
     _cachedBrands = categories;
     _lastFetched = DateTime.now();
 
@@ -210,6 +211,11 @@ class NavigationService {
   static Future<List<CatalogItem>> getSecondaryCategories(
     String primaryCategory,
   ) async {
+    final normalizedPrimary = CatalogTaxonomy.normalizePrimary(primaryCategory);
+    if (CatalogTaxonomy.subcategories.containsKey(normalizedPrimary)) {
+      return _createTaxonomyCatalogItems(normalizedPrimary);
+    }
+
     // 1. Check direct match in simplified category structure
     final categoryData = _simplifiedCategories[primaryCategory];
     if (categoryData != null) {
@@ -242,6 +248,19 @@ class NavigationService {
       );
     }
     return [];
+  }
+
+  static List<CatalogItem> _createTaxonomyCatalogItems(String primaryCategory) {
+    return CatalogTaxonomy.subcategoriesFor(primaryCategory)
+        .map(
+          (subcategory) => CatalogItem(
+            id: subcategory.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-'),
+            name: subcategory,
+            brand: primaryCategory,
+            categoryType: 'secondary',
+          ),
+        )
+        .toList();
   }
 
   /// Create CatalogItems from simplified structure
@@ -307,6 +326,24 @@ class NavigationService {
     String primaryCategory,
     String secondaryCategoryName,
   ) async {
+    final normalizedPrimary = CatalogTaxonomy.normalizePrimary(primaryCategory);
+    final localSubcategories = CatalogTaxonomy.subcategories[normalizedPrimary];
+    if (localSubcategories != null) {
+      final match = localSubcategories.firstWhere(
+        (subcategory) =>
+            subcategory.toLowerCase() == secondaryCategoryName.toLowerCase(),
+        orElse: () => '',
+      );
+      if (match.isNotEmpty) {
+        return CatalogItem(
+          id: match.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-'),
+          name: match,
+          brand: normalizedPrimary,
+          categoryType: 'secondary',
+        );
+      }
+    }
+
     try {
       // Try to get from server first
       final navigationData = await _apiService.getPrimaryCategoryNavigation(

@@ -3,19 +3,15 @@ import '../models/navigation_model.dart';
 import '../../features/products/data/models/product.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import '../constants/catalog_taxonomy.dart';
 
 /// Seller Service for marketplace navigation
 /// Handles Supabase calls to fetch sellers (users with role 'seller')
 class SellerService {
   static final SupabaseClient _client = Supabase.instance.client;
 
-  static const List<String> _preferredCategories = [
-    'HABESHA KEMIS',
-    'CHIFFON',
-    'LEATHER',
-    'JEWELLERY',
-    'OTHERS',
-  ];
+  static const List<String> _preferredCategories =
+      CatalogTaxonomy.primaryCategories;
 
   static List<String> get supportedCategories =>
       List.unmodifiable(_preferredCategories);
@@ -24,7 +20,7 @@ class SellerService {
     final value = raw.trim().toLowerCase();
     if (value.isEmpty) return 'OTHERS';
     if (value.contains('habesha') || value.contains('kemis')) {
-      return 'HABESHA KEMIS';
+      return 'HABESHA DRESS';
     }
     if (value.contains('chiffon')) {
       return 'CHIFFON';
@@ -35,7 +31,7 @@ class SellerService {
     if (value.contains('jewell') ||
         value.contains('jewel') ||
         value.contains('jewelry')) {
-      return 'JEWELLERY';
+      return 'JEWELRIES';
     }
     return 'OTHERS';
   }

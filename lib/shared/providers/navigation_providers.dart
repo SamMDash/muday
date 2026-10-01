@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/navigation_model.dart';
 import '../services/navigation_service.dart';
 import '../services/seller_service.dart';
+import '../constants/catalog_taxonomy.dart';
 
 /// Primary Category Provider - provides primary categories (now with seller counts)
 final primaryCategoryProvider = FutureProvider<List<CatalogItem>>((ref) async {
@@ -130,7 +131,7 @@ final sitemapProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
 /// Selected Primary Category Notifier - manages the currently selected primary category
 class SelectedPrimaryCategoryNotifier extends StateNotifier<String> {
   SelectedPrimaryCategoryNotifier()
-    : super('HABESHA KEMIS'); // Default to habesha kemis
+    : super(CatalogTaxonomy.primaryCategories.first);
 
   void selectPrimaryCategory(String categoryName) {
     state = categoryName;
@@ -307,7 +308,7 @@ class BrandNotifier extends StateNotifier<List<CatalogItem>> {
                       ? state.first
                       : CatalogItem(
                         id: 'habesha-kemis',
-                        name: 'HABESHA KEMIS',
+                        name: CatalogTaxonomy.primaryCategories.first,
                         categoryType: 'brand',
                       ),
         )
@@ -468,8 +469,8 @@ class CategoryFilterNotifier extends StateNotifier<List<String>> {
 final shopLatestFilterProvider =
     StateNotifierProvider<CategoryNotifier, List<CatalogItem>>((ref) {
       return CategoryNotifier(
-        'HABESHA KEMIS',
-      ); // Default to habesha kemis categories
+        CatalogTaxonomy.primaryCategories.first,
+      );
     });
 
 /// Helper provider to get highlighted categories

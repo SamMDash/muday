@@ -8,6 +8,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/core/utils/logger.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
+import 'package:zemen/shared/constants/catalog_taxonomy.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -40,11 +41,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   static const List<String> _preferredTabsOrder = [
     'ALL',
-    'HABESHA KEMIS',
-    'CHIFFON',
-    'LEATHER',
-    'JEWELLERY',
-    'OTHERS',
+    ...CatalogTaxonomy.primaryCategories,
   ];
 
   @override
@@ -167,7 +164,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final value = raw.toLowerCase();
 
     if (value.contains('habesha') || value.contains('kemis')) {
-      return 'HABESHA KEMIS';
+      return 'HABESHA DRESS';
     }
     if (value.contains('chiffon')) {
       return 'CHIFFON';
@@ -178,7 +175,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     if (value.contains('jewell') ||
         value.contains('jewel') ||
         value.contains('jewelry')) {
-      return 'JEWELLERY';
+      return 'JEWELRIES';
     }
     if (value.contains('other') || value.contains('misc')) {
       return 'OTHERS';

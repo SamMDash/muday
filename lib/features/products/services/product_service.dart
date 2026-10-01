@@ -6,6 +6,7 @@ import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/utils/trending_algorithm.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/features/products/data/repositories/product_repository.dart';
+import 'package:zemen/shared/constants/catalog_taxonomy.dart';
 
 final logger = AppLogger.getModuleLogger('ProductService');
 
@@ -154,17 +155,21 @@ class ProductService {
   // Missing methods for compatibility
   Future<List<String>> getMainCategories({bool useCache = true}) async {
     try {
-      final response = await _client.from('products').select('brand');
+      final response = await _client
+          .from('product_categories')
+          .select('category')
+          .eq('is_active', true)
+          .order('display_order');
       final List<dynamic> data = response;
       final brands =
           data
-              .map((item) => (item['brand'] as String?)?.trim().toUpperCase())
+              .map((item) => (item['category'] as String?)?.trim().toUpperCase())
               .where((brand) => brand != null && brand.isNotEmpty)
               .cast<String>()
               .toSet()
               .toList();
       if (brands.isEmpty) {
-        return ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
+        return CatalogTaxonomy.primaryCategories;
       }
       if (!brands.contains('OTHERS')) {
         brands.add('OTHERS');
@@ -172,7 +177,7 @@ class ProductService {
       return brands;
     } catch (e) {
       logger.e('Error fetching main categories, using fallback: $e');
-      return ['HABESHA KEMIS', 'CHIFFON', 'LEATHER', 'JEWELLERY', 'OTHERS'];
+      return CatalogTaxonomy.primaryCategories;
     }
   }
 
@@ -181,22 +186,27 @@ class ProductService {
     String? category,
     bool useCache = true,
   }) async {
-    final fallback = <String, List<String>>{
-      'HABESHA KEMIS': const [
-        'TRADITIONAL DRESS',
-        'CULTURAL ACCESSORIES',
-        'WEDDING KEMIS',
-        'CASUAL KEMIS',
-      ],
-      'CHIFFON': const ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
-      'LEATHER': const ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
-      'JEWELLERY': const ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
-    };
-
-    if (brand != null && fallback.containsKey(brand)) {
-      return fallback[brand]!;
+    final normalizedBrand =
+        brand == null ? null : CatalogTaxonomy.normalizePrimary(brand);
+    try {
+      final response = await _client
+          .from('product_categories')
+          .select('subcategory')
+          .eq('category', normalizedBrand ?? '')
+          .eq('is_active', true)
+          .order('display_order');
+      final categories =
+          (response as List)
+              .map((item) => item['subcategory'] as String)
+              .toList();
+      if (categories.isNotEmpty) return categories;
+    } catch (e) {
+      logger.w('Using local category fallback: $e');
     }
-    return [category ?? brand ?? 'GENERAL'];
+    if (normalizedBrand != null) {
+      return CatalogTaxonomy.subcategoriesFor(normalizedBrand);
+    }
+    return [category ?? 'GENERAL'];
   }
 
   Future<void> clearCache() async {
@@ -233,17 +243,7 @@ class ProductService {
       return map;
     } catch (e) {
       logger.e('Error fetching brand category map, using fallback: $e');
-      return {
-        'HABESHA KEMIS': [
-          'TRADITIONAL DRESS',
-          'CULTURAL ACCESSORIES',
-          'WEDDING KEMIS',
-          'CASUAL KEMIS',
-        ],
-        'CHIFFON': ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
-        'LEATHER': ['BAGS', 'BELTS', 'SHOES', 'JACKETS'],
-        'JEWELLERY': ['NECKLACES', 'EARRINGS', 'BRACELETS', 'RINGS'],
-      };
+      return Map<String, List<String>>.from(CatalogTaxonomy.subcategories);
     }
   }
 
