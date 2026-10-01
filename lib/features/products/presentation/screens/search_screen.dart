@@ -31,6 +31,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   final ProductService _productService = ProductService();
   List<String> _searchSuggestions = [];
   bool _isLoadingSuggestions = false;
+  bool _showSearchPreview = false;
   Timer? _debounceTimer;
 
   String? _loadError;
@@ -221,6 +222,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     _debounceTimer?.cancel();
 
     if (query.isNotEmpty) {
+      setState(() {
+        _showSearchPreview = true;
+      });
       // Debounce search query updates - wait 300ms before processing
       _debounceTimer = Timer(const Duration(milliseconds: 300), () {
         ref.read(searchProvider.notifier).updateQuery(query);
@@ -273,6 +277,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
     // Remove focus from search field
     _searchFocusNode.unfocus();
+    setState(() {
+      _showSearchPreview = false;
+    });
 
     // Update search query in provider
     final searchNotifier = ref.read(searchProvider.notifier);
@@ -282,6 +289,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   void _onSuggestionTapped(String suggestion) {
     _searchController.text = suggestion;
     _onSearchSubmitted(suggestion);
+  }
+
+  void _openProduct(Product product) {
+    _searchFocusNode.unfocus();
+    setState(() {
+      _showSearchPreview = false;
+    });
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProductDetailScreen(productId: product.id),
+      ),
+    );
   }
 
   @override
@@ -318,7 +338,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
             children: [
               _buildModernHeader(context),
               Expanded(
-                child: _searchController.text.isNotEmpty && _searchSuggestions.isNotEmpty
+                child: _showSearchPreview && _searchController.text.isNotEmpty
                     ? _buildSuggestionsList()
                     : _tabController == null
                         ? (_brandNames.isEmpty && _loadError != null
@@ -435,11 +455,48 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildSuggestionsList() {
-    return _isLoadingSuggestions
-        ? const Center(
-          child: CircularProgressIndicator(color: AppDesignSystem.warmGold),
-        )
-        : ListView.builder(
+    final query = _searchController.text.trim().toLowerCase();
+    final previewProducts = ref
+        .read(searchProvider)
+        .allProducts
+        .where((product) {
+          return product.name.toLowerCase().contains(query) ||
+              product.description.toLowerCase().contains(query) ||
+              product.brand.toLowerCase().contains(query) ||
+              product.category.toLowerCase().contains(query);
+        })
+        .take(8)
+        .toList();
+
+    if (_isLoadingSuggestions && previewProducts.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppDesignSystem.warmGold),
+      );
+    }
+
+    if (previewProducts.isNotEmpty) {
+      return ListView.builder(
+        itemCount: previewProducts.length,
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+        itemBuilder: (context, index) {
+          final product = previewProducts[index];
+          return _buildSearchPreviewTile(product);
+        },
+      );
+    }
+
+    if (_searchSuggestions.isEmpty) {
+      return Center(
+        child: Text(
+          query.length < 2 ? 'Keep typing to search products' : 'No matching products yet',
+          style: AppDesignSystem.bodyMedium.copyWith(
+            color: AppDesignSystem.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
             itemCount: _searchSuggestions.length,
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
             itemBuilder: (context, index) {
@@ -483,6 +540,108 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               );
             },
           );
+  }
+
+  Widget _buildSearchPreviewTile(Product product) {
+    final imageUrl = product.images.isNotEmpty ? product.images.first : '';
+    final category = product.category.trim().isNotEmpty
+        ? product.category
+        : product.brand;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _openProduct(product),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: SizedBox(
+                    width: 76,
+                    height: 76,
+                    child: imageUrl.isEmpty
+                        ? const ColoredBox(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Icon(Icons.shopping_bag_outlined),
+                          )
+                        : CachedNetworkImage(
+                            imageUrl: normalizeImageUrlForDisplay(imageUrl),
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) =>
+                                const ColoredBox(
+                                  color: AppDesignSystem.surfaceVariant,
+                                  child: Icon(Icons.broken_image_outlined),
+                                ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignSystem.titleSmall.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppDesignSystem.warmBrown,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignSystem.labelSmall.copyWith(
+                          color: AppDesignSystem.warmGold,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        product.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        '${AppDesignSystem.getCurrencySymbol(context)}${product.price.toStringAsFixed(2)}',
+                        style: AppDesignSystem.labelLarge.copyWith(
+                          color: AppDesignSystem.warmBrown,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: AppDesignSystem.warmGold,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTabContent(

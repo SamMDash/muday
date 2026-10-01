@@ -455,23 +455,32 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
               children: [
                 // Seller Background Image
                 if (sellerImage != null)
-                  Image.network(
-                    normalizeImageUrlForDisplay(sellerImage),
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Container(
-                        color: AppDesignSystem.surfaceVariant,
-                        child: Center(
+                  ColoredBox(
+                    color: AppDesignSystem.surfaceVariant,
+                    child: Image.network(
+                      normalizeImageUrlForDisplay(sellerImage),
+                      fit: BoxFit.contain,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Center(
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation(
                               AppDesignSystem.warmGold,
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(
+                          Icons.storefront,
+                          color: AppDesignSystem.onSurfaceVariant.withValues(
+                            alpha: 0.5,
+                          ),
+                          size: 40,
+                        );
+                      },
+                    ),
                   )
                 else
                   Container(

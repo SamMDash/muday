@@ -272,18 +272,22 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                   children: [
                     // Image
                     if (imageUrl != null && imageUrl.toString().isNotEmpty)
-                      imageUrl.toString().startsWith('assets/')
-                          ? Image.asset(
-                            imageUrl.toString(),
-                            fit: BoxFit.cover,
-                            errorBuilder:
-                                (_, __, ___) => _buildImagePlaceholder(),
-                          )
-                          : ErrorBoundaryImage(
-                            imageUrl: normalizeImageUrlForDisplay(
-                              imageUrl.toString(),
-                            ),
-                            fit: BoxFit.cover,
+                      ColoredBox(
+                        color: AppDesignSystem.surfaceVariant,
+                        child:
+                            imageUrl.toString().startsWith('assets/')
+                                ? Image.asset(
+                                  imageUrl.toString(),
+                                  fit: BoxFit.contain,
+                                  errorBuilder:
+                                      (_, __, ___) => _buildImagePlaceholder(),
+                                )
+                                : ErrorBoundaryImage(
+                                  imageUrl: normalizeImageUrlForDisplay(
+                                    imageUrl.toString(),
+                                  ),
+                                  fit: BoxFit.contain,
+                                ),
                           )
                     else
                       _buildImagePlaceholder(),
