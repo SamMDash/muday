@@ -915,11 +915,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
               ),
 
-              // Keep category navigation with Shop the Latest. Its height can
-              // change when tertiary categories resolve, so it must not use a
-              // fixed-height persistent sliver.
-              SliverToBoxAdapter(
-                child: CatalogNavigation(categories: categories),
+              // Keep the Shop the Latest subcategory navigation below the
+              // pinned main category navigation while products scroll.
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _StickyCatalogNavigationDelegate(
+                  categories: categories,
+                  showTertiaryCategories: selectedSecondaryCategory != null,
+                ),
               ),
 
               // Grid (as a Sliver)
@@ -1094,5 +1097,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
       ],
     );
+  }
+}
+
+class _StickyCatalogNavigationDelegate extends SliverPersistentHeaderDelegate {
+  final List<CatalogItem> categories;
+  final bool showTertiaryCategories;
+
+  _StickyCatalogNavigationDelegate({
+    required this.categories,
+    required this.showTertiaryCategories,
+  });
+
+  double get _height => showTertiaryCategories ? 70 : 40;
+
+  @override
+  double get minExtent => _height;
+
+  @override
+  double get maxExtent => _height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return ColoredBox(
+      color: AppDesignSystem.background,
+      child: CatalogNavigation(
+        categories: categories,
+        showTertiaryCategories: showTertiaryCategories,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _StickyCatalogNavigationDelegate oldDelegate) {
+    return oldDelegate.categories != categories ||
+        oldDelegate.showTertiaryCategories != showTertiaryCategories;
   }
 }
