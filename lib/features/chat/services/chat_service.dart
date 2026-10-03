@@ -11,6 +11,20 @@ class ChatService {
 
   ChatService(this._client);
 
+  RealtimeChannel subscribeToMessageChanges({
+    required void Function() onChange,
+  }) {
+    return _client
+        .channel('chat-message-badge')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'chat_messages',
+          callback: (_) => onChange(),
+        )
+        .subscribe();
+  }
+
   Future<List<ChatConversationSummary>> getConversations({
     int limit = 20,
     int page = 1,
@@ -248,7 +262,12 @@ class ChatService {
     final user = _client.auth.currentUser;
     if (user == null) return;
 
-    final otherUserId = sellerId ?? buyerId;
+    final otherUserId =
+        sellerId == user.id
+            ? buyerId
+            : buyerId == user.id
+            ? sellerId
+            : sellerId ?? buyerId;
     if (otherUserId == null) return;
 
     var query = _client.from('chat_messages').update({'is_read': true});

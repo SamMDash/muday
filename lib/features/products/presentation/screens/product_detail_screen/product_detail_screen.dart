@@ -86,7 +86,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   bool _isAllowedInLimitedAccess() {
     final products = ref.watch(productProvider).products;
     final allowedIds =
-        products.take(3).map((product) => product.id.toString()).toSet();
+        products.take(8).map((product) => product.id.toString()).toSet();
     return widget.allowInLimitedAccess || allowedIds.contains(widget.productId);
   }
 

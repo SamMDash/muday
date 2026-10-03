@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/chat/services/chat_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final chatProvider = StateNotifierProvider<ChatNotifier, ChatState>((ref) {
   final service = ref.watch(chatServiceProvider);
@@ -41,12 +42,24 @@ class ChatNotifier extends StateNotifier<ChatState> {
   final ChatService _service;
   final Ref _ref;
   Timer? _pollTimer;
+  RealtimeChannel? _messageChannel;
 
   ChatNotifier(this._service, this._ref) : super(const ChatState());
 
   void initialize() {
     fetchUnreadCount();
+    _startRealtimeSubscription();
     _startPolling();
+  }
+
+  void _startRealtimeSubscription() {
+    _messageChannel?.unsubscribe();
+    final authState = _ref.read(authServiceProvider);
+    if (!authState.isAuthenticated) return;
+
+    _messageChannel = _service.subscribeToMessageChanges(
+      onChange: fetchUnreadCount,
+    );
   }
 
   void _startPolling() {
@@ -59,6 +72,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
   @override
   void dispose() {
     _pollTimer?.cancel();
+    _messageChannel?.unsubscribe();
     super.dispose();
   }
 
@@ -83,6 +97,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
 
   void reset() {
     _pollTimer?.cancel();
+    _messageChannel?.unsubscribe();
+    _messageChannel = null;
     state = const ChatState();
   }
 }

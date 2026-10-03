@@ -329,6 +329,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                             widget.description,
                             style: AppDesignSystem.bodySmall.copyWith(
                               color: AppDesignSystem.onSurfaceVariant,
+                              fontWeight: FontWeight.bold,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,

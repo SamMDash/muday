@@ -51,6 +51,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       12; // how many items to load per "Load more"
   static const int _homeMaxItems =
       48; // maximum items to keep in home before opening full list
+  static const int _previewProductLimit = 8;
   // Create persistent maps to store keys for each tab
   final Map<String, GlobalKey> _tabKeys = {};
   @override
@@ -714,9 +715,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
     final shopDisplayProducts =
         isLimitedAccess
-            ? categoryProducts.take(3).toList()
+            ? categoryProducts.take(_previewProductLimit).toList()
             : (isPreview
-              ? categoryProducts.take(8).toList()
+              ? categoryProducts.take(_previewProductLimit).toList()
                 : categoryProducts);
     final allowedLimitedProductIds =
         shopDisplayProducts.map((product) => product.id.toString()).toSet();
