@@ -158,32 +158,30 @@ class _TrendReportState extends ConsumerState<TrendReport> {
               padding: EdgeInsets.symmetric(
                 horizontal: AppDesignSystem.spaceLG,
               ),
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  mainAxisSpacing: spacing,
-                  crossAxisSpacing: spacing,
-                  childAspectRatio: 0.9,
-                ),
-                itemCount: 6,
-                itemBuilder: (context, index) {
-                  return Shimmer.fromColors(
+              child: _buildMasonryColumns(
+                context,
+                List.generate(
+                  6,
+                  (_) => Shimmer.fromColors(
                     baseColor: AppDesignSystem.surfaceVariant,
                     highlightColor: AppDesignSystem.outline.withValues(
                       alpha: 0.2,
                     ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppDesignSystem.surfaceVariant,
-                        borderRadius: BorderRadius.circular(
-                          AppDesignSystem.radiusMD,
+                    child: AspectRatio(
+                      aspectRatio: 0.9,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppDesignSystem.surfaceVariant,
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.radiusMD,
+                          ),
                         ),
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
+                crossAxisCount,
+                spacing,
               ),
             )
           else if (displayProducts.isEmpty)
@@ -205,29 +203,49 @@ class _TrendReportState extends ConsumerState<TrendReport> {
               padding: EdgeInsets.symmetric(
                 horizontal: AppDesignSystem.spaceLG,
               ),
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  mainAxisSpacing: spacing,
-                  crossAxisSpacing: spacing,
-                  childAspectRatio: 0.9,
-                ),
-                itemCount:
-                    displayProducts.length > 6 ? 6 : displayProducts.length,
-                itemBuilder: (context, index) {
-                  final product = displayProducts[index];
-                  return _buildProductTrendCard(
+              child: _buildMasonryColumns(
+                context,
+                List.generate(
+                  displayProducts.length > 6 ? 6 : displayProducts.length,
+                  (index) => _buildProductTrendCard(
                     context,
-                    product,
+                    displayProducts[index],
                     rank: index + 1,
-                  );
-                },
+                  ),
+                ),
+                crossAxisCount,
+                spacing,
               ),
             ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMasonryColumns(
+    BuildContext context,
+    List<Widget> children,
+    int columnCount,
+    double spacing,
+  ) {
+    final columns = List.generate(columnCount, (_) => <Widget>[]);
+    for (var index = 0; index < children.length; index++) {
+      columns[index % columnCount].add(
+        Padding(
+          padding: EdgeInsets.only(bottom: spacing),
+          child: children[index],
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < columns.length; index++) ...[
+          Expanded(child: Column(children: columns[index])),
+          if (index < columns.length - 1) SizedBox(width: spacing),
+        ],
+      ],
     );
   }
 
@@ -265,50 +283,46 @@ class _TrendReportState extends ConsumerState<TrendReport> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Product image
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Image
-                    if (imageUrl != null && imageUrl.toString().isNotEmpty)
-                      ColoredBox(
-                        color: AppDesignSystem.surfaceVariant,
-                        child:
-                            imageUrl.toString().startsWith('assets/')
-                                ? Image.asset(
+              // Product image keeps its natural aspect ratio.
+              Stack(
+                children: [
+                  if (imageUrl != null && imageUrl.toString().isNotEmpty)
+                    SizedBox(
+                      width: double.infinity,
+                      child:
+                          imageUrl.toString().startsWith('assets/')
+                              ? Image.asset(
+                                imageUrl.toString(),
+                                fit: BoxFit.contain,
+                                errorBuilder:
+                                    (_, __, ___) => _buildImagePlaceholder(),
+                              )
+                              : ErrorBoundaryImage(
+                                imageUrl: normalizeImageUrlForDisplay(
                                   imageUrl.toString(),
-                                  fit: BoxFit.contain,
-                                  errorBuilder:
-                                      (_, __, ___) => _buildImagePlaceholder(),
-                                )
-                                : ErrorBoundaryImage(
-                                  imageUrl: normalizeImageUrlForDisplay(
-                                    imageUrl.toString(),
-                                  ),
-                                  fit: BoxFit.contain,
                                 ),
-                          )
-                    else
-                      _buildImagePlaceholder(),
+                                fit: BoxFit.contain,
+                              ),
+                    )
+                  else
+                    _buildImagePlaceholder(),
 
-                    // Overlay gradient
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            stops: const [0.0, 0.7, 1.0],
-                            colors: [
-                              Colors.transparent,
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.4),
-                            ],
-                          ),
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const [0.0, 0.7, 1.0],
+                          colors: [
+                            Colors.transparent,
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.4),
+                          ],
                         ),
                       ),
                     ),
+                  ),
 
                     // Rank badge (#1 - #6)
                     if (rank != null)
@@ -426,7 +440,6 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                       ),
                   ],
                 ),
-              ),
 
               // Product info
               Container(

@@ -102,9 +102,9 @@ class CategorySpotlightSection extends ConsumerWidget {
             ],
           ),
         );
-  },
-);
-}
+      },
+    );
+  }
 
   List<Map<String, dynamic>> _getFeaturedCategories(List<dynamic> products) {
     final categoryGroups = <String, List<dynamic>>{};
@@ -258,31 +258,37 @@ class CategorySpotlightSection extends ConsumerWidget {
     final crossAxisCount = isMobile ? 2 : 4;
     final spacing = AppDesignSystem.spaceMD;
 
-    // A Wrap lets each card take the height needed by its source image. A
-    // regular GridView uses one fixed aspect ratio for every child, which
-    // forces differently shaped images to crop or leave unused space.
     return LayoutBuilder(
       builder: (context, constraints) {
         final cardWidth =
             (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
             crossAxisCount;
-
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: categories
-              .map(
-                (category) => SizedBox(
-                  width: cardWidth,
-                  child: _buildCategoryCard(
-                    context,
-                    category,
-                    isMobile,
-                    allProducts,
-                  ),
+        final columns = List.generate(crossAxisCount, (_) => <Widget>[]);
+        for (var index = 0; index < categories.length; index++) {
+          columns[index % crossAxisCount].add(
+            Padding(
+              padding: EdgeInsets.only(bottom: spacing),
+              child: SizedBox(
+                width: cardWidth,
+                child: _buildCategoryCard(
+                  context,
+                  categories[index],
+                  isMobile,
+                  allProducts,
                 ),
-              )
-              .toList(),
+              ),
+            ),
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var index = 0; index < columns.length; index++) ...[
+              Column(children: columns[index]),
+              if (index < columns.length - 1) SizedBox(width: spacing),
+            ],
+          ],
         );
       },
     );
@@ -430,16 +436,13 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
     final stream = NetworkImage(
       imageUrl,
     ).resolve(createLocalImageConfiguration(context));
-    final listener = ImageStreamListener(
-      (imageInfo, _) {
-        final image = imageInfo.image;
-        if (!mounted || image.height == 0) return;
-        setState(() {
-          _imageAspectRatio = image.width / image.height;
-        });
-      },
-      onError: (_, __) {},
-    );
+    final listener = ImageStreamListener((imageInfo, _) {
+      final image = imageInfo.image;
+      if (!mounted || image.height == 0) return;
+      setState(() {
+        _imageAspectRatio = image.width / image.height;
+      });
+    }, onError: (_, __) {});
 
     _imageStream = stream;
     _imageListener = listener;
@@ -607,48 +610,48 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.inventory_2_outlined,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.inventory_2_outlined,
+                            size: 14,
+                            color: widget.color,
+                          ),
+                          SizedBox(width: AppDesignSystem.spaceXS),
+                          Text(
+                            '${widget.productCount} products',
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              color: AppDesignSystem.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      SizedBox(height: AppDesignSystem.spaceSM),
+
+                      // "View" CTA with arrow
+                      Row(
+                        children: [
+                          Text(
+                            'Explore',
+                            style: AppDesignSystem.labelSmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: widget.color,
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          AnimatedRotation(
+                            turns: _isHovered ? 0.0 : -0.125,
+                            duration: AppDesignSystem.animationFast,
+                            child: Icon(
+                              Icons.arrow_forward,
                               size: 14,
                               color: widget.color,
                             ),
-                            SizedBox(width: AppDesignSystem.spaceXS),
-                            Text(
-                              '${widget.productCount} products',
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        SizedBox(height: AppDesignSystem.spaceSM),
-
-                        // "View" CTA with arrow
-                        Row(
-                          children: [
-                            Text(
-                              'Explore',
-                              style: AppDesignSystem.labelSmall.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: widget.color,
-                              ),
-                            ),
-                            SizedBox(width: 4),
-                            AnimatedRotation(
-                              turns: _isHovered ? 0.0 : -0.125,
-                              duration: AppDesignSystem.animationFast,
-                              child: Icon(
-                                Icons.arrow_forward,
-                                size: 14,
-                                color: widget.color,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
