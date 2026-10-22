@@ -1,213 +1,105 @@
-Terms of Service
+# Terms of Service — MUDAY
 
-Last Updated: [Insert Date]
+**Last Updated**: August 30, 2026  
+**Effective Date**: August 30, 2026
 
-1. Acceptance of Terms
+---
 
-Welcome to [Your App Name] ("we," "our," or "us").
+## 1. Acceptance of Terms
 
-By creating an account or using our app, you agree to these Terms of Service. If you do not agree, you must not use the app.
+Welcome to **MUDAY** ("we," "our," or "us"). By creating an account, downloading, or using our mobile application and services, you agree to be bound by these Terms of Service ("Terms"). If you do not agree with any part of these Terms, you must not access or use the application.
 
-2. Description of Service
+---
 
-[Your App Name] is a marketplace platform that connects Ethiopian sellers with buyers.
+## 2. Description of the Platform
 
-We:
+MUDAY is a multi-vendor e-commerce marketplace platform that connects Ethiopian artisans, designers, sellers, and creators with buyers worldwide. 
 
-Provide a platform for listing and discovering products
+- **Our Services Include**: Providing product listing catalog tools, search and discovery features, buyer-seller messaging, order management, and digital marketplace infrastructure.
+- **Transactions**: For marketplace purchases, sellers are independent third parties responsible for product quality, inventory, and fulfillment.
 
-Enable communication between buyers and sellers
+---
 
-We do NOT:
+## 3. User Accounts and Eligibility
 
-Sell products
+To use the service, you must:
+1. Be at least 13 years old (or the minimum legal age in your jurisdiction).
+2. Register with accurate, complete, and updated information.
+3. Keep your account credentials and password secure.
+4. Promptly notify us of any unauthorized use or security breach.
 
-Handle payments between buyers and sellers
+You are responsible for all activities occurring under your account.
 
-Provide shipping or delivery services
+---
 
-All transactions occur outside the app and are solely between users.
+## 4. Memberships, Fees, and In-App Purchases
 
-3. User Accounts
+### 4.1 Buyer Membership
+MUDAY offers an optional yearly membership ($9.99/year) providing full access to unlimited product browsing, direct seller messaging, custom item requests, and exclusive member features.
 
-To use our services, you must:
+### 4.2 Billing and Auto-Renewal
+- Membership fees are billed and processed through **Apple In-App Purchases (App Store)** for iOS devices or **Google Play Billing** for Android devices.
+- Memberships automatically renew on an annual basis unless canceled at least 24 hours before the end of the current billing cycle.
+- You can manage or cancel your subscription at any time through your Apple ID Subscriptions settings (iOS) or Google Play Subscriptions settings (Android).
 
-Provide accurate information
+### 4.3 Refund Policy
+Refund requests for in-app purchases and subscriptions are handled in accordance with the refund policies of Apple (App Store) and Google (Google Play Store).
 
-Be at least 13 years old
+---
 
-Maintain the security of your account
+## 5. User Conduct and Prohibited Activities
 
-You are responsible for all activity under your account.
+You agree that you will **NOT**:
+- Post false, misleading, fraudulent, defamatory, or obscene content.
+- Upload counterfeit, stolen, restricted, or illegal merchandise.
+- Harass, abuse, stalk, threaten, or defame other users or sellers.
+- Attempt to circumvent platform security, reverse engineer, or decompile the app.
+- Use automated scripts, scrapers, or bots to harvest data from the platform.
 
-4. Membership and Fees
+We reserve the right to suspend or terminate any account that violates these standards.
 
-4.1 Buyer Membership
+---
 
-Buyers must pay a $10 yearly membership fee to access full features
+## 6. User-Generated Content (UGC)
 
-Payments are processed via:
+Users and sellers retain ownership of photos, product listings, reviews, and text they upload. By submitting content to the app, you grant MUDAY a worldwide, non-exclusive, royalty-free license to use, display, and distribute such content for the operation of the marketplace.
 
-Apple In-App Purchases
+We maintain a zero-tolerance policy for abusive or illegal content and provide in-app tools to flag and report inappropriate content.
 
-Google Play Billing
+---
 
-4.2 Auto-Renewal
+## 7. Account Deletion and Termination
 
-Membership may automatically renew unless canceled through your app store account
+You may terminate your account at any time directly in the app by visiting **Settings → Account → Delete Account**. 
 
-4.3 Cancellation
+We may suspend or terminate your access immediately if you breach these Terms or engage in conduct detrimental to other users or the platform.
 
-You can cancel anytime via your Apple or Google account settings
+---
 
-4.4 Refund Policy
+## 8. Disclaimers and Limitation of Liability
 
-Payments are handled by Apple and Google
+The application and services are provided **"AS IS"** and **"AS AVAILABLE"** without warranties of any kind, whether express or implied.
 
-Refund requests must be made through those platforms
+To the fullest extent permitted by applicable law, MUDAY, its founders, employees, and affiliates shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of your access to or inability to use the platform.
 
-We do not directly issue refunds
+---
 
-5. Role of the Platform
+## 9. Governing Law and Dispute Resolution
 
-[Your App Name] acts only as a connector.
+These Terms shall be governed by and construed in accordance with the laws of the **State of Delaware, United States**, without regard to its conflict of law principles. Any dispute arising under these Terms shall be resolved in the state or federal courts located in Delaware.
 
-We are not responsible for:
+---
 
-Product quality
+## 10. Changes to Terms
 
-Pricing accuracy
+We reserve the right to modify these Terms at any time. If we make material changes, we will notify users through the app or by updating the "Last Updated" date at the top of these Terms. Continued use of the service after modifications constitutes acceptance of the updated Terms.
 
-Delivery or shipping
+---
 
-Payment disputes
+## 11. Contact Us
 
-Fraud or misrepresentation by users
-
-Buyers and sellers are fully responsible for their interactions.
-
-6. User Conduct
-
-You agree NOT to:
-
-Post false or misleading information
-
-Upload illegal, harmful, or offensive content
-
-Scam or defraud other users
-
-Violate any applicable laws
-
-We reserve the right to suspend or terminate accounts that violate these rules.
-
-7. Seller Responsibilities
-
-If you are a seller, you agree to:
-
-Provide accurate product descriptions
-
-Clearly communicate with buyers
-
-Fulfill any agreements made with buyers
-
-You are solely responsible for your listings and transactions.
-
-8. Buyer Responsibilities
-
-If you are a buyer, you agree to:
-
-Verify seller information before making purchases
-
-Use your own judgment before completing transactions
-
-Understand that all purchases occur outside the app
-
-9. Content Ownership
-
-Users retain ownership of content they upload
-
-By posting content, you grant us a license to display it within the app
-
-We may remove content that violates our policies.
-
-10. Privacy
-
-Your use of the app is also governed by our Privacy Policy.
-
-11. Termination
-
-We may suspend or terminate your account if:
-
-You violate these Terms
-
-You misuse the platform
-
-Required by law
-
-You may stop using the app at any time.
-
-12. Disclaimers
-
-The app is provided "as is" without warranties of any kind.
-
-We do not guarantee:
-
-Accuracy of listings
-
-Reliability of users
-
-Availability of the app at all times
-
-13. Limitation of Liability
-
-To the maximum extent permitted by law:
-
-[Your App Name] is not liable for:
-
-Any damages resulting from user interactions
-
-Losses from transactions between buyers and sellers
-
-Indirect or incidental damages
-
-14. Indemnification
-
-You agree to indemnify and hold [Your App Name] harmless from any claims arising from:
-
-Your use of the app
-
-Your interactions with other users
-
-Your violation of these Terms
-
-15. Changes to Terms
-
-We may update these Terms at any time.
-
-Continued use of the app means you accept the updated Terms.
-
-16. Governing Law
-
-These Terms shall be governed by the laws of:
-
-[Insert Country/State – e.g., State of Delaware, USA]
-
-17. Contact Us
-
-📧 Email: [Insert Your Email]
-
-🌐 App Name: [Your App Name]
-
-18. Summary (Plain Language)
-
-We connect buyers and sellers
-
-We do NOT handle payments or shipping
-
-You are responsible for your transactions
-
-Membership is $10/year via Apple/Google
-
-Refunds go through Apple/Google
-
-By using [Your App Name], you agree to these Terms of Service.
+If you have questions about these Terms of Service, please reach out to:
+
+- **Support**: [support@muday.com](mailto:support@muday.com)
+- **Legal Inquiries**: [legal@muday.com](mailto:legal@muday.com)
+- **App**: MUDAY
