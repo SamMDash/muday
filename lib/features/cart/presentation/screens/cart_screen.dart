@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -57,6 +58,13 @@ class _CartScreenState extends ConsumerState<CartScreen>
         !authState.isAuthenticated ||
         authState.pendingRegistrationFee ||
         authState.hasLimitedAccess;
+
+    final isDesktopWeb =
+        kIsWeb && MediaQuery.sizeOf(context).width >= 1024;
+
+    if (isDesktopWeb) {
+      return _buildDesktopLayout(context, cartState, cartNotifier, isPreview);
+    }
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -220,33 +228,444 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 total: cartState.total,
                 subtotal: cartState.subtotal,
                 discountAmount: cartState.discountAmount,
-                onCheckout: () {
-                  final validationAsync = ref.read(cartValidationProvider);
-                  validationAsync.when(
-                    data: (result) {
-                      if (result.isValid) {
-                        _showSellerContactNotice(context);
-                      } else {
-                        AppSnackBar.showError(
-                          context,
-                          message:
-                              'Please resolve stock warnings in your bag before checking out.',
-                        );
-                      }
-                    },
-                    loading: () {
-                      AppSnackBar.showInfo(
-                        context,
-                        message: 'Validating stock, please wait...',
-                      );
-                    },
-                    error: (err, stack) {
-                      _showSellerContactNotice(context);
-                    },
-                  );
-                },
+                onCheckout: () => _handleCheckout(context),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  void _handleCheckout(BuildContext context) {
+    final validationAsync = ref.read(cartValidationProvider);
+    validationAsync.when(
+      data: (result) {
+        if (result.isValid) {
+          _showSellerContactNotice(context);
+        } else {
+          AppSnackBar.showError(
+            context,
+            message:
+                'Please resolve stock warnings in your bag before checking out.',
+          );
+        }
+      },
+      loading: () {
+        AppSnackBar.showInfo(
+          context,
+          message: 'Validating stock, please wait...',
+        );
+      },
+      error: (err, stack) {
+        _showSellerContactNotice(context);
+      },
+    );
+  }
+
+  Widget _buildDesktopLayout(
+    BuildContext context,
+    CartState cartState,
+    CartNotifier cartNotifier,
+    bool isPreview,
+  ) {
+    final authState = ref.watch(authServiceProvider);
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        children: [
+          // Background Pattern Layer (matching mobile exactly)
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ethiopian_pattern_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Gradient Veil for readability
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
+                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                // Top Web Header
+                Container(
+                  height: 60,
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Row(
+                    children: [
+                      Text(
+                        cartState.items.isEmpty
+                            ? 'CURATED BAG'
+                            : 'CURATED BAG (${cartState.items.length})',
+                        style: AppDesignSystem.titleMedium.copyWith(
+                          color: AppDesignSystem.warmBrown,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.5,
+                          fontSize: 20,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (cartState.items.isNotEmpty)
+                        TextButton.icon(
+                          onPressed: () async {
+                            final shouldClear = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                backgroundColor: AppDesignSystem.warmCream,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                title: Text(
+                                  'Clear Selection',
+                                  style: AppDesignSystem.titleMedium,
+                                ),
+                                content: Text(
+                                  'Would you like to empty your curated selection?',
+                                  style: AppDesignSystem.bodyMedium,
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).pop(false),
+                                    child: Text(
+                                      'Keep',
+                                      style: TextStyle(color: AppDesignSystem.warmBrown),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).pop(true),
+                                    child: const Text(
+                                      'Clear',
+                                      style: TextStyle(color: AppDesignSystem.error),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (shouldClear == true) {
+                              await cartNotifier.clearCart();
+                            }
+                          },
+                          icon: const Icon(
+                            Icons.delete_sweep_outlined,
+                            size: 18,
+                            color: AppDesignSystem.warmBrown,
+                          ),
+                          label: Text(
+                            'Clear Bag',
+                            style: TextStyle(color: AppDesignSystem.warmBrown),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Divider(
+                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+                  height: 1,
+                ),
+
+                // Main Content
+                Expanded(
+                  child: cartState.items.isEmpty
+                      ? Center(
+                          child: SingleChildScrollView(
+                            child: _buildEmptyCartContent(context),
+                          ),
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Left Column: Items + Coupon + Recommendations
+                              Expanded(
+                                flex: 65,
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // Validation Banner
+                                      _buildValidationBanner(ref),
+
+                                      // Cart Items
+                                      ...cartState.items.map<Widget>(
+                                        (item) => CartItemWidget(item: item),
+                                      ),
+
+                                      const SizedBox(height: 16),
+                                      const CouponInputWidget(),
+                                      const SizedBox(height: 24),
+
+                                      // Tab bar and recommendations
+                                      if (!authState.hasLimitedAccess &&
+                                          !authState.pendingRegistrationFee) ...[
+                                        TabBar(
+                                          controller: _tabController,
+                                          labelColor: AppDesignSystem.warmBrown,
+                                          unselectedLabelColor: AppDesignSystem
+                                              .warmBrown
+                                              .withValues(alpha: 0.5),
+                                          indicatorColor: AppDesignSystem.warmGold,
+                                          indicatorWeight: 3,
+                                          labelStyle: AppDesignSystem.labelMedium
+                                              .copyWith(fontWeight: FontWeight.w800),
+                                          unselectedLabelStyle:
+                                              AppDesignSystem.labelMedium,
+                                          tabs: const [
+                                            Tab(text: 'Favorites'),
+                                            Tab(text: 'Add-Ons'),
+                                            Tab(text: 'Recommended'),
+                                          ],
+                                        ),
+                                        SizedBox(
+                                          height: _getRecommendationPanelHeight(context),
+                                          child: TabBarView(
+                                            controller: _tabController,
+                                            children: [
+                                              _buildFavoritesTab(),
+                                              _buildAddOnsTab(),
+                                              _buildRecommendedTab(),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(width: 24),
+
+                              // Right Column: Order Summary Panel
+                              SizedBox(
+                                width: 360,
+                                child: Container(
+                                  padding: const EdgeInsets.all(24),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: AppDesignSystem.warmBrown
+                                          .withValues(alpha: 0.15),
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppDesignSystem.warmBrown
+                                            .withValues(alpha: 0.08),
+                                        blurRadius: 16,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        'Order Summary',
+                                        style: AppDesignSystem.titleMedium.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                          color: AppDesignSystem.warmBrown,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Subtotal (${cartState.items.length} items)',
+                                            style: AppDesignSystem.bodyMedium.copyWith(
+                                              color: AppDesignSystem.onSurfaceVariant,
+                                            ),
+                                          ),
+                                          Text(
+                                            'ETB ${cartState.subtotal.toStringAsFixed(2)}',
+                                            style: AppDesignSystem.bodyMedium.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              color: AppDesignSystem.warmBrown,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (cartState.discountAmount > 0) ...[
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              'Discount',
+                                              style: AppDesignSystem.bodyMedium.copyWith(
+                                                color: AppDesignSystem.success,
+                                              ),
+                                            ),
+                                            Text(
+                                              '-ETB ${cartState.discountAmount.toStringAsFixed(2)}',
+                                              style: AppDesignSystem.bodyMedium.copyWith(
+                                                color: AppDesignSystem.success,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                      const SizedBox(height: 16),
+                                      Divider(
+                                        color: AppDesignSystem.warmBrown
+                                            .withValues(alpha: 0.15),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Total',
+                                            style: AppDesignSystem.titleMedium.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                              color: AppDesignSystem.warmBrown,
+                                            ),
+                                          ),
+                                          Text(
+                                            'ETB ${cartState.total.toStringAsFixed(2)}',
+                                            style: AppDesignSystem.titleMedium.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                              color: AppDesignSystem.warmBrown,
+                                              fontSize: 20,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 24),
+                                      SizedBox(
+                                        height: 48,
+                                        child: ElevatedButton(
+                                          onPressed: () => _handleCheckout(context),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppDesignSystem.warmBrown,
+                                            foregroundColor: Colors.white,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            elevation: 0,
+                                          ),
+                                          child: const Text(
+                                            'Proceed to Checkout',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.shield_outlined,
+                                            size: 16,
+                                            color: AppDesignSystem.onSurfaceVariant,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            'Direct contact with verified seller',
+                                            style: AppDesignSystem.bodySmall.copyWith(
+                                              color: AppDesignSystem.onSurfaceVariant,
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyCartContent(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 400),
+      padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXL),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.8),
+              border: Border.all(
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.5),
+                width: 1.5,
+              ),
+            ),
+            child: const Icon(
+              Icons.shopping_bag_outlined,
+              size: 48,
+              color: AppDesignSystem.warmBrown,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Your Bag is Empty',
+            style: AppDesignSystem.titleMedium.copyWith(
+              color: AppDesignSystem.warmBrown,
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Discover authentic Ethiopian fashion and curate your personal collection.',
+            textAlign: TextAlign.center,
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: () => TabsScreen.navigateToTab(context, 1),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppDesignSystem.warmBrown,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+            ),
+            child: const Text(
+              'Explore Collection',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
         ],
       ),
     );
@@ -283,10 +702,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
   Widget _buildEmptyCartSliver() {
     return SliverToBoxAdapter(
-      child: Consumer(
-        builder: (context, ref, child) {
-          final authState = ref.watch(authServiceProvider);
-
+      child: Builder(
+        builder: (context) {
           return Container(
             height: MediaQuery.of(context).size.height * 0.6,
             padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXL),

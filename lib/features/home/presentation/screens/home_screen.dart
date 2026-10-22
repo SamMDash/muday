@@ -27,6 +27,8 @@ import 'package:zemen/shared/widgets/add_to_cart_sheet.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 /// HomeScreen displays the main landing page for the app, including product tabs, trends, and navigation.
 /// Uses Riverpod for state management and AppDesignSystem for consistent design.
@@ -725,7 +727,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final wishlistState = ref.watch(wishlistProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobileShop = screenWidth <= 768;
-    final isTabletShop = screenWidth > 768 && screenWidth <= 1024;
 
     return Stack(
       children: [
@@ -940,8 +941,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, rowIndex) {
-                        final crossAxisCount =
-                            isMobileShop ? 2 : (isTabletShop ? 3 : 4);
+                        final crossAxisCount = WebLayout.gridColumnCount(context);
                         final startIndex = rowIndex * crossAxisCount;
                         final endIndex =
                             (startIndex + crossAxisCount) >
@@ -1060,7 +1060,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       },
                       childCount:
                           (shopDisplayProducts.length /
-                                  (isMobileShop ? 2 : (isTabletShop ? 3 : 4)))
+                                  WebLayout.gridColumnCount(context))
                               .ceil(),
                     ),
                   ),
@@ -1082,6 +1082,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ),
                     ),
                   ),
+                ),
+
+              // Web footer (desktop only)
+              if (WebLayout.isDesktopWeb(context))
+                const SliverToBoxAdapter(
+                  child: WebFooter(),
                 ),
 
               // Bottom padding

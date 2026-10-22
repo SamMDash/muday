@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/app_design_system.dart';
@@ -320,96 +321,213 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ),
           SafeArea(
-            child: Column(
-              children: [
-                // Search bar and controls
-                Container(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                  ),
-                  child: Column(
+            child: kIsWeb && MediaQuery.sizeOf(context).width >= 1024
+                ? Column(
                     children: [
-                      // Search input
-                      SearchBarWidget(
-                        controller: _searchController,
-                        onSubmitted: _onSearchSubmitted,
-                        hintText: 'Search for products...',
+                      // Top centered search bar
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppDesignSystem.spaceXL,
+                          vertical: AppDesignSystem.spaceMD,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 720),
+                            child: SearchBarWidget(
+                              controller: _searchController,
+                              onSubmitted: _onSearchSubmitted,
+                              hintText: 'Search for products...',
+                            ),
+                          ),
+                        ),
                       ),
-
-                      SizedBox(height: AppDesignSystem.spaceSM),
-
-                      _buildBrandCategorySelectors(),
-
-                      SizedBox(height: AppDesignSystem.spaceSM),
-
-                      // Filter and sort controls
-                      Row(
-                        children: [
-                          // Results count
-                          Expanded(
-                            child: Text(
-                              _currentResult != null
-                                  ? '${_currentResult!.totalCount} results'
-                                  : _query.isEmpty
-                                  ? 'Enter search query'
-                                  : 'Search products',
-                              style: AppDesignSystem.bodyMedium.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Left desktop filter panel
+                            SizedBox(
+                              width: 260,
+                              child: SingleChildScrollView(
+                                padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildBrandCategorySelectors(),
+                                    SizedBox(height: AppDesignSystem.spaceMD),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: OutlinedButton.icon(
+                                            onPressed: _showFilters,
+                                            icon: Icon(
+                                              Icons.filter_list,
+                                              size: AppDesignSystem.iconSizeSM,
+                                            ),
+                                            label: Text(
+                                              _filters.hasActiveFilters
+                                                  ? 'Filters (${_filters.activeFilterCount})'
+                                                  : 'Filters',
+                                            ),
+                                            style: OutlinedButton.styleFrom(
+                                              foregroundColor:
+                                                  _filters.hasActiveFilters
+                                                      ? AppDesignSystem.primary
+                                                      : AppDesignSystem.onSurfaceVariant,
+                                              side: BorderSide(
+                                                color:
+                                                    _filters.hasActiveFilters
+                                                        ? AppDesignSystem.primary
+                                                        : AppDesignSystem.outline,
+                                              ),
+                                              backgroundColor: Colors.white.withValues(alpha: 0.3),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: AppDesignSystem.spaceSM),
+                                        OutlinedButton.icon(
+                                          onPressed: _showSort,
+                                          icon: Icon(Icons.sort, size: AppDesignSystem.iconSizeSM),
+                                          label: const Text('Sort'),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: AppDesignSystem.onSurfaceVariant,
+                                            side: BorderSide(color: AppDesignSystem.outline),
+                                            backgroundColor: Colors.white.withValues(alpha: 0.3),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-
-                          // Filter button
-                          OutlinedButton.icon(
-                            onPressed: _showFilters,
-                            icon: Icon(
-                              Icons.filter_list,
-                              size: AppDesignSystem.iconSizeSM,
+                            VerticalDivider(
+                              width: 1,
+                              color: AppDesignSystem.outline.withValues(alpha: 0.4),
                             ),
-                            label: Text(
-                              _filters.hasActiveFilters
-                                  ? 'Filters (${_filters.activeFilterCount})'
-                                  : 'Filters',
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor:
-                                  _filters.hasActiveFilters
-                                      ? AppDesignSystem.primary
-                                      : AppDesignSystem.onSurfaceVariant,
-                              side: BorderSide(
-                                color:
-                                    _filters.hasActiveFilters
-                                        ? AppDesignSystem.primary
-                                        : AppDesignSystem.outline,
+                            // Right: search results
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      AppDesignSystem.spaceMD,
+                                      AppDesignSystem.spaceSM,
+                                      AppDesignSystem.spaceMD,
+                                      0,
+                                    ),
+                                    child: Text(
+                                      _currentResult != null
+                                          ? '${_currentResult!.totalCount} results'
+                                          : _query.isEmpty
+                                          ? 'Enter search query'
+                                          : 'Search products',
+                                      style: AppDesignSystem.bodyMedium.copyWith(
+                                        color: AppDesignSystem.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(child: _buildSearchResults()),
+                                ],
                               ),
-                              backgroundColor: Colors.white.withValues(alpha: 0.3),
                             ),
-                          ),
-
-                          SizedBox(width: AppDesignSystem.spaceSM),
-
-                          // Sort button
-                          OutlinedButton.icon(
-                            onPressed: _showSort,
-                            icon: Icon(Icons.sort, size: AppDesignSystem.iconSizeSM),
-                            label: const Text('Sort'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppDesignSystem.onSurfaceVariant,
-                              side: BorderSide(color: AppDesignSystem.outline),
-                              backgroundColor: Colors.white.withValues(alpha: 0.3),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
-                  ),
-                ),
+                  )
+                : Column(
+                    children: [
+                      // Search bar and controls
+                      Container(
+                        padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                        ),
+                        child: Column(
+                          children: [
+                            // Search input
+                            SearchBarWidget(
+                              controller: _searchController,
+                              onSubmitted: _onSearchSubmitted,
+                              hintText: 'Search for products...',
+                            ),
 
-                // Search results
-                Expanded(child: _buildSearchResults()),
-              ],
-            ),
+                            SizedBox(height: AppDesignSystem.spaceSM),
+
+                            _buildBrandCategorySelectors(),
+
+                            SizedBox(height: AppDesignSystem.spaceSM),
+
+                            // Filter and sort controls
+                            Row(
+                              children: [
+                                // Results count
+                                Expanded(
+                                  child: Text(
+                                    _currentResult != null
+                                        ? '${_currentResult!.totalCount} results'
+                                        : _query.isEmpty
+                                        ? 'Enter search query'
+                                        : 'Search products',
+                                    style: AppDesignSystem.bodyMedium.copyWith(
+                                      color: AppDesignSystem.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+
+                                // Filter button
+                                OutlinedButton.icon(
+                                  onPressed: _showFilters,
+                                  icon: Icon(
+                                    Icons.filter_list,
+                                    size: AppDesignSystem.iconSizeSM,
+                                  ),
+                                  label: Text(
+                                    _filters.hasActiveFilters
+                                        ? 'Filters (${_filters.activeFilterCount})'
+                                        : 'Filters',
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor:
+                                        _filters.hasActiveFilters
+                                            ? AppDesignSystem.primary
+                                            : AppDesignSystem.onSurfaceVariant,
+                                    side: BorderSide(
+                                      color:
+                                          _filters.hasActiveFilters
+                                              ? AppDesignSystem.primary
+                                              : AppDesignSystem.outline,
+                                    ),
+                                    backgroundColor: Colors.white.withValues(alpha: 0.3),
+                                  ),
+                                ),
+
+                                SizedBox(width: AppDesignSystem.spaceSM),
+
+                                // Sort button
+                                OutlinedButton.icon(
+                                  onPressed: _showSort,
+                                  icon: Icon(Icons.sort, size: AppDesignSystem.iconSizeSM),
+                                  label: const Text('Sort'),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppDesignSystem.onSurfaceVariant,
+                                    side: BorderSide(color: AppDesignSystem.outline),
+                                    backgroundColor: Colors.white.withValues(alpha: 0.3),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Search results
+                      Expanded(child: _buildSearchResults()),
+                    ],
+                  ),
           ),
         ],
       ),

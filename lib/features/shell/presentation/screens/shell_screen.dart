@@ -16,6 +16,8 @@ import 'package:zemen/features/notifications/presentation/providers/notification
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/providers/offline_providers.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/navigation/web_sidebar_navigation.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -93,36 +95,75 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       }
     });
 
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
     return Scaffold(
-      body: Column(
-        children: [
-          if (isOffline)
-            Container(
-              width: double.infinity,
-              color: Colors.orange.shade700,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: const SafeArea(
-                bottom: false,
-                child: Row(
-                  children: [
-                    Icon(Icons.cloud_off, color: Colors.white, size: 16),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Offline mode: showing cached data',
-                        style: TextStyle(color: Colors.white, fontSize: 12),
+      body: isDesktop
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const WebSidebarNavigation(),
+                Expanded(
+                  child: Column(
+                    children: [
+                      if (isOffline)
+                        Container(
+                          width: double.infinity,
+                          color: Colors.orange.shade700,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          child: const SafeArea(
+                            bottom: false,
+                            child: Row(
+                              children: [
+                                Icon(Icons.cloud_off, color: Colors.white, size: 16),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Offline mode: showing cached data',
+                                    style: TextStyle(color: Colors.white, fontSize: 12),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: IndexedStack(index: selectedIndex, children: _screens),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            )
+          : Column(
+              children: [
+                if (isOffline)
+                  Container(
+                    width: double.infinity,
+                    color: Colors.orange.shade700,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    child: const SafeArea(
+                      bottom: false,
+                      child: Row(
+                        children: [
+                          Icon(Icons.cloud_off, color: Colors.white, size: 16),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Offline mode: showing cached data',
+                              style: TextStyle(color: Colors.white, fontSize: 12),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
+                Expanded(
+                  child: IndexedStack(index: selectedIndex, children: _screens),
                 ),
-              ),
+              ],
             ),
-          Expanded(
-            child: IndexedStack(index: selectedIndex, children: _screens),
-          ),
-        ],
-      ),
-      bottomNavigationBar: const ShellNavigation(),
+      bottomNavigationBar: isDesktop ? null : const ShellNavigation(),
       floatingActionButton: _buildFloatingActionButton(),
     );
   }

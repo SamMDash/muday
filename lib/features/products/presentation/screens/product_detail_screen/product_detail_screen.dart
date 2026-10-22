@@ -1,7 +1,8 @@
 import 'dart:io' show SocketException;
-
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -121,6 +122,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktopWeb = kIsWeb && MediaQuery.sizeOf(context).width >= 1024;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -155,6 +158,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
               if (!canAccessProduct) {
                 return _buildLimitedAccessBlocked(product);
+              }
+
+              if (isDesktopWeb) {
+                return _buildDesktopProductDetail(
+                  context,
+                  product,
+                  isLimitedAccess,
+                );
               }
 
               return Stack(
@@ -255,18 +266,368 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: FutureBuilder<Product>(
-        future: _productFuture,
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) return const SizedBox.shrink();
-          final isLimitedAccess =
-              ref.watch(authServiceProvider).hasLimitedAccess;
-          return _BottomBar(
-            product: snapshot.data!,
-            isLimitedAccess: isLimitedAccess,
-            onRestrictedTap: () => _openRegistrationFeeGate(context),
-          );
-        },
+      bottomNavigationBar: isDesktopWeb
+          ? null
+          : FutureBuilder<Product>(
+              future: _productFuture,
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) return const SizedBox.shrink();
+                final isLimitedAccess =
+                    ref.watch(authServiceProvider).hasLimitedAccess;
+                return _BottomBar(
+                  product: snapshot.data!,
+                  isLimitedAccess: isLimitedAccess,
+                  onRestrictedTap: () => _openRegistrationFeeGate(context),
+                );
+              },
+            ),
+    );
+  }
+
+  Widget _buildDesktopProductDetail(
+    BuildContext context,
+    Product product,
+    bool isLimitedAccess,
+  ) {
+    final wishlistState = ref.watch(wishlistProvider);
+    final isInWishlist = wishlistState.isInWishlist(product.id);
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Top Web Header Bar (Back button, breadcrumbs, actions)
+          SafeArea(
+            bottom: false,
+            child: Container(
+              height: 56,
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => context.pop(),
+                    icon: const Icon(Icons.arrow_back, size: 16),
+                    label: const Text('Back'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppDesignSystem.warmBrown,
+                      side: BorderSide(
+                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Text(
+                    product.category.toUpperCase(),
+                    style: TextStyle(
+                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                      fontSize: 12,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  // Wishlist button
+                  IconButton(
+                    icon: Icon(
+                      isInWishlist ? Icons.favorite : Icons.favorite_border,
+                      color: isInWishlist ? Colors.red : AppDesignSystem.warmBrown,
+                    ),
+                    tooltip: 'Wishlist',
+                    onPressed: () {
+                      if (isLimitedAccess) {
+                        _openRegistrationFeeGate(context);
+                        return;
+                      }
+                      final notifier = ref.read(wishlistProvider.notifier);
+                      if (isInWishlist) {
+                        notifier.removeFromWishlist(product.id);
+                      } else {
+                        notifier.addToWishlist(
+                          ProductGrid.createDefaultCartItem(product),
+                        );
+                      }
+                    },
+                  ),
+                  // Share button
+                  IconButton(
+                    icon: const Icon(Icons.share_outlined),
+                    color: AppDesignSystem.warmBrown,
+                    tooltip: 'Share',
+                    onPressed: () => _shareProduct(product),
+                  ),
+                  // Report button
+                  IconButton(
+                    icon: const Icon(Icons.flag_outlined),
+                    color: AppDesignSystem.warmBrown,
+                    tooltip: 'Report',
+                    onPressed: () => showReportContentDialog(
+                      context,
+                      targetId: product.id,
+                      contentType: ReportContentType.product,
+                      contentTitle: product.name,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Divider(
+            color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+            height: 1,
+          ),
+
+          // Main 2-Column Content Area (constrained to max width 1280)
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1280),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Left Column: Interactive Image Gallery (50% width)
+                    Expanded(
+                      flex: 50,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Main large image display
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              height: 480,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[100],
+                                border: Border.all(
+                                  color: AppDesignSystem.warmBrown
+                                      .withValues(alpha: 0.12),
+                                ),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  if (product.images.isNotEmpty)
+                                    GestureDetector(
+                                      onTap: () {
+                                        FullScreenImageViewer.open(
+                                          context,
+                                          images: product.images,
+                                          initialIndex: _currentImageIndex,
+                                          title: product.name,
+                                        );
+                                      },
+                                      child: CachedNetworkImage(
+                                        imageUrl: normalizeImageUrlForDisplay(
+                                          product.images[_currentImageIndex.clamp(
+                                            0,
+                                            product.images.length - 1,
+                                          )],
+                                        ),
+                                        fit: BoxFit.contain,
+                                        placeholder: (context, url) =>
+                                            Container(color: Colors.grey[100]),
+                                        errorWidget: (context, url, err) =>
+                                            const Center(
+                                              child: Icon(
+                                                Icons.image_not_supported_outlined,
+                                                size: 48,
+                                                color: Colors.grey,
+                                              ),
+                                            ),
+                                      ),
+                                    )
+                                  else
+                                    const Center(
+                                      child: Icon(
+                                        Icons.image_not_supported_outlined,
+                                        size: 48,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                  // Zoom hint
+                                  Positioned(
+                                    bottom: 12,
+                                    right: 12,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(alpha: 0.6),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.zoom_in,
+                                            color: Colors.white,
+                                            size: 14,
+                                          ),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            'Click to zoom',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          // Thumbnail strip
+                          if (product.images.length > 1)
+                            SizedBox(
+                              height: 72,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: product.images.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: 8),
+                                itemBuilder: (context, index) {
+                                  final isSelected = index == _currentImageIndex;
+                                  return InkWell(
+                                    onTap: () => setState(
+                                      () => _currentImageIndex = index,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      width: 72,
+                                      height: 72,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? AppDesignSystem.primary
+                                              : AppDesignSystem.warmBrown
+                                                  .withValues(alpha: 0.2),
+                                          width: isSelected ? 2.5 : 1,
+                                        ),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: CachedNetworkImage(
+                                          imageUrl: normalizeImageUrlForDisplay(
+                                            product.images[index],
+                                          ),
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 40),
+
+                    // Right Column: Product Info & Actions (50% width)
+                    Expanded(
+                      flex: 50,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _ProductInfo(
+                            product: product,
+                            isLimitedAccess: isLimitedAccess,
+                            onRestrictedTap:
+                                () => _openRegistrationFeeGate(context),
+                          ),
+                          if (isLimitedAccess) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              'Limited preview: complete payment to unlock full shopping actions.',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.warmBrown,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
+                          // Actions Panel
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppDesignSystem.warmBrown
+                                    .withValues(alpha: 0.15),
+                              ),
+                            ),
+                            child: _BottomBar(
+                              product: product,
+                              isLimitedAccess: isLimitedAccess,
+                              onRestrictedTap:
+                                  () => _openRegistrationFeeGate(context),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          _ExpandableSection(
+                            title: 'Description',
+                            content: Text(
+                              product.description,
+                              style: AppDesignSystem.bodyMedium
+                                  .copyWith(height: 1.6),
+                            ),
+                          ),
+                          if (product.material.isNotEmpty ||
+                              product.style.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            _ExpandableSection(
+                              title: 'Materials & Care',
+                              content: Text(
+                                '${product.material.isNotEmpty ? 'Material: ${product.material}\n' : ''}${product.style.isNotEmpty ? 'Style: ${product.style}' : ''}',
+                                style: AppDesignSystem.bodyMedium
+                                    .copyWith(height: 1.6),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Reviews Section
+          ReviewSection(product: product),
+          const SizedBox(height: 40),
+
+          // Recommendations
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: _RecommendationList(
+              relatedProductsFuture: _relatedProductsFuture,
+              isLimitedAccess: isLimitedAccess,
+              onRestrictedTap: () => _openRegistrationFeeGate(context),
+            ),
+          ),
+          const SizedBox(height: 48),
+
+          // Web Footer
+          const WebFooter(),
+        ],
       ),
     );
   }

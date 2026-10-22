@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -266,7 +267,16 @@ class ProductCardState extends ConsumerState<ProductCard>
     final hasDiscount = (widget.discount ?? 0) > 0;
     final businessName = _businessName;
 
-    final availableWidth = screenSize.width / (isSmallScreen ? 2 : 3);
+    final columnCount = kIsWeb
+        ? (screenSize.width >= 1440
+            ? 5
+            : screenSize.width >= 1024
+                ? 4
+                : isSmallScreen
+                    ? 2
+                    : 3)
+        : (isSmallScreen ? 2 : 3);
+    final availableWidth = screenSize.width / columnCount;
     final calculatedCardHeight = availableWidth / 0.48;
     final imageHeight = calculatedCardHeight * 0.75;
 
