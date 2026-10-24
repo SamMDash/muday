@@ -17,7 +17,7 @@ import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/providers/offline_providers.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
-import 'package:zemen/features/shell/presentation/navigation/web_sidebar_navigation.dart';
+import 'package:zemen/features/shell/presentation/widgets/modern_web_header.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -99,38 +99,47 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 
     return Scaffold(
       body: isDesktop
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          ? Column(
               children: [
-                const WebSidebarNavigation(),
-                Expanded(
-                  child: Column(
-                    children: [
-                      if (isOffline)
-                        Container(
-                          width: double.infinity,
-                          color: Colors.orange.shade700,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          child: const SafeArea(
-                            bottom: false,
-                            child: Row(
-                              children: [
-                                Icon(Icons.cloud_off, color: Colors.white, size: 16),
-                                SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Offline mode: showing cached data',
-                                    style: TextStyle(color: Colors.white, fontSize: 12),
-                                  ),
-                                ),
-                              ],
+                ModernWebHeader(
+                  selectedIndex: selectedIndex,
+                  onTabSelected: (index) {
+                    ref
+                        .read(navigationStateProvider.notifier)
+                        .setSelectedTab(index);
+                  },
+                ),
+                if (isOffline)
+                  Container(
+                    width: double.infinity,
+                    color: Colors.orange.shade700,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: const SafeArea(
+                      bottom: false,
+                      child: Row(
+                        children: [
+                          Icon(Icons.cloud_off, color: Colors.white, size: 16),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Offline mode: showing cached data',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
-                        ),
-                      Expanded(
-                        child: IndexedStack(index: selectedIndex, children: _screens),
+                        ],
                       ),
-                    ],
+                    ),
+                  ),
+                Expanded(
+                  child: IndexedStack(
+                    index: selectedIndex,
+                    children: _screens,
                   ),
                 ),
               ],

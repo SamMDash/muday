@@ -29,6 +29,8 @@ import 'features/profile/presentation/screens/country_region_screen.dart'; // Ad
 import 'features/profile/presentation/screens/settings_screen.dart'; // Added import for SettingsScreen
 import 'features/profile/presentation/screens/size_guide_screen.dart'; // Added import for SizeGuideScreen
 import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
+import 'features/profile/presentation/screens/payment_methods_screen.dart';
+import 'features/orders/presentation/screens/order_history_screen.dart';
 import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/profile/presentation/screens/admin_tools_screen.dart'; // Added import for AdminToolsScreen
@@ -919,16 +921,48 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'giftCards',
         builder: (context, state) => const GiftCardsScreen(),
       ),
+      // Orders History Route
+      GoRoute(
+        path: '/orders',
+        name: 'orders',
+        builder: (context, state) => const OrderHistoryScreen(),
+      ),
+      // Payment Methods Route
+      GoRoute(
+        path: '/payment-methods',
+        name: 'paymentMethods',
+        builder: (context, state) => const PaymentMethodsScreen(),
+      ),
+      // Saved Addresses Route Alias
+      GoRoute(
+        path: '/saved-addresses',
+        name: 'savedAddresses',
+        builder: (context, state) => const SavedAddressesScreen(),
+      ),
       // Help Center Route
       GoRoute(
         path: '/help-center',
         name: 'helpCenter',
         builder: (context, state) => const HelpCenterScreen(),
       ),
+      GoRoute(
+        path: '/help',
+        name: 'help',
+        builder: (context, state) => const HelpCenterScreen(),
+      ),
       // Legal document routes (deep links)
       GoRoute(
         path: '/legal/privacy',
         name: 'privacyPolicy',
+        builder:
+            (context, state) => const LegalDocumentScreen(
+              assetPath: 'assets/legal/privacy_policy.md',
+              title: 'Privacy Policy',
+            ),
+      ),
+      GoRoute(
+        path: '/legal/privacy-policy',
+        name: 'privacyPolicyFull',
         builder:
             (context, state) => const LegalDocumentScreen(
               assetPath: 'assets/legal/privacy_policy.md',
@@ -947,6 +981,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/legal/terms',
         name: 'termsOfService',
+        builder:
+            (context, state) => const LegalDocumentScreen(
+              assetPath: 'assets/legal/terms_of_service.md',
+              title: 'Terms of Service',
+            ),
+      ),
+      GoRoute(
+        path: '/legal/terms-of-service',
+        name: 'termsOfServiceFull',
         builder:
             (context, state) => const LegalDocumentScreen(
               assetPath: 'assets/legal/terms_of_service.md',

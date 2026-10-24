@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/logger_service.dart';
 import '../../../../shared/services/seller_service.dart';
@@ -572,6 +573,33 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   }
 
   Widget _buildSellersGrid() {
+    final isDesktop = WebLayout.isDesktopWeb(context);
+    final isTablet = MediaQuery.of(context).size.width > 768 && !isDesktop;
+
+    if (isDesktop || isTablet) {
+      return SliverPadding(
+        padding: EdgeInsets.symmetric(
+          horizontal: isDesktop ? 32 : 16,
+          vertical: AppDesignSystem.spaceMD,
+        ),
+        sliver: SliverGrid(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: isDesktop ? 3 : 2,
+            crossAxisSpacing: 20,
+            mainAxisSpacing: 20,
+            childAspectRatio: 1.15,
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final seller = _filteredSellers[index];
+              return _buildSellerCard(seller);
+            },
+            childCount: _filteredSellers.length,
+          ),
+        ),
+      );
+    }
+
     return SliverPadding(
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
       sliver: SliverList(

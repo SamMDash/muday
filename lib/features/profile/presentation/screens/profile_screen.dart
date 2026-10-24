@@ -1,12 +1,14 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/presentation/screens/legal_document_screen.dart';
 
@@ -26,6 +28,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    if (isDesktop) {
+      return Scaffold(
+        backgroundColor: AppDesignSystem.background,
+        body: _buildDesktopProfile(context, ref, authState),
+      );
+    }
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -68,6 +78,553 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopProfile(
+    BuildContext context,
+    WidgetRef ref,
+    AuthState authState,
+  ) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: WebLayout.contentMaxWidth,
+              ),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+                child: authState.isAuthenticated
+                    ? _buildDesktopAuthenticatedDashboard(
+                        context,
+                        ref,
+                        authState,
+                      )
+                    : _buildDesktopUnauthenticatedCard(context),
+              ),
+            ),
+          ),
+          const SizedBox(height: 48),
+          const WebFooter(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopAuthenticatedDashboard(
+    BuildContext context,
+    WidgetRef ref,
+    AuthState authState,
+  ) {
+    final user = authState.user;
+    final displayName = user?.email.split('@').first ?? 'Member';
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Left Column: Account Navigation (width 300px)
+        Container(
+          width: 300,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppDesignSystem.warmBrown.withValues(alpha: 0.12),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 26,
+                    backgroundColor: AppDesignSystem.primary,
+                    child: Text(
+                      displayName.substring(0, 1).toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          user?.email ?? '',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey[600],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  user?.isSeller == true
+                      ? '⭐ VERIFIED SELLER'
+                      : (user?.isAdmin == true
+                          ? '👑 ADMIN'
+                          : '✨ PREMIER MEMBER'),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Divider(),
+              const SizedBox(height: 10),
+              _desktopAccountNavItem(
+                icon: Icons.person_outline,
+                title: 'My Profile Information',
+                onTap: () => context.push('/my-info'),
+              ),
+              _desktopAccountNavItem(
+                icon: Icons.receipt_long_outlined,
+                title: 'My Orders',
+                onTap: () => context.push('/orders'),
+              ),
+              _desktopAccountNavItem(
+                icon: Icons.location_on_outlined,
+                title: 'Saved Addresses',
+                onTap: () => context.push('/saved-addresses'),
+              ),
+              _desktopAccountNavItem(
+                icon: Icons.payment_outlined,
+                title: 'Payment Methods',
+                onTap: () => context.push('/payment-methods'),
+              ),
+              _desktopAccountNavItem(
+                icon: Icons.straighten_outlined,
+                title: 'Size Guide',
+                onTap: () => context.push('/size-guide'),
+              ),
+              _desktopAccountNavItem(
+                icon: Icons.card_giftcard_outlined,
+                title: 'Gift Cards',
+                onTap: () => context.push('/gift-cards'),
+              ),
+              _desktopAccountNavItem(
+                icon: Icons.settings_outlined,
+                title: 'Account Settings',
+                onTap: () => context.push('/settings'),
+              ),
+              if (user?.isAdmin == true)
+                _desktopAccountNavItem(
+                  icon: Icons.admin_panel_settings_outlined,
+                  title: 'Admin Tools',
+                  onTap: () => context.push('/admin-tools'),
+                ),
+              const SizedBox(height: 10),
+              const Divider(),
+              const SizedBox(height: 10),
+              _desktopAccountNavItem(
+                icon: Icons.logout,
+                title: 'Sign Out',
+                color: Colors.redAccent,
+                onTap: () async {
+                  await ref.read(authServiceProvider.notifier).logout();
+                },
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(width: 32),
+
+        // Right Column: Dashboard cards
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Welcome Card
+              Container(
+                padding: const EdgeInsets.all(28),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppDesignSystem.warmBrown, Color(0xFF2C1810)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'WELCOME BACK, ${displayName.toUpperCase()}!',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Manage your Ethiopian fashion orders, delivery addresses, and personal style settings in one place.',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontSize: 13,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    ElevatedButton(
+                      onPressed: () => context.push('/orders'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppDesignSystem.warmGold,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text(
+                        'VIEW ORDERS',
+                        style: TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Overview Grid
+              Row(
+                children: [
+                  Expanded(
+                    child: _dashboardSummaryTile(
+                      icon: Icons.shopping_bag_outlined,
+                      title: 'My Orders',
+                      subtitle: 'Track current shipments & order history',
+                      actionLabel: 'View Orders',
+                      onTap: () => context.push('/orders'),
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: _dashboardSummaryTile(
+                      icon: Icons.pin_drop_outlined,
+                      title: 'Delivery Addresses',
+                      subtitle:
+                          'Manage home & business shipping destinations',
+                      actionLabel: 'Manage Addresses',
+                      onTap: () => context.push('/saved-addresses'),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: _dashboardSummaryTile(
+                      icon: Icons.credit_card_outlined,
+                      title: 'Payment & Wallet',
+                      subtitle: 'Telebirr, CBE Birr & saved cards',
+                      actionLabel: 'Payment Methods',
+                      onTap: () => context.push('/payment-methods'),
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: _dashboardSummaryTile(
+                      icon: Icons.support_agent_outlined,
+                      title: 'Customer Support',
+                      subtitle: 'Get help with orders, sizing & returns',
+                      actionLabel: 'Visit Help Center',
+                      onTap: () => context.push('/help-center'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _desktopAccountNavItem({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: color ?? Colors.black87),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: color ?? Colors.black87,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              size: 16,
+              color: color ?? Colors.grey[400],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dashboardSummaryTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String actionLabel,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppDesignSystem.warmBrown.withValues(alpha: 0.1),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: AppDesignSystem.warmBrown, size: 22),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: onTap,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppDesignSystem.primary,
+                  padding: EdgeInsets.zero,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      actionLabel,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, size: 16),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.grey[600],
+              height: 1.3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopUnauthenticatedCard(BuildContext context) {
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 480),
+        padding: const EdgeInsets.all(40),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 20,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                ),
+                child: const Icon(
+                  Icons.person_outline,
+                  size: 44,
+                  color: AppDesignSystem.warmBrown,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'SIGN IN TO YOUR ACCOUNT',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.2,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Access your saved wishlist, view past orders, and manage checkout details.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.grey[600],
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 28),
+            ElevatedButton(
+              onPressed: () => context.push('/login'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppDesignSystem.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: const Text(
+                'SIGN IN',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => context.push('/register'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppDesignSystem.warmBrown,
+                side: BorderSide(
+                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.4),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: const Text(
+                'CREATE ACCOUNT',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

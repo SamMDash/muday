@@ -503,6 +503,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               // Update scroll state directly - don't schedule it for later
               _isScrolled = innerBoxIsScrolled;
 
+              // On desktop web, the persistent ModernWebHeader handles top navigation
+              if (WebLayout.isDesktopWeb(context)) {
+                return const <Widget>[];
+              }
+
               final screenWidth = MediaQuery.of(context).size.width;
               final isLargeScreen = screenWidth > 1024;
 
@@ -727,6 +732,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final wishlistState = ref.watch(wishlistProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobileShop = screenWidth <= 768;
+    final horizontalContentPadding = WebLayout.isDesktopWeb(context)
+        ? ((screenWidth - WebLayout.contentMaxWidth) / 2).clamp(24.0, 600.0)
+        : (isMobileShop ? AppDesignSystem.spaceMD : AppDesignSystem.space2XL);
 
     return Stack(
       children: [
@@ -753,67 +761,109 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             slivers: [
               // Main Content Sections
               SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Unified subscription/featured product banner with server data
-                    // Shows product details when subscribed, subscription prompt when not
-                    SubscriptionBanner(),
-
-                    // Trending Report with real trending products for the active category
-                    _buildTeaserSection(
-                      title: 'Trending',
-                      isLimitedAccess: isLimitedAccess,
-                      child: TrendReport(
-                        trendingProducts: brandProducts,
-                        activePrimaryCategory: brand.name,
-                        onProductTap: (product) {
-                          if (isLimitedAccess) {
-                            _openRegistrationFeeGate();
-                            return;
-                          }
-                          final productId = product.id ?? product.sId ?? '';
-                          if (productId.isNotEmpty) {
-                            context.push('/product/$productId');
-                          }
-                        },
-                      ),
-                    ),
-
-                    // Category Spotlight Section
-                    _buildTeaserSection(
-                      title: 'Categories',
-                      isLimitedAccess: isLimitedAccess,
-                      child: CategorySpotlightSection(
-                        products: brandProducts,
-                        activePrimaryCategory: brand.name,
-                        isRestrictedAccess: isLimitedAccess,
-                        onRestrictedTap: () {
-                          _openRegistrationFeeGate();
-                        },
-                      ),
-                    ),
-
-                    // Social Proof Section
-                    SocialProofSection(products: brandProducts),
-
-                    _buildTeaserSection(
-                      title: 'Hero deal',
-                      isLimitedAccess: isLimitedAccess,
-                      child: HeroDealBanner(
-                        activePrimaryCategory: brand.name,
-                        onTap:
-                            isLimitedAccess
-                                ? () {
+                child: WebLayout.isDesktopWeb(context)
+                    ? WebLayout.constrain(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SubscriptionBanner(),
+                            _buildTeaserSection(
+                              title: 'Trending',
+                              isLimitedAccess: isLimitedAccess,
+                              child: TrendReport(
+                                trendingProducts: brandProducts,
+                                activePrimaryCategory: brand.name,
+                                onProductTap: (product) {
+                                  if (isLimitedAccess) {
+                                    _openRegistrationFeeGate();
+                                    return;
+                                  }
+                                  final productId = product.id ?? product.sId ?? '';
+                                  if (productId.isNotEmpty) {
+                                    context.push('/product/$productId');
+                                  }
+                                },
+                              ),
+                            ),
+                            _buildTeaserSection(
+                              title: 'Categories',
+                              isLimitedAccess: isLimitedAccess,
+                              child: CategorySpotlightSection(
+                                products: brandProducts,
+                                activePrimaryCategory: brand.name,
+                                isRestrictedAccess: isLimitedAccess,
+                                onRestrictedTap: () {
                                   _openRegistrationFeeGate();
+                                },
+                              ),
+                            ),
+                            SocialProofSection(products: brandProducts),
+                            _buildTeaserSection(
+                              title: 'Hero deal',
+                              isLimitedAccess: isLimitedAccess,
+                              child: HeroDealBanner(
+                                activePrimaryCategory: brand.name,
+                                onTap:
+                                    isLimitedAccess
+                                        ? () {
+                                          _openRegistrationFeeGate();
+                                        }
+                                        : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SubscriptionBanner(),
+                          _buildTeaserSection(
+                            title: 'Trending',
+                            isLimitedAccess: isLimitedAccess,
+                            child: TrendReport(
+                              trendingProducts: brandProducts,
+                              activePrimaryCategory: brand.name,
+                              onProductTap: (product) {
+                                if (isLimitedAccess) {
+                                  _openRegistrationFeeGate();
+                                  return;
                                 }
-                                : null,
+                                final productId = product.id ?? product.sId ?? '';
+                                if (productId.isNotEmpty) {
+                                  context.push('/product/$productId');
+                                }
+                              },
+                            ),
+                          ),
+                          _buildTeaserSection(
+                            title: 'Categories',
+                            isLimitedAccess: isLimitedAccess,
+                            child: CategorySpotlightSection(
+                              products: brandProducts,
+                              activePrimaryCategory: brand.name,
+                              isRestrictedAccess: isLimitedAccess,
+                              onRestrictedTap: () {
+                                _openRegistrationFeeGate();
+                              },
+                            ),
+                          ),
+                          SocialProofSection(products: brandProducts),
+                          _buildTeaserSection(
+                            title: 'Hero deal',
+                            isLimitedAccess: isLimitedAccess,
+                            child: HeroDealBanner(
+                              activePrimaryCategory: brand.name,
+                              onTap:
+                                  isLimitedAccess
+                                      ? () {
+                                        _openRegistrationFeeGate();
+                                      }
+                                      : null,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-
-                    // Vacation banner removed
-                  ],
-                ),
               ),
 
               // Shop by Brand Section - now loads real sellers from API
@@ -851,10 +901,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal:
-                        isMobileShop
-                            ? AppDesignSystem.spaceMD
-                            : AppDesignSystem.space2XL,
+                    horizontal: horizontalContentPadding,
                     vertical: AppDesignSystem.spaceSM,
                   ),
                   child: Row(
@@ -929,14 +976,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
               // Grid (as a Sliver)
               if (shopIsLoading)
-                SliverToBoxAdapter(child: SkeletonLoading.productGrid())
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: horizontalContentPadding),
+                  sliver: SliverToBoxAdapter(child: SkeletonLoading.productGrid()),
+                )
               else
                 SliverPadding(
                   padding: EdgeInsets.symmetric(
-                    horizontal:
-                        isMobileShop
-                            ? AppDesignSystem.spaceMD
-                            : AppDesignSystem.space2XL,
+                    horizontal: horizontalContentPadding,
                   ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(

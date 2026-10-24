@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
@@ -255,6 +258,14 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         widget.subcategory?.isNotEmpty == true
             ? widget.subcategory!
             : widget.category;
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    if (isDesktop && !_isLoading && _error == null) {
+      return Scaffold(
+        backgroundColor: AppDesignSystem.background,
+        body: _buildDesktopCatalogLayout(context, title),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -294,8 +305,6 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 ? _buildErrorState()
                 : Column(
                   children: [
-                    if (authState.hasLimitedAccess || authState.pendingRegistrationFee)
-                      // _buildLimitedAccessBanner(),
                     _buildTableOfContentsHeader(),
                     Expanded(
                       child: RefreshIndicator(
@@ -303,7 +312,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                         child:
                             _visibleProducts.isEmpty
                                 ? _buildEmptyState()
-                                : _buildTextOnlyProductList(),
+                                : _buildResponsiveProductGrid(),
                       ),
                     ),
                   ],
@@ -311,6 +320,343 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDesktopCatalogLayout(BuildContext context, String title) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Breadcrumbs & Title Toolbar
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: WebLayout.contentMaxWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 24, 32, 16),
+                child: Row(
+                  children: [
+                    InkWell(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.arrow_back, size: 16),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Back',
+                            style: AppDesignSystem.labelMedium.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Text(
+                      'SHOP / ${widget.brand.toUpperCase()} / ${title.toUpperCase()}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        letterSpacing: 1.0,
+                        fontWeight: FontWeight.w600,
+                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${_visibleProducts.length} Products Found',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppDesignSystem.warmBrown,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Divider(
+            color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+            height: 1,
+          ),
+          // 2-Column Catalog
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: WebLayout.contentMaxWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Left Filter Sidebar (260px)
+                    SizedBox(
+                      width: 260,
+                      child: _buildDesktopFilterSidebar(),
+                    ),
+                    const SizedBox(width: 32),
+                    // Right Product Grid
+                    Expanded(
+                      child: _visibleProducts.isEmpty
+                          ? _buildEmptyState()
+                          : GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount:
+                                    (WebLayout.gridColumnCount(context) - 1).clamp(2, 4),
+                                crossAxisSpacing: 18,
+                                mainAxisSpacing: 24,
+                                childAspectRatio: 0.62,
+                              ),
+                              itemCount: _visibleProducts.length,
+                              itemBuilder: (context, index) {
+                                final product = _visibleProducts[index];
+                                final isFavorite = ref
+                                    .watch(wishlistProvider)
+                                    .isInWishlist(product.id);
+
+                                return ProductCard.fromProduct(
+                                  product: product,
+                                  isFavorite: isFavorite,
+                                  onPress: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => ProductDetailScreen(
+                                          productId: product.id,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  onFavorite: () => _toggleWishlist(product),
+                                  onAddToCart: () => _addToCart(product),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 48),
+          const WebFooter(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopFilterSidebar() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.tune, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                'FILTERS',
+                style: AppDesignSystem.titleSmall.copyWith(
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              const Spacer(),
+              if (_searchController.text.isNotEmpty ||
+                  _browseView != _BrowseView.all ||
+                  _sort != _ShopSort.newest)
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _searchController.clear();
+                      _browseView = _BrowseView.all;
+                      _sort = _ShopSort.newest;
+                      _applyLocalFilters();
+                    });
+                  },
+                  child: const Text('Reset', style: TextStyle(fontSize: 12)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          // Search input
+          TextField(
+            controller: _searchController,
+            onChanged: (_) => setState(_applyLocalFilters),
+            decoration: InputDecoration(
+              hintText: 'Search in collection...',
+              hintStyle: const TextStyle(fontSize: 12),
+              prefixIcon: const Icon(Icons.search, size: 18),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'CATEGORIES & STATUS',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _desktopFilterChip('All Products', _BrowseView.all),
+          _desktopFilterChip('On Sale', _BrowseView.onSale),
+          _desktopFilterChip('Top Rated', _BrowseView.topRated),
+          _desktopFilterChip('New Arrivals', _BrowseView.newArrivals),
+          _desktopFilterChip('In Stock', _BrowseView.inStock),
+          const SizedBox(height: 20),
+          Text(
+            'SORT BY',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ..._ShopSort.values.map(
+            (s) => InkWell(
+              onTap: () {
+                setState(() {
+                  _sort = s;
+                  _applyLocalFilters();
+                });
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Icon(
+                      _sort == s
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      size: 16,
+                      color: _sort == s
+                          ? AppDesignSystem.primary
+                          : Colors.grey,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _sortLabel(s),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight:
+                            _sort == s ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _desktopFilterChip(String label, _BrowseView view) {
+    final isSelected = _browseView == view;
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _browseView = view;
+          _applyLocalFilters();
+        });
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Icon(
+              isSelected
+                  ? Icons.check_box
+                  : Icons.check_box_outline_blank,
+              size: 16,
+              color: isSelected
+                  ? AppDesignSystem.primary
+                  : Colors.grey,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResponsiveProductGrid() {
+    final authState = ref.watch(authServiceProvider);
+    final isRestricted =
+        authState.hasLimitedAccess || authState.pendingRegistrationFee;
+    final wishlistState = ref.watch(wishlistProvider);
+    final crossAxisCount = WebLayout.gridColumnCount(context);
+
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          sliver: SliverGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 18,
+              childAspectRatio: 0.62,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final product = _visibleProducts[index];
+                final isFavorite = wishlistState.isInWishlist(product.id);
+
+                return ProductCard.fromProduct(
+                  product: product,
+                  isFavorite: isFavorite,
+                  onPress: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ProductDetailScreen(productId: product.id),
+                      ),
+                    );
+                  },
+                  onFavorite: () => _toggleWishlist(product),
+                  onAddToCart: () => _addToCart(product),
+                );
+              },
+              childCount: _visibleProducts.length,
+            ),
+          ),
+        ),
+        if (isRestricted)
+          SliverToBoxAdapter(child: _buildUnlockCatalogPrompt()),
+      ],
     );
   }
 

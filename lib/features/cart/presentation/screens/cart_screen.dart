@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/cart_item_widget.dart';
 import '../widgets/sticky_checkout_bar.dart';
@@ -385,29 +387,42 @@ class _CartScreenState extends ConsumerState<CartScreen>
                             child: _buildEmptyCartContent(context),
                           ),
                         )
-                      : Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                      : SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Left Column: Items + Coupon + Recommendations
-                              Expanded(
-                                flex: 65,
-                                child: SingleChildScrollView(
-                                  child: Column(
+                              WebLayout.constrain(
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 32.0,
+                                    vertical: 24.0,
+                                  ),
+                                  child: Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      // Validation Banner
-                                      _buildValidationBanner(ref),
+                                      // Left Column: Items + Coupon + Recommendations
+                                      Expanded(
+                                        flex: 65,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            _buildFreeShippingMeter(
+                                              cartState.subtotal,
+                                            ),
+                                            const SizedBox(height: 18),
+                                            // Validation Banner
+                                            _buildValidationBanner(ref),
 
-                                      // Cart Items
-                                      ...cartState.items.map<Widget>(
-                                        (item) => CartItemWidget(item: item),
-                                      ),
+                                            // Cart Items
+                                            ...cartState.items.map<Widget>(
+                                              (item) =>
+                                                  CartItemWidget(item: item),
+                                            ),
 
-                                      const SizedBox(height: 16),
-                                      const CouponInputWidget(),
-                                      const SizedBox(height: 24),
+                                            const SizedBox(height: 16),
+                                            const CouponInputWidget(),
+                                            const SizedBox(height: 24),
 
                                       // Tab bar and recommendations
                                       if (!authState.hasLimitedAccess &&
@@ -445,7 +460,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                     ],
                                   ),
                                 ),
-                              ),
 
                               const SizedBox(width: 24),
 
@@ -598,8 +612,68 @@ class _CartScreenState extends ConsumerState<CartScreen>
                             ],
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 48),
+                      const WebFooter(),
+                    ],
+                  ),
                 ),
+              ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFreeShippingMeter(double subtotal) {
+    const threshold = 2500.0;
+    final progress = (subtotal / threshold).clamp(0.0, 1.0);
+    final remaining = (threshold - subtotal).clamp(0.0, threshold);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppDesignSystem.warmBrown.withValues(alpha: 0.12),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                progress >= 1.0 ? Icons.check_circle : Icons.local_shipping_outlined,
+                size: 18,
+                color: progress >= 1.0 ? Colors.green : AppDesignSystem.warmBrown,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                progress >= 1.0
+                    ? '🎉 YOU UNLOCKED FREE DELIVERY!'
+                    : 'Add ETB ${remaining.toStringAsFixed(0)} more for FREE DELIVERY!',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: Colors.grey[200],
+              valueColor: AlwaysStoppedAnimation<Color>(
+                progress >= 1.0 ? Colors.green : AppDesignSystem.warmGold,
+              ),
             ),
           ),
         ],

@@ -303,13 +303,13 @@ class ProductCardState extends ConsumerState<ProductCard>
             child: ScaleTransition(
               scale: _scaleAnimation,
               child: Card(
-              elevation: 3,
-              shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.08),
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
+              elevation: _isHovered ? 6 : 2,
+              shadowColor: Colors.black.withValues(alpha: 0.08),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.circular(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

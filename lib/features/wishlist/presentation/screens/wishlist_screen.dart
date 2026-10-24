@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
@@ -36,6 +38,14 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
 
   Widget _buildWishlistScreen() {
     final wishlistState = ref.watch(wishlistProvider);
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    if (isDesktop) {
+      return Scaffold(
+        backgroundColor: AppDesignSystem.lightTheme.scaffoldBackgroundColor,
+        body: _buildDesktopWishlist(wishlistState),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppDesignSystem.lightTheme.scaffoldBackgroundColor,
@@ -83,6 +93,145 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
             ),
           ),
           SafeArea(child: _buildBody(wishlistState)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopWishlist(WishlistState wishlistState) {
+    final authState = ref.watch(authServiceProvider);
+    final isPreview =
+        !authState.isAuthenticated ||
+        authState.pendingRegistrationFee ||
+        authState.hasLimitedAccess;
+    final displayItems =
+        isPreview ? wishlistState.items.take(8).toList() : wishlistState.items;
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Toolbar
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: WebLayout.contentMaxWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 32, 32, 20),
+                child: Row(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'MY SAVED ITEMS',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                            color: AppDesignSystem.warmBrown,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${wishlistState.items.length} items saved for later',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    if (wishlistState.items.isNotEmpty) ...[
+                      OutlinedButton.icon(
+                        onPressed: _showClearWishlistDialog,
+                        icon: const Icon(Icons.delete_sweep_outlined, size: 16),
+                        label: const Text('Clear All'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.redAccent,
+                          side: const BorderSide(color: Colors.redAccent),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      OutlinedButton.icon(
+                        onPressed: _shareWishlist,
+                        icon: const Icon(Icons.share_outlined, size: 16),
+                        label: const Text('Share Wishlist'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppDesignSystem.warmBrown,
+                          side: BorderSide(
+                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          if (authState.hasLimitedAccess) {
+                            showRegistrationFeeModalSheet(context);
+                            return;
+                          }
+                          _moveAllToCart();
+                        },
+                        icon: const Icon(Icons.shopping_bag_outlined, size: 16),
+                        label: const Text('Move All To Bag'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppDesignSystem.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Divider(
+            color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+            height: 1,
+          ),
+          // Content
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: WebLayout.contentMaxWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: wishlistState.items.isEmpty
+                    ? _buildEmptyWishlistView()
+                    : ProductSection(
+                        products: displayItems,
+                        isLoading: false,
+                        maxItems: displayItems.length,
+                        createCartItemCallback: (item) => item as CartItem,
+                        heroTagPrefix: 'web_wishlist',
+                        onRestrictedTap: () {
+                          showRegistrationFeeModalSheet(context);
+                        },
+                        onRemoveFavorite: (product) {
+                          _removeWithUndo(product as CartItem);
+                        },
+                      ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 48),
+          const WebFooter(),
         ],
       ),
     );

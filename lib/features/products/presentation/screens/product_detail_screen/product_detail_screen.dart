@@ -2,6 +2,7 @@ import 'dart:io' show SocketException;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
@@ -383,10 +384,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             height: 1,
           ),
 
-          // Main 2-Column Content Area (constrained to max width 1280)
+          // Main 2-Column Content Area (constrained to modern max width)
           Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1280),
+              constraints: const BoxConstraints(maxWidth: WebLayout.contentMaxWidth),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
                 child: Row(
