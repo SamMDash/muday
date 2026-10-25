@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/product_draft_service.dart';
 import 'package:intl/intl.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 
 /// Screen to view and manage product drafts
 class DraftsScreen extends StatefulWidget {
@@ -123,12 +124,13 @@ class _DraftsScreenState extends State<DraftsScreen> {
             ),
         ],
       ),
-      body:
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _drafts.isEmpty
-              ? _buildEmptyState()
-              : _buildDraftsList(),
+      body: WebLayout.constrain(
+        _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : _drafts.isEmpty
+            ? _buildEmptyState()
+            : _buildDraftsList(),
+      ),
     );
   }
 

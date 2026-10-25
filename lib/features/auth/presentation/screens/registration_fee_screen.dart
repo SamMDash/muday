@@ -190,12 +190,15 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
     return Scaffold(
       backgroundColor: _surface,
       body: SafeArea(
-        child: DefaultTextStyle(
-          style: GoogleFonts.manrope(color: _onSurface, fontSize: 14),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: DefaultTextStyle(
+              style: GoogleFonts.manrope(color: _onSurface, fontSize: 14),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 12),
                 Center(
@@ -541,8 +544,10 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 
   Widget _benefitTile({
     required Color borderColor,

@@ -7,6 +7,8 @@ import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 /// Seller List Screen - displays all sellers in a specific category
 class SellerListScreen extends ConsumerWidget {
@@ -142,6 +144,7 @@ class SellerListScreen extends ConsumerWidget {
 
   Widget _buildSellersGrid(BuildContext context, dynamic result) {
     final sellers = result.sellers;
+    final isDesktop = WebLayout.isDesktopWeb(context);
     
     if (sellers.isEmpty) {
       return Center(
@@ -156,62 +159,91 @@ class SellerListScreen extends ConsumerWidget {
       );
     }
 
-    return Column(
-      children: [
+    final int crossAxisCount = isDesktop ? 4 : (MediaQuery.of(context).size.width > 600 ? 3 : 2);
+
+    return CustomScrollView(
+      slivers: [
         if (result.isFallback)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-            child: Row(
-              children: [
-                const Icon(Icons.info_outline_rounded, size: 14, color: AppDesignSystem.warmGold),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Curated alternatives for you',
-                    style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown),
+          SliverToBoxAdapter(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline_rounded, size: 14, color: AppDesignSystem.warmGold),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Curated alternatives for you',
+                      style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         
         // Count Header
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.1))),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${sellers.length} Elite Brands',
-                style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+        SliverToBoxAdapter(
+          child: WebLayout.constrain(
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 32 : 16,
+                vertical: 20,
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Hand-picked specialists in $categoryDisplayName',
-                style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.1))),
               ),
-            ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${sellers.length} Elite Brands',
+                    style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Hand-picked specialists in $categoryDisplayName',
+                    style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
 
-        Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
-              childAspectRatio: 0.85,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
+        // Grid
+        SliverToBoxAdapter(
+          child: WebLayout.constrain(
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 32 : 16,
+                vertical: 20,
+              ),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  childAspectRatio: isDesktop ? 0.95 : 0.85,
+                  crossAxisSpacing: 18,
+                  mainAxisSpacing: 18,
+                ),
+                itemCount: sellers.length,
+                itemBuilder: (context, index) => _buildSellerCard(context, sellers[index]),
+              ),
             ),
-            itemCount: sellers.length,
-            itemBuilder: (context, index) => _buildSellerCard(context, sellers[index]),
           ),
         ),
+
+        if (isDesktop)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: 48),
+              child: WebFooter(),
+            ),
+          ),
       ],
     );
   }

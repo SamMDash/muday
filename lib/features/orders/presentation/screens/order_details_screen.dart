@@ -11,6 +11,8 @@ import 'package:timeline_tile/timeline_tile.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'dart:math' as math;
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class OrderDetailsScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-details';
@@ -143,7 +145,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               ),
             ],
           ),
-          if (_order != null)
+          if (_order != null && !WebLayout.isDesktopWeb(context))
             Positioned(
               left: 0,
               right: 0,
@@ -246,6 +248,70 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   }
 
   Widget _buildOrderDetails() {
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    if (isDesktop) {
+      return RefreshIndicator(
+        onRefresh: _fetchOrderDetails,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              WebLayout.constrain(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1080),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildOrderHeader(),
+                          const SizedBox(height: 24),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Column(
+                                  children: [
+                                    _buildOrderStatus(),
+                                    const SizedBox(height: 24),
+                                    _buildOrderItems(),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 24),
+                              Expanded(
+                                flex: 2,
+                                child: Column(
+                                  children: [
+                                    _buildOrderSummary(),
+                                    const SizedBox(height: 24),
+                                    _buildPaymentInfo(),
+                                    if (!_order!.isDelivered) ...[
+                                      const SizedBox(height: 24),
+                                      _buildDesktopActionButtons(),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const WebFooter(),
+            ],
+          ),
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: _fetchOrderDetails,
       child: SingleChildScrollView(
@@ -266,6 +332,58 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             const SizedBox(height: 16),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopActionButtons() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_order!.trackingNumber != null)
+            SizedBox(
+              height: 48,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => OrderTrackingScreen(orderId: widget.orderId),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.location_on_rounded, color: Colors.black87),
+                label: const Text('Track Package Live', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppDesignSystem.warmGold,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+          if (!_order!.isPaid) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () {
+                  // Direct to payment flow
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                child: const Text('Complete Payment', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

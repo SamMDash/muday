@@ -9,6 +9,7 @@ Future<bool?> showRegistrationFeeModalSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    constraints: const BoxConstraints(maxWidth: 580),
     backgroundColor: Colors.transparent,
     builder: (context) {
       return FractionallySizedBox(

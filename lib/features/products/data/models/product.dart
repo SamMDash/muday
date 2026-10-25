@@ -5,7 +5,7 @@ import 'package:zemen/shared/utils/image_url_resolver.dart';
 /// A model class representing a product in the e-commerce application.
 ///
 /// This class matches the server-side Product model and includes additional
-/// client-side properties for UI functionality with hierarchical Fashion Nova-style categories.
+/// client-side properties for UI functionality with hierarchical e-commerce categories.
 class Product {
   final String id;
   final String name;

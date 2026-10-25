@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/logger_service.dart';
 import '../../../../shared/services/seller_service.dart';
@@ -189,7 +190,9 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
               Column(
                 children: [
                   _buildAppBar(context),
-                  _buildSearchAndFilters(),
+                  WebLayout.isDesktopWeb(context)
+                      ? WebLayout.constrain(_buildSearchAndFilters())
+                      : _buildSearchAndFilters(),
                   Expanded(
                     child: CustomScrollView(
                       controller: _scrollController,
@@ -199,6 +202,13 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                           SliverFillRemaining(child: _buildEmptyState())
                         else
                           _buildSellersGrid(),
+                        if (WebLayout.isDesktopWeb(context))
+                          const SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 48),
+                              child: WebFooter(),
+                            ),
+                          ),
                       ],
                     ),
                   ),

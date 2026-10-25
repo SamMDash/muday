@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -106,89 +108,126 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 _buildAppBar(context),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 16),
-                          Text(
-                            'Change Password',
-                            style: AppDesignSystem.headlineMedium.copyWith(
-                              color: AppDesignSystem.warmBrown,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Set a new password for ${user.email}.',
-                            style: AppDesignSystem.bodyLarge.copyWith(
-                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
-                            ),
-                          ),
-                          const SizedBox(height: 32),
-                          _buildField(
-                            controller: _newPasswordController,
-                            label: 'New Password',
-                            obscureText: true,
-                            validator: (value) {
-                              final text = value?.trim() ?? '';
-                              if (text.isEmpty) {
-                                return 'New password is required';
-                              }
-                              if (text.length < 8) {
-                                return 'Password must be at least 8 characters';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          _buildField(
-                            controller: _confirmPasswordController,
-                            label: 'Confirm Password',
-                            obscureText: true,
-                            validator: (value) {
-                              final text = value?.trim() ?? '';
-                              if (text.isEmpty) {
-                                return 'Please confirm your password';
-                              }
-                              if (text != _newPasswordController.text.trim()) {
-                                return 'Passwords do not match';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: _isSaving ? null : _changePassword,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppDesignSystem.warmGold,
-                                foregroundColor: Colors.black,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: _isSaving
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: WebLayout.isDesktopWeb(context) ? 40 : 24,
+                      vertical: 24,
+                    ),
+                    child: Column(
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: Container(
+                              padding: WebLayout.isDesktopWeb(context)
+                                  ? const EdgeInsets.all(40)
+                                  : EdgeInsets.zero,
+                              decoration: WebLayout.isDesktopWeb(context)
+                                  ? BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.88),
+                                      borderRadius: BorderRadius.circular(24),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.06),
+                                          blurRadius: 24,
+                                          offset: const Offset(0, 10),
+                                        ),
+                                      ],
+                                      border: Border.all(
+                                        color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                      ),
                                     )
-                                  : const Text(
-                                      'UPDATE PASSWORD',
-                                      style: TextStyle(
+                                  : null,
+                              child: Form(
+                                key: _formKey,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Change Password',
+                                      style: AppDesignSystem.headlineMedium.copyWith(
+                                        color: AppDesignSystem.warmBrown,
                                         fontWeight: FontWeight.w900,
-                                        letterSpacing: 1.1,
                                       ),
                                     ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'Set a new password for ${user.email}.',
+                                      style: AppDesignSystem.bodyLarge.copyWith(
+                                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 32),
+                                    _buildField(
+                                      controller: _newPasswordController,
+                                      label: 'New Password',
+                                      obscureText: true,
+                                      validator: (value) {
+                                        final text = value?.trim() ?? '';
+                                        if (text.isEmpty) {
+                                          return 'New password is required';
+                                        }
+                                        if (text.length < 8) {
+                                          return 'Password must be at least 8 characters';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    const SizedBox(height: 16),
+                                    _buildField(
+                                      controller: _confirmPasswordController,
+                                      label: 'Confirm Password',
+                                      obscureText: true,
+                                      validator: (value) {
+                                        final text = value?.trim() ?? '';
+                                        if (text.isEmpty) {
+                                          return 'Please confirm your password';
+                                        }
+                                        if (text != _newPasswordController.text.trim()) {
+                                          return 'Passwords do not match';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    const SizedBox(height: 28),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 52,
+                                      child: ElevatedButton(
+                                        onPressed: _isSaving ? null : _changePassword,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppDesignSystem.warmGold,
+                                          foregroundColor: Colors.black,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                          elevation: 0,
+                                        ),
+                                        child: _isSaving
+                                            ? const SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child: CircularProgressIndicator(strokeWidth: 2),
+                                              )
+                                            : const Text(
+                                                'UPDATE PASSWORD',
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.w900,
+                                                  letterSpacing: 1.2,
+                                                ),
+                                              ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
+                        ),
+                        if (WebLayout.isDesktopWeb(context)) ...[
+                          const SizedBox(height: 60),
+                          const WebFooter(),
                         ],
-                      ),
+                      ],
                     ),
                   ),
                 ),

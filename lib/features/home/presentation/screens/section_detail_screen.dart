@@ -8,6 +8,8 @@ import 'package:zemen/shared/widgets/product_section.dart';
 import '../../../../core/design/app_design_system.dart';
 import 'package:zemen/features/home/presentation/widgets/navigation/navigation.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 /// SectionDetailScreen displays a product section with search, filtering, and cart integration.
 /// Uses Riverpod for state management and AppDesignSystem for design consistency.
@@ -429,17 +431,41 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                 // responsive layout (2 cols mobile / 3 tablet / 4 desktop, 0.48
                 // aspect ratio, skeleton-matched loading state)
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                    child: ProductSection(
-                      products: _filteredProducts,
-                      isLoading: _isLoading,
-                      heroTagPrefix: 'section_detail',
-                      createCartItemCallback: widget.createCartItemCallback,
-                      emptyMessage: 'No products found in "${widget.title}"',
+                  child: WebLayout.isDesktopWeb(context)
+                      ? WebLayout.constrain(
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: AppDesignSystem.spaceMD,
+                            ),
+                            child: ProductSection(
+                              products: _filteredProducts,
+                              isLoading: _isLoading,
+                              heroTagPrefix: 'section_detail',
+                              createCartItemCallback: widget.createCartItemCallback,
+                              emptyMessage: 'No products found in "${widget.title}"',
+                            ),
+                          ),
+                        )
+                      : Padding(
+                          padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                          child: ProductSection(
+                            products: _filteredProducts,
+                            isLoading: _isLoading,
+                            heroTagPrefix: 'section_detail',
+                            createCartItemCallback: widget.createCartItemCallback,
+                            emptyMessage: 'No products found in "${widget.title}"',
+                          ),
+                        ),
+                ),
+
+                if (WebLayout.isDesktopWeb(context))
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 48),
+                      child: WebFooter(),
                     ),
                   ),
-                ),
               ],
             ),
           ),

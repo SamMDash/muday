@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class LegalDocumentScreen extends StatefulWidget {
   final String assetPath;
@@ -40,12 +42,15 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
     return Scaffold(
+      backgroundColor: const Color(0xFFFAF7F2),
       appBar: AppBar(
-        title: Text(widget.title, style: AppDesignSystem.titleSmall.copyWith(color: AppDesignSystem.warmBrown)),
-        backgroundColor: Colors.white.withValues(alpha: 0.4),
-        elevation: 0,
-        iconTheme: IconThemeData(color: AppDesignSystem.warmBrown),
+        title: Text(widget.title, style: AppDesignSystem.titleSmall.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.white.withValues(alpha: 0.7),
+        elevation: 1,
+        iconTheme: const IconThemeData(color: AppDesignSystem.warmBrown),
         actions: [
           IconButton(
             icon: const Icon(Icons.arrow_upward_rounded),
@@ -56,21 +61,52 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
       ),
       body: SafeArea(
         child: _content.isEmpty
-            ? const Center(child: CircularProgressIndicator())
-            : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  child: MarkdownBody(
-                    data: _content,
-                    selectable: true,
-                    styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-                      p: TextStyle(color: AppDesignSystem.warmBrown, height: 1.5),
-                      h1: AppDesignSystem.titleLarge.copyWith(color: AppDesignSystem.warmBrown),
-                      h2: AppDesignSystem.titleMedium.copyWith(color: AppDesignSystem.warmBrown),
-                      a: const TextStyle(color: Colors.blue),
+            ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+            : SingleChildScrollView(
+                controller: _scrollController,
+                child: Column(
+                  children: [
+                    WebLayout.constrain(
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isDesktop ? 32.0 : 16.0,
+                          vertical: isDesktop ? 40.0 : 16.0,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 880),
+                            child: Container(
+                              padding: EdgeInsets.all(isDesktop ? 36.0 : 20.0),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.03),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: MarkdownBody(
+                                data: _content,
+                                selectable: true,
+                                styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+                                  p: TextStyle(color: AppDesignSystem.warmBrown, height: 1.6, fontSize: 15),
+                                  h1: AppDesignSystem.titleLarge.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w800),
+                                  h2: AppDesignSystem.titleMedium.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w700),
+                                  h3: AppDesignSystem.titleSmall.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
+                                  a: const TextStyle(color: Color(0xFF1B65A4), decoration: TextDecoration.underline),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (isDesktop) const WebFooter(),
+                  ],
                 ),
               ),
       ),

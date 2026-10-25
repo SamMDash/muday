@@ -10,6 +10,8 @@ import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class OrderTrackingScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-tracking';
@@ -308,6 +310,36 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   }
 
   Widget _buildTrackingView() {
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    if (isDesktop) {
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            WebLayout.constrain(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 880),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildDeliveryEstimateCard(),
+                        _buildDetailedTrackingTimeline(),
+                        _buildOrderSummary(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const WebFooter(),
+          ],
+        ),
+      );
+    }
+
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

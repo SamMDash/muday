@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/design/app_design_system.dart';
 
-/// Centralized text styles using local Roboto font (Fashion Nova inspired)
+/// Centralized text styles using local Roboto font (Premier modern typography)
 const TextTheme appTypography = TextTheme(
   displayLarge: AppDesignSystem.displayLarge,
   displayMedium: AppDesignSystem.displayMedium,

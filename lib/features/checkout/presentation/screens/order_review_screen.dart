@@ -9,6 +9,8 @@ import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/providers/currency_provider.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class OrderReviewScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-review';
@@ -143,6 +145,368 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
     // Determine source currency from first cart item, or use USD
     final sourceCurrency =
         cartItems.isNotEmpty ? cartItems.first.currency : 'USD';
+
+    if (cartItems.isEmpty) {
+      return Scaffold(
+        appBar: const CustomAppBar(title: 'Review Your Order'),
+        body: const Center(child: Text('Your cart is empty.')),
+      );
+    }
+
+    if (WebLayout.isDesktopWeb(context)) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFFAFAFA),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 1,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black87),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: const Text(
+            'Review & Confirm Order',
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 18),
+          ),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 24),
+              child: Row(
+                children: [
+                  Icon(Icons.verified_user_outlined, size: 16, color: Colors.green),
+                  SizedBox(width: 6),
+                  Text(
+                    'Buyer Protection Guarantee',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.green),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              WebLayout.constrain(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left Column: Items and Payment Summary
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Breadcrumbs
+                            Row(
+                              children: [
+                                GestureDetector(
+                                  onTap: () => Navigator.of(context).pop(),
+                                  child: const Text('Payment', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                ),
+                                const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                const Text(
+                                  'Review & Confirm',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+
+                            // Items Card
+                            Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Order Items (${cartItems.length})',
+                                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                                      ),
+                                      Text(
+                                        'Authentic Ethiopian Heritage',
+                                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                  const Divider(height: 24),
+                                  ListView.separated(
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: cartItems.length,
+                                    separatorBuilder: (_, __) => const Divider(height: 20),
+                                    itemBuilder: (context, index) {
+                                      final item = cartItems[index];
+                                      return Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: item.imageUrl.isNotEmpty
+                                                ? Image.network(
+                                                    normalizeImageUrlForDisplay(item.imageUrl),
+                                                    width: 72,
+                                                    height: 72,
+                                                    fit: BoxFit.cover,
+                                                    errorBuilder: (_, __, ___) => Container(
+                                                      width: 72,
+                                                      height: 72,
+                                                      color: Colors.grey[200],
+                                                      child: const Icon(Icons.image, size: 28),
+                                                    ),
+                                                  )
+                                                : Container(
+                                                    width: 72,
+                                                    height: 72,
+                                                    color: Colors.grey[200],
+                                                    child: const Icon(Icons.image, size: 28),
+                                                  ),
+                                          ),
+                                          const SizedBox(width: 16),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  item.name,
+                                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                                                  maxLines: 2,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                                const SizedBox(height: 6),
+                                                Row(
+                                                  children: [
+                                                    Text(
+                                                      'Qty: ${item.quantity}',
+                                                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                                    ),
+                                                    const SizedBox(width: 12),
+                                                    Text(
+                                                      '•',
+                                                      style: TextStyle(color: Colors.grey[400]),
+                                                    ),
+                                                    const SizedBox(width: 12),
+                                                    PriceDisplay(
+                                                      item.price,
+                                                      sourceCurrency: item.currency,
+                                                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          PriceDisplay(
+                                            item.quantity * item.price,
+                                            sourceCurrency: item.currency,
+                                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // Payment Method Selected
+                            Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Icon(
+                                      checkoutState.paymentMethod == 'card'
+                                          ? Icons.credit_card
+                                          : checkoutState.paymentMethod == 'paypal'
+                                              ? Icons.paypal
+                                              : checkoutState.paymentMethod == 'apple_pay'
+                                                  ? Icons.apple
+                                                  : checkoutState.paymentMethod == 'google_pay'
+                                                      ? Icons.g_mobiledata
+                                                      : Icons.money,
+                                      color: Theme.of(context).primaryColor,
+                                      size: 28,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text('Payment Method', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          checkoutState.paymentMethod == 'card'
+                                              ? 'Credit / Debit Card'
+                                              : checkoutState.paymentMethod == 'paypal'
+                                                  ? 'PayPal Account'
+                                                  : checkoutState.paymentMethod == 'apple_pay'
+                                                      ? 'Apple Pay'
+                                                      : checkoutState.paymentMethod == 'google_pay'
+                                                          ? 'Google Pay'
+                                                          : 'Cash on Delivery',
+                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  OutlinedButton(
+                                    onPressed: () => Navigator.of(context).pop(),
+                                    child: const Text('Change'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(width: 32),
+
+                      // Right Column: Sticky Summary & CTA
+                      Expanded(
+                        flex: 2,
+                        child: Container(
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Text('Payment Summary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 20),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Subtotal', style: TextStyle(color: Colors.grey[700])),
+                                  PriceDisplay(subtotal, sourceCurrency: sourceCurrency),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Estimated Shipping', style: TextStyle(color: Colors.grey[700])),
+                                  const Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Estimated Tax', style: TextStyle(color: Colors.grey[700])),
+                                  PriceDisplay(tax, sourceCurrency: sourceCurrency),
+                                ],
+                              ),
+                              const Divider(height: 32),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text('Order Total', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                                  PriceDisplay(
+                                    total,
+                                    sourceCurrency: sourceCurrency,
+                                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22, color: Theme.of(context).primaryColor),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 28),
+                              SizedBox(
+                                height: 52,
+                                child: ElevatedButton(
+                                  onPressed: _isPlacingOrder ? null : _placeOrder,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Theme.of(context).primaryColor,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  ),
+                                  child: _isPlacingOrder
+                                      ? const CircularProgressIndicator(color: Colors.white)
+                                      : Consumer(
+                                          builder: (context, ref, child) {
+                                            final converter = ref.watch(currencyConverterProvider);
+                                            final convertedTotal = converter.convert(total, 'USD');
+                                            final formattedPrice = converter.formatPrice(convertedTotal);
+                                            return Text(
+                                              'Place Order • $formattedPrice',
+                                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                            );
+                                          },
+                                        ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.lock_outline, size: 16, color: Colors.grey[600]),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'Encrypted order placement',
+                                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const WebFooter(),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: const CustomAppBar(title: 'Review Your Order'),

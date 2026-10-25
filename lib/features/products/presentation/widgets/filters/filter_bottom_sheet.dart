@@ -295,6 +295,7 @@ void showFilterBottomSheet(BuildContext context) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 540),
     backgroundColor: Colors.transparent,
     builder: (context) => const FilterBottomSheet(),
   );

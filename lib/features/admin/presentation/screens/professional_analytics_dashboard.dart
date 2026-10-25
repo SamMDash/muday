@@ -7,6 +7,7 @@ import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 import '../../data/models/analytics_models.dart';
 import '../../services/business_analytics_service.dart';
 
@@ -206,7 +207,7 @@ class _ProfessionalAnalyticsDashboardState
           ? _buildLoadingState()
           : _errorMessage != null
               ? _buildErrorState()
-              : _buildDashboardContent(),
+              : WebLayout.constrain(_buildDashboardContent()),
     );
   }
 

@@ -8,6 +8,7 @@ import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/profile/data/models/user.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 
 final logger = Logger();
 
@@ -223,7 +224,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               ),
             ),
           ),
-          SafeArea(child: _buildBody(context)),
+          SafeArea(child: WebLayout.constrain(_buildBody(context))),
         ],
       ),
     );

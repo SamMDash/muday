@@ -253,7 +253,6 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authServiceProvider);
     final title =
         widget.subcategory?.isNotEmpty == true
             ? widget.subcategory!

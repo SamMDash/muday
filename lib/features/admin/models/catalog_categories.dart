@@ -1,8 +1,8 @@
-/// Professional Fashion Nova-style category structure
+/// Professional modern catalog category structure
 ///
 /// Provides a template-based, maintainable, and scalable category management system
 /// for e-commerce admin features. Use this for hierarchical navigation and analytics.
-class FashionNovaCategories {
+class CatalogCategories {
   /// Returns all category names for a given brand tab (e.g., 'HABESHA KEMIS', 'CHIFFON', etc.)
   static List<String> getCategoryNames(
     Map<String, CategoryStructure> categories,

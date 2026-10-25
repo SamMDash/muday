@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 enum GenderSelection { female, male }
 
@@ -338,32 +340,84 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
             children: [
               _buildAppBar(context),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                  children: [
-                    _buildIntroHeader(),
-                    const SizedBox(height: 16),
+                child: WebLayout.isDesktopWeb(context)
+                    ? ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          WebLayout.constrain(
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 1080),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _buildIntroHeader(),
+                                      const SizedBox(height: 20),
+                                      _buildGenderSelector(),
+                                      const SizedBox(height: 24),
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            flex: 5,
+                                            child: Column(
+                                              children: [
+                                                _buildSizeGuideImageCard(imagePath, chartTitle),
+                                                const SizedBox(height: 24),
+                                                _buildHowToMeasureCard(isMale),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 24),
+                                          Expanded(
+                                            flex: 4,
+                                            child: Column(
+                                              children: [
+                                                _buildMeasurementInputCard(isMale),
+                                                const SizedBox(height: 24),
+                                                _buildBottomActions(),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const WebFooter(),
+                        ],
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                        children: [
+                          _buildIntroHeader(),
+                          const SizedBox(height: 16),
 
-                    // 1. Gender / Sex Selection
-                    _buildGenderSelector(),
-                    const SizedBox(height: 16),
+                          // 1. Gender / Sex Selection
+                          _buildGenderSelector(),
+                          const SizedBox(height: 16),
 
-                    // 2. Size Guide Diagram & Chart Image
-                    _buildSizeGuideImageCard(imagePath, chartTitle),
-                    const SizedBox(height: 20),
+                          // 2. Size Guide Diagram & Chart Image
+                          _buildSizeGuideImageCard(imagePath, chartTitle),
+                          const SizedBox(height: 20),
 
-                    // 3. Measurement Input Fields for the Selected Sex
-                    _buildMeasurementInputCard(isMale),
-                    const SizedBox(height: 20),
+                          // 3. Measurement Input Fields for the Selected Sex
+                          _buildMeasurementInputCard(isMale),
+                          const SizedBox(height: 20),
 
-                    // 4. How To Measure Guidance
-                    _buildHowToMeasureCard(isMale),
-                    const SizedBox(height: 24),
+                          // 4. How To Measure Guidance
+                          _buildHowToMeasureCard(isMale),
+                          const SizedBox(height: 24),
 
-                    // 5. Share Action Button
-                    _buildBottomActions(),
-                  ],
-                ),
+                          // 5. Share Action Button
+                          _buildBottomActions(),
+                        ],
+                      ),
               ),
             ],
           ),

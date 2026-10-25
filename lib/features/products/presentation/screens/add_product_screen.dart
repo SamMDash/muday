@@ -18,6 +18,8 @@ import 'drafts_screen.dart';
 import '../widgets/addproducts/enhanced_image_uploader.dart';
 import '../widgets/addproducts/form_validators.dart';
 import '../widgets/addproducts/product_preview_widget.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class AddProductScreen extends ConsumerStatefulWidget {
   const AddProductScreen({super.key, this.productId});
@@ -888,93 +890,109 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             child: Form(
               key: _formKey,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.symmetric(
+                  horizontal: WebLayout.isDesktopWeb(context) ? 32 : 16,
+                  vertical: 16,
+                ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppDesignSystem.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppDesignSystem.outlineVariant,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppDesignSystem.shadow.withValues(
-                              alpha: 0.06,
-                            ),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  _getProgressText(completedSteps, totalSteps),
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppDesignSystem.onSurfaceVariant,
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 880),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppDesignSystem.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: AppDesignSystem.outlineVariant,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppDesignSystem.shadow.withValues(
+                                      alpha: 0.06,
+                                    ),
+                                    blurRadius: 14,
+                                    offset: const Offset(0, 4),
                                   ),
-                                ),
+                                ],
                               ),
-                              Text(
-                                'Step ${_currentStep + 1}/$totalSteps',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _getProgressText(completedSteps, totalSteps),
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppDesignSystem.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        'Step ${_currentStep + 1}/$totalSteps',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _getStepSubtitle(_currentStep),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      height: 1.4,
+                                      color: AppDesignSystem.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(999),
+                                    child: LinearProgressIndicator(
+                                      minHeight: 7,
+                                      value: (_currentStep + 1) / totalSteps,
+                                      backgroundColor: AppDesignSystem.surfaceContainer,
+                                      valueColor: const AlwaysStoppedAnimation<Color>(
+                                        AppDesignSystem.primary,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _buildCompactStepIndicator(),
+                                ],
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _getStepSubtitle(_currentStep),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              height: 1.4,
-                              color: AppDesignSystem.onSurfaceVariant,
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(999),
-                            child: LinearProgressIndicator(
-                              minHeight: 7,
-                              value: (_currentStep + 1) / totalSteps,
-                              backgroundColor: AppDesignSystem.surfaceContainer,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                AppDesignSystem.primary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          _buildCompactStepIndicator(),
-                        ],
+                            const SizedBox(height: 16),
+                            // Show only current step content
+                            if (_currentStep == 0) _buildBasicInfoSection(),
+                            if (_currentStep == 1) _buildPricingSection(),
+                            if (_currentStep == 2) _buildImagesSection(),
+                            if (_currentStep == 3) _buildVariantsSection(),
+                            const SizedBox(height: 24),
+                            // Navigation buttons (only for steps 0-2)
+                            if (_currentStep < 3) _buildNavigationButtons(),
+                            if (_currentStep < 3) const SizedBox(height: 24),
+                            // Draft and Publish buttons (only on Preview section - step 3)
+                            if (_currentStep == 3) _buildActionButtons(),
+                            if (_currentStep == 3) const SizedBox(height: 24),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    // Show only current step content
-                    if (_currentStep == 0) _buildBasicInfoSection(),
-                    if (_currentStep == 1) _buildPricingSection(),
-                    if (_currentStep == 2) _buildImagesSection(),
-                    if (_currentStep == 3) _buildVariantsSection(),
-                    const SizedBox(height: 24),
-                    // Navigation buttons (only for steps 0-2)
-                    if (_currentStep < 3) _buildNavigationButtons(),
-                    if (_currentStep < 3) const SizedBox(height: 24),
-                    // Draft and Publish buttons (only on Preview section - step 3)
-                    if (_currentStep == 3) _buildActionButtons(),
-                    if (_currentStep == 3) const SizedBox(height: 24),
+                    if (WebLayout.isDesktopWeb(context)) ...[
+                      const SizedBox(height: 48),
+                      const WebFooter(),
+                    ],
                   ],
                 ),
               ),

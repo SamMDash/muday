@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/services/navigation_service.dart';
 import '../../../../shared/models/navigation_model.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'product_grid_screen.dart';
 
 class CatalogDetailScreen extends ConsumerStatefulWidget {
@@ -109,19 +111,49 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
   }
 
   Widget _buildSubcategoryList(List<CatalogItem> subcategories) {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: subcategories.length,
-      itemBuilder: (context, index) {
-        final subcategory = subcategories[index];
-        return _buildListItem(subcategory.name);
-      },
+    final isDesktop = WebLayout.isDesktopWeb(context);
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isDesktop ? 32 : 16,
+                  vertical: 20,
+                ),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: subcategories.length,
+                  itemBuilder: (context, index) {
+                    final subcategory = subcategories[index];
+                    return _buildListItem(subcategory.name);
+                  },
+                ),
+              ),
+            ),
+          ),
+          if (isDesktop) ...[
+            const SizedBox(height: 60),
+            const WebFooter(),
+          ],
+        ],
+      ),
     );
   }
 
   Widget _buildListItem(String itemName) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: const Color(0xFFC5A059).withValues(alpha: 0.15),
+        ),
+      ),
       child: InkWell(
         onTap: () {
           Navigator.of(context).push(
@@ -135,23 +167,26 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
             ),
           );
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Colors.grey, width: 0.5)),
-          ),
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   itemName,
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF3E2723),
                   ),
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios, size: 16),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: Color(0xFFC5A059),
+              ),
             ],
           ),
         ),

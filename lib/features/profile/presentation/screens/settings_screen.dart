@@ -11,6 +11,8 @@ import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/sync/connectivity_handler.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -183,76 +185,163 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               children: [
                 _buildAppBar(context),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    children: [
-                      _buildSectionLabel(context, 'Account'),
-                      _buildSettingItem(
-                        icon: Icons.person_outline,
-                        title: 'My Info',
-                        subtitle: 'Edit personal and profile details',
-                        onTap: () => context.push('/my-info'),
-                      ),
-                      _buildSettingItem(
-                        icon: Icons.lock_outline,
-                        title: 'Reset Password',
-                        subtitle: 'Update your account password',
-                        onTap: () => context.push('/reset-password'),
-                      ),
-                      _buildSettingItem(
-                        icon: Icons.location_on_outlined,
-                        title: 'Saved Addresses',
-                        subtitle: 'Manage delivery addresses',
-                        onTap: () {
-                          if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
-                            showRegistrationFeeModalSheet(context);
-                            return;
-                          }
-                          context.push('/addresses');
-                        },
-                      ),
-                      if (authState.isAuthenticated) ...[
-                        _buildSettingItem(
-                          icon: Icons.delete_forever_outlined,
-                          title: 'Delete Account',
-                          subtitle: 'Permanently remove your account and all data',
-                          iconColor: AppDesignSystem.error,
-                          iconBgColor: AppDesignSystem.error.withValues(alpha: 0.1),
-                          titleColor: AppDesignSystem.error,
-                          onTap: _isProcessing ? () {} : _handleDeleteAccount,
-                          trailing: _isProcessing
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: AppDesignSystem.error.withValues(alpha: 0.5),
-                                  size: 16,
+                  child: WebLayout.isDesktopWeb(context)
+                      ? ListView(
+                          padding: EdgeInsets.zero,
+                          children: [
+                            WebLayout.constrain(
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(maxWidth: 880),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        _buildSectionLabel(context, 'Account'),
+                                        _buildSettingItem(
+                                          icon: Icons.person_outline,
+                                          title: 'My Info',
+                                          subtitle: 'Edit personal and profile details',
+                                          onTap: () => context.push('/my-info'),
+                                        ),
+                                        _buildSettingItem(
+                                          icon: Icons.lock_outline,
+                                          title: 'Reset Password',
+                                          subtitle: 'Update your account password',
+                                          onTap: () => context.push('/reset-password'),
+                                        ),
+                                        _buildSettingItem(
+                                          icon: Icons.location_on_outlined,
+                                          title: 'Saved Addresses',
+                                          subtitle: 'Manage delivery addresses',
+                                          onTap: () {
+                                            if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                                              showRegistrationFeeModalSheet(context);
+                                              return;
+                                            }
+                                            context.push('/addresses');
+                                          },
+                                        ),
+                                        if (authState.isAuthenticated) ...[
+                                          _buildSettingItem(
+                                            icon: Icons.delete_forever_outlined,
+                                            title: 'Delete Account',
+                                            subtitle: 'Permanently remove your account and all data',
+                                            iconColor: AppDesignSystem.error,
+                                            iconBgColor: AppDesignSystem.error.withValues(alpha: 0.1),
+                                            titleColor: AppDesignSystem.error,
+                                            onTap: _isProcessing ? () {} : _handleDeleteAccount,
+                                            trailing: _isProcessing
+                                                ? const SizedBox(
+                                                    width: 16,
+                                                    height: 16,
+                                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                                  )
+                                                : Icon(
+                                                    Icons.arrow_forward_ios_rounded,
+                                                    color: AppDesignSystem.error.withValues(alpha: 0.5),
+                                                    size: 16,
+                                                  ),
+                                          ),
+                                        ],
+
+                                        _buildSectionLabel(context, 'Preferences'),
+                                        _buildSettingItem(
+                                          icon: Icons.notifications_outlined,
+                                          title: 'Push Notifications',
+                                          subtitle: 'Choose which alerts you receive',
+                                          onTap: () => context.push('/push-notifications'),
+                                        ),
+                                        _buildSettingItem(
+                                          icon: Icons.screen_lock_portrait_outlined,
+                                          title: 'Screen Capture Demo',
+                                          subtitle: 'Verify iPhone screen-capture protection',
+                                          onTap: () => context.push('/screen-capture-protection-demo'),
+                                        ),
+                                        _buildSectionLabel(context, 'Offline Data & Cache'),
+                                        _buildOfflineCacheSection(),
+
+                                        _buildPrivacyCard(),
+                                      ],
+                                    ),
+                                  ),
                                 ),
+                              ),
+                            ),
+                            const WebFooter(),
+                          ],
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          children: [
+                            _buildSectionLabel(context, 'Account'),
+                            _buildSettingItem(
+                              icon: Icons.person_outline,
+                              title: 'My Info',
+                              subtitle: 'Edit personal and profile details',
+                              onTap: () => context.push('/my-info'),
+                            ),
+                            _buildSettingItem(
+                              icon: Icons.lock_outline,
+                              title: 'Reset Password',
+                              subtitle: 'Update your account password',
+                              onTap: () => context.push('/reset-password'),
+                            ),
+                            _buildSettingItem(
+                              icon: Icons.location_on_outlined,
+                              title: 'Saved Addresses',
+                              subtitle: 'Manage delivery addresses',
+                              onTap: () {
+                                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                                  showRegistrationFeeModalSheet(context);
+                                  return;
+                                }
+                                context.push('/addresses');
+                              },
+                            ),
+                            if (authState.isAuthenticated) ...[
+                              _buildSettingItem(
+                                icon: Icons.delete_forever_outlined,
+                                title: 'Delete Account',
+                                subtitle: 'Permanently remove your account and all data',
+                                iconColor: AppDesignSystem.error,
+                                iconBgColor: AppDesignSystem.error.withValues(alpha: 0.1),
+                                titleColor: AppDesignSystem.error,
+                                onTap: _isProcessing ? () {} : _handleDeleteAccount,
+                                trailing: _isProcessing
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : Icon(
+                                        Icons.arrow_forward_ios_rounded,
+                                        color: AppDesignSystem.error.withValues(alpha: 0.5),
+                                        size: 16,
+                                      ),
+                              ),
+                            ],
+
+                            _buildSectionLabel(context, 'Preferences'),
+                            _buildSettingItem(
+                              icon: Icons.notifications_outlined,
+                              title: 'Push Notifications',
+                              subtitle: 'Choose which alerts you receive',
+                              onTap: () => context.push('/push-notifications'),
+                            ),
+                            _buildSettingItem(
+                              icon: Icons.screen_lock_portrait_outlined,
+                              title: 'Screen Capture Demo',
+                              subtitle: 'Verify iPhone screen-capture protection',
+                              onTap: () => context.push('/screen-capture-protection-demo'),
+                            ),
+                            _buildSectionLabel(context, 'Offline Data & Cache'),
+                            _buildOfflineCacheSection(),
+
+                            _buildPrivacyCard(),
+                          ],
                         ),
-                      ],
-
-                      _buildSectionLabel(context, 'Preferences'),
-                      _buildSettingItem(
-                        icon: Icons.notifications_outlined,
-                        title: 'Push Notifications',
-                        subtitle: 'Choose which alerts you receive',
-                        onTap: () => context.push('/push-notifications'),
-                      ),
-                      _buildSettingItem(
-                        icon: Icons.screen_lock_portrait_outlined,
-                        title: 'Screen Capture Demo',
-                        subtitle: 'Verify iPhone screen-capture protection',
-                        onTap: () => context.push('/screen-capture-protection-demo'),
-                      ),
-                      _buildSectionLabel(context, 'Offline Data & Cache'),
-                      _buildOfflineCacheSection(),
-
-                      _buildPrivacyCard(),
-                    ],
-                  ),
                 ),
               ],
             ),

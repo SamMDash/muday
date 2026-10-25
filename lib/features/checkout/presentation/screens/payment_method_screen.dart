@@ -10,6 +10,8 @@ import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/core/constants/app_constants.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {
   static const routeName = '/payment-method';
@@ -116,7 +118,6 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
 
     try {
       final amount = widget.amount!;
-      String? transactionId;
 
       await Future.delayed(const Duration(seconds: 2));
 
@@ -224,6 +225,214 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    if (isDesktop) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFFAFAFA),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 1,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black87),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: const Text(
+            'Select Payment Method',
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 18),
+          ),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 24),
+              child: Row(
+                children: [
+                  Icon(Icons.shield_outlined, size: 16, color: Colors.green),
+                  SizedBox(width: 6),
+                  Text(
+                    'PCI-DSS Compliant & Secured',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.green),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              WebLayout.constrain(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Breadcrumbs
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () => Navigator.of(context).pop(),
+                                child: const Text('Checkout', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                              ),
+                              const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                              const Text(
+                                'Payment Method',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+
+                          if (_errorMessage != null)
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 20),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.red),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.error_outline, color: Colors.red),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                          Container(
+                            padding: const EdgeInsets.all(28),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const Text(
+                                  'Choose How to Pay',
+                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Select your preferred payment channel for authentic handcrafted pieces',
+                                  style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                ),
+                                const SizedBox(height: 24),
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: _paymentMethods.length,
+                                  itemBuilder: (context, index) {
+                                    final method = _paymentMethods[index];
+                                    final isSelected = method['id'] == _selectedMethod;
+
+                                    return Card(
+                                      margin: const EdgeInsets.only(bottom: 14),
+                                      elevation: isSelected ? 3 : 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        side: BorderSide(
+                                          color: isSelected ? theme.primaryColor : Colors.grey.shade300,
+                                          width: isSelected ? 2 : 1,
+                                        ),
+                                      ),
+                                      child: InkWell(
+                                        onTap: () {
+                                          setState(() {
+                                            _selectedMethod = method['id'];
+                                            _errorMessage = null;
+                                          });
+                                        },
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(18.0),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                method['icon'] as IconData,
+                                                size: 30,
+                                                color: isSelected ? theme.primaryColor : Colors.grey[700],
+                                              ),
+                                              const SizedBox(width: 18),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      method['name'],
+                                                      style: TextStyle(
+                                                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Text(
+                                                      method['description'],
+                                                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              if (isSelected)
+                                                Icon(Icons.check_circle, color: theme.primaryColor, size: 24)
+                                              else
+                                                Icon(Icons.radio_button_unchecked, color: Colors.grey[400], size: 24),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                const SizedBox(height: 24),
+                                SizedBox(
+                                  height: 52,
+                                  child: ElevatedButton(
+                                    onPressed: _selectedMethod == null
+                                        ? null
+                                        : (widget.directCheckout ? _processPayment : _continueToReview),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: theme.primaryColor,
+                                      disabledBackgroundColor: Colors.grey[300],
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                    child: _isLoading
+                                        ? const CircularProgressIndicator(color: Colors.white)
+                                        : Text(
+                                            widget.directCheckout ? 'Pay Now' : 'Continue to Review Order',
+                                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                                          ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const WebFooter(),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: const CustomAppBar(title: 'Payment Method'),

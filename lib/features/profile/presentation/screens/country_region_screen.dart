@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/shared/providers/currency_provider.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class CountryRegionScreen extends ConsumerStatefulWidget {
   const CountryRegionScreen({super.key});
@@ -87,164 +89,185 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
               children: [
                 _buildAppBar(context),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    children: [
-                      // Header section
-                      Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'SELECT YOUR\nCURRENCY',
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.w900,
-                                color: AppDesignSystem.warmBrown,
-                                height: 1.1,
-                                letterSpacing: -0.5,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: WebLayout.isDesktopWeb(context) ? 32 : 16,
+                                vertical: 16,
                               ),
-                            ),
-                            const SizedBox(height: 24),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  // Header section
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'SELECT YOUR\nCURRENCY',
+                                          style: TextStyle(
+                                            fontSize: WebLayout.isDesktopWeb(context) ? 36 : 28,
+                                            fontWeight: FontWeight.w900,
+                                            color: AppDesignSystem.warmBrown,
+                                            height: 1.1,
+                                            letterSpacing: -0.5,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 24),
 
-                            // Current selection
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: BackdropFilter(
-                                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                child: Container(
-                                  padding: const EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.4),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Text(
-                                        selectedCurrency.flag,
-                                        style: const TextStyle(fontSize: 32),
-                                      ),
-                                      const SizedBox(width: 16),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              selectedCurrency.countryName,
-                                              style: TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.w800,
-                                                color: AppDesignSystem.warmBrown,
+                                        // Current selection
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(16),
+                                          child: BackdropFilter(
+                                            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                            child: Container(
+                                              padding: const EdgeInsets.all(20),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white.withValues(alpha: 0.6),
+                                                borderRadius: BorderRadius.circular(16),
+                                                border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  Text(
+                                                    selectedCurrency.flag,
+                                                    style: const TextStyle(fontSize: 32),
+                                                  ),
+                                                  const SizedBox(width: 16),
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Text(
+                                                          selectedCurrency.countryName,
+                                                          style: TextStyle(
+                                                            fontSize: 18,
+                                                            fontWeight: FontWeight.w800,
+                                                            color: AppDesignSystem.warmBrown,
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          selectedCurrency.displayName,
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                    decoration: BoxDecoration(
+                                                      color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                                                      borderRadius: BorderRadius.circular(8),
+                                                    ),
+                                                    child: Text(
+                                                      selectedCurrency.code,
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w900,
+                                                        color: AppDesignSystem.warmGold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.info_outline, size: 14, color: AppDesignSystem.warmGold),
+                                            const SizedBox(width: 8),
                                             Text(
-                                              selectedCurrency.displayName,
+                                              'Prices will be displayed in ${selectedCurrency.symbol}',
                                               style: TextStyle(
-                                                fontSize: 13,
-                                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                                fontSize: 13, 
+                                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                                                fontWeight: FontWeight.w500,
                                               ),
                                             ),
                                           ],
                                         ),
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          selectedCurrency.code,
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w900,
-                                            color: AppDesignSystem.warmGold,
+                                        const SizedBox(height: 24),
+
+                                        // Search field
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(alpha: 0.6),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
+                                          ),
+                                          child: TextField(
+                                            controller: _searchController,
+                                            style: const TextStyle(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
+                                            decoration: InputDecoration(
+                                              hintText: 'Search currency or country',
+                                              hintStyle: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.4)),
+                                              border: InputBorder.none,
+                                              prefixIcon: const Icon(Icons.search_rounded, color: AppDesignSystem.warmGold),
+                                              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                                            ),
                                           ),
                                         ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  // Currencies list sections
+                                  if (_searchController.text.isEmpty) ...[
+                                    _buildSectionHeader('POPULAR CURRENCIES'),
+                                    ...supportedCurrencies
+                                        .where((c) => ['USD', 'EUR', 'GBP', 'CAD'].contains(c.code))
+                                        .map((currency) => _buildCurrencyTile(
+                                              currency: currency,
+                                              isSelected: currency.code == selectedCurrency.code,
+                                              onTap: () {
+                                                ref.read(currencyProvider.notifier).setCurrency(currency);
+                                                context.pop();
+                                              },
+                                            )),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                      child: Divider(
+                                        height: 1,
+                                        color: AppDesignSystem.outline.withValues(alpha: 0.1),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                const Icon(Icons.info_outline, size: 14, color: AppDesignSystem.warmGold),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Prices will be displayed in ${selectedCurrency.symbol}',
-                                  style: TextStyle(
-                                    fontSize: 13, 
-                                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 32),
+                                    ),
+                                    _buildSectionHeader('ALL CURRENCIES'),
+                                  ],
 
-                            // Search field
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.4),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
-                              ),
-                              child: TextField(
-                                controller: _searchController,
-                                style: const TextStyle(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
-                                decoration: InputDecoration(
-                                  hintText: 'Search currency or country',
-                                  hintStyle: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.4)),
-                                  border: InputBorder.none,
-                                  prefixIcon: const Icon(Icons.search_rounded, color: AppDesignSystem.warmGold),
-                                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                                ),
+                                  // All filtered currencies
+                                  ...filteredCurrencies.map(
+                                    (currency) => _buildCurrencyTile(
+                                      currency: currency,
+                                      isSelected: currency.code == selectedCurrency.code,
+                                      onTap: () {
+                                        ref.read(currencyProvider.notifier).setCurrency(currency);
+                                        context.pop();
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(height: 40),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-
-                      // Currencies list sections
-                      if (_searchController.text.isEmpty) ...[
-                        _buildSectionHeader('POPULAR CURRENCIES'),
-                        ...supportedCurrencies
-                            .where((c) => ['USD', 'EUR', 'GBP', 'CAD'].contains(c.code))
-                            .map((currency) => _buildCurrencyTile(
-                                  currency: currency,
-                                  isSelected: currency.code == selectedCurrency.code,
-                                  onTap: () {
-                                    ref.read(currencyProvider.notifier).setCurrency(currency);
-                                    context.pop();
-                                  },
-                                )),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          child: Divider(
-                            height: 1,
-                            color: AppDesignSystem.outline.withValues(alpha: 0.1),
                           ),
                         ),
-                        _buildSectionHeader('ALL CURRENCIES'),
+                        if (WebLayout.isDesktopWeb(context)) ...[
+                          const SizedBox(height: 40),
+                          const WebFooter(),
+                        ],
                       ],
-
-                      // All filtered currencies
-                      ...filteredCurrencies.map(
-                        (currency) => _buildCurrencyTile(
-                          currency: currency,
-                          isSelected: currency.code == selectedCurrency.code,
-                          onTap: () {
-                            ref.read(currencyProvider.notifier).setCurrency(currency);
-                            context.pop();
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 40),
-                    ],
+                    ),
                   ),
                 ),
               ],

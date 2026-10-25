@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../auth/services/auth_service.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 /// Seller Dashboard Screen
 /// Main dashboard for sellers to manage their business
@@ -45,188 +47,206 @@ class SellerDashboardScreen extends ConsumerWidget {
         title: Text('Seller Dashboard', style: AppDesignSystem.headlineSmall),
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppDesignSystem.spaceLG),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Welcome Card
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppDesignSystem.primary,
-                    AppDesignSystem.primary.withValues(alpha: 0.8),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Welcome, ${user?.name ?? 'Seller'}!',
-                    style: AppDesignSystem.headlineSmall.copyWith(
-                      color: AppDesignSystem.onPrimary,
-                    ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: WebLayout.isDesktopWeb(context) ? 32 : AppDesignSystem.spaceLG,
+                    vertical: AppDesignSystem.spaceLG,
                   ),
-                  SizedBox(height: AppDesignSystem.spaceSM),
-                  Text(
-                    'Your seller profile is under review. You can start adding products now.',
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      color: AppDesignSystem.onPrimary.withValues(alpha: 0.9),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Welcome Card
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              AppDesignSystem.primary,
+                              AppDesignSystem.primary.withValues(alpha: 0.8),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Welcome, ${user?.name ?? 'Seller'}!',
+                              style: AppDesignSystem.headlineSmall.copyWith(
+                                color: AppDesignSystem.onPrimary,
+                              ),
+                            ),
+                            SizedBox(height: AppDesignSystem.spaceSM),
+                            Text(
+                              'Your seller profile is under review. You can start adding products now.',
+                              style: AppDesignSystem.bodyMedium.copyWith(
+                                color: AppDesignSystem.onPrimary.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
 
-            SizedBox(height: AppDesignSystem.spaceLG),
+                      SizedBox(height: AppDesignSystem.spaceLG),
 
-            // Quick Stats
-            Text('Quick Stats', style: AppDesignSystem.titleLarge),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    icon: Icons.shopping_bag_outlined,
-                    label: 'Products',
-                    value: '0',
-                    color: AppDesignSystem.primary,
-                  ),
-                ),
-                SizedBox(width: AppDesignSystem.spaceMD),
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    icon: Icons.shopping_cart_outlined,
-                    label: 'Orders',
-                    value: '0',
-                    color: AppDesignSystem.success,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    icon: Icons.star_outline,
-                    label: 'Rating',
-                    value: '0.0',
-                    color: AppDesignSystem.warning,
-                  ),
-                ),
-                SizedBox(width: AppDesignSystem.spaceMD),
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    icon: Icons.monetization_on_outlined,
-                    label: 'Sales',
-                    value: 'ETB 0',
-                    color: AppDesignSystem.info,
-                  ),
-                ),
-              ],
-            ),
+                      // Quick Stats
+                      Text('Quick Stats', style: AppDesignSystem.titleLarge),
+                      SizedBox(height: AppDesignSystem.spaceMD),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildStatCard(
+                              context,
+                              icon: Icons.shopping_bag_outlined,
+                              label: 'Products',
+                              value: '0',
+                              color: AppDesignSystem.primary,
+                            ),
+                          ),
+                          SizedBox(width: AppDesignSystem.spaceMD),
+                          Expanded(
+                            child: _buildStatCard(
+                              context,
+                              icon: Icons.shopping_cart_outlined,
+                              label: 'Orders',
+                              value: '0',
+                              color: AppDesignSystem.success,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceMD),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildStatCard(
+                              context,
+                              icon: Icons.star_outline,
+                              label: 'Rating',
+                              value: '0.0',
+                              color: AppDesignSystem.warning,
+                            ),
+                          ),
+                          SizedBox(width: AppDesignSystem.spaceMD),
+                          Expanded(
+                            child: _buildStatCard(
+                              context,
+                              icon: Icons.monetization_on_outlined,
+                              label: 'Sales',
+                              value: 'ETB 0',
+                              color: AppDesignSystem.info,
+                            ),
+                          ),
+                        ],
+                      ),
 
-            SizedBox(height: AppDesignSystem.spaceLG),
+                      SizedBox(height: AppDesignSystem.spaceLG),
 
-            // Quick Actions
-            Text('Quick Actions', style: AppDesignSystem.titleLarge),
-            SizedBox(height: AppDesignSystem.spaceMD),
-            _buildQuickActionCard(
-              context,
-              icon: Icons.add_circle_outline,
-              title: 'Add Product',
-              subtitle: 'List a new product in your store',
-              onTap: () {
-                // Navigate to add product screen
-              },
-            ),
-            SizedBox(height: AppDesignSystem.spaceSM),
-            _buildQuickActionCard(
-              context,
-              icon: Icons.inventory_outlined,
-              title: 'Manage Products',
-              subtitle: 'View and edit your product listings',
-              onTap: () {
-                // Navigate to manage products screen
-              },
-            ),
-            SizedBox(height: AppDesignSystem.spaceSM),
-            _buildQuickActionCard(
-              context,
-              icon: Icons.receipt_long_outlined,
-              title: 'View Orders',
-              subtitle: 'Check and process customer orders',
-              onTap: () {
-                // Navigate to orders screen
-              },
-            ),
-            SizedBox(height: AppDesignSystem.spaceSM),
-            _buildQuickActionCard(
-              context,
-              icon: Icons.person_outline,
-              title: 'Edit Profile',
-              subtitle: 'Update your seller profile information',
-              onTap: () {
-                context.pushNamed('myInfo');
-              },
-            ),
+                      // Quick Actions
+                      Text('Quick Actions', style: AppDesignSystem.titleLarge),
+                      SizedBox(height: AppDesignSystem.spaceMD),
+                      _buildQuickActionCard(
+                        context,
+                        icon: Icons.add_circle_outline,
+                        title: 'Add Product',
+                        subtitle: 'List a new product in your store',
+                        onTap: () {
+                          // Navigate to add product screen
+                        },
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceSM),
+                      _buildQuickActionCard(
+                        context,
+                        icon: Icons.inventory_outlined,
+                        title: 'Manage Products',
+                        subtitle: 'View and edit your product listings',
+                        onTap: () {
+                          // Navigate to manage products screen
+                        },
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceSM),
+                      _buildQuickActionCard(
+                        context,
+                        icon: Icons.receipt_long_outlined,
+                        title: 'View Orders',
+                        subtitle: 'Check and process customer orders',
+                        onTap: () {
+                          // Navigate to orders screen
+                        },
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceSM),
+                      _buildQuickActionCard(
+                        context,
+                        icon: Icons.person_outline,
+                        title: 'Edit Profile',
+                        subtitle: 'Update your seller profile information',
+                        onTap: () {
+                          context.pushNamed('myInfo');
+                        },
+                      ),
 
-            SizedBox(height: AppDesignSystem.spaceLG),
+                      SizedBox(height: AppDesignSystem.spaceLG),
 
-            // Verification Status
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-              decoration: BoxDecoration(
-                color: verificationColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                border: Border.all(
-                  color: verificationColor.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    isVerified
-                        ? Icons.verified_outlined
-                        : (approvalStatus == 'rejected'
-                              ? Icons.block_outlined
-                              : Icons.pending_outlined),
-                    color: verificationColor,
-                  ),
-                  SizedBox(width: AppDesignSystem.spaceSM),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          verificationTitle,
-                          style: AppDesignSystem.titleSmall.copyWith(
-                            color: verificationColor,
+                      // Verification Status
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+                        decoration: BoxDecoration(
+                          color: verificationColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(AppDesignSystem.space2),
+                          border: Border.all(
+                            color: verificationColor.withValues(alpha: 0.3),
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          verificationSubtitle,
-                          style: AppDesignSystem.bodySmall,
+                        child: Row(
+                          children: [
+                            Icon(
+                              isVerified
+                                  ? Icons.verified_outlined
+                                  : (approvalStatus == 'rejected'
+                                        ? Icons.block_outlined
+                                        : Icons.pending_outlined),
+                              color: verificationColor,
+                            ),
+                            SizedBox(width: AppDesignSystem.spaceSM),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    verificationTitle,
+                                    style: AppDesignSystem.titleSmall.copyWith(
+                                      color: verificationColor,
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    verificationSubtitle,
+                                    style: AppDesignSystem.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
+            if (WebLayout.isDesktopWeb(context)) ...[
+              const SizedBox(height: 60),
+              const WebFooter(),
+            ],
           ],
         ),
       ),

@@ -118,6 +118,7 @@ class LoginPromotionalSheet extends ConsumerWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 500),
       backgroundColor: Colors.transparent,
       builder: (context) => const LoginPromotionalSheet(),
     );

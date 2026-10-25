@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/notifications/data/models/notification_item_model.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -82,26 +84,55 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
                     : state.notifications.isEmpty
                     ? const _EmptyNotificationsView()
-                    : RefreshIndicator(
-                        color: AppDesignSystem.warmGold,
-                        onRefresh: () => ref.read(notificationProvider.notifier).refreshNotifications(),
-                        child: ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.all(16),
-                          itemCount: state.notifications.length + (state.isLoadingMore ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (index == state.notifications.length) {
-                              return const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 24),
-                                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
-                              );
-                            }
+                    : WebLayout.isDesktopWeb(context)
+                        ? SingleChildScrollView(
+                            controller: _scrollController,
+                            child: Column(
+                              children: [
+                                WebLayout.constrain(
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                                    child: Center(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 880),
+                                        child: Column(
+                                          children: [
+                                            ...state.notifications.map((item) => _buildNotificationItem(item)),
+                                            if (state.isLoadingMore)
+                                              const Padding(
+                                                padding: EdgeInsets.symmetric(vertical: 24),
+                                                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const WebFooter(),
+                              ],
+                            ),
+                          )
+                        : RefreshIndicator(
+                            color: AppDesignSystem.warmGold,
+                            onRefresh: () => ref.read(notificationProvider.notifier).refreshNotifications(),
+                            child: ListView.builder(
+                              controller: _scrollController,
+                              padding: const EdgeInsets.all(16),
+                              itemCount: state.notifications.length + (state.isLoadingMore ? 1 : 0),
+                              itemBuilder: (context, index) {
+                                if (index == state.notifications.length) {
+                                  return const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 24),
+                                    child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
+                                  );
+                                }
 
-                            final item = state.notifications[index];
-                            return _buildNotificationItem(item);
-                          },
-                        ),
-                      ),
+                                final item = state.notifications[index];
+                                return _buildNotificationItem(item);
+                              },
+                            ),
+                          ),
               ),
             ],
           ),

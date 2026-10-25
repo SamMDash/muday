@@ -8,6 +8,8 @@ import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/services/seller_service.dart';
 import 'dart:io';
 import '../../../auth/services/auth_service.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class MyInfoScreen extends ConsumerStatefulWidget {
   const MyInfoScreen({super.key});
@@ -276,11 +278,20 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                   child: Form(
                     key: _formKey,
                     child: ListView(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: WebLayout.isDesktopWeb(context) ? 24 : 16,
+                        vertical: 16,
+                      ),
                       children: [
-                        _buildProfilePhotoSection(user),
-                        const SizedBox(height: 32),
-                        _sectionTitle('Basic Information'),
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildProfilePhotoSection(user),
+                                const SizedBox(height: 32),
+                                _sectionTitle('Basic Information'),
                         _textField(
                           controller: _nameController,
                           label: 'Full Name',
@@ -434,6 +445,14 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                     ),
                   ),
                 ),
+                if (WebLayout.isDesktopWeb(context)) ...[
+                  const SizedBox(height: 32),
+                  const WebFooter(),
+                ],
+              ],
+            ),
+          ),
+        ),
               ],
             ),
           ),

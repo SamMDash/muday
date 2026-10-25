@@ -637,27 +637,32 @@ class _SellerRegistrationScreenState
         ),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Progress Indicator
-            _buildProgressIndicator(),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Column(
+              children: [
+                // Progress Indicator
+                _buildProgressIndicator(),
 
-            // Form Content
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  child: _buildStepContent(),
+                // Form Content
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                    child: Form(
+                      key: _formKey,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      child: _buildStepContent(),
+                    ),
+                  ),
                 ),
-              ),
-            ),
 
-            // Navigation Buttons
-            _buildNavigationButtons(),
-          ],
+                // Navigation Buttons
+                _buildNavigationButtons(),
+              ],
+            ),
+          ),
         ),
       ),
     );

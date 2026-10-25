@@ -12,6 +12,7 @@ import 'package:zemen/features/products/utils/product_notification_helper.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 
 final logger = AppLogger.getModuleLogger('ManageProducts');
 
@@ -427,14 +428,25 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             ),
           ),
           SafeArea(
-            child: Column(
-              children: [
-                _buildAppBar(),
-                _buildAnalyticsSummary(),
-                _buildSearchBar(),
-                Expanded(child: _buildBody()),
-              ],
-            ),
+            child: WebLayout.isDesktopWeb(context)
+                ? WebLayout.constrain(
+                    Column(
+                      children: [
+                        _buildAppBar(),
+                        _buildAnalyticsSummary(),
+                        _buildSearchBar(),
+                        Expanded(child: _buildBody()),
+                      ],
+                    ),
+                  )
+                : Column(
+                    children: [
+                      _buildAppBar(),
+                      _buildAnalyticsSummary(),
+                      _buildSearchBar(),
+                      Expanded(child: _buildBody()),
+                    ],
+                  ),
           ),
           if (_isLoading && _products.isNotEmpty)
             BackdropFilter(

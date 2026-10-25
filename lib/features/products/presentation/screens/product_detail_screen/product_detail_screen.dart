@@ -1344,6 +1344,7 @@ class _BottomBar extends ConsumerWidget {
       context: context,
       showDragHandle: true,
       backgroundColor: Colors.white,
+      constraints: const BoxConstraints(maxWidth: 520),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1452,6 +1453,7 @@ class _BottomBar extends ConsumerWidget {
       context: context,
       showDragHandle: true,
       backgroundColor: Colors.white,
+      constraints: const BoxConstraints(maxWidth: 520),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),

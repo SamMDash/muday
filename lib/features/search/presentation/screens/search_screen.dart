@@ -269,6 +269,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 540),
       backgroundColor: Colors.transparent,
       builder:
           (context) => FilterBottomSheet(
@@ -289,6 +290,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _showSort() {
     showModalBottomSheet(
       context: context,
+      constraints: const BoxConstraints(maxWidth: 480),
       backgroundColor: Colors.transparent,
       builder:
           (context) => SortBottomSheet(

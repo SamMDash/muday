@@ -14,6 +14,7 @@ import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/features/moderation/data/models/report_model.dart';
 import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
 import 'package:zemen/features/moderation/presentation/widgets/block_user_dialog.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 
 class ProductChatScreen extends ConsumerStatefulWidget {
   final String? productId;
@@ -352,7 +353,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
               Align(
                 alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320),
+                  constraints: BoxConstraints(maxWidth: WebLayout.isDesktopWeb(context) ? 560 : 320),
                   child: GestureDetector(
                     onLongPress: () {
                       showModalBottomSheet(
@@ -538,74 +539,79 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
             children: [
               _buildAppBar(title, titleName),
               Expanded(
-                child: Column(
-                  children: [
-                    Expanded(
-                      child:
-                          _isLoading
-                              ? const Center(
-                                child: CircularProgressIndicator(
-                                  color: AppDesignSystem.warmGold,
-                                ),
-                              )
-                              : _error != null
-                              ? Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _error!,
-                                        style: AppDesignSystem.bodyMedium
-                                            .copyWith(
-                                              color: AppDesignSystem.warmBrown,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 880),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child:
+                              _isLoading
+                                  ? const Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppDesignSystem.warmGold,
+                                    ),
+                                  )
+                                  : _error != null
+                                  ? Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            _error!,
+                                            style: AppDesignSystem.bodyMedium
+                                                .copyWith(
+                                                  color: AppDesignSystem.warmBrown,
+                                                ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          const SizedBox(height: 10),
+                                          OutlinedButton(
+                                            onPressed:
+                                                () => _loadMessages(initial: true),
+                                            style: OutlinedButton.styleFrom(
+                                              side: const BorderSide(
+                                                color: AppDesignSystem.warmGold,
+                                              ),
                                             ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      const SizedBox(height: 10),
-                                      OutlinedButton(
-                                        onPressed:
-                                            () => _loadMessages(initial: true),
-                                        style: OutlinedButton.styleFrom(
-                                          side: const BorderSide(
-                                            color: AppDesignSystem.warmGold,
+                                            child: Text(
+                                              'Retry',
+                                              style: TextStyle(
+                                                color: AppDesignSystem.warmBrown,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                        child: Text(
-                                          'Retry',
-                                          style: TextStyle(
-                                            color: AppDesignSystem.warmBrown,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                              : Stack(
-                                children: [
-                                  _buildMessageList(currentUserId),
-                                  if (_isRefreshing)
-                                    const Positioned(
-                                      right: 12,
-                                      top: 8,
-                                      child: SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppDesignSystem.warmGold,
-                                        ),
+                                        ],
                                       ),
                                     ),
-                                ],
-                              ),
+                                  )
+                                  : Stack(
+                                    children: [
+                                      _buildMessageList(currentUserId),
+                                      if (_isRefreshing)
+                                        const Positioned(
+                                          right: 12,
+                                          top: 8,
+                                          child: SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: AppDesignSystem.warmGold,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                        ),
+                        _buildInputArea(authState),
+                      ],
                     ),
-                    _buildInputArea(authState),
-                  ],
+                  ),
                 ),
               ),
             ],

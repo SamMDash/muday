@@ -11,6 +11,7 @@ import 'package:logger/logger.dart';
 import '../../services/auth_service.dart';
 import 'package:zemen/shared/widgets/social_sign_in_buttons.dart';
 import 'package:zemen/core/services/security/security_service.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 
 final logger = Logger();
 
@@ -276,92 +277,99 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
 
           // ── Foreground Content ──
           SafeArea(
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 24.0),
-              child: Column(
-                children: [
-                  // Brand logo floating above the card
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24.0),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.70),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _warmBrown.withValues(alpha: 0.1),
-                              blurRadius: 16,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 24.0, left: 16.0, right: 16.0),
+                  child: Column(
+                    children: [
+                      // Brand logo floating above the card
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24.0),
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.70),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _warmBrown.withValues(alpha: 0.1),
+                                  blurRadius: 16,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'MUDAY',
-                              style: TextStyle(
-                                color: _warmBrown,
-                                fontFamily: 'serif',
-                                fontSize: 30,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 4.5,
-                                height: 0.95,
-                              ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'MUDAY',
+                                  style: TextStyle(
+                                    color: _warmBrown,
+                                    fontFamily: 'serif',
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 4.5,
+                                    height: 0.95,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'ROOTED IN CULTURE, WORN WITH PRIDE',
+                                  style: TextStyle(
+                                    color: _warmGold,
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 1.1,
+                                    height: 1,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 5),
-                            Text(
-                              'ROOTED IN CULTURE, WORN WITH PRIDE',
-                              style: TextStyle(
-                                color: _warmGold,
-                                fontSize: 8,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1.1,
-                                height: 1,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
 
-                  // Glassmorphic Card spanning 100% width
-                  ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(36),
-                      topRight: Radius.circular(36),
-                    ),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 28.0,
-                          vertical: 32.0,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.72),
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(36),
-                            topRight: Radius.circular(36),
-                          ),
-                          border: Border.all(
-                            color: _warmGold.withValues(alpha: 0.30),
-                            width: 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _warmBrown.withValues(alpha: 0.12),
-                              blurRadius: 32,
-                              offset: const Offset(0, 12),
+                      // Glassmorphic Card
+                      ClipRRect(
+                        borderRadius: WebLayout.isDesktopWeb(context)
+                            ? BorderRadius.circular(28)
+                            : const BorderRadius.only(
+                                topLeft: Radius.circular(36),
+                                topRight: Radius.circular(36),
+                              ),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 28.0,
+                              vertical: 32.0,
                             ),
-                          ],
-                        ),
-                        child: Form(
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.72),
+                              borderRadius: WebLayout.isDesktopWeb(context)
+                                  ? BorderRadius.circular(28)
+                                  : const BorderRadius.only(
+                                      topLeft: Radius.circular(36),
+                                      topRight: Radius.circular(36),
+                                    ),
+                              border: Border.all(
+                                color: _warmGold.withValues(alpha: 0.30),
+                                width: 1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _warmBrown.withValues(alpha: 0.12),
+                                  blurRadius: 32,
+                                  offset: const Offset(0, 12),
+                                ),
+                              ],
+                            ),
+                            child: Form(
                           key: _formKey,
                           autovalidateMode: AutovalidateMode.onUserInteraction,
                           child: Column(
@@ -700,9 +708,11 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
             ),
           ),
-        ],
+        ),
       ),
-    );
+    ],
+  ),
+);
   }
 
   @override

@@ -11,6 +11,8 @@ import 'package:zemen/features/chat/services/chat_service.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class ChatInboxScreen extends ConsumerStatefulWidget {
   const ChatInboxScreen({super.key});
@@ -355,6 +357,70 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       );
     }
 
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    final listView = ListView.separated(
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 0 : 0,
+        vertical: 12,
+      ),
+      shrinkWrap: isDesktop,
+      physics: isDesktop ? const NeverScrollableScrollPhysics() : const AlwaysScrollableScrollPhysics(),
+      itemCount: _conversations.length + (_isLoadingMore ? 1 : 0),
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        if (_isLoadingMore && index == _conversations.length) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(
+              child: CircularProgressIndicator(
+                color: AppDesignSystem.warmGold,
+                strokeWidth: 2,
+              ),
+            ),
+          );
+        }
+
+        final item = _conversations[index];
+        return _buildConversationCard(item);
+      },
+    );
+
+    if (isDesktop) {
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            WebLayout.constrain(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 880),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'MESSAGES (${_conversations.length})',
+                          style: AppDesignSystem.titleMedium.copyWith(
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.5,
+                            color: AppDesignSystem.warmBrown,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        listView,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const WebFooter(),
+          ],
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: () => _loadConversations(initial: true),
       color: AppDesignSystem.warmGold,
@@ -366,27 +432,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
           }
           return false;
         },
-        child: ListView.separated(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: _conversations.length + (_isLoadingMore ? 1 : 0),
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            if (_isLoadingMore && index == _conversations.length) {
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: AppDesignSystem.warmGold,
-                    strokeWidth: 2,
-                  ),
-                ),
-              );
-            }
-
-            final item = _conversations[index];
-            return _buildConversationCard(item);
-          },
-        ),
+        child: listView,
       ),
     );
   }

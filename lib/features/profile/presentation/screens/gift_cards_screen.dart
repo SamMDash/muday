@@ -2,6 +2,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 final giftCardsProvider = Provider<List<Map<String, dynamic>>>((ref) {
   // Replace with actual logic to fetch gift cards
@@ -48,15 +50,38 @@ class GiftCardsScreen extends ConsumerWidget {
               children: [
                 _buildAppBar(context),
                 Expanded(
-                  child: giftCards.isEmpty
-                      ? _buildEmptyState(context)
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(20.0),
-                          itemCount: giftCards.length,
-                          itemBuilder: (context, index) {
-                            return _buildGiftCardItem(context, giftCards[index]);
-                          },
-                        ),
+                  child: WebLayout.isDesktopWeb(context)
+                      ? SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              WebLayout.constrain(
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+                                  child: giftCards.isEmpty
+                                      ? _buildEmptyState(context)
+                                      : Center(
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(maxWidth: 880),
+                                            child: Column(
+                                              children: giftCards.map((c) => _buildGiftCardItem(context, c)).toList(),
+                                            ),
+                                          ),
+                                        ),
+                                ),
+                              ),
+                              const WebFooter(),
+                            ],
+                          ),
+                        )
+                      : giftCards.isEmpty
+                          ? _buildEmptyState(context)
+                          : ListView.builder(
+                              padding: const EdgeInsets.all(20.0),
+                              itemCount: giftCards.length,
+                              itemBuilder: (context, index) {
+                                return _buildGiftCardItem(context, giftCards[index]);
+                              },
+                            ),
                 ),
               ],
             ),

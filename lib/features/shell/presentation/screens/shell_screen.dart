@@ -173,7 +173,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               ],
             ),
       bottomNavigationBar: isDesktop ? null : const ShellNavigation(),
-      floatingActionButton: _buildFloatingActionButton(),
+      floatingActionButton: isDesktop ? null : _buildFloatingActionButton(),
     );
   }
 

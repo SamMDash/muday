@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/profile/data/models/payment_method_model.dart';
 import 'package:zemen/features/profile/presentation/providers/payment_method_provider.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class PaymentMethodsScreen extends ConsumerStatefulWidget {
   const PaymentMethodsScreen({super.key});
@@ -210,6 +212,59 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
   }
 
   Widget _buildPaymentMethodsList(List<PaymentMethodModel> methods) {
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    if (isDesktop) {
+      return RefreshIndicator(
+        onRefresh: () => ref.read(paymentMethodProvider.notifier).fetchPaymentMethods(),
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            WebLayout.constrain(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 880),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'PAYMENT METHODS (${methods.length})',
+                              style: AppDesignSystem.titleMedium.copyWith(
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.5,
+                                color: AppDesignSystem.warmBrown,
+                              ),
+                            ),
+                            ElevatedButton.icon(
+                              onPressed: () => _showAddEditPaymentMethodDialog(context, null),
+                              icon: const Icon(Icons.add, size: 16),
+                              label: const Text('Add Payment Method'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppDesignSystem.primary,
+                                foregroundColor: AppDesignSystem.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        Column(children: methods.map(_buildPaymentMethodCard).toList()),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const WebFooter(),
+          ],
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh:
           () => ref.read(paymentMethodProvider.notifier).fetchPaymentMethods(),

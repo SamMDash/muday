@@ -6,6 +6,8 @@ import 'package:lottie/lottie.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class OrderSuccessScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-success';
@@ -121,72 +123,122 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   }
 
   Widget _buildSuccessView() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            LottieBuilder.network(
-              'https://assets10.lottiefiles.com/packages/lf20_xlkxtmul.json',
-              width: 200,
-              height: 200,
-              repeat: false,
-              errorBuilder: (context, error, stackTrace) {
-                return const Icon(
-                  Icons.check_circle,
-                  color: AppDesignSystem.secondary,
-                  size: 120,
-                );
-              },
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Thank you for your order!',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Your order #${_orderNumber?.substring(0, Math.min(8, _orderNumber?.length ?? 0)).toUpperCase()} has been placed successfully.',
-              style: const TextStyle(fontSize: 16),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'You will receive an email confirmation shortly.',
-              style: TextStyle(fontSize: 16),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 36),
-            SizedBox(
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    final contentCard = Container(
+      padding: EdgeInsets.all(isDesktop ? 40.0 : 24.0),
+      decoration: isDesktop
+          ? BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            )
+          : null,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          LottieBuilder.network(
+            'https://assets10.lottiefiles.com/packages/lf20_xlkxtmul.json',
+            width: 180,
+            height: 180,
+            repeat: false,
+            errorBuilder: (context, error, stackTrace) {
+              return const Icon(
+                Icons.check_circle,
+                color: AppDesignSystem.secondary,
+                size: 100,
+              );
+            },
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'Thank you for your order!',
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Your order #${_orderNumber?.substring(0, Math.min(8, _orderNumber?.length ?? 0)).toUpperCase()} has been placed successfully.',
+            style: const TextStyle(fontSize: 16),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'A confirmation has been sent to your email. Handcrafted with pride.',
+            style: TextStyle(fontSize: 14, color: Colors.grey),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 36),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 52,
               child: ElevatedButton(
                 onPressed: _viewOrderDetails,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).primaryColor,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
                 child: const Text(
                   'View Order Details',
-                  style: TextStyle(fontSize: 16, color: Colors.black), // Dark text on gold
+                  style: TextStyle(fontSize: 16, color: Colors.black, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            SizedBox(
+          ),
+          const SizedBox(height: 16),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 52,
               child: OutlinedButton(
                 onPressed: _continueShopping,
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
                 child: const Text(
                   'Continue Shopping',
                   style: TextStyle(fontSize: 16),
                 ),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+
+    if (isDesktop) {
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: contentCard,
+                ),
+              ),
+            ),
+            const WebFooter(),
           ],
         ),
+      );
+    }
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24.0),
+        child: contentCard,
       ),
     );
   }

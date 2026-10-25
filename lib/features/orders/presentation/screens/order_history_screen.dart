@@ -11,6 +11,9 @@ import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/widgets/custom_error_widget.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class OrderHistoryScreen extends ConsumerStatefulWidget {
   static const routeName = '/order-history';
@@ -199,79 +202,183 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     }
 
     final orders = orderHistoryState.orders;
+    final isDesktop = WebLayout.isDesktopWeb(context);
 
     if (orders.isEmpty) {
+      final emptyContent = Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.shopping_bag_outlined,
+              size: 80,
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'No orders yet',
+              style: AppDesignSystem.titleLarge.copyWith(
+                fontWeight: FontWeight.w800,
+                color: AppDesignSystem.warmBrown,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your order history will appear here',
+              style: AppDesignSystem.bodyMedium.copyWith(
+                color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+              ),
+            ),
+            const SizedBox(height: 32),
+            Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                ),
+                borderRadius: BorderRadius.circular(27),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  TabsScreen.navigateToTab(context, 0);
+                },
+                icon: const Icon(
+                  Icons.explore_rounded,
+                  color: Colors.black87,
+                ),
+                label: const Text('Start Shopping'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: Colors.black87,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(27),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+      if (isDesktop) {
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          children: [
+            if (showOfflineNotice) _buildOfflineNotice(),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 80),
+              child: emptyContent,
+            ),
+            const WebFooter(),
+          ],
+        );
+      }
+
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
           if (showOfflineNotice) _buildOfflineNotice(),
           const SizedBox(height: 40),
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.shopping_bag_outlined,
-                  size: 80,
-                  color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  'No orders yet',
-                  style: AppDesignSystem.titleLarge.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.warmBrown,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Your order history will appear here',
-                  style: AppDesignSystem.bodyMedium.copyWith(
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
-                    ),
-                    borderRadius: BorderRadius.circular(27),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+          emptyContent,
+        ],
+      );
+    }
+
+    if (isDesktop) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
+        children: [
+          WebLayout.constrain(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Breadcrumbs
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.go('/'),
+                        child: const Text('Home', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      ),
+                      const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      GestureDetector(
+                        onTap: () => context.go('/profile'),
+                        child: const Text('My Account', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      ),
+                      const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      const Text(
+                        'Order History',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppDesignSystem.warmBrown),
                       ),
                     ],
                   ),
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      TabsScreen.navigateToTab(context, 0);
-                    },
-                    icon: const Icon(
-                      Icons.explore_rounded,
-                      color: Colors.black87,
-                    ),
-                    label: const Text('Start Shopping'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      foregroundColor: Colors.black87,
-                      shadowColor: Colors.transparent,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 32,
-                        vertical: 16,
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'MY ORDERS (${orders.length})',
+                        style: AppDesignSystem.headlineSmall.copyWith(
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 2,
+                          color: AppDesignSystem.warmBrown,
+                        ),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(27),
+                      OutlinedButton.icon(
+                        onPressed: () => ref.read(orderHistoryProvider.notifier).fetchOrderHistory(),
+                        icon: const Icon(Icons.refresh, size: 16),
+                        label: const Text('Refresh'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppDesignSystem.warmBrown,
+                          side: const BorderSide(color: AppDesignSystem.warmGold),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 24),
+                  if (showOfflineNotice) ...[
+                    _buildOfflineNotice(),
+                    const SizedBox(height: 16),
+                  ],
+                  // Grid of orders (2 columns on wide screen)
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final useTwoColumns = constraints.maxWidth >= 900;
+                      if (!useTwoColumns) {
+                        return Column(children: orders.map(_buildOrderItem).toList());
+                      }
+                      return Wrap(
+                        spacing: 24,
+                        runSpacing: 20,
+                        children: orders.map((o) {
+                          return SizedBox(
+                            width: (constraints.maxWidth - 24) / 2,
+                            child: _buildOrderItem(o),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
+          const WebFooter(),
         ],
       );
     }

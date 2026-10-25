@@ -5,6 +5,8 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/admin/presentation/screens/professional_analytics_dashboard.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class AdminToolsScreen extends ConsumerWidget {
   const AdminToolsScreen({super.key});
@@ -49,90 +51,106 @@ class AdminToolsScreen extends ConsumerWidget {
                 _buildAppBar(context, isAdmin),
                 Expanded(
                   child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Header Card
-                          _buildHeaderCard(context, isAdmin, isSeller),
-                          const SizedBox(height: 32),
+                    child: Column(
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 960),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: WebLayout.isDesktopWeb(context) ? 32 : 16,
+                                vertical: 20,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Header Card
+                                  _buildHeaderCard(context, isAdmin, isSeller),
+                                  const SizedBox(height: 32),
 
-                          // Common Tools (for both admin and seller)
-                          if (isSeller || isAdmin) ...[
-                            _buildSectionTitle(context, 'PRODUCT MANAGEMENT'),
-                            const SizedBox(height: 16),
-                            _buildToolCard(
-                              context,
-                              icon: Icons.add_circle_outline,
-                              title: 'Add New Product',
-                              description: 'Create and list a new product to your store',
-                              color: Colors.green,
-                              onTap: () => context.pushNamed('addProduct'),
-                            ),
-                            const SizedBox(height: 12),
-                            _buildToolCard(
-                              context,
-                              icon: Icons.inventory_2_outlined,
-                              title: 'Manage Products',
-                              description: 'Edit, update, or remove existing products',
-                              color: Colors.blue,
-                              onTap: () {
-                                if (isAdmin) {
-                                  context.pushNamed('adminProductManagement');
-                                } else {
-                                  context.pushNamed('manageProducts');
-                                }
-                              },
-                            ),
-                            const SizedBox(height: 32),
-                          ],
+                                  // Common Tools (for both admin and seller)
+                                  if (isSeller || isAdmin) ...[
+                                    _buildSectionTitle(context, 'PRODUCT MANAGEMENT'),
+                                    const SizedBox(height: 16),
+                                    _buildToolCard(
+                                      context,
+                                      icon: Icons.add_circle_outline,
+                                      title: 'Add New Product',
+                                      description: 'Create and list a new product to your store',
+                                      color: Colors.green,
+                                      onTap: () => context.pushNamed('addProduct'),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _buildToolCard(
+                                      context,
+                                      icon: Icons.inventory_2_outlined,
+                                      title: 'Manage Products',
+                                      description: 'Edit, update, or remove existing products',
+                                      color: Colors.blue,
+                                      onTap: () {
+                                        if (isAdmin) {
+                                          context.pushNamed('adminProductManagement');
+                                        } else {
+                                          context.pushNamed('manageProducts');
+                                        }
+                                      },
+                                    ),
+                                    const SizedBox(height: 32),
+                                  ],
 
-                          // Admin-Only Tools
-                          if (isAdmin) ...[
-                            _buildSectionTitle(context, 'ADMIN CONTROLS'),
-                            const SizedBox(height: 16),
-                            _buildToolCard(
-                              context,
-                              icon: Icons.people_outline,
-                              title: 'User Management',
-                              description: 'Manage user accounts, roles, and permissions',
-                              color: Colors.purple,
-                              onTap: () => context.pushNamed('adminUserManagement'),
-                            ),
-                            const SizedBox(height: 12),
-                            _buildToolCard(
-                              context,
-                              icon: Icons.store_outlined,
-                              title: 'Seller Registration',
-                              description: 'Approve and manage seller accounts',
-                              color: Colors.teal,
-                              onTap: () => context.pushNamed(
-                                'sellerRegistration',
-                                queryParameters: const {'adminCreated': 'true'},
+                                  // Admin-Only Tools
+                                  if (isAdmin) ...[
+                                    _buildSectionTitle(context, 'ADMIN CONTROLS'),
+                                    const SizedBox(height: 16),
+                                    _buildToolCard(
+                                      context,
+                                      icon: Icons.people_outline,
+                                      title: 'User Management',
+                                      description: 'Manage user accounts, roles, and permissions',
+                                      color: Colors.purple,
+                                      onTap: () => context.pushNamed('adminUserManagement'),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _buildToolCard(
+                                      context,
+                                      icon: Icons.store_outlined,
+                                      title: 'Seller Registration',
+                                      description: 'Approve and manage seller accounts',
+                                      color: Colors.teal,
+                                      onTap: () => context.pushNamed(
+                                        'sellerRegistration',
+                                        queryParameters: const {'adminCreated': 'true'},
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _buildToolCard(
+                                      context,
+                                      icon: Icons.analytics_outlined,
+                                      title: 'Analytics & Reports',
+                                      description: 'View platform statistics and detailed reports',
+                                      color: Colors.orange,
+                                      onTap: () => Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) => const ProfessionalAnalyticsDashboard(),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 32),
+                                  ],
+
+                                  // Quick Stats Section
+                                  _buildQuickStatsSection(context),
+                                  const SizedBox(height: 32),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 12),
-                            _buildToolCard(
-                              context,
-                              icon: Icons.analytics_outlined,
-                              title: 'Analytics & Reports',
-                              description: 'View platform statistics and detailed reports',
-                              color: Colors.orange,
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => const ProfessionalAnalyticsDashboard(),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 32),
-                          ],
-
-                          // Quick Stats Section
-                          _buildQuickStatsSection(context),
-                          const SizedBox(height: 32),
+                          ),
+                        ),
+                        if (WebLayout.isDesktopWeb(context)) ...[
+                          const SizedBox(height: 40),
+                          const WebFooter(),
                         ],
-                      ),
+                      ],
                     ),
                   ),
                 ),

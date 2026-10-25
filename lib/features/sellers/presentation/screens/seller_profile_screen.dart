@@ -15,6 +15,8 @@ import '../../../home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/moderation/data/models/report_model.dart';
 import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
 import 'package:zemen/features/moderation/presentation/widgets/block_user_dialog.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 /// Enhanced Seller Profile Screen with comprehensive trust indicators
 class SellerProfileScreen extends ConsumerStatefulWidget {
@@ -305,30 +307,56 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     SellerProfile sellerProfile,
   ) {
     final seller = sellerProfile.seller;
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
         _buildSellerAppBar(context, seller),
 
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 16),
-                _buildBusinessHeader(seller),
-                const SizedBox(height: 16),
-                _buildBusinessInfo(seller),
-                const SizedBox(height: 16),
-                _buildContactInfo(context, seller),
-                const SizedBox(height: 24),
-                _buildProductsSection(context, sellerProfile),
-                const SizedBox(height: 40),
-              ],
-            ),
-          ),
+          child: isDesktop
+              ? WebLayout.constrain(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildBusinessHeader(seller),
+                        const SizedBox(height: 24),
+                        _buildBusinessInfo(seller),
+                        const SizedBox(height: 24),
+                        _buildContactInfo(context, seller),
+                        const SizedBox(height: 32),
+                        _buildProductsSection(context, sellerProfile),
+                        const SizedBox(height: 48),
+                      ],
+                    ),
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 16),
+                      _buildBusinessHeader(seller),
+                      const SizedBox(height: 16),
+                      _buildBusinessInfo(seller),
+                      const SizedBox(height: 16),
+                      _buildContactInfo(context, seller),
+                      const SizedBox(height: 24),
+                      _buildProductsSection(context, sellerProfile),
+                      const SizedBox(height: 40),
+                    ],
+                  ),
+                ),
         ),
+
+        if (isDesktop)
+          const SliverToBoxAdapter(
+            child: WebFooter(),
+          ),
       ],
     );
   }

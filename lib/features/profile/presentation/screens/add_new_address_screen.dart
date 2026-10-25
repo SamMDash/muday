@@ -2,6 +2,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import '../widgets/country_selection_bottom_sheet.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class AddNewAddressScreen extends StatefulWidget {
   const AddNewAddressScreen({super.key});
@@ -76,116 +78,195 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                   child: Form(
                     key: _formKey,
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(24.0),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: WebLayout.isDesktopWeb(context) ? 40 : 24,
+                        vertical: 24,
+                      ),
                       child: Column(
                         children: [
-                          _buildDropdownField(
-                            value: _selectedCountry,
-                            hint: 'Country/Region',
-                            onTap: () {
-                              _showCountryBottomSheet();
-                            },
-                          ),
-                          const SizedBox(height: 16),
-
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildTextField(
-                                  controller: _firstNameController,
-                                  hint: 'First Name',
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: _buildTextField(
-                                  controller: _lastNameController,
-                                  hint: 'Last Name',
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-
-                          _buildTextField(controller: _companyController, hint: 'Company (Optional)'),
-                          const SizedBox(height: 16),
-
-                          _buildTextField(controller: _addressController, hint: 'Street Address'),
-                          const SizedBox(height: 16),
-
-                          _buildTextField(
-                            controller: _apartmentController,
-                            hint: 'Apartment, suite, etc (Optional)',
-                          ),
-                          const SizedBox(height: 16),
-
-                          _buildTextField(controller: _cityController, hint: 'City'),
-                          const SizedBox(height: 16),
-
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildDropdownField(
-                                  value: _selectedState,
-                                  hint: 'State',
-                                  onTap: () {
-                                    _showStateBottomSheet();
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: _buildTextField(
-                                  controller: _zipCodeController,
-                                  hint: 'Zip code',
-                                  keyboardType: TextInputType.number,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-
-                          _buildTextField(
-                            controller: _phoneController,
-                            hint: 'Phone Number',
-                            keyboardType: TextInputType.phone,
-                          ),
-                          const SizedBox(height: 24),
-
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                          Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 720),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.3),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
-                                ),
-                                child: Row(
+                                padding: WebLayout.isDesktopWeb(context)
+                                    ? const EdgeInsets.all(36)
+                                    : EdgeInsets.zero,
+                                decoration: WebLayout.isDesktopWeb(context)
+                                    ? BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.85),
+                                        borderRadius: BorderRadius.circular(24),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(alpha: 0.05),
+                                            blurRadius: 24,
+                                            offset: const Offset(0, 10),
+                                          ),
+                                        ],
+                                        border: Border.all(
+                                          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                        ),
+                                      )
+                                    : null,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    Transform.scale(
-                                      scale: 0.8,
-                                      child: Switch(
-                                        value: _setAsDefault,
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _setAsDefault = value;
-                                          });
-                                        },
-                                        activeThumbColor: AppDesignSystem.warmGold,
-                                        activeTrackColor: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                        inactiveThumbColor: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
+                                    if (WebLayout.isDesktopWeb(context)) ...[
+                                      Text(
+                                        'SHIPPING ADDRESS',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 1.5,
+                                          color: AppDesignSystem.warmBrown,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'Enter your delivery details for seamless artisan order fulfillment.',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 24),
+                                    ],
+                                    _buildDropdownField(
+                                      value: _selectedCountry,
+                                      hint: 'Country/Region',
+                                      onTap: () {
+                                        _showCountryBottomSheet();
+                                      },
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildTextField(
+                                            controller: _firstNameController,
+                                            hint: 'First Name',
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: _buildTextField(
+                                            controller: _lastNameController,
+                                            hint: 'Last Name',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    _buildTextField(controller: _companyController, hint: 'Company (Optional)'),
+                                    const SizedBox(height: 16),
+
+                                    _buildTextField(controller: _addressController, hint: 'Street Address'),
+                                    const SizedBox(height: 16),
+
+                                    _buildTextField(
+                                      controller: _apartmentController,
+                                      hint: 'Apartment, suite, etc (Optional)',
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    _buildTextField(controller: _cityController, hint: 'City'),
+                                    const SizedBox(height: 16),
+
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildDropdownField(
+                                            value: _selectedState,
+                                            hint: 'State',
+                                            onTap: () {
+                                              _showStateBottomSheet();
+                                            },
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: _buildTextField(
+                                            controller: _zipCodeController,
+                                            hint: 'Zip code',
+                                            keyboardType: TextInputType.number,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    _buildTextField(
+                                      controller: _phoneController,
+                                      hint: 'Phone Number',
+                                      keyboardType: TextInputType.phone,
+                                    ),
+                                    const SizedBox(height: 24),
+
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: BackdropFilter(
+                                        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(alpha: 0.3),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Transform.scale(
+                                                scale: 0.8,
+                                                child: Switch(
+                                                  value: _setAsDefault,
+                                                  onChanged: (value) {
+                                                    setState(() {
+                                                      _setAsDefault = value;
+                                                    });
+                                                  },
+                                                  activeThumbColor: AppDesignSystem.warmGold,
+                                                  activeTrackColor: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                                  inactiveThumbColor: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                'Set as default address',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: AppDesignSystem.warmBrown,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'Set as default address',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        color: AppDesignSystem.warmBrown,
-                                        fontWeight: FontWeight.w600,
+                                    const SizedBox(height: 32),
+
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 54,
+                                      child: ElevatedButton(
+                                        onPressed: _saveAddress,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppDesignSystem.warmBrown,
+                                          foregroundColor: Colors.white,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'SAVE ADDRESS',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: 1.2,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -193,32 +274,10 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 40),
-
-                          SizedBox(
-                            width: double.infinity,
-                            height: 56,
-                            child: ElevatedButton(
-                              onPressed: _saveAddress,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppDesignSystem.warmBrown,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                              child: const Text(
-                                'SAVE ADDRESS',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 40),
+                          if (WebLayout.isDesktopWeb(context)) ...[
+                            const SizedBox(height: 60),
+                            const WebFooter(),
+                          ],
                         ],
                       ),
                     ),
@@ -309,6 +368,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
+      constraints: const BoxConstraints(maxWidth: 540),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -330,6 +390,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
+      constraints: const BoxConstraints(maxWidth: 540),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

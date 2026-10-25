@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/profile/data/models/address_model.dart';
 import 'package:zemen/features/profile/presentation/providers/address_provider.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class SavedAddressesScreen extends ConsumerStatefulWidget {
   const SavedAddressesScreen({super.key});
@@ -205,6 +207,76 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
   }
 
   Widget _buildAddressList(List<AddressModel> addresses) {
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    if (isDesktop) {
+      return RefreshIndicator(
+        onRefresh: () => ref.read(addressProvider.notifier).fetchAddresses(),
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            WebLayout.constrain(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 920),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'SAVED ADDRESSES (${addresses.length})',
+                              style: AppDesignSystem.titleMedium.copyWith(
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.5,
+                                color: AppDesignSystem.warmBrown,
+                              ),
+                            ),
+                            ElevatedButton.icon(
+                              onPressed: () => _showAddEditAddressDialog(context, null),
+                              icon: const Icon(Icons.add, size: 16),
+                              label: const Text('Add New Address'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppDesignSystem.primary,
+                                foregroundColor: AppDesignSystem.onPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final useTwoColumns = constraints.maxWidth >= 700;
+                            if (!useTwoColumns) {
+                              return Column(children: addresses.map(_buildAddressCard).toList());
+                            }
+                            return Wrap(
+                              spacing: 20,
+                              runSpacing: 16,
+                              children: addresses.map((a) {
+                                return SizedBox(
+                                  width: (constraints.maxWidth - 20) / 2,
+                                  child: _buildAddressCard(a),
+                                );
+                              }).toList(),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const WebFooter(),
+          ],
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: () => ref.read(addressProvider.notifier).fetchAddresses(),
       child: ListView.builder(

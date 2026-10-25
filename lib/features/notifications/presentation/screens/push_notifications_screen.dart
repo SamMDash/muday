@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/notifications/data/models/notification_preferences_model.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class PushNotificationsScreen extends ConsumerStatefulWidget {
   const PushNotificationsScreen({super.key});
@@ -62,9 +64,18 @@ class _PushNotificationsScreenState
                 _buildAppBar(context),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.all(20.0),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: WebLayout.isDesktopWeb(context) ? 24 : 20.0,
+                      vertical: 20.0,
+                    ),
                     children: [
-                      // Status Header card
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 800),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Status Header card
                       ClipRRect(
                         borderRadius: BorderRadius.circular(16),
                         child: BackdropFilter(
@@ -189,9 +200,14 @@ class _PushNotificationsScreenState
                             : (value) => _updatePreferences(prefs.copyWith(securityAlerts: value)),
                       ),
                       const SizedBox(height: 40),
+                      if (WebLayout.isDesktopWeb(context)) const WebFooter(),
                     ],
                   ),
                 ),
+              ),
+            ],
+          ),
+        ),
               ],
             ),
           ),
