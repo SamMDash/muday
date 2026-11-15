@@ -76,36 +76,66 @@ serve(async (req) => {
         const currency = paymentIntent.currency;
         const amount = paymentIntent.amount / 100;
 
-        if (orderId) {
-          console.log(`Processing Stripe webhook event ${event.id} for order ${orderId}.`);
-          // Transactional event deduplication and fulfillment in a single PostgreSQL function
-          const { data: eventResult, error: fulfillError } = await serviceClient.rpc(
-            "record_and_fulfill_stripe_event",
-            {
-              p_event_id: event.id,
-              p_event_type: event.type,
-              p_order_id: orderId,
-              p_payment_intent_id: paymentIntent.id,
-              p_payment_method: "card",
-              p_amount: amount,
-              p_currency: currency,
-              p_user_id: userId ?? null,
-            },
+        // Finding B: A successful payment without orderId must NOT be silently acknowledged as fulfilled
+        if (!orderId || typeof orderId !== "string" || orderId.trim() === "") {
+          console.error(
+            `Webhook error: payment_intent.succeeded event ${event.id} (PI: ${paymentIntent.id}) is missing mandatory metadata.orderId. Payment cannot be fulfilled without an associated physical product order.`,
           );
-
-          if (fulfillError) {
-            console.error("Webhook record_and_fulfill_stripe_event failed:", fulfillError);
-            return jsonResponse(
-              { error: `Order fulfillment failed: ${fulfillError.message}` },
-              500,
-            );
-          }
-
-          if (eventResult?.duplicate) {
-            console.log(`Webhook event ${event.id} was already processed previously.`);
-            return jsonResponse({ received: true, duplicate: true }, 200);
-          }
+          return jsonResponse(
+            {
+              error: `Missing orderId metadata for successful PaymentIntent ${paymentIntent.id}. Physical product order reconciliation required.`,
+              paymentIntentId: paymentIntent.id,
+              requiresReconciliation: true,
+            },
+            400,
+          );
         }
+
+        // Finding A: Purchaser identity must be strictly verified
+        if (!userId || typeof userId !== "string" || userId.trim() === "") {
+          console.error(
+            `Webhook error: payment_intent.succeeded event ${event.id} (PI: ${paymentIntent.id}) is missing mandatory metadata.userId. Purchaser identity cannot be verified.`,
+          );
+          return jsonResponse(
+            {
+              error: `Missing userId metadata for successful PaymentIntent ${paymentIntent.id}. Purchaser identity verification required.`,
+              paymentIntentId: paymentIntent.id,
+              requiresReconciliation: true,
+            },
+            400,
+          );
+        }
+
+        console.log(`Processing Stripe webhook event ${event.id} for order ${orderId} (User: ${userId}).`);
+        // Transactional event deduplication and fulfillment in a single PostgreSQL function
+        const { data: eventResult, error: fulfillError } = await serviceClient.rpc(
+          "record_and_fulfill_stripe_event",
+          {
+            p_event_id: event.id,
+            p_event_type: event.type,
+            p_order_id: orderId,
+            p_payment_intent_id: paymentIntent.id,
+            p_payment_method: "card",
+            p_amount: amount,
+            p_currency: currency,
+            p_user_id: userId,
+          },
+        );
+
+        if (fulfillError) {
+          console.error("Webhook record_and_fulfill_stripe_event failed:", fulfillError);
+          return jsonResponse(
+            { error: `Order fulfillment failed: ${fulfillError.message}` },
+            500,
+          );
+        }
+
+        if (eventResult?.duplicate) {
+          console.log(`Webhook event ${event.id} was already processed previously.`);
+          return jsonResponse({ received: true, duplicate: true }, 200);
+        }
+
+        return jsonResponse({ received: true, fulfilled: true, orderId }, 200);
       }
 
       return jsonResponse({ received: true }, 200);

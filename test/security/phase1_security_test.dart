@@ -43,11 +43,19 @@ void main() {
         throwsA(isA<UnsupportedError>()),
       );
     });
+
+    test('IAPService passes applicationUserName to bind purchases to authenticated Supabase user', () {
+      final file = File('lib/features/subscription/services/iap_service.dart');
+      expect(file.existsSync(), isTrue);
+      final content = file.readAsStringSync();
+      expect(content.contains('applicationUserName: userId'), isTrue);
+    });
   });
 
   group('Phase 1 Security: Database Hardening Migration Verification', () {
     late String migrationSql;
     late String correctionsSql;
+    late String paymentSeparationSql;
 
     setUpAll(() {
       final file = File('supabase/migrations/20261115000000_phase1_security_hardening.sql');
@@ -57,6 +65,10 @@ void main() {
       final corrFile = File('supabase/migrations/20261115000001_phase1_final_security_corrections.sql');
       expect(corrFile.existsSync(), isTrue, reason: 'Final corrections migration file must exist');
       correctionsSql = corrFile.readAsStringSync();
+
+      final sepFile = File('supabase/migrations/20261115000002_phase1_payment_separation_and_identity_hardening.sql');
+      expect(sepFile.existsSync(), isTrue, reason: 'Payment separation migration file must exist');
+      paymentSeparationSql = sepFile.readAsStringSync();
     });
 
     test('Migration enforces is_privileged_caller instead of flawed auth.uid() IS NULL', () {
@@ -131,6 +143,21 @@ void main() {
       expect(migrationSql.contains('CREATE TABLE IF NOT EXISTS public.content_reports'), isTrue);
       expect(migrationSql.contains('CREATE TABLE IF NOT EXISTS public.user_blocks'), isTrue);
     });
+
+    test('Payment separation migration enforces fail-closed purchaser identity verification', () {
+      expect(paymentSeparationSql.contains('p_user_id IS NULL'), isTrue);
+      expect(paymentSeparationSql.contains('v_order.user_id IS NULL'), isTrue);
+      expect(paymentSeparationSql.contains('v_order.user_id <> p_user_id'), isTrue);
+      expect(paymentSeparationSql.contains('cannot fulfill order with no owner account') ||
+             paymentSeparationSql.contains('purchasing account has been deleted or is unlinked'), isTrue);
+    });
+
+    test('Payment separation migration enforces database check constraints', () {
+      expect(paymentSeparationSql.contains('chk_buyer_profiles_payment_method'), isTrue);
+      expect(paymentSeparationSql.contains("registration_payment_method IN ('apple_iap', 'google_play')"), isTrue);
+      expect(paymentSeparationSql.contains('chk_orders_payment_method'), isTrue);
+      expect(paymentSeparationSql.contains("payment_method NOT IN ('apple_iap', 'google_play')"), isTrue);
+    });
   });
 
   group('Phase 1 Security: Edge Function Hardening Verification', () {
@@ -151,6 +178,19 @@ void main() {
       expect(content.contains('record_and_fulfill_stripe_event'), isTrue);
     });
 
+    test('stripe-payment webhook fails closed (400) on missing orderId or userId metadata (Findings A & B)', () {
+      final file = File('supabase/functions/stripe-payment/index.ts');
+      expect(file.existsSync(), isTrue);
+      final content = file.readAsStringSync();
+
+      // Finding B: missing orderId
+      expect(content.contains('metadata?.orderId'), isTrue);
+      expect(content.contains('requiresReconciliation: true'), isTrue);
+      // Finding A: missing userId
+      expect(content.contains('metadata?.userId'), isTrue);
+      expect(content.contains('p_user_id: userId'), isTrue);
+    });
+
     test('validate-iap-receipt function enforces non-empty transaction ID and fail-closed receipt validation', () {
       final file = File('supabase/functions/validate-iap-receipt/index.ts');
       expect(file.existsSync(), isTrue);
@@ -165,6 +205,9 @@ void main() {
       expect(content.contains('verifyAppleReceiptPayload'), isTrue);
       expect(content.contains('cancellation_date_ms'), isTrue);
       expect(content.contains('expires_date_ms'), isTrue);
+      // Account token binding
+      expect(content.contains('appAccountToken') || content.contains('app_account_token'), isTrue);
+      expect(content.contains('application_username'), isTrue);
       // Must check server secrets and fail-closed
       expect(content.contains('APPLE_IAP_SHARED_SECRET'), isTrue);
       expect(content.contains('GOOGLE_SERVICE_ACCOUNT_KEY'), isTrue);

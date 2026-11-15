@@ -106,11 +106,18 @@ function verifyAppleReceiptPayload(
     return { valid: false, error: "Membership subscription has expired" };
   }
 
-  // 6. Account binding check (StoreKit 2 appAccountToken) if present in receipt
-  const appAccountToken = targetPurchase.app_account_token || (receipt as any).app_account_token;
+  // 6. Account binding check (StoreKit 2 appAccountToken or StoreKit 1 applicationUsername)
+  const appAccountToken =
+    targetPurchase.app_account_token ||
+    (targetPurchase as any).appAccountToken ||
+    (targetPurchase as any).application_username ||
+    (receipt as any).app_account_token ||
+    (receipt as any).appAccountToken ||
+    (receipt as any).application_username;
+
   if (appAccountToken && authenticatedUserId) {
     if (appAccountToken.toLowerCase() !== authenticatedUserId.toLowerCase()) {
-      return { valid: false, error: "Purchase is bound to a different application account" };
+      return { valid: false, error: "Purchase is bound to a different application account." };
     }
   }
 

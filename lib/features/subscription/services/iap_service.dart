@@ -150,8 +150,11 @@ class IAPService extends StateNotifier<IAPState> {
 
     state = state.copyWith(isPurchasing: true, errorMessage: null);
 
+    // Bind purchase to authenticated user account (appAccountToken on iOS, obfuscatedAccountId on Android)
+    final userId = Supabase.instance.client.auth.currentUser?.id;
     final PurchaseParam purchaseParam = PurchaseParam(
       productDetails: targetProduct,
+      applicationUserName: userId,
     );
 
     try {
@@ -181,7 +184,8 @@ class IAPService extends StateNotifier<IAPState> {
   Future<void> restorePurchases() async {
     state = state.copyWith(isPurchasing: true, errorMessage: null);
     try {
-      await _iap.restorePurchases();
+      final userId = Supabase.instance.client.auth.currentUser?.id;
+      await _iap.restorePurchases(applicationUserName: userId);
     } catch (e, st) {
       AppLogger.error('IAP restore purchases error', e, st);
       state = state.copyWith(

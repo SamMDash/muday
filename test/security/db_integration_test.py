@@ -94,6 +94,7 @@ def apply_migrations():
         "20261001000000_update_product_taxonomy.sql",
         "20261115000000_phase1_security_hardening.sql",
         "20261115000001_phase1_final_security_corrections.sql",
+        "20261115000002_phase1_payment_separation_and_identity_hardening.sql",
     ]
 
     for mig in migrations:
@@ -479,7 +480,162 @@ def run_tests():
     assert res_spoof.returncode != 0 and "violates row-level security policy" in res_spoof.stderr.lower(), f"Chat spoofing should fail: {res_spoof.stderr}"
     print("✓ Test 18: Chat message sender spoofing blocked by RLS WITH CHECK policy")
 
-    print("\nALL 18 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
+    # TEST 19: Fail-closed purchaser identity enforcement in order fulfillment
+    # 19a. fulfill_order fails when p_user_id is NULL
+    order4_id = str(uuid.uuid4())
+    test19_setup_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency, payment_result)
+    VALUES (
+        '{order4_id}',
+        '{buyer1_id}',
+        '[{{\"product\": \"{product1_id}\", \"qty\": 1, \"price\": 450.00}}]'::jsonb,
+        'card',
+        450.00,
+        FALSE,
+        'pending',
+        'USD',
+        '{{\"id\": \"pi_identity_test\"}}'::jsonb
+    );
+    """
+    run_psql(test19_setup_sql)
+
+    test19a_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.fulfill_order('{order4_id}', 'pi_identity_test', 'card', 450.00, 'usd', NULL);
+    """
+    res19a = run_psql_allow_error(test19a_sql)
+    assert res19a.returncode != 0 and "Authenticated purchaser identity (p_user_id) is required" in res19a.stderr, f"Null p_user_id must fail: {res19a.stderr}"
+
+    # 19b. record_and_fulfill_stripe_event fails when p_user_id is NULL
+    test19b_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.record_and_fulfill_stripe_event(
+        'evt_null_user_test',
+        'payment_intent.succeeded',
+        '{order4_id}',
+        'pi_identity_test',
+        'card',
+        450.00,
+        'usd',
+        NULL
+    );
+    """
+    res19b = run_psql_allow_error(test19b_sql)
+    assert res19b.returncode != 0 and "Purchaser identity (p_user_id) is required" in res19b.stderr, f"Null webhook user must fail: {res19b.stderr}"
+
+    # 19c. fulfill_order fails closed if order has no owner (user_id IS NULL)
+    order_orphan_id = str(uuid.uuid4())
+    test19c_setup_sql = f"""
+    SET ROLE postgres;
+    ALTER TABLE public.orders ALTER COLUMN user_id DROP NOT NULL;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency, payment_result)
+    VALUES (
+        '{order_orphan_id}',
+        NULL,
+        '[{{\"product\": \"{product1_id}\", \"qty\": 1, \"price\": 450.00}}]'::jsonb,
+        'card',
+        450.00,
+        FALSE,
+        'pending',
+        'USD',
+        '{{\"id\": \"pi_orphan_test\"}}'::jsonb
+    );
+    """
+    run_psql(test19c_setup_sql)
+
+    test19c_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.fulfill_order('{order_orphan_id}', 'pi_orphan_test', 'card', 450.00, 'usd', '{buyer1_id}');
+    """
+    res19c = run_psql_allow_error(test19c_sql)
+    assert res19c.returncode != 0 and "purchasing account has been deleted or is unlinked" in res19c.stderr, f"Orphan order fulfillment must fail closed: {res19c.stderr}"
+
+    # Clean up orphan order and restore NOT NULL constraint
+    test19c_cleanup_sql = f"""
+    SET ROLE postgres;
+    DELETE FROM public.orders WHERE id = '{order_orphan_id}';
+    ALTER TABLE public.orders ALTER COLUMN user_id SET NOT NULL;
+    """
+    run_psql(test19c_cleanup_sql)
+    print("✓ Test 19: fulfill_order enforces fail-closed purchaser identity verification")
+
+    # TEST 20: Payment Separation Database Constraints
+    # 20a. buyer_profiles rejects non-IAP payment method ('card')
+    test20a_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    UPDATE public.buyer_profiles
+    SET registration_payment_method = 'card'
+    WHERE id = '{buyer1_id}';
+    """
+    res20a = run_psql_allow_error(test20a_sql)
+    assert res20a.returncode != 0 and "chk_buyer_profiles_payment_method" in res20a.stderr, f"Buyer profile must reject 'card': {res20a.stderr}"
+
+    # 20b. buyer_profiles accepts 'apple_iap' and 'google_play'
+    test20b_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    UPDATE public.buyer_profiles SET registration_payment_method = 'apple_iap' WHERE id = '{buyer1_id}';
+    UPDATE public.buyer_profiles SET registration_payment_method = 'google_play' WHERE id = '{buyer1_id}';
+    """
+    res20b = run_psql(test20b_sql)
+    assert res20b.returncode == 0, f"Buyer profile must accept IAP methods: {res20b.stderr}"
+
+    # 20c. orders rejects 'apple_iap' and 'google_play'
+    test20c_apple_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency)
+    VALUES (
+        gen_random_uuid(),
+        '{buyer1_id}',
+        '[{{\"product\": \"{product1_id}\", \"qty\": 1, \"price\": 450.00}}]'::jsonb,
+        'apple_iap',
+        450.00,
+        FALSE,
+        'pending',
+        'USD'
+    );
+    """
+    res20c_apple = run_psql_allow_error(test20c_apple_sql)
+    assert res20c_apple.returncode != 0 and "chk_orders_payment_method" in res20c_apple.stderr, f"Orders must reject 'apple_iap': {res20c_apple.stderr}"
+
+    test20c_google_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency)
+    VALUES (
+        gen_random_uuid(),
+        '{buyer1_id}',
+        '[{{\"product\": \"{product1_id}\", \"qty\": 1, \"price\": 450.00}}]'::jsonb,
+        'google_play',
+        450.00,
+        FALSE,
+        'pending',
+        'USD'
+    );
+    """
+    res20c_google = run_psql_allow_error(test20c_google_sql)
+    assert res20c_google.returncode != 0 and "chk_orders_payment_method" in res20c_google.stderr, f"Orders must reject 'google_play': {res20c_google.stderr}"
+
+    # 20d. orders accepts 'card', 'telebirr', and 'cbe'
+    test20d_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency)
+    VALUES
+        (gen_random_uuid(), '{buyer1_id}', '[{{\"product\": \"{product1_id}\", \"qty\": 1, \"price\": 450.00}}]'::jsonb, 'card', 450.00, FALSE, 'pending', 'USD'),
+        (gen_random_uuid(), '{buyer1_id}', '[{{\"product\": \"{product1_id}\", \"qty\": 1, \"price\": 450.00}}]'::jsonb, 'telebirr', 450.00, FALSE, 'pending', 'ETB'),
+        (gen_random_uuid(), '{buyer1_id}', '[{{\"product\": \"{product1_id}\", \"qty\": 1, \"price\": 450.00}}]'::jsonb, 'cbe', 450.00, FALSE, 'pending', 'ETB');
+    """
+    res20d = run_psql(test20d_sql)
+    assert res20d.returncode == 0, f"Orders must accept valid order payment methods: {res20d.stderr}"
+    print("✓ Test 20: Database check constraints enforce payment separation between IAP and order checkout")
+
+    print("\nALL 20 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
 
 if __name__ == "__main__":
     apply_migrations()
