@@ -97,6 +97,7 @@ def apply_migrations():
         "20261115000002_phase1_payment_separation_and_identity_hardening.sql",
         "20261115000003_phase1_durable_stripe_reconciliation.sql",
         "20261115000004_phase1_annual_subscription_lifecycle.sql",
+        "20261115000005_phase1_subscription_webhook_hardening.sql",
     ]
 
     for mig in migrations:
@@ -975,12 +976,99 @@ def run_tests():
     assert res27.returncode == 0, f"Notification ingestion failed: {res27.stderr} {res27.stdout}"
     assert "apple_notif_uuid_001" in res27.stdout and "goog_orig_exp" in res27.stdout, f"Events must be recorded: {res27.stdout}"
     print("✓ Test 27: Webhook notifications for Apple and Google are ingested, deduplicated, and synchronized")
-    res27 = run_psql(test27_notif_sql)
-    assert res27.returncode == 0, f"Notification ingestion failed: {res27.stderr} {res27.stdout}"
-    assert "apple_notif_uuid_001" in res27.stdout and "goog_orig_exp" in res27.stdout, f"Events must be recorded: {res27.stdout}"
-    print("✓ Test 27: Webhook notifications for Apple and Google are ingested, deduplicated, and synchronized")
 
-    print("\nALL 27 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
+    # TEST 28: Stale Out-of-Order Webhook Event Protection
+    # An active subscription with expiry in the future must NOT regress if an older expired event arrives delayed
+    stale_buyer_id = str(uuid.uuid4())
+    test28_stale_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ('{stale_buyer_id}', 'stale_buyer@example.com', '{{\"role\": \"buyer\", \"name\": \"Stale Buyer\"}}'::jsonb);
+
+    -- 1. Active annual subscription with expiration 2 years in the future
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{stale_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_original_transaction_id := 'apple_orig_stale_100'::text,
+        p_latest_transaction_id := 'apple_tx_future_200'::text,
+        p_current_period_starts_at := NOW(),
+        p_current_period_ends_at := (NOW() + INTERVAL '2 years')
+    );
+
+    SELECT status, current_period_ends_at > NOW() + INTERVAL '1 year' FROM public.buyer_subscriptions WHERE original_transaction_id = 'apple_orig_stale_100';
+
+    -- 2. Simulate delayed out-of-order event arriving with older expiry (e.g. 6 months ago)
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{stale_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'expired'::text,
+        p_original_transaction_id := 'apple_orig_stale_100'::text,
+        p_latest_transaction_id := 'apple_tx_old'::text,
+        p_current_period_starts_at := (NOW() - INTERVAL '18 months'),
+        p_current_period_ends_at := (NOW() - INTERVAL '6 months')
+    );
+
+    -- 3. Verify that status is still active and current_period_ends_at was NOT regressed
+    SELECT status, current_period_ends_at > NOW() + INTERVAL '1 year' FROM public.buyer_subscriptions WHERE original_transaction_id = 'apple_orig_stale_100';
+    SELECT membership_status, registration_fee_paid FROM public.buyer_profiles WHERE id = '{stale_buyer_id}';
+    SELECT public.has_active_membership('{stale_buyer_id}'::uuid);
+    """
+    res28 = run_psql(test28_stale_sql)
+    assert res28.returncode == 0, f"Stale event test failed: {res28.stderr} {res28.stdout}"
+    assert "stale_ignored" in res28.stdout, f"RPC must return stale_ignored: {res28.stdout}"
+    assert "active" in res28.stdout and " t" in res28.stdout, f"Active status and future expiry must be preserved: {res28.stdout}"
+    print("✓ Test 28: Stale out-of-order webhook events are safely ignored and do not regress active subscriptions")
+
+    # TEST 29: Google Pub/Sub Message ID Deduplication
+    test29_pubsub_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+
+    -- First delivery with unique message_id
+    SELECT public.process_google_subscription_notification(
+        p_notification_type := 2::int,
+        p_notification_type_name := 'SUBSCRIPTION_RENEWED'::text,
+        p_event_time_millis := 1700000001000::bigint,
+        p_purchase_token := 'goog_orig_exp'::text,
+        p_subscription_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_user_id := '{exp_buyer_id}'::uuid,
+        p_status := 'active'::text,
+        p_auto_renew := TRUE::boolean,
+        p_period_starts_at := NOW(),
+        p_period_ends_at := (NOW() + INTERVAL '1 year'),
+        p_raw_payload := '{{"test": true}}'::jsonb,
+        p_message_id := 'pubsub_msg_1001'::text
+    );
+
+    -- Duplicate redelivery with identical message_id
+    SELECT public.process_google_subscription_notification(
+        p_notification_type := 2::int,
+        p_notification_type_name := 'SUBSCRIPTION_RENEWED'::text,
+        p_event_time_millis := 1700000001000::bigint,
+        p_purchase_token := 'goog_orig_exp'::text,
+        p_subscription_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_user_id := '{exp_buyer_id}'::uuid,
+        p_status := 'active'::text,
+        p_auto_renew := TRUE::boolean,
+        p_period_starts_at := NOW(),
+        p_period_ends_at := (NOW() + INTERVAL '1 year'),
+        p_raw_payload := '{{"test": true}}'::jsonb,
+        p_message_id := 'pubsub_msg_1001'::text
+    );
+
+    -- Verify only 1 event recorded with that message_id
+    SELECT count(*) FROM public.google_subscription_events WHERE message_id = 'pubsub_msg_1001';
+    """
+    res29 = run_psql(test29_pubsub_sql)
+    assert res29.returncode == 0, f"Pub/sub deduplication failed: {res29.stderr} {res29.stdout}"
+    assert "duplicate" in res29.stdout, f"Second call must detect duplicate: {res29.stdout}"
+    assert " 1" in res29.stdout, f"Only 1 event record must exist: {res29.stdout}"
+    print("✓ Test 29: Google Cloud Pub/Sub message_id idempotency prevents duplicate event processing")
+
+    print("\nALL 29 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
 
 if __name__ == "__main__":
     apply_migrations()

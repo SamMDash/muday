@@ -8,11 +8,14 @@
 
 import assert from "node:assert";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import { execSync } from "node:child_process";
 
 import {
   ALLOWED_APPLE_BUNDLE_IDS,
   VALID_APPLE_PRODUCT_IDS,
   decodeJWS,
+  verifyAppleJwsSignature,
   verifyAppleStoreKit2Transaction,
   verifyAppleLegacyReceipt,
   parseAppStoreNotificationV2,
@@ -22,6 +25,9 @@ import {
   ALLOWED_GOOGLE_PACKAGE_NAMES,
   VALID_GOOGLE_PRODUCT_IDS,
   verifyGooglePlaySubscription,
+  fetchAuthoritativeGoogleSubscription,
+  verifyGooglePubSubOidcToken,
+  DefaultGoogleJwksClient,
   parseGoogleRtdnMessage,
   pemToBinary,
   createGoogleServiceAccountJwt,
@@ -52,13 +58,248 @@ function b64Url(obj) {
   return Buffer.from(json).toString("base64url");
 }
 
-function createMockJWS(payload, header = { alg: "ES256", typ: "JWT" }) {
-  return `${b64Url(header)}.${b64Url(payload)}.MOCK_SIGNATURE`;
+function pemToB64(pem) {
+  return pem.replace(/-----BEGIN[ A-Z0-9_-]+-----/g, "").replace(/-----END[ A-Z0-9_-]+-----/g, "").replace(/\s+/g, "");
+}
+
+function getTestPki() {
+  const pkiDir = "/tmp/zemen_test_pki";
+  if (!fs.existsSync(`${pkiDir}/root.crt`)) {
+    fs.mkdirSync(pkiDir, { recursive: true });
+    execSync(`
+      cd ${pkiDir}
+      # Root CA
+      openssl ecparam -name prime256v1 -genkey -noout -out root.key
+      openssl req -new -x509 -key root.key -out root.crt -days 3650 -subj "/C=US/O=Test Apple/CN=Test Apple Root CA - G3" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
+
+      # Intermediate CA
+      openssl ecparam -name prime256v1 -genkey -noout -out inter.key
+      openssl req -new -key inter.key -out inter.csr -subj "/C=US/O=Test Apple/CN=Test Apple Worldwide Developer Relations CA"
+      openssl x509 -req -in inter.csr -CA root.crt -CAkey root.key -CAcreateserial -out inter.crt -days 1825 -copy_extensions copy -extfile <(echo -e "basicConstraints=critical,CA:TRUE\\nkeyUsage=critical,keyCertSign,cRLSign")
+
+      # Leaf Certificate
+      openssl ecparam -name prime256v1 -genkey -noout -out leaf.key
+      openssl req -new -key leaf.key -out leaf.csr -subj "/C=US/O=Test Apple/CN=Test StoreKit 2 Leaf"
+      openssl x509 -req -in leaf.csr -CA inter.crt -CAkey inter.key -CAcreateserial -out leaf.crt -days 365 -extfile <(echo -e "basicConstraints=critical,CA:FALSE\\nkeyUsage=critical,digitalSignature")
+
+      # Expired Leaf
+      openssl ecparam -name prime256v1 -genkey -noout -out expired_leaf.key
+      openssl req -new -key expired_leaf.key -out expired_leaf.csr -subj "/C=US/O=Test Apple/CN=Test Expired Leaf"
+      openssl x509 -req -in expired_leaf.csr -CA inter.crt -CAkey inter.key -CAcreateserial -out expired_leaf.crt -days 1 -extfile <(echo -e "basicConstraints=critical,CA:FALSE\\nkeyUsage=critical,digitalSignature")
+
+      # Untrusted Root & Leaf
+      openssl ecparam -name prime256v1 -genkey -noout -out untrusted_root.key
+      openssl req -new -x509 -key untrusted_root.key -out untrusted_root.crt -days 3650 -subj "/C=US/O=Evil Corp/CN=Evil Root CA" -addext "basicConstraints=critical,CA:TRUE"
+
+      openssl ecparam -name prime256v1 -genkey -noout -out untrusted_inter.key
+      openssl req -new -key untrusted_inter.key -out untrusted_inter.csr -subj "/C=US/O=Evil Corp/CN=Evil Intermediate CA"
+      openssl x509 -req -in untrusted_inter.csr -CA untrusted_root.crt -CAkey untrusted_root.key -CAcreateserial -out untrusted_inter.crt -days 1825 -extfile <(echo -e "basicConstraints=critical,CA:TRUE\\nkeyUsage=critical,keyCertSign,cRLSign")
+
+      openssl ecparam -name prime256v1 -genkey -noout -out untrusted_leaf.key
+      openssl req -new -key untrusted_leaf.key -out untrusted_leaf.csr -subj "/C=US/O=Evil Corp/CN=Evil Leaf"
+      openssl x509 -req -in untrusted_leaf.csr -CA untrusted_inter.crt -CAkey untrusted_inter.key -CAcreateserial -out untrusted_leaf.crt -days 365 -extfile <(echo -e "basicConstraints=critical,CA:FALSE\\nkeyUsage=critical,digitalSignature")
+    `, { shell: "/bin/bash" });
+  }
+
+  return {
+    rootPem: fs.readFileSync(`${pkiDir}/root.crt`, "utf8"),
+    interPem: fs.readFileSync(`${pkiDir}/inter.crt`, "utf8"),
+    leafPem: fs.readFileSync(`${pkiDir}/leaf.crt`, "utf8"),
+    leafKey: fs.readFileSync(`${pkiDir}/leaf.key`, "utf8"),
+    expiredLeafPem: fs.readFileSync(`${pkiDir}/expired_leaf.crt`, "utf8"),
+    expiredLeafKey: fs.readFileSync(`${pkiDir}/expired_leaf.key`, "utf8"),
+    untrustedRootPem: fs.readFileSync(`${pkiDir}/untrusted_root.crt`, "utf8"),
+    untrustedInterPem: fs.readFileSync(`${pkiDir}/untrusted_inter.crt`, "utf8"),
+    untrustedLeafPem: fs.readFileSync(`${pkiDir}/untrusted_leaf.crt`, "utf8"),
+    untrustedLeafKey: fs.readFileSync(`${pkiDir}/untrusted_leaf.key`, "utf8"),
+  };
+}
+
+const testPki = getTestPki();
+
+function createSignedAppleJws(payload, leafPem, interPem, leafKey, headerOverrides = {}) {
+  const header = {
+    alg: "ES256",
+    x5c: [pemToB64(leafPem), pemToB64(interPem)],
+    ...headerOverrides,
+  };
+
+  const hB64 = Buffer.from(JSON.stringify(header)).toString("base64url");
+  const pB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const signedData = Buffer.from(`${hB64}.${pB64}`, "ascii");
+
+  const signature = crypto.sign("SHA256", signedData, {
+    key: leafKey,
+    dsaEncoding: "ieee-p1363",
+  });
+  return `${hB64}.${pB64}.${signature.toString("base64url")}`;
 }
 
 // =============================================================================
 // SECTION 1: StoreKit 2 & Legacy Apple Verification (Production Module: apple_iap.ts)
 // =============================================================================
+
+await test("Apple SK2 Cryptographic: Accepts valid ES256 JWS with trusted certificate chain", () => {
+  const payload = {
+    bundleId: "com.hibir.zemen",
+    productId: "com.hibir.zemen.membership_yearly",
+    transactionId: "tx_sk2_crypto_100",
+    originalTransactionId: "tx_sk2_crypto_orig_100",
+    purchaseDate: Date.now() - 60000,
+    expiresDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
+    appAccountToken: "550e8400-e29b-41d4-a716-446655440000",
+  };
+
+  const validJws = createSignedAppleJws(payload, testPki.leafPem, testPki.interPem, testPki.leafKey);
+
+  const res = verifyAppleStoreKit2Transaction(
+    validJws,
+    "com.hibir.zemen.membership_yearly",
+    "tx_sk2_crypto_100",
+    "550e8400-e29b-41d4-a716-446655440000",
+    { customRoots: [testPki.rootPem] }
+  );
+
+  assert.strictEqual(res.valid, true);
+  assert.strictEqual(res.isStoreKit2, true);
+  assert.strictEqual(res.verifiedPayload.transactionId, "tx_sk2_crypto_100");
+});
+
+await test("Apple SK2 Cryptographic: Strictly rejects tampered transaction payload", () => {
+  const payload = {
+    bundleId: "com.hibir.zemen",
+    productId: "com.hibir.zemen.membership_yearly",
+    transactionId: "tx_sk2_crypto_tamper",
+    originalTransactionId: "tx_sk2_crypto_orig_tamper",
+    purchaseDate: Date.now() - 60000,
+    expiresDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
+    appAccountToken: "550e8400-e29b-41d4-a716-446655440000",
+  };
+
+  const validJws = createSignedAppleJws(payload, testPki.leafPem, testPki.interPem, testPki.leafKey);
+  const parts = validJws.split(".");
+  const tamperedPayload = { ...payload, expiresDate: Date.now() + 10 * 365 * 24 * 60 * 60 * 1000 };
+  const tamperedJws = `${parts[0]}.${Buffer.from(JSON.stringify(tamperedPayload)).toString("base64url")}.${parts[2]}`;
+
+  const res = verifyAppleStoreKit2Transaction(
+    tamperedJws,
+    "com.hibir.zemen.membership_yearly",
+    "tx_sk2_crypto_tamper",
+    "550e8400-e29b-41d4-a716-446655440000",
+    { customRoots: [testPki.rootPem] }
+  );
+
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Cryptographic verification failed|Invalid JWS signature/);
+});
+
+await test("Apple SK2 Cryptographic: Strictly rejects forged or corrupted signature bytes", () => {
+  const payload = {
+    bundleId: "com.hibir.zemen",
+    productId: "com.hibir.zemen.membership_yearly",
+    transactionId: "tx_sk2_crypto_bad_sig",
+    expiresDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
+    appAccountToken: "550e8400-e29b-41d4-a716-446655440000",
+  };
+
+  const validJws = createSignedAppleJws(payload, testPki.leafPem, testPki.interPem, testPki.leafKey);
+  const parts = validJws.split(".");
+  const badSig = Buffer.alloc(64, 0x41).toString("base64url");
+  const badJws = `${parts[0]}.${parts[1]}.${badSig}`;
+
+  const res = verifyAppleStoreKit2Transaction(
+    badJws,
+    "com.hibir.zemen.membership_yearly",
+    "tx_sk2_crypto_bad_sig",
+    "550e8400-e29b-41d4-a716-446655440000",
+    { customRoots: [testPki.rootPem] }
+  );
+
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Cryptographic verification failed|Invalid JWS signature/);
+});
+
+await test("Apple SK2 Cryptographic: Strictly rejects certificate chain issued by untrusted Root CA", () => {
+  const payload = {
+    bundleId: "com.hibir.zemen",
+    productId: "com.hibir.zemen.membership_yearly",
+    transactionId: "tx_sk2_untrusted",
+    expiresDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
+    appAccountToken: "550e8400-e29b-41d4-a716-446655440000",
+  };
+
+  const untrustedJws = createSignedAppleJws(
+    payload,
+    testPki.untrustedLeafPem,
+    testPki.untrustedInterPem,
+    testPki.untrustedLeafKey
+  );
+
+  const res = verifyAppleStoreKit2Transaction(
+    untrustedJws,
+    "com.hibir.zemen.membership_yearly",
+    "tx_sk2_untrusted",
+    "550e8400-e29b-41d4-a716-446655440000",
+    { customRoots: [testPki.rootPem] }
+  );
+
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Untrusted certificate chain/);
+});
+
+await test("Apple SK2 Cryptographic: Strictly rejects unsupported signing algorithm (e.g. none)", () => {
+  const payload = {
+    bundleId: "com.hibir.zemen",
+    productId: "com.hibir.zemen.membership_yearly",
+    transactionId: "tx_sk2_bad_alg",
+    expiresDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
+    appAccountToken: "550e8400-e29b-41d4-a716-446655440000",
+  };
+
+  const badAlgJws = createSignedAppleJws(
+    payload,
+    testPki.leafPem,
+    testPki.interPem,
+    testPki.leafKey,
+    { alg: "none" }
+  );
+
+  const res = verifyAppleStoreKit2Transaction(
+    badAlgJws,
+    "com.hibir.zemen.membership_yearly",
+    "tx_sk2_bad_alg",
+    "550e8400-e29b-41d4-a716-446655440000",
+    { customRoots: [testPki.rootPem] }
+  );
+
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Unsupported JWS algorithm/);
+});
+
+await test("Apple SK2 Cryptographic: Strictly rejects JWS missing x5c certificate chain", () => {
+  const header = { alg: "ES256", typ: "JWT" };
+  const payload = {
+    bundleId: "com.hibir.zemen",
+    productId: "com.hibir.zemen.membership_yearly",
+    transactionId: "tx_sk2_no_x5c",
+    expiresDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
+    appAccountToken: "550e8400-e29b-41d4-a716-446655440000",
+  };
+  const hB64 = Buffer.from(JSON.stringify(header)).toString("base64url");
+  const pB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const jws = `${hB64}.${pB64}.fake_sig`;
+
+  const res = verifyAppleStoreKit2Transaction(
+    jws,
+    "com.hibir.zemen.membership_yearly",
+    "tx_sk2_no_x5c",
+    "550e8400-e29b-41d4-a716-446655440000",
+    { customRoots: [testPki.rootPem] }
+  );
+
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /missing valid x5c certificate chain/);
+});
 
 await test("Apple SK2: Accepts valid transaction with matching appAccountToken and future expiry", () => {
   const payload = {
@@ -259,40 +500,55 @@ await test("Apple Legacy: Rejects StoreKit 1 receipt when application_username m
   assert.match(res.error, /bound to a different application account/);
 });
 
-await test("Apple Notification V2: Correctly parses signed notification with transaction and renewal info", () => {
-  const txJws = createMockJWS({
-    transactionId: "tx_v2_notif",
-    originalTransactionId: "tx_v2_orig",
-    bundleId: "com.hibir.zemen",
-    productId: "com.hibir.zemen.membership_yearly",
-    appAccountToken: "user_notif_uuid",
-    purchaseDate: Date.now() - 10000,
-    expiresDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
-  });
-
-  const renewalJws = createMockJWS({
-    originalTransactionId: "tx_v2_orig",
-    autoRenewProductId: "com.hibir.zemen.membership_yearly",
-    productId: "com.hibir.zemen.membership_yearly",
-    autoRenewStatus: 1,
-    signedDate: Date.now(),
-  });
-
-  const notificationJws = createMockJWS({
-    notificationType: "DID_RENEW",
-    subtype: "BILLING_RECOVERY",
-    notificationUUID: "notif-uuid-12345",
-    version: "2.0",
-    signedDate: Date.now(),
-    data: {
+await test("Apple Notification V2 Cryptographic: Correctly verifies valid outer notification, nested transaction, and renewal info", () => {
+  const txJws = createSignedAppleJws(
+    {
+      transactionId: "tx_v2_notif",
+      originalTransactionId: "tx_v2_orig",
       bundleId: "com.hibir.zemen",
-      environment: "Production",
-      signedTransactionInfo: txJws,
-      signedRenewalInfo: renewalJws,
+      productId: "com.hibir.zemen.membership_yearly",
+      appAccountToken: "user_notif_uuid",
+      purchaseDate: Date.now() - 10000,
+      expiresDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
     },
-  });
+    testPki.leafPem,
+    testPki.interPem,
+    testPki.leafKey
+  );
 
-  const parsed = parseAppStoreNotificationV2(notificationJws);
+  const renewalJws = createSignedAppleJws(
+    {
+      originalTransactionId: "tx_v2_orig",
+      autoRenewProductId: "com.hibir.zemen.membership_yearly",
+      productId: "com.hibir.zemen.membership_yearly",
+      autoRenewStatus: 1,
+      signedDate: Date.now(),
+    },
+    testPki.leafPem,
+    testPki.interPem,
+    testPki.leafKey
+  );
+
+  const notificationJws = createSignedAppleJws(
+    {
+      notificationType: "DID_RENEW",
+      subtype: "BILLING_RECOVERY",
+      notificationUUID: "notif-uuid-12345",
+      version: "2.0",
+      signedDate: Date.now(),
+      data: {
+        bundleId: "com.hibir.zemen",
+        environment: "Production",
+        signedTransactionInfo: txJws,
+        signedRenewalInfo: renewalJws,
+      },
+    },
+    testPki.leafPem,
+    testPki.interPem,
+    testPki.leafKey
+  );
+
+  const parsed = parseAppStoreNotificationV2(notificationJws, { customRoots: [testPki.rootPem] });
   assert.strictEqual(parsed.notificationUUID, "notif-uuid-12345");
   assert.strictEqual(parsed.notificationType, "DID_RENEW");
   assert.strictEqual(parsed.subtype, "BILLING_RECOVERY");
@@ -300,6 +556,55 @@ await test("Apple Notification V2: Correctly parses signed notification with tra
   assert.strictEqual(parsed.transactionPayload.transactionId, "tx_v2_notif");
   assert.strictEqual(parsed.transactionPayload.appAccountToken, "user_notif_uuid");
   assert.strictEqual(parsed.renewalPayload.autoRenewStatus, 1);
+});
+
+await test("Apple Notification V2 Cryptographic: Rejects notification when outer signature is invalid", () => {
+  const txJws = createSignedAppleJws(
+    { transactionId: "tx_1" },
+    testPki.leafPem,
+    testPki.interPem,
+    testPki.leafKey
+  );
+
+  const notificationJws = createSignedAppleJws(
+    {
+      notificationType: "DID_RENEW",
+      notificationUUID: "uuid_tamper",
+      data: { signedTransactionInfo: txJws },
+    },
+    testPki.leafPem,
+    testPki.interPem,
+    testPki.leafKey
+  );
+
+  // Corrupt outer signature
+  const parts = notificationJws.split(".");
+  const badNotifJws = `${parts[0]}.${parts[1]}.${Buffer.alloc(64, 0x00).toString("base64url")}`;
+
+  assert.throws(
+    () => parseAppStoreNotificationV2(badNotifJws, { customRoots: [testPki.rootPem] }),
+    /Outer notification JWS verification failed/
+  );
+});
+
+await test("Apple Notification V2 Cryptographic: Rejects notification when nested signedTransactionInfo is invalid", () => {
+  const badTxJws = "invalid.nested.tx";
+
+  const notificationJws = createSignedAppleJws(
+    {
+      notificationType: "DID_RENEW",
+      notificationUUID: "uuid_bad_nested",
+      data: { signedTransactionInfo: badTxJws },
+    },
+    testPki.leafPem,
+    testPki.interPem,
+    testPki.leafKey
+  );
+
+  assert.throws(
+    () => parseAppStoreNotificationV2(notificationJws, { customRoots: [testPki.rootPem] }),
+    /signedTransactionInfo JWS verification failed/
+  );
 });
 
 // =============================================================================
@@ -569,6 +874,185 @@ await test("Google Play Crypto: Signs valid RSA-SHA256 JWT using Web Crypto API"
   verifier.update(`${parts[0]}.${parts[1]}`);
   const isValidSig = verifier.verify(publicKey, Buffer.from(parts[2], "base64url"));
   assert.strictEqual(isValidSig, true);
+});
+
+// Google Cloud Pub/Sub Push Authentication Tests (Priority 3)
+const googleTestRsa = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+const googleTestJwk = googleTestRsa.publicKey.export({ format: "jwk" });
+googleTestJwk.kid = "test-pubsub-kid";
+googleTestJwk.alg = "RS256";
+googleTestJwk.use = "sig";
+
+const mockGoogleJwks = new DefaultGoogleJwksClient();
+mockGoogleJwks.setMockKey("test-pubsub-kid", googleTestJwk);
+
+function createGoogleOidcToken(claims = {}, headerOverrides = {}, signingKey = googleTestRsa.privateKey) {
+  const header = {
+    alg: "RS256",
+    typ: "JWT",
+    kid: "test-pubsub-kid",
+    ...headerOverrides,
+  };
+  const payload = {
+    iss: "https://accounts.google.com",
+    aud: "https://my-app.supabase.co/functions/v1/google-play-webhook",
+    sub: "pubsub-service-account-12345",
+    email: "pubsub@project.iam.gserviceaccount.com",
+    email_verified: true,
+    exp: Math.floor(Date.now() / 1000) + 3600,
+    iat: Math.floor(Date.now() / 1000),
+    ...claims,
+  };
+
+  const hB64 = Buffer.from(JSON.stringify(header)).toString("base64url");
+  const pB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const signedData = Buffer.from(`${hB64}.${pB64}`, "utf8");
+
+  const sig = crypto.sign("SHA256", signedData, signingKey);
+  return `${hB64}.${pB64}.${sig.toString("base64url")}`;
+}
+
+await test("Google Pub/Sub Push: Accepts valid authenticated OIDC Bearer token from Google JWKS", async () => {
+  const token = createGoogleOidcToken();
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: "https://my-app.supabase.co/functions/v1/google-play-webhook",
+    expectedEmail: "pubsub@project.iam.gserviceaccount.com",
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, true);
+  assert.strictEqual(res.payload.email, "pubsub@project.iam.gserviceaccount.com");
+});
+
+await test("Google Pub/Sub Push: Rejects push request missing Authorization header", async () => {
+  const res = await verifyGooglePubSubOidcToken(null, { jwksClient: mockGoogleJwks });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Missing Authorization header/);
+});
+
+await test("Google Pub/Sub Push: Rejects malformed Authorization header", async () => {
+  const res1 = await verifyGooglePubSubOidcToken("Basic 12345", { jwksClient: mockGoogleJwks });
+  assert.strictEqual(res1.valid, false);
+  assert.match(res1.error, /Expected 'Bearer <token>'/);
+
+  const res2 = await verifyGooglePubSubOidcToken("Bearer not-three-segments", { jwksClient: mockGoogleJwks });
+  assert.strictEqual(res2.valid, false);
+  assert.match(res2.error, /expected 3 dot-separated segments/);
+});
+
+await test("Google Pub/Sub Push: Rejects OIDC token with invalid cryptographic signature", async () => {
+  const token = createGoogleOidcToken();
+  const parts = token.split(".");
+  const badToken = `${parts[0]}.${parts[1]}.${Buffer.alloc(256, 0x00).toString("base64url")}`;
+
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${badToken}`, {
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Cryptographic signature verification failed/);
+});
+
+await test("Google Pub/Sub Push: Rejects OIDC token from untrusted issuer", async () => {
+  const token = createGoogleOidcToken({ iss: "https://evil-issuer.com" });
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Invalid OIDC token issuer/);
+});
+
+await test("Google Pub/Sub Push: Rejects OIDC token with mismatched audience", async () => {
+  const token = createGoogleOidcToken({ aud: "https://wrong-audience.com" });
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: "https://my-app.supabase.co/functions/v1/google-play-webhook",
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /OIDC audience mismatch/);
+});
+
+await test("Google Pub/Sub Push: Rejects expired OIDC token", async () => {
+  const token = createGoogleOidcToken({ exp: Math.floor(Date.now() / 1000) - 300 });
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /OIDC token has expired/);
+});
+
+await test("Google Pub/Sub Push: Rejects OIDC token when service account email mismatches", async () => {
+  const token = createGoogleOidcToken({ email: "attacker@iam.gserviceaccount.com" });
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedEmail: "pubsub@project.iam.gserviceaccount.com",
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /OIDC email mismatch/);
+});
+
+await test("Google Play Authoritative: Correctly maps active, grace period, on hold, paused, pending, canceled, expired", async () => {
+  const states = [
+    { state: "SUBSCRIPTION_STATE_ACTIVE", expected: "active" },
+    { state: "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", expected: "in_grace_period" },
+    { state: "SUBSCRIPTION_STATE_ON_HOLD", expected: "on_hold" },
+    { state: "SUBSCRIPTION_STATE_PAUSED", expected: "paused" },
+    { state: "SUBSCRIPTION_STATE_PENDING", expected: "pending" },
+    { state: "SUBSCRIPTION_STATE_CANCELED", expected: "cancelled" },
+    { state: "SUBSCRIPTION_STATE_EXPIRED", expected: "expired" },
+  ];
+
+  for (const { state, expected } of states) {
+    const mockClient = new MockGooglePlayClient({
+      subscriptionV2Response: {
+        subscriptionState: state,
+        latestOrderId: "GPA.9999-1111",
+        acknowledgementState: "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+        externalAccountIdentifiers: { obfuscatedExternalAccountId: "user_bound_100" },
+        lineItems: [
+          {
+            productId: "com.hibir.zemen.membership_yearly",
+            expiryTime: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+            autoRenewingPlan: { autoRenewEnabled: state === "SUBSCRIPTION_STATE_ACTIVE" },
+          },
+        ],
+      },
+    });
+
+    const res = await fetchAuthoritativeGoogleSubscription(
+      "com.hibir.zemen",
+      "com.hibir.zemen.membership_yearly",
+      "token_test",
+      mockClient
+    );
+
+    assert.strictEqual(res.valid, true);
+    assert.strictEqual(res.mappedStatus, expected, `State ${state} should map to ${expected}`);
+  }
+});
+
+await test("Google Play Authoritative: Notification type ALONE does not grant active subscription", async () => {
+  const mockClient = new MockGooglePlayClient({
+    subscriptionV2Response: {
+      subscriptionState: "SUBSCRIPTION_STATE_EXPIRED",
+      latestOrderId: "GPA.9999-0000",
+      acknowledgementState: "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+      lineItems: [
+        {
+          productId: "com.hibir.zemen.membership_yearly",
+          expiryTime: new Date(Date.now() - 3600000).toISOString(),
+        },
+      ],
+    },
+  });
+
+  const res = await fetchAuthoritativeGoogleSubscription(
+    "com.hibir.zemen",
+    "com.hibir.zemen.membership_yearly",
+    "token_expired_auth",
+    mockClient
+  );
+
+  assert.strictEqual(res.valid, true);
+  assert.strictEqual(res.mappedStatus, "expired");
 });
 
 // =============================================================================

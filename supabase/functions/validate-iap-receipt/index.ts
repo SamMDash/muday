@@ -104,17 +104,9 @@ serve(async (req) => {
       const isStoreKit2JWS = verificationData.includes(".") && verificationData.split(".").length === 3;
 
       if (isStoreKit2JWS) {
-        // StoreKit 2 Verification
-        let decodedPayload: any;
-        try {
-          const decoded = decodeJWS(verificationData);
-          decodedPayload = decoded.payload;
-        } catch (jwsErr) {
-          return json({ success: false, error: `Malformed StoreKit 2 JWS: ${jwsErr}` }, 400);
-        }
-
+        // StoreKit 2 Verification: Cryptographic signature and Apple Root CA chain verification
         const sk2Result = verifyAppleStoreKit2Transaction(
-          decodedPayload,
+          verificationData,
           productId,
           transactionId.trim(),
           user.id,
@@ -125,9 +117,10 @@ serve(async (req) => {
           return json({ success: false, error: sk2Result.error ?? "Invalid StoreKit 2 transaction" }, 400);
         }
 
+        const decodedPayload = sk2Result.verifiedPayload!;
         originalTransactionId = decodedPayload.originalTransactionId || decodedPayload.transactionId;
         currentPeriodEndsAt = new Date(Number(decodedPayload.expiresDate)).toISOString();
-        rawVerificationPayload = decodedPayload;
+        rawVerificationPayload = decodedPayload as unknown as Record<string, unknown>;
       } else {
         // Legacy StoreKit 1 Verification
         const appleSharedSecret = Deno.env.get("APPLE_IAP_SHARED_SECRET");

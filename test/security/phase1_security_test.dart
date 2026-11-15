@@ -58,6 +58,7 @@ void main() {
     late String paymentSeparationSql;
     late String reconciliationSql;
     late String subscriptionLifecycleSql;
+    late String webhookHardeningSql;
 
     setUpAll(() {
       final file = File('supabase/migrations/20261115000000_phase1_security_hardening.sql');
@@ -79,6 +80,10 @@ void main() {
       final subFile = File('supabase/migrations/20261115000004_phase1_annual_subscription_lifecycle.sql');
       expect(subFile.existsSync(), isTrue, reason: 'Annual subscription lifecycle migration file must exist');
       subscriptionLifecycleSql = subFile.readAsStringSync();
+
+      final hardFile = File('supabase/migrations/20261115000005_phase1_subscription_webhook_hardening.sql');
+      expect(hardFile.existsSync(), isTrue, reason: 'Webhook hardening migration file must exist');
+      webhookHardeningSql = hardFile.readAsStringSync();
     });
 
     test('Migration enforces is_privileged_caller instead of flawed auth.uid() IS NULL', () {
@@ -190,6 +195,14 @@ void main() {
       expect(subscriptionLifecycleSql.contains('FUNCTION public.process_google_subscription_notification'), isTrue);
       expect(subscriptionLifecycleSql.contains('Security violation: Subscription'), isTrue);
     });
+
+    test('Migration 20261115000005 hardens webhook processing with Pub/Sub message deduplication and stale event protection', () {
+      expect(webhookHardeningSql.contains('ADD COLUMN IF NOT EXISTS message_id TEXT'), isTrue);
+      expect(webhookHardeningSql.contains('idx_google_sub_events_message_id'), isTrue);
+      expect(webhookHardeningSql.contains('p_message_id TEXT DEFAULT NULL'), isTrue);
+      expect(webhookHardeningSql.contains('stale_ignored'), isTrue);
+      expect(webhookHardeningSql.contains('p_current_period_ends_at < v_existing.current_period_ends_at'), isTrue);
+    });
   });
 
   group('Phase 1 Security: Edge Function Hardening Verification', () {
@@ -270,16 +283,43 @@ void main() {
       expect(content.contains('currentPeriodEndsAt'), isTrue);
     });
 
-    test('apple-iap-webhook and google-play-webhook handle App Store and RTDN push events', () {
+    test('apple_iap.ts includes official Apple Root CA certificates and cryptographic JWS verification', () {
+      final file = File('supabase/functions/_shared/apple_iap.ts');
+      expect(file.existsSync(), isTrue);
+      final content = file.readAsStringSync();
+
+      expect(content.contains('APPLE_ROOT_CA_G3_PEM'), isTrue);
+      expect(content.contains('APPLE_ROOT_CA_G2_PEM'), isTrue);
+      expect(content.contains('APPLE_INC_ROOT_PEM'), isTrue);
+      expect(content.contains('verifyAppleJwsSignature'), isTrue);
+      expect(content.contains('checkIssued'), isTrue);
+    });
+
+    test('google_play.ts includes Google Pub/Sub OIDC Bearer token verification and authoritative fetching', () {
+      final file = File('supabase/functions/_shared/google_play.ts');
+      expect(file.existsSync(), isTrue);
+      final content = file.readAsStringSync();
+
+      expect(content.contains('verifyGooglePubSubOidcToken'), isTrue);
+      expect(content.contains('DefaultGoogleJwksClient'), isTrue);
+      expect(content.contains('fetchAuthoritativeGoogleSubscription'), isTrue);
+      expect(content.contains('https://accounts.google.com'), isTrue);
+      expect(content.contains('https://www.googleapis.com/oauth2/v3/certs'), isTrue);
+    });
+
+    test('apple-iap-webhook and google-play-webhook enforce cryptographic and authoritative verification', () {
       final appleWebhook = File('supabase/functions/apple-iap-webhook/index.ts');
       expect(appleWebhook.existsSync(), isTrue);
       final appleContent = appleWebhook.readAsStringSync();
       expect(appleContent.contains('parseAppStoreNotificationV2'), isTrue);
+      expect(appleContent.contains('ALLOWED_APPLE_BUNDLE_IDS'), isTrue);
       expect(appleContent.contains('process_apple_subscription_notification'), isTrue);
 
       final googleWebhook = File('supabase/functions/google-play-webhook/index.ts');
       expect(googleWebhook.existsSync(), isTrue);
       final googleContent = googleWebhook.readAsStringSync();
+      expect(googleContent.contains('verifyGooglePubSubOidcToken'), isTrue);
+      expect(googleContent.contains('fetchAuthoritativeGoogleSubscription'), isTrue);
       expect(googleContent.contains('parseGoogleRtdnMessage'), isTrue);
       expect(googleContent.contains('process_google_subscription_notification'), isTrue);
     });

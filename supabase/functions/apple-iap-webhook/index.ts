@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
-import { parseAppStoreNotificationV2 } from "../_shared/apple_iap.ts";
+import { parseAppStoreNotificationV2, ALLOWED_APPLE_BUNDLE_IDS } from "../_shared/apple_iap.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,6 +55,11 @@ serve(async (req) => {
       transactionPayload,
       renewalPayload,
     } = parsedNotification;
+
+    if (transactionPayload?.bundleId && !ALLOWED_APPLE_BUNDLE_IDS.has(transactionPayload.bundleId)) {
+      console.error(`[Apple Webhook] Unauthorized bundleId: ${transactionPayload.bundleId}`);
+      return json({ success: false, error: `Unauthorized bundle identifier: ${transactionPayload.bundleId}` }, 400);
+    }
 
     console.log(`[Apple Webhook] Received ${notificationType} (subtype: ${subtype}) UUID: ${notificationUUID}`);
 

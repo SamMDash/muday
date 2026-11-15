@@ -158,6 +158,19 @@ function base64UrlEncode(bytesOrStr: Uint8Array | string): string {
   return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+export function base64UrlDecode(b64url: string): Uint8Array {
+  let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4 !== 0) {
+    b64 += "=";
+  }
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
 /**
  * Signs a JWT with RSA-SHA256 using standard Web Crypto API.
  */
@@ -514,10 +527,17 @@ export async function verifyGooglePlaySubscription(
   }
 }
 
+export interface GooglePubSubPushMessage {
+  notification: GoogleRtdnNotification;
+  messageId?: string;
+  publishTime?: string;
+  subscription?: string;
+}
+
 /**
  * Parses a Google Cloud Pub/Sub RTDN (Real-Time Developer Notification) push payload.
  */
-export function parseGoogleRtdnMessage(body: any): GoogleRtdnNotification {
+export function parseGoogleRtdnMessage(body: any): GoogleRtdnNotification & { messageId?: string; publishTime?: string; subscription?: string } {
   if (!body || typeof body !== "object") {
     throw new Error("Invalid Cloud Pub/Sub body");
   }
@@ -539,5 +559,346 @@ export function parseGoogleRtdnMessage(body: any): GoogleRtdnNotification {
     throw new Error("Parsed RTDN notification missing packageName");
   }
 
-  return notification;
+  // Attach Pub/Sub message metadata for idempotency and auditing
+  return Object.assign(notification, {
+    messageId: typeof message.messageId === "string" ? message.messageId : undefined,
+    publishTime: typeof message.publishTime === "string" ? message.publishTime : undefined,
+    subscription: typeof body.subscription === "string" ? body.subscription : undefined,
+  });
+}
+
+// ============================================================================
+// Google Cloud Pub/Sub OIDC Bearer Token Verification
+// ============================================================================
+
+export interface GoogleJwksClient {
+  getSigningKey(kid: string): Promise<JsonWebKey | null>;
+}
+
+export class DefaultGoogleJwksClient implements GoogleJwksClient {
+  private jwksUrl: string;
+  private cachedKeys: Map<string, JsonWebKey> = new Map();
+  private cacheExpiresAt: number = 0;
+
+  constructor(jwksUrl = "https://www.googleapis.com/oauth2/v3/certs") {
+    this.jwksUrl = jwksUrl;
+  }
+
+  async getSigningKey(kid: string): Promise<JsonWebKey | null> {
+    const now = Date.now();
+    if (this.cachedKeys.size > 0 && this.cacheExpiresAt > now) {
+      const cached = this.cachedKeys.get(kid);
+      if (cached) return cached;
+    }
+
+    try {
+      const res = await fetch(this.jwksUrl);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch Google JWKS: HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      this.cachedKeys.clear();
+      const cacheControl = res.headers.get("cache-control");
+      let maxAge = 3600;
+      if (cacheControl) {
+        const match = cacheControl.match(/max-age=(\d+)/);
+        if (match) maxAge = parseInt(match[1], 10);
+      }
+      this.cacheExpiresAt = now + maxAge * 1000;
+
+      for (const k of data.keys || []) {
+        if (k.kid) {
+          this.cachedKeys.set(k.kid, k);
+        }
+      }
+      return this.cachedKeys.get(kid) || null;
+    } catch (err) {
+      console.error("[GoogleJwksClient] Error fetching JWKS:", err);
+      return null;
+    }
+  }
+
+  setMockKey(kid: string, key: JsonWebKey): void {
+    this.cachedKeys.set(kid, key);
+    this.cacheExpiresAt = Date.now() + 3600000;
+  }
+}
+
+export const defaultGoogleJwksClient = new DefaultGoogleJwksClient();
+
+export interface VerifyGoogleOidcOptions {
+  expectedAudience?: string;
+  expectedEmail?: string;
+  jwksClient?: GoogleJwksClient;
+  now?: number; // seconds timestamp for testing
+}
+
+export interface GoogleOidcPayload {
+  iss: string;
+  aud: string;
+  sub: string;
+  email?: string;
+  email_verified?: boolean;
+  exp: number;
+  iat: number;
+  [key: string]: unknown;
+}
+
+/**
+ * Cryptographically verifies a Google Cloud Pub/Sub push OIDC Bearer token.
+ * Validates RS256 signature against Google's public JWKS certificates,
+ * checks issuer (https://accounts.google.com), audience, expiration, and optional service account email.
+ */
+export async function verifyGooglePubSubOidcToken(
+  authHeader: string | null | undefined,
+  options: VerifyGoogleOidcOptions = {},
+): Promise<{ valid: boolean; error?: string; payload?: GoogleOidcPayload }> {
+  if (!authHeader || typeof authHeader !== "string") {
+    return { valid: false, error: "Missing Authorization header in Pub/Sub push request." };
+  }
+
+  const parts = authHeader.trim().split(" ");
+  if (parts.length !== 2 || parts[0].toLowerCase() !== "bearer") {
+    return { valid: false, error: "Invalid Authorization header format. Expected 'Bearer <token>'." };
+  }
+
+  const token = parts[1];
+  const jwtParts = token.split(".");
+  if (jwtParts.length !== 3) {
+    return { valid: false, error: "Malformed OIDC token: expected 3 dot-separated segments." };
+  }
+
+  const [headerB64, payloadB64, signatureB64] = jwtParts;
+  let header: any;
+  let payload: GoogleOidcPayload;
+
+  try {
+    header = JSON.parse(new TextDecoder().decode(base64UrlDecode(headerB64)));
+    payload = JSON.parse(new TextDecoder().decode(base64UrlDecode(payloadB64)));
+  } catch (err: any) {
+    return { valid: false, error: `Failed to parse OIDC token JSON: ${err?.message || err}` };
+  }
+
+  if (header.alg !== "RS256") {
+    return { valid: false, error: `Unsupported OIDC signing algorithm: ${header.alg}. Expected RS256.` };
+  }
+
+  if (!header.kid) {
+    return { valid: false, error: "OIDC token header missing 'kid'." };
+  }
+
+  // Claim validation
+  const iss = payload.iss;
+  if (iss !== "https://accounts.google.com" && iss !== "accounts.google.com") {
+    return { valid: false, error: `Invalid OIDC token issuer: ${iss}. Expected https://accounts.google.com.` };
+  }
+
+  const currentTime = options.now !== undefined ? options.now : Math.floor(Date.now() / 1000);
+  if (!payload.exp || payload.exp < currentTime - 60) {
+    return { valid: false, error: `OIDC token has expired (exp: ${payload.exp}, current: ${currentTime}).` };
+  }
+
+  if (options.expectedAudience && payload.aud !== options.expectedAudience) {
+    return {
+      valid: false,
+      error: `OIDC audience mismatch: expected '${options.expectedAudience}', got '${payload.aud}'.`,
+    };
+  }
+
+  if (options.expectedEmail) {
+    if (!payload.email || payload.email.toLowerCase() !== options.expectedEmail.toLowerCase()) {
+      return {
+        valid: false,
+        error: `OIDC email mismatch: expected '${options.expectedEmail}', got '${payload.email}'.`,
+      };
+    }
+  }
+
+  // Cryptographic signature verification using Google Public Key from JWKS
+  const jwksClient = options.jwksClient || defaultGoogleJwksClient;
+  const jwk = await jwksClient.getSigningKey(header.kid);
+  if (!jwk) {
+    return { valid: false, error: `Google public key not found for kid: ${header.kid}` };
+  }
+
+  try {
+    const cryptoKey = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      {
+        name: "RSASSA-PKCS1-v1_5",
+        hash: "SHA-256",
+      },
+      false,
+      ["verify"],
+    );
+
+    const signedData = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
+    const signature = base64UrlDecode(signatureB64);
+
+    const isValid = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      cryptoKey,
+      signature,
+      signedData,
+    );
+
+    if (!isValid) {
+      return { valid: false, error: "Cryptographic signature verification failed for Google OIDC token." };
+    }
+
+    return { valid: true, payload };
+  } catch (err: any) {
+    return { valid: false, error: `Cryptographic verification error: ${err?.message || err}` };
+  }
+}
+
+// ============================================================================
+// Authoritative Google Play Subscription State Fetcher
+// ============================================================================
+
+export interface AuthoritativeGoogleSubscription {
+  valid: boolean;
+  error?: string;
+  subscriptionState?: string;
+  mappedStatus?: "active" | "cancelled" | "expired" | "in_grace_period" | "on_hold" | "paused" | "pending" | "revoked";
+  productId?: string;
+  orderId?: string;
+  userId?: string; // obfuscatedExternalAccountId
+  periodStartsAt?: string;
+  periodEndsAt?: string; // ISO 8601
+  autoRenew?: boolean;
+  acknowledged?: boolean;
+}
+
+/**
+ * Queries Google Play Developer API to obtain authoritative subscription state.
+ * Never derives subscription state from unauthenticated RTDN notification types.
+ */
+export async function fetchAuthoritativeGoogleSubscription(
+  packageName: string,
+  subscriptionId: string,
+  purchaseToken: string,
+  apiClient: GooglePlayApiClient,
+): Promise<AuthoritativeGoogleSubscription> {
+  // 1. Verify package name
+  if (!ALLOWED_GOOGLE_PACKAGE_NAMES.has(packageName)) {
+    return { valid: false, error: `Unauthorized Google Play package name: ${packageName}` };
+  }
+
+  // 2. Verify product ID
+  if (!VALID_GOOGLE_PRODUCT_IDS.has(subscriptionId)) {
+    return { valid: false, error: `Unauthorized Google Play product ID: ${subscriptionId}` };
+  }
+
+  // 3. Query Google Play Developer API (V2 first, V1 fallback)
+  try {
+    const subV2 = await apiClient.getSubscriptionV2(packageName, purchaseToken);
+    const lineItem = subV2.lineItems?.find((item) => item.productId === subscriptionId) || subV2.lineItems?.[0];
+    if (!lineItem) {
+      return { valid: false, error: `No line items in Google Play subscription V2 for ${subscriptionId}` };
+    }
+
+    const state = subV2.subscriptionState;
+    const expiresAt = lineItem.expiryTime;
+    const expiryMs = new Date(expiresAt).getTime();
+    const isExpired = isNaN(expiryMs) || expiryMs <= Date.now();
+
+    let mappedStatus: "active" | "cancelled" | "expired" | "in_grace_period" | "on_hold" | "paused" | "pending" | "revoked";
+
+    switch (state) {
+      case "SUBSCRIPTION_STATE_ACTIVE":
+        mappedStatus = isExpired ? "expired" : "active";
+        break;
+      case "SUBSCRIPTION_STATE_IN_GRACE_PERIOD":
+        mappedStatus = isExpired ? "expired" : "in_grace_period";
+        break;
+      case "SUBSCRIPTION_STATE_ON_HOLD":
+        mappedStatus = "on_hold";
+        break;
+      case "SUBSCRIPTION_STATE_PAUSED":
+        mappedStatus = "paused";
+        break;
+      case "SUBSCRIPTION_STATE_PENDING":
+        mappedStatus = "pending";
+        break;
+      case "SUBSCRIPTION_STATE_CANCELED":
+        // User canceled auto-renew, but paid-through period may still be active
+        mappedStatus = isExpired ? "expired" : "cancelled";
+        break;
+      case "SUBSCRIPTION_STATE_EXPIRED":
+      default:
+        mappedStatus = "expired";
+        break;
+    }
+
+    const boundAccountId = subV2.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+
+    // Acknowledge if pending
+    let acknowledged = subV2.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED";
+    if (!acknowledged) {
+      try {
+        await apiClient.acknowledgeSubscription(packageName, subscriptionId, purchaseToken);
+        acknowledged = true;
+      } catch (ackErr) {
+        console.warn(`[GooglePlay] Failed to acknowledge subscription during authoritative fetch: ${ackErr}`);
+      }
+    }
+
+    return {
+      valid: true,
+      subscriptionState: state,
+      mappedStatus,
+      productId: lineItem.productId,
+      orderId: subV2.latestOrderId,
+      userId: boundAccountId,
+      periodStartsAt: subV2.startTime,
+      periodEndsAt: expiresAt,
+      autoRenew: lineItem.autoRenewingPlan?.autoRenewEnabled ?? false,
+      acknowledged,
+    };
+  } catch (v2Error: any) {
+    try {
+      const subV1 = await apiClient.getSubscriptionV1(packageName, subscriptionId, purchaseToken);
+      const expiryMs = Number(subV1.expiryTimeMillis);
+      const isExpired = isNaN(expiryMs) || expiryMs <= Date.now();
+
+      let mappedStatus: "active" | "cancelled" | "expired" | "in_grace_period" | "on_hold" | "paused" | "pending" | "revoked";
+      if (isExpired) {
+        mappedStatus = "expired";
+      } else if (subV1.cancelReason !== undefined) {
+        mappedStatus = "cancelled";
+      } else {
+        mappedStatus = "active";
+      }
+
+      let acknowledged = subV1.acknowledgementState === 1;
+      if (!acknowledged) {
+        try {
+          await apiClient.acknowledgeSubscription(packageName, subscriptionId, purchaseToken);
+          acknowledged = true;
+        } catch (ackErr) {
+          console.warn(`[GooglePlay V1] Failed to acknowledge subscription: ${ackErr}`);
+        }
+      }
+
+      return {
+        valid: true,
+        subscriptionState: isExpired ? "SUBSCRIPTION_STATE_EXPIRED" : "SUBSCRIPTION_STATE_ACTIVE",
+        mappedStatus,
+        productId: subscriptionId,
+        orderId: subV1.orderId,
+        userId: subV1.obfuscatedExternalAccountId,
+        periodStartsAt: subV1.startTimeMillis ? new Date(Number(subV1.startTimeMillis)).toISOString() : undefined,
+        periodEndsAt: new Date(expiryMs).toISOString(),
+        autoRenew: subV1.autoRenewing ?? false,
+        acknowledged,
+      };
+    } catch (v1Error: any) {
+      return {
+        valid: false,
+        error: `Failed to fetch authoritative Google Play subscription: ${v2Error?.message || v2Error}; V1 fallback: ${v1Error?.message || v1Error}`,
+      };
+    }
+  }
 }
