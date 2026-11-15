@@ -448,7 +448,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 userId: seller.id,
                 userName: seller.businessName,
               );
-              if (blocked == true && mounted) {
+              if (blocked == true && context.mounted) {
                 context.pop();
               }
             }

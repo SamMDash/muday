@@ -321,8 +321,6 @@ class _FeaturedMotionProductCard extends StatefulWidget {
 
 class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> {
   VideoPlayerController? _controller;
-  bool _isVideoLoaded = false;
-  bool _showFallback = false;
 
   String get _mediaUrl => widget.product.primaryMotionMediaUrl;
   bool get _isVideoFormat =>
@@ -345,7 +343,6 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
 
   Future<void> _initializeMedia() async {
     if (!_isVideoFormat || _mediaUrl.isEmpty) {
-      if (mounted) setState(() => _showFallback = true);
       return;
     }
 
@@ -360,14 +357,13 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
       await controller.setLooping(true);
       await controller.setVolume(0);
       if (!mounted) return;
-      setState(() => _isVideoLoaded = true);
+      setState(() {});
       _syncPlayback();
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _controller?.dispose();
         _controller = null;
-        _showFallback = true;
       });
     }
   }

@@ -66,14 +66,22 @@ serve(async (req) => {
       }
     }
 
-    const { error: deleteAuthError } =
-      await serviceClient.auth.admin.deleteUser(targetUserId);
-    if (deleteAuthError) throw deleteAuthError;
+    // Anonymize historical orders for seller fulfillment, audit, and tax integrity
+    const { error: orderAnonError } = await serviceClient
+      .from("orders")
+      .update({ user_id: null })
+      .eq("user_id", targetUserId);
+    if (orderAnonError && !orderAnonError.message.toLowerCase().includes("does not exist")) {
+      console.warn("Failed to anonymize orders for user:", orderAnonError);
+    }
 
+    // Clean up personal and shopping data before auth deletion
     const cleanupTables = [
       ["notifications", "user_id"],
+      ["carts", "user_id"],
       ["cart_items", "user_id"],
       ["wishlists", "user_id"],
+      ["addresses", "user_id"],
       ["user_addresses", "user_id"],
       ["buyer_profiles", "id"],
       ["seller_profiles", "id"],
@@ -83,9 +91,13 @@ serve(async (req) => {
     for (const [table, column] of cleanupTables) {
       const { error } = await serviceClient.from(table).delete().eq(column, targetUserId);
       if (error && !error.message.toLowerCase().includes("does not exist")) {
-        console.error(`Cleanup failed for ${table}`, error);
+        console.warn(`Cleanup failed for ${table}:`, error);
       }
     }
+
+    const { error: deleteAuthError } =
+      await serviceClient.auth.admin.deleteUser(targetUserId);
+    if (deleteAuthError) throw deleteAuthError;
 
     return json({ success: true, userId: targetUserId });
   } catch (error) {

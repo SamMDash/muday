@@ -122,19 +122,25 @@ class PaymentService {
     }
   }
 
-  // Placeholder methods for other payment providers
+  // Placeholder methods for other payment providers - Fail-closed until server-side gateway integration is live
   Future<Map<String, dynamic>> processPayPalPayment(double amount, {required String orderId}) async {
-    // Implementation for PayPal
-    return {'success': true, 'method': 'PayPal'};
+    AppLogger.warning('PayPal payment requested but gateway integration is not configured.');
+    throw UnsupportedError(
+      'PayPal payment is not yet configured. Please select credit or debit card via Stripe.',
+    );
   }
 
   Future<Map<String, dynamic>> processApplePayment(double amount, {required String orderId}) async {
-    // Implementation for Apple Pay
-    return {'success': true, 'method': 'Apple Pay'};
+    AppLogger.warning('Apple Pay requested but gateway integration is not configured.');
+    throw UnsupportedError(
+      'Apple Pay is not yet configured. Please select credit or debit card via Stripe.',
+    );
   }
 
   Future<Map<String, dynamic>> processGooglePayment(double amount, {required String orderId}) async {
-    // Implementation for Google Pay
-    return {'success': true, 'method': 'Google Pay'};
+    AppLogger.warning('Google Pay requested but gateway integration is not configured.');
+    throw UnsupportedError(
+      'Google Pay is not yet configured. Please select credit or debit card via Stripe.',
+    );
   }
 }

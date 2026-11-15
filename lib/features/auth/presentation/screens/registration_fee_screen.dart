@@ -46,7 +46,9 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
     if (iapState.isAvailable && iapState.yearlyProduct != null) {
       await ref.read(iapServiceProvider.notifier).buyMembership();
     } else {
-      await _processPayment(paymentMethod: 'in_app_purchase_store');
+      setState(() {
+        _errorMessage = 'In-app purchases are currently unavailable on this device. Please check your network and app store settings.';
+      });
     }
   }
 
@@ -61,56 +63,6 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
           content: Text('Checking for previous purchases...'),
         ),
       );
-    }
-  }
-
-  Future<void> _processPayment({String? paymentMethod}) async {
-    setState(() {
-      _isProcessing = true;
-      _errorMessage = null;
-    });
-
-    try {
-      // Call the method to mark registration fee as paid
-      final authService = ref.read(authServiceProvider.notifier);
-      final success = await authService.markRegistrationFeePaid(
-        paymentMethod: paymentMethod,
-      );
-
-      if (success && mounted) {
-        // Show success message and navigate to home
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Registration fee paid successfully!'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        // Navigate to home after a short delay
-        await Future.delayed(const Duration(milliseconds: 500));
-        if (mounted) {
-          if (widget.isModalBottomSheet) {
-            Navigator.of(context).pop(true);
-          } else {
-            context.go('/');
-          }
-        }
-      } else if (mounted) {
-        setState(() {
-          _errorMessage = 'Payment failed. Please try again.';
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = 'An error occurred: ${e.toString()}';
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isProcessing = false;
-        });
-      }
     }
   }
 
@@ -141,22 +93,35 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
       return;
     }
 
-    final authService = ref.read(authServiceProvider.notifier);
-    final success = await authService.continueWithoutRegistrationFee();
-    if (!mounted) return;
-
-    if (success) {
-      if (widget.isModalBottomSheet) {
-        Navigator.of(context).pop(true);
-      } else {
-        context.go('/');
-      }
-      return;
-    }
-
     setState(() {
-      _errorMessage = 'Unable to continue right now. Please try again.';
+      _isProcessing = true;
+      _errorMessage = null;
     });
+
+    try {
+      final authService = ref.read(authServiceProvider.notifier);
+      final success = await authService.continueWithoutRegistrationFee();
+      if (!mounted) return;
+
+      if (success) {
+        if (widget.isModalBottomSheet) {
+          Navigator.of(context).pop(true);
+        } else {
+          context.go('/');
+        }
+        return;
+      }
+
+      setState(() {
+        _errorMessage = 'Unable to continue right now. Please try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+      }
+    }
   }
 
   @override

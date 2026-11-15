@@ -234,43 +234,62 @@ class IAPService extends StateNotifier<IAPState> {
     }
   }
 
-  /// Verify purchase with Supabase backend and activate user membership
+  /// Verify purchase with Supabase backend and activate user membership (fail-closed)
   Future<bool> _verifyAndFulfillPurchase(PurchaseDetails purchaseDetails) async {
     try {
       final supabase = Supabase.instance.client;
       final session = supabase.auth.currentSession;
       
-      // Invoke server-side receipt validation if edge function exists
-      if (session != null) {
-        try {
-          await supabase.functions.invoke(
-            'validate-iap-receipt',
-            body: {
-              'platform': kIsWeb ? 'web' : (Platform.isIOS ? 'ios' : 'android'),
-              'productId': purchaseDetails.productID,
-              'transactionId': purchaseDetails.purchaseID,
-              'verificationData': purchaseDetails.verificationData.serverVerificationData,
-              'source': purchaseDetails.verificationData.source,
-            },
-          );
-        } catch (e) {
-          // If edge function is not deployed yet in dev, record locally via auth service
-          AppLogger.warning('IAP server validation warning (falling back to auth service): $e');
-        }
+      if (session == null) {
+        AppLogger.error('Cannot verify IAP: No authenticated user session.');
+        state = state.copyWith(
+          isPurchasing: false,
+          errorMessage: 'You must be signed in to activate your membership.',
+        );
+        return false;
       }
 
-      // Mark membership / registration fee as paid in auth service
-      final authService = _ref.read(authServiceProvider.notifier);
-      await authService.markRegistrationFeePaid(
-        paymentMethod: 'in_app_purchase_${purchaseDetails.verificationData.source}',
+      // Invoke server-side receipt validation
+      final response = await supabase.functions.invoke(
+        'validate-iap-receipt',
+        body: {
+          'platform': kIsWeb ? 'web' : (Platform.isIOS ? 'ios' : 'android'),
+          'productId': purchaseDetails.productID,
+          'transactionId': purchaseDetails.purchaseID,
+          'verificationData': purchaseDetails.verificationData.serverVerificationData,
+          'source': purchaseDetails.verificationData.source,
+        },
       );
 
-      // Refresh subscription service
+      final data = response.data;
+      final isSuccess = response.status == 200 &&
+          data is Map<String, dynamic> &&
+          data['success'] == true;
+
+      if (!isSuccess) {
+        final errorMsg = (data is Map<String, dynamic> && data['error'] != null)
+            ? data['error'].toString()
+            : 'Receipt verification failed on server.';
+        AppLogger.error('IAP server validation failed: $errorMsg (status: ${response.status})');
+        state = state.copyWith(
+          isPurchasing: false,
+          errorMessage: 'Purchase verification failed: $errorMsg',
+        );
+        return false;
+      }
+
+      // Backend Edge Function has successfully validated receipt and activated membership.
+      // Refresh local user profile and subscription state.
+      await _ref.read(authServiceProvider.notifier).refreshCurrentUserProfile();
       await _ref.read(subscriptionServiceProvider.notifier).refresh();
 
       return true;
     } catch (e, st) {
       AppLogger.error('Failed to verify and fulfill IAP', e, st);
+      state = state.copyWith(
+        isPurchasing: false,
+        errorMessage: 'Unable to verify purchase with server: $e',
+      );
       return false;
     }
   }

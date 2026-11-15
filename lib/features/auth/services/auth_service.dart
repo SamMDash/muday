@@ -511,6 +511,29 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
+  Future<model.User?> refreshCurrentUserProfile() async {
+    final id = state.user?.id;
+    if (id == null) return null;
+
+    try {
+      final updatedUser = await _authApiService.fetchProfile(id, true);
+      await _localStorageService.persistUser(updatedUser);
+      final hasPaid = updatedUser.registrationFeePaid;
+      if (state.user?.id == id) {
+        state = state.update(
+          AuthStateUpdate(
+            user: updatedUser,
+            pendingRegistrationFee: !hasPaid,
+          ),
+        );
+      }
+      return updatedUser;
+    } catch (e) {
+      _logger.e('Failed to refresh user profile: $e');
+      return null;
+    }
+  }
+
   Future<bool> markRegistrationFeePaid({
     String? userId,
     String? paymentMethod,

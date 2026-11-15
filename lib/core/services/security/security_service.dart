@@ -419,9 +419,9 @@ class SecurityService {
   // HELPER METHODS
   // ===========================================================================
 
-  static bool _containsDangerousCharacters(String input) {
-    // For email validation, don't flag common email special chars
-    // Only flag truly dangerous characters like script tags, etc.
+  /// Check if input contains dangerous characters (XSS/SQL injection payloads)
+  static bool containsDangerousCharacters(String input) {
+    // For general validation, flag truly dangerous characters like script tags, etc.
     final dangerousChars = RegExp(
       r'[<>"'
       "'"

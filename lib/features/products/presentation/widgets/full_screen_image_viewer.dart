@@ -344,7 +344,9 @@ class _ZoomableImagePageState extends State<_ZoomableImagePage>
       // Zoom in to 2.5x at tap position
       final tapPos = details.localPosition;
       final zoomed = Matrix4.identity()
+        // ignore: deprecated_member_use
         ..translate(-tapPos.dx * 1.5, -tapPos.dy * 1.5)
+        // ignore: deprecated_member_use
         ..scale(2.5);
       endMatrix = zoomed;
       widget.onZoomChanged(true);

@@ -57,7 +57,7 @@ class AuthInterceptor extends Interceptor {
         _isRefreshing = false;
 
         if (refreshed) {
-          return _retryWithNewToken(err, handler);
+          return await _retryWithNewToken(err, handler);
         } else {
           AppLogger.warning(
             'Token refresh failed; keeping session and returning 401',

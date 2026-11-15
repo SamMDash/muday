@@ -676,14 +676,12 @@ class AuthApiService {
     String? paymentMethod,
     String? transactionId,
   }) async {
-    final updateData = {
-      'registration_fee_paid': true,
-      'registration_payment_method': paymentMethod,
-      'registration_transaction_id': transactionId,
-      'registration_paid_at': DateTime.now().toIso8601String(),
-    };
-
-    // Use upsert for atomic insert-or-update (no try-catch needed)
-    await _client.from('buyer_profiles').upsert({'id': userId, ...updateData});
+    // Client-side direct updates to registration_fee_paid are strictly blocked by RLS / trigger
+    // for payment integrity. Membership activation must occur via backend Edge Functions
+    // (validate-iap-receipt) using the activate_membership RPC.
+    throw UnsupportedError(
+      'Direct client-side membership updates are disabled for payment integrity. '
+      'Use server-verified in-app purchase or payment gateway verification.',
+    );
   }
 }

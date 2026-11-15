@@ -36,7 +36,7 @@ Future<void> initializeTestSupabase() async {
   try {
     await Supabase.initialize(
       url: 'https://placeholder.supabase.co',
-      anonKey: 'sb_publishable_LzzWqLkrEHdcKyMg0OHbTg_DdNELAmT',
+      publishableKey: 'sb_publishable_LzzWqLkrEHdcKyMg0OHbTg_DdNELAmT',
       authOptions: const FlutterAuthClientOptions(
         localStorage: MockLocalStorage(),
       ),

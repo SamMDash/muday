@@ -2,9 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/features/moderation/data/models/report_model.dart';
 import 'package:zemen/features/moderation/services/moderation_service.dart';
+import '../../helpers/mock_supabase.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    await initializeTestSupabase();
+  });
 
   group('ContentReport Model Tests', () {
     test('Correctly serializes product report to JSON', () {

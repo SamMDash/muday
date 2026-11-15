@@ -153,7 +153,9 @@ class _ReportContentDialogState extends ConsumerState<ReportContentDialog> {
                   style: const TextStyle(fontSize: 13),
                 ),
                 value: reason,
+                // ignore: deprecated_member_use
                 groupValue: _selectedReason,
+                // ignore: deprecated_member_use
                 onChanged: _isSubmitting
                     ? null
                     : (val) {

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/features/notifications/data/models/notification_item_model.dart';
 import 'package:zemen/features/notifications/data/models/notification_preferences_model.dart';
 import 'package:zemen/features/products/utils/product_notification_helper.dart';
@@ -115,7 +116,7 @@ class NotificationService {
                 onNewNotification(newNotification);
               }
             } catch (e) {
-              print('Error processing realtime notification: $e');
+              AppLogger.error('Error processing realtime notification: $e');
             }
           },
         )
@@ -293,7 +294,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         payload: item.id,
       );
     } catch (e) {
-      print('Error showing local notification: $e');
+      AppLogger.error('Error showing local notification: $e');
     }
   }
 
