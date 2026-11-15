@@ -73,6 +73,10 @@ class IAPService extends StateNotifier<IAPState> {
   final InAppPurchase _iap = InAppPurchase.instance;
   StreamSubscription<List<PurchaseDetails>>? _subscription;
 
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
   IAPService(this._ref) : super(const IAPState()) {
     _initIAP();
   }
@@ -152,6 +156,14 @@ class IAPService extends StateNotifier<IAPState> {
 
     // Bind purchase to authenticated user account (appAccountToken on iOS, obfuscatedAccountId on Android)
     final userId = Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null || !_uuidRegex.hasMatch(userId)) {
+      state = state.copyWith(
+        isPurchasing: false,
+        errorMessage: 'A valid authenticated account is required to make a purchase.',
+      );
+      return false;
+    }
+
     final PurchaseParam purchaseParam = PurchaseParam(
       productDetails: targetProduct,
       applicationUserName: userId,
@@ -185,6 +197,13 @@ class IAPService extends StateNotifier<IAPState> {
     state = state.copyWith(isPurchasing: true, errorMessage: null);
     try {
       final userId = Supabase.instance.client.auth.currentUser?.id;
+      if (userId == null || !_uuidRegex.hasMatch(userId)) {
+        state = state.copyWith(
+          isPurchasing: false,
+          errorMessage: 'A valid authenticated account is required to restore purchases.',
+        );
+        return;
+      }
       await _iap.restorePurchases(applicationUserName: userId);
     } catch (e, st) {
       AppLogger.error('IAP restore purchases error', e, st);

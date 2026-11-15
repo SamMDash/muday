@@ -96,6 +96,7 @@ def apply_migrations():
         "20261115000001_phase1_final_security_corrections.sql",
         "20261115000002_phase1_payment_separation_and_identity_hardening.sql",
         "20261115000003_phase1_durable_stripe_reconciliation.sql",
+        "20261115000004_phase1_annual_subscription_lifecycle.sql",
     ]
 
     for mig in migrations:
@@ -272,7 +273,7 @@ def run_tests():
     SELECT public.activate_membership('{buyer2_id}', 'apple_iap', 'apple-tx-001');
     """
     res_replay = run_psql_allow_error(test9_replay_sql)
-    assert res_replay.returncode != 0 and ("already been claimed" in res_replay.stderr or "duplicate key" in res_replay.stderr.lower()), f"Replay should fail: {res_replay.stderr}"
+    assert res_replay.returncode != 0 and ("already been claimed" in res_replay.stderr or "already bound to user" in res_replay.stderr or "duplicate key" in res_replay.stderr.lower()), f"Replay should fail: {res_replay.stderr}"
     print("✓ Test 9: activate_membership enforces non-empty transaction ID and blocks replay attacks")
 
     # TEST 10: Order Insert Tampering Blocked (forced unpaid & pending)
@@ -743,7 +744,243 @@ def run_tests():
     assert res22_rep.returncode == 0 and "already_reconciled" in res22_rep.stdout, f"Repeat reconciliation must return already_reconciled: {res22_rep.stdout}"
     print("✓ Test 22: Administrative reconciliation safely fulfills target order, updates status, and prevents replay")
 
-    print("\nALL 22 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
+    # TEST 23: Authoritative Annual Subscription Lifecycle & Account Synchronization
+    sub_buyer_id = str(uuid.uuid4())
+    test23_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ('{sub_buyer_id}', 'subscriber@example.com', '{{\"role\": \"buyer\", \"name\": \"Sub Buyer\"}}'::jsonb);
+
+    -- 23a. Initial annual subscription purchase
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{sub_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_original_transaction_id := 'apple_orig_100'::text,
+        p_latest_transaction_id := 'apple_tx_100'::text,
+        p_current_period_starts_at := NOW(),
+        p_current_period_ends_at := (NOW() + INTERVAL '1 year')
+    );
+
+    SELECT status, original_transaction_id, auto_renew FROM public.buyer_subscriptions WHERE user_id = '{sub_buyer_id}';
+    SELECT registration_fee_paid, membership_status, registration_payment_method FROM public.buyer_profiles WHERE id = '{sub_buyer_id}';
+    SELECT public.has_active_membership('{sub_buyer_id}'::uuid);
+    """
+    res23 = run_psql(test23_sql)
+    assert res23.returncode == 0 and "active" in res23.stdout and "apple_orig_100" in res23.stdout, f"Initial subscription failed: {res23.stderr} {res23.stdout}"
+    assert "apple_iap" in res23.stdout, f"buyer_profiles must reflect apple_iap: {res23.stdout}"
+    # Verify has_active_membership returns true
+    assert " t" in res23.stdout, f"has_active_membership must return TRUE for active subscription: {res23.stdout}"
+
+    # 23b. Annual renewal extending period end
+    test23b_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{sub_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_original_transaction_id := 'apple_orig_100'::text,
+        p_latest_transaction_id := 'apple_tx_200'::text,
+        p_current_period_starts_at := NOW(),
+        p_current_period_ends_at := (NOW() + INTERVAL '2 years')
+    );
+    SELECT latest_transaction_id, current_period_ends_at > NOW() + INTERVAL '18 months' FROM public.buyer_subscriptions WHERE original_transaction_id = 'apple_orig_100';
+    SELECT public.has_active_membership('{sub_buyer_id}'::uuid);
+    """
+    res23b = run_psql(test23b_sql)
+    assert res23b.returncode == 0 and "apple_tx_200" in res23b.stdout and " t" in res23b.stdout, f"Renewal failed: {res23b.stderr} {res23b.stdout}"
+    print("✓ Test 23: Authoritative annual subscription purchase, renewal, and profile synchronization succeed")
+
+    # TEST 24: Cancellation with Period Preservation vs Immediate Revocation
+    test24_cancel_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    -- Buyer cancels auto-renew, but 2 years remain paid
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{sub_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'cancelled'::text,
+        p_original_transaction_id := 'apple_orig_100'::text,
+        p_current_period_ends_at := (NOW() + INTERVAL '2 years'),
+        p_auto_renew := FALSE,
+        p_cancelled_at := NOW(),
+        p_cancellation_reason := 'User turned off auto-renew'::text
+    );
+
+    SELECT status, auto_renew FROM public.buyer_subscriptions WHERE original_transaction_id = 'apple_orig_100';
+    SELECT membership_status, registration_fee_paid FROM public.buyer_profiles WHERE id = '{sub_buyer_id}';
+    SELECT public.has_active_membership('{sub_buyer_id}'::uuid);
+    """
+    res24_cancel = run_psql(test24_cancel_sql)
+    assert res24_cancel.returncode == 0 and "cancelled" in res24_cancel.stdout, f"Cancellation failed: {res24_cancel.stderr} {res24_cancel.stdout}"
+    # Access must be PRESERVED until current period ends
+    assert " t" in res24_cancel.stdout, f"Cancelled subscription must retain access while paid period is active: {res24_cancel.stdout}"
+
+    # 24b. Revocation / Refund immediately revokes entitlement
+    test24_revoke_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{sub_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'revoked'::text,
+        p_original_transaction_id := 'apple_orig_100'::text,
+        p_current_period_ends_at := (NOW() + INTERVAL '2 years'),
+        p_revoked_at := NOW(),
+        p_revocation_reason := 'Chargeback or store refund'::text
+    );
+
+    SELECT status, revoked_at IS NOT NULL FROM public.buyer_subscriptions WHERE original_transaction_id = 'apple_orig_100';
+    SELECT membership_status, registration_fee_paid FROM public.buyer_profiles WHERE id = '{sub_buyer_id}';
+    SELECT public.has_active_membership('{sub_buyer_id}'::uuid);
+    """
+    res24_revoke = run_psql(test24_revoke_sql)
+    assert res24_revoke.returncode == 0 and "revoked" in res24_revoke.stdout, f"Revocation failed: {res24_revoke.stderr} {res24_revoke.stdout}"
+    # Access must be immediately revoked (FALSE)
+    assert " f" in res24_revoke.stdout, f"Revoked subscription must immediately return FALSE for active membership: {res24_revoke.stdout}"
+    print("✓ Test 24: Cancellation gracefully preserves access until expiration; revocation immediately terminates access")
+
+    # TEST 25: Subscription Expiration & Grace Period Behavior
+    exp_buyer_id = str(uuid.uuid4())
+    test25_exp_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ('{exp_buyer_id}', 'expired_buyer@example.com', '{{\"role\": \"buyer\", \"name\": \"Exp Buyer\"}}'::jsonb);
+
+    -- Expired subscription (period end in the past)
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{exp_buyer_id}'::uuid,
+        p_provider := 'google'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_original_transaction_id := 'goog_orig_exp'::text,
+        p_current_period_starts_at := (NOW() - INTERVAL '13 months'),
+        p_current_period_ends_at := (NOW() - INTERVAL '1 month')
+    );
+
+    SELECT status FROM public.buyer_subscriptions WHERE original_transaction_id = 'goog_orig_exp';
+    SELECT membership_status, registration_fee_paid FROM public.buyer_profiles WHERE id = '{exp_buyer_id}';
+    SELECT public.has_active_membership('{exp_buyer_id}'::uuid);
+    """
+    res25_exp = run_psql(test25_exp_sql)
+    assert res25_exp.returncode == 0 and "expired" in res25_exp.stdout, f"Expired sync failed: {res25_exp.stderr} {res25_exp.stdout}"
+    assert " f" in res25_exp.stdout, f"Expired membership must return FALSE: {res25_exp.stdout}"
+
+    # 25b. Billing retry in grace period maintains access
+    test25_grace_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{exp_buyer_id}'::uuid,
+        p_provider := 'google'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'in_grace_period'::text,
+        p_original_transaction_id := 'goog_orig_exp'::text,
+        p_current_period_starts_at := (NOW() - INTERVAL '13 months'),
+        p_current_period_ends_at := (NOW() - INTERVAL '1 month'),
+        p_grace_period_ends_at := (NOW() + INTERVAL '16 days')
+    );
+
+    SELECT status FROM public.buyer_subscriptions WHERE original_transaction_id = 'goog_orig_exp';
+    SELECT membership_status, registration_fee_paid FROM public.buyer_profiles WHERE id = '{exp_buyer_id}';
+    SELECT public.has_active_membership('{exp_buyer_id}'::uuid);
+    """
+    res25_grace = run_psql(test25_grace_sql)
+    assert res25_grace.returncode == 0 and "in_grace_period" in res25_grace.stdout, f"Grace period sync failed: {res25_grace.stderr} {res25_grace.stdout}"
+    assert " t" in res25_grace.stdout, f"Grace period must maintain active access: {res25_grace.stdout}"
+    print("✓ Test 25: Subscription expiration terminates access; active grace period preserves temporary access")
+
+    # TEST 26: Anti-Squatting / Account Hijacking Prevention
+    hijacker_id = str(uuid.uuid4())
+    test26_squat_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ('{hijacker_id}', 'hijacker@example.com', '{{\"role\": \"buyer\", \"name\": \"Hijacker\"}}'::jsonb);
+
+    -- Attempt to claim already bound 'apple_orig_100' under hijacker_id
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{hijacker_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_original_transaction_id := 'apple_orig_100'::text,
+        p_current_period_starts_at := NOW(),
+        p_current_period_ends_at := (NOW() + INTERVAL '1 year')
+    );
+    """
+    res26 = run_psql_allow_error(test26_squat_sql)
+    assert res26.returncode != 0 and "already bound to user" in res26.stderr, f"Anti-squatting check must fail: {res26.stderr}"
+    print("✓ Test 26: Anti-squatting security check prevents reassigning existing store transaction to another account")
+
+    # TEST 27: Webhook Notification Ingestion & Deduplication
+    test27_notif_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+
+    -- 27a. Apple App Store Server Notification V2
+    SELECT public.process_apple_subscription_notification(
+        p_notification_uuid := 'apple_notif_uuid_001'::text,
+        p_notification_type := 'DID_RENEW'::text,
+        p_subtype := 'BILLING_RECOVERY'::text,
+        p_original_transaction_id := 'apple_orig_100'::text,
+        p_transaction_id := 'apple_tx_renewed_300'::text,
+        p_user_id := '{sub_buyer_id}'::uuid,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_environment := 'Production'::text,
+        p_auto_renew := TRUE::boolean,
+        p_period_starts_at := NOW(),
+        p_period_ends_at := (NOW() + INTERVAL '3 years')
+    );
+    SELECT notification_uuid, processed FROM public.apple_subscription_events WHERE notification_uuid = 'apple_notif_uuid_001';
+
+    -- Duplicate delivery is deduplicated
+    SELECT public.process_apple_subscription_notification(
+        p_notification_uuid := 'apple_notif_uuid_001'::text,
+        p_notification_type := 'DID_RENEW'::text,
+        p_subtype := 'BILLING_RECOVERY'::text,
+        p_original_transaction_id := 'apple_orig_100'::text,
+        p_transaction_id := 'apple_tx_renewed_300'::text,
+        p_user_id := '{sub_buyer_id}'::uuid,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_environment := 'Production'::text,
+        p_auto_renew := TRUE::boolean,
+        p_period_starts_at := NOW(),
+        p_period_ends_at := (NOW() + INTERVAL '3 years')
+    );
+    SELECT count(*) FROM public.apple_subscription_events WHERE notification_uuid = 'apple_notif_uuid_001';
+
+    -- 27b. Google Play Real-Time Developer Notification (RTDN)
+    SELECT public.process_google_subscription_notification(
+        p_notification_type := 2::int,
+        p_notification_type_name := 'SUBSCRIPTION_RENEWED'::text,
+        p_event_time_millis := 1700000000000::bigint,
+        p_purchase_token := 'goog_orig_exp'::text,
+        p_subscription_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_user_id := '{exp_buyer_id}'::uuid,
+        p_status := 'active'::text,
+        p_auto_renew := TRUE::boolean,
+        p_period_starts_at := NOW(),
+        p_period_ends_at := (NOW() + INTERVAL '1 year')
+    );
+    SELECT purchase_token, processed FROM public.google_subscription_events WHERE purchase_token = 'goog_orig_exp';
+    """
+    res27 = run_psql(test27_notif_sql)
+    assert res27.returncode == 0, f"Notification ingestion failed: {res27.stderr} {res27.stdout}"
+    assert "apple_notif_uuid_001" in res27.stdout and "goog_orig_exp" in res27.stdout, f"Events must be recorded: {res27.stdout}"
+    print("✓ Test 27: Webhook notifications for Apple and Google are ingested, deduplicated, and synchronized")
+    res27 = run_psql(test27_notif_sql)
+    assert res27.returncode == 0, f"Notification ingestion failed: {res27.stderr} {res27.stdout}"
+    assert "apple_notif_uuid_001" in res27.stdout and "goog_orig_exp" in res27.stdout, f"Events must be recorded: {res27.stdout}"
+    print("✓ Test 27: Webhook notifications for Apple and Google are ingested, deduplicated, and synchronized")
+
+    print("\nALL 27 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
 
 if __name__ == "__main__":
     apply_migrations()

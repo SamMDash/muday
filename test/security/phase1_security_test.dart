@@ -57,6 +57,7 @@ void main() {
     late String correctionsSql;
     late String paymentSeparationSql;
     late String reconciliationSql;
+    late String subscriptionLifecycleSql;
 
     setUpAll(() {
       final file = File('supabase/migrations/20261115000000_phase1_security_hardening.sql');
@@ -74,6 +75,10 @@ void main() {
       final recFile = File('supabase/migrations/20261115000003_phase1_durable_stripe_reconciliation.sql');
       expect(recFile.existsSync(), isTrue, reason: 'Durable reconciliation migration file must exist');
       reconciliationSql = recFile.readAsStringSync();
+
+      final subFile = File('supabase/migrations/20261115000004_phase1_annual_subscription_lifecycle.sql');
+      expect(subFile.existsSync(), isTrue, reason: 'Annual subscription lifecycle migration file must exist');
+      subscriptionLifecycleSql = subFile.readAsStringSync();
     });
 
     test('Migration enforces is_privileged_caller instead of flawed auth.uid() IS NULL', () {
@@ -171,6 +176,20 @@ void main() {
       expect(reconciliationSql.contains('GRANT ALL ON public.stripe_reconciliation_records TO service_role'), isTrue);
       expect(reconciliationSql.contains('GRANT EXECUTE ON FUNCTION public.reconcile_stripe_payment'), isTrue);
     });
+
+    test('Annual subscription lifecycle migration creates buyer_subscriptions table and authoritative lifecycle RPCs', () {
+      expect(subscriptionLifecycleSql.contains('CREATE TABLE IF NOT EXISTS public.buyer_subscriptions'), isTrue);
+      expect(subscriptionLifecycleSql.contains('chk_sub_status'), isTrue);
+      expect(subscriptionLifecycleSql.contains('chk_sub_provider'), isTrue);
+      expect(subscriptionLifecycleSql.contains('chk_sub_environment'), isTrue);
+      expect(subscriptionLifecycleSql.contains('CREATE TABLE IF NOT EXISTS public.apple_subscription_events'), isTrue);
+      expect(subscriptionLifecycleSql.contains('CREATE TABLE IF NOT EXISTS public.google_subscription_events'), isTrue);
+      expect(subscriptionLifecycleSql.contains('FUNCTION public.sync_buyer_subscription'), isTrue);
+      expect(subscriptionLifecycleSql.contains('FUNCTION public.has_active_membership'), isTrue);
+      expect(subscriptionLifecycleSql.contains('FUNCTION public.process_apple_subscription_notification'), isTrue);
+      expect(subscriptionLifecycleSql.contains('FUNCTION public.process_google_subscription_notification'), isTrue);
+      expect(subscriptionLifecycleSql.contains('Security violation: Subscription'), isTrue);
+    });
   });
 
   group('Phase 1 Security: Edge Function Hardening Verification', () {
@@ -206,30 +225,63 @@ void main() {
       expect(content.contains('p_user_id: userId'), isTrue);
     });
 
-    test('validate-iap-receipt function enforces mandatory account binding and Google Play verification (Tasks 1 & 2)', () {
+    test('Production shared module apple_iap.ts enforces StoreKit 2 and legacy account binding', () {
+      final file = File('supabase/functions/_shared/apple_iap.ts');
+      expect(file.existsSync(), isTrue);
+      final content = file.readAsStringSync();
+
+      expect(content.contains('verifyAppleStoreKit2Transaction'), isTrue);
+      expect(content.contains('verifyAppleLegacyReceipt'), isTrue);
+      expect(content.contains('parseAppStoreNotificationV2'), isTrue);
+      expect(content.contains('appAccountToken'), isTrue);
+      expect(content.contains('ALLOWED_APPLE_BUNDLE_IDS'), isTrue);
+      expect(content.contains('VALID_APPLE_PRODUCT_IDS'), isTrue);
+    });
+
+    test('Production shared module google_play.ts implements full Google Play Developer API & RTDN parsing', () {
+      final file = File('supabase/functions/_shared/google_play.ts');
+      expect(file.existsSync(), isTrue);
+      final content = file.readAsStringSync();
+
+      expect(content.contains('verifyGooglePlaySubscription'), isTrue);
+      expect(content.contains('DefaultGooglePlayApiClient'), isTrue);
+      expect(content.contains('createGoogleServiceAccountJwt'), isTrue);
+      expect(content.contains('fetchGoogleAccessToken'), isTrue);
+      expect(content.contains('parseGoogleRtdnMessage'), isTrue);
+      expect(content.contains('obfuscatedExternalAccountId'), isTrue);
+      expect(content.contains('ALLOWED_GOOGLE_PACKAGE_NAMES'), isTrue);
+    });
+
+    test('validate-iap-receipt function uses production shared modules and authoritative sync_buyer_subscription', () {
       final file = File('supabase/functions/validate-iap-receipt/index.ts');
       expect(file.existsSync(), isTrue);
       final content = file.readAsStringSync();
 
-      // Must enforce valid product IDs
+      // Uses production modules
+      expect(content.contains("from \"../_shared/apple_iap.ts\""), isTrue);
+      expect(content.contains("from \"../_shared/google_play.ts\""), isTrue);
       expect(content.contains('VALID_PRODUCT_IDS'), isTrue);
-      expect(content.contains('com.hibir.zemen.membership_yearly'), isTrue);
-      // Must enforce non-empty transaction ID
-      expect(content.contains('A non-empty transactionId is required'), isTrue);
-      // Mandatory Apple account token binding (Task 2)
-      expect(content.contains('Transaction lacks mandatory account-binding token'), isTrue);
-      expect(content.contains('verifyAppleReceiptPayload'), isTrue);
-      expect(content.contains('cancellation_date_ms'), isTrue);
-      expect(content.contains('expires_date_ms'), isTrue);
-      // Google Play Developer API verification (Task 1)
-      expect(content.contains('verifyGooglePlayPurchasePayload'), isTrue);
-      expect(content.contains('fetchGoogleAccessToken'), isTrue);
-      expect(content.contains('defaultGooglePlayApiClient'), isTrue);
-      expect(content.contains('obfuscatedExternalAccountId'), isTrue);
-      // Must check server secrets and fail-closed
-      expect(content.contains('APPLE_IAP_SHARED_SECRET'), isTrue);
-      expect(content.contains('GOOGLE_SERVICE_ACCOUNT_KEY'), isTrue);
-      expect(content.contains('activate_membership'), isTrue);
+      expect(content.contains('verifyAppleStoreKit2Transaction'), isTrue);
+      expect(content.contains('verifyAppleLegacyReceipt'), isTrue);
+      expect(content.contains('verifyGooglePlaySubscription'), isTrue);
+      // Persists authoritative subscription
+      expect(content.contains('sync_buyer_subscription'), isTrue);
+      expect(content.contains('originalTransactionId'), isTrue);
+      expect(content.contains('currentPeriodEndsAt'), isTrue);
+    });
+
+    test('apple-iap-webhook and google-play-webhook handle App Store and RTDN push events', () {
+      final appleWebhook = File('supabase/functions/apple-iap-webhook/index.ts');
+      expect(appleWebhook.existsSync(), isTrue);
+      final appleContent = appleWebhook.readAsStringSync();
+      expect(appleContent.contains('parseAppStoreNotificationV2'), isTrue);
+      expect(appleContent.contains('process_apple_subscription_notification'), isTrue);
+
+      final googleWebhook = File('supabase/functions/google-play-webhook/index.ts');
+      expect(googleWebhook.existsSync(), isTrue);
+      final googleContent = googleWebhook.readAsStringSync();
+      expect(googleContent.contains('parseGoogleRtdnMessage'), isTrue);
+      expect(googleContent.contains('process_google_subscription_notification'), isTrue);
     });
 
     test('delete-account function preserves orders and cleans up user references safely', () {
