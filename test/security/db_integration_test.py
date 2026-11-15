@@ -95,6 +95,7 @@ def apply_migrations():
         "20261115000000_phase1_security_hardening.sql",
         "20261115000001_phase1_final_security_corrections.sql",
         "20261115000002_phase1_payment_separation_and_identity_hardening.sql",
+        "20261115000003_phase1_durable_stripe_reconciliation.sql",
     ]
 
     for mig in migrations:
@@ -635,7 +636,114 @@ def run_tests():
     assert res20d.returncode == 0, f"Orders must accept valid order payment methods: {res20d.stderr}"
     print("✓ Test 20: Database check constraints enforce payment separation between IAP and order checkout")
 
-    print("\nALL 20 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
+    # TEST 21: Durable Stripe Webhook Reconciliation Event Recording & Deduplication
+    test21_rec_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.record_stripe_reconciliation_event(
+        'evt_recon_001',
+        'payment_intent.succeeded',
+        'pi_recon_111',
+        NULL,
+        '{buyer2_id}',
+        450.00,
+        'USD',
+        'Missing mandatory metadata.orderId for PaymentIntent pi_recon_111',
+        '{{\"missingField\": \"orderId\"}}'::jsonb
+    );
+    SELECT count(*), status, stripe_object_id
+    FROM public.stripe_reconciliation_records
+    WHERE event_id = 'evt_recon_001'
+    GROUP BY status, stripe_object_id;
+    """
+    res21 = run_psql(test21_rec_sql)
+    assert res21.returncode == 0 and "pi_recon_111" in res21.stdout and "pending" in res21.stdout, f"Reconciliation recording failed: {res21.stderr} {res21.stdout}"
+
+    # Repeated delivery updates failure_reason/diagnostics without duplicate records
+    test21_dup_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.record_stripe_reconciliation_event(
+        'evt_recon_001',
+        'payment_intent.succeeded',
+        'pi_recon_111',
+        NULL,
+        '{buyer2_id}',
+        450.00,
+        'USD',
+        'Updated retry failure reason',
+        '{{\"retry\": true}}'::jsonb
+    );
+    SELECT count(*) FROM public.stripe_reconciliation_records WHERE event_id = 'evt_recon_001';
+    """
+    res21_dup = run_psql(test21_dup_sql)
+    assert res21_dup.returncode == 0 and " 1" in res21_dup.stdout, f"Reconciliation event must not duplicate: {res21_dup.stdout}"
+
+    # Anonymous and non-admin cannot access or call reconciliation function
+    test21_anon_sql = f"""
+    {set_auth_context('anon')}
+    SELECT public.record_stripe_reconciliation_event('evt_anon', 'type', 'pi_1', NULL, NULL, 10, 'usd', 'reason');
+    """
+    res21_anon = run_psql_allow_error(test21_anon_sql)
+    assert res21_anon.returncode != 0 and ("permission denied" in res21_anon.stderr.lower() or "unauthorized" in res21_anon.stderr.lower()), f"Anon cannot record reconciliation: {res21_anon.stderr}"
+    print("✓ Test 21: Durable Stripe reconciliation records unfulfilled events safely with idempotency")
+
+    # TEST 22: Administrative Reconciliation and Order Fulfillment Workflow
+    order5_id = str(uuid.uuid4())
+    test22_setup_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency, payment_result)
+    VALUES (
+        '{order5_id}',
+        '{buyer2_id}',
+        '[{{\"product\": \"{product1_id}\", \"qty\": 1, \"price\": 450.00}}]'::jsonb,
+        'card',
+        450.00,
+        FALSE,
+        'pending',
+        'USD',
+        '{{\"id\": \"pi_recon_111\"}}'::jsonb
+    );
+    SELECT id FROM public.stripe_reconciliation_records WHERE event_id = 'evt_recon_001';
+    """
+    res22_setup = run_psql(test22_setup_sql)
+    assert res22_setup.returncode == 0, f"Order setup failed: {res22_setup.stderr}"
+    
+    # Extract reconciliation UUID from stdout
+    rec_id_line = [l.strip() for l in res22_setup.stdout.splitlines() if "-" in l and len(l.strip()) == 36][0]
+
+    # 22a. Reconciling with wrong user ID fails closed
+    test22_wrong_user_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.reconcile_stripe_payment('{rec_id_line}', '{order5_id}', '{buyer1_id}', 'Invalid user reconciliation attempt');
+    """
+    res22_wrong = run_psql_allow_error(test22_wrong_user_sql)
+    assert res22_wrong.returncode != 0 and "belongs to user" in res22_wrong.stderr, f"Reconciliation with wrong user must fail: {res22_wrong.stderr}"
+
+    # 22b. Authorized administrative reconciliation succeeds and decrements stock
+    test22_success_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.reconcile_stripe_payment('{rec_id_line}', '{order5_id}', '{buyer2_id}', 'Reconciled by admin after support verification');
+    SELECT is_paid, status FROM public.orders WHERE id = '{order5_id}';
+    SELECT status, order_id, user_id, reconciliation_notes FROM public.stripe_reconciliation_records WHERE id = '{rec_id_line}';
+    SELECT count(*) FROM public.processed_stripe_events WHERE event_id = 'evt_recon_001';
+    SELECT count_in_stock FROM public.products WHERE id = '{product1_id}';
+    """
+    res22_succ = run_psql(test22_success_sql)
+    assert res22_succ.returncode == 0 and "reconciled" in res22_succ.stdout, f"Administrative reconciliation failed: {res22_succ.stderr} {res22_succ.stdout}"
+    assert "t" in res22_succ.stdout and "processing" in res22_succ.stdout, f"Order must be marked paid and processing: {res22_succ.stdout}"
+    assert " 1" in res22_succ.stdout, f"Event must be marked processed: {res22_succ.stdout}"
+
+    # 22c. Repeat reconciliation is idempotent and prevents double-decrementing stock
+    test22_repeat_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.reconcile_stripe_payment('{rec_id_line}', '{order5_id}', '{buyer2_id}', 'Repeat try');
+    SELECT count_in_stock FROM public.products WHERE id = '{product1_id}';
+    """
+    res22_rep = run_psql(test22_repeat_sql)
+    assert res22_rep.returncode == 0 and "already_reconciled" in res22_rep.stdout, f"Repeat reconciliation must return already_reconciled: {res22_rep.stdout}"
+    print("✓ Test 22: Administrative reconciliation safely fulfills target order, updates status, and prevents replay")
+
+    print("\nALL 22 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
 
 if __name__ == "__main__":
     apply_migrations()

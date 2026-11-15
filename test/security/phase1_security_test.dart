@@ -56,6 +56,7 @@ void main() {
     late String migrationSql;
     late String correctionsSql;
     late String paymentSeparationSql;
+    late String reconciliationSql;
 
     setUpAll(() {
       final file = File('supabase/migrations/20261115000000_phase1_security_hardening.sql');
@@ -69,6 +70,10 @@ void main() {
       final sepFile = File('supabase/migrations/20261115000002_phase1_payment_separation_and_identity_hardening.sql');
       expect(sepFile.existsSync(), isTrue, reason: 'Payment separation migration file must exist');
       paymentSeparationSql = sepFile.readAsStringSync();
+
+      final recFile = File('supabase/migrations/20261115000003_phase1_durable_stripe_reconciliation.sql');
+      expect(recFile.existsSync(), isTrue, reason: 'Durable reconciliation migration file must exist');
+      reconciliationSql = recFile.readAsStringSync();
     });
 
     test('Migration enforces is_privileged_caller instead of flawed auth.uid() IS NULL', () {
@@ -158,6 +163,14 @@ void main() {
       expect(paymentSeparationSql.contains('chk_orders_payment_method'), isTrue);
       expect(paymentSeparationSql.contains("payment_method NOT IN ('apple_iap', 'google_play')"), isTrue);
     });
+
+    test('Durable Stripe reconciliation migration creates records table and atomic RPC functions', () {
+      expect(reconciliationSql.contains('CREATE TABLE IF NOT EXISTS public.stripe_reconciliation_records'), isTrue);
+      expect(reconciliationSql.contains('FUNCTION public.record_stripe_reconciliation_event'), isTrue);
+      expect(reconciliationSql.contains('FUNCTION public.reconcile_stripe_payment'), isTrue);
+      expect(reconciliationSql.contains('GRANT ALL ON public.stripe_reconciliation_records TO service_role'), isTrue);
+      expect(reconciliationSql.contains('GRANT EXECUTE ON FUNCTION public.reconcile_stripe_payment'), isTrue);
+    });
   });
 
   group('Phase 1 Security: Edge Function Hardening Verification', () {
@@ -178,20 +191,22 @@ void main() {
       expect(content.contains('record_and_fulfill_stripe_event'), isTrue);
     });
 
-    test('stripe-payment webhook fails closed (400) on missing orderId or userId metadata (Findings A & B)', () {
+    test('stripe-payment webhook durably records reconciliation records on missing metadata (Task 3)', () {
       final file = File('supabase/functions/stripe-payment/index.ts');
       expect(file.existsSync(), isTrue);
       final content = file.readAsStringSync();
 
-      // Finding B: missing orderId
+      // Finding B & Task 3: missing orderId durably recorded
       expect(content.contains('metadata?.orderId'), isTrue);
+      expect(content.contains('record_stripe_reconciliation_event'), isTrue);
+      expect(content.contains('reconciliationId: recData?.reconciliation_id'), isTrue);
       expect(content.contains('requiresReconciliation: true'), isTrue);
-      // Finding A: missing userId
+      // Finding A & Task 3: missing userId durably recorded
       expect(content.contains('metadata?.userId'), isTrue);
       expect(content.contains('p_user_id: userId'), isTrue);
     });
 
-    test('validate-iap-receipt function enforces non-empty transaction ID and fail-closed receipt validation', () {
+    test('validate-iap-receipt function enforces mandatory account binding and Google Play verification (Tasks 1 & 2)', () {
       final file = File('supabase/functions/validate-iap-receipt/index.ts');
       expect(file.existsSync(), isTrue);
       final content = file.readAsStringSync();
@@ -201,13 +216,16 @@ void main() {
       expect(content.contains('com.hibir.zemen.membership_yearly'), isTrue);
       // Must enforce non-empty transaction ID
       expect(content.contains('A non-empty transactionId is required'), isTrue);
-      // In-depth Apple verification logic
+      // Mandatory Apple account token binding (Task 2)
+      expect(content.contains('Transaction lacks mandatory account-binding token'), isTrue);
       expect(content.contains('verifyAppleReceiptPayload'), isTrue);
       expect(content.contains('cancellation_date_ms'), isTrue);
       expect(content.contains('expires_date_ms'), isTrue);
-      // Account token binding
-      expect(content.contains('appAccountToken') || content.contains('app_account_token'), isTrue);
-      expect(content.contains('application_username'), isTrue);
+      // Google Play Developer API verification (Task 1)
+      expect(content.contains('verifyGooglePlayPurchasePayload'), isTrue);
+      expect(content.contains('fetchGoogleAccessToken'), isTrue);
+      expect(content.contains('defaultGooglePlayApiClient'), isTrue);
+      expect(content.contains('obfuscatedExternalAccountId'), isTrue);
       // Must check server secrets and fail-closed
       expect(content.contains('APPLE_IAP_SHARED_SECRET'), isTrue);
       expect(content.contains('GOOGLE_SERVICE_ACCOUNT_KEY'), isTrue);

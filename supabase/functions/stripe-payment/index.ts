@@ -81,10 +81,45 @@ serve(async (req) => {
           console.error(
             `Webhook error: payment_intent.succeeded event ${event.id} (PI: ${paymentIntent.id}) is missing mandatory metadata.orderId. Payment cannot be fulfilled without an associated physical product order.`,
           );
+
+          // Durably record reconciliation record before returning response
+          const { data: recData, error: recError } = await serviceClient.rpc(
+            "record_stripe_reconciliation_event",
+            {
+              p_event_id: event.id,
+              p_event_type: event.type,
+              p_stripe_object_id: paymentIntent.id,
+              p_order_id: null,
+              p_user_id: userId || null,
+              p_amount: amount,
+              p_currency: currency,
+              p_failure_reason: `Missing mandatory metadata.orderId for PaymentIntent ${paymentIntent.id}`,
+              p_diagnostic_data: {
+                paymentIntentId: paymentIntent.id,
+                amount,
+                currency,
+                metadataKeys: Object.keys(paymentIntent.metadata || {}),
+                missingField: "orderId",
+              },
+            },
+          );
+
+          if (recError) {
+            console.error("CRITICAL: Failed to durably record Stripe reconciliation event:", recError);
+            return jsonResponse(
+              {
+                error: "Failed to persist reconciliation state for missing orderId. Webhook delivery will be retried.",
+                paymentIntentId: paymentIntent.id,
+              },
+              500,
+            );
+          }
+
           return jsonResponse(
             {
               error: `Missing orderId metadata for successful PaymentIntent ${paymentIntent.id}. Physical product order reconciliation required.`,
               paymentIntentId: paymentIntent.id,
+              reconciliationId: recData?.reconciliation_id,
               requiresReconciliation: true,
             },
             400,
@@ -96,10 +131,46 @@ serve(async (req) => {
           console.error(
             `Webhook error: payment_intent.succeeded event ${event.id} (PI: ${paymentIntent.id}) is missing mandatory metadata.userId. Purchaser identity cannot be verified.`,
           );
+
+          // Durably record reconciliation record before returning response
+          const { data: recData, error: recError } = await serviceClient.rpc(
+            "record_stripe_reconciliation_event",
+            {
+              p_event_id: event.id,
+              p_event_type: event.type,
+              p_stripe_object_id: paymentIntent.id,
+              p_order_id: orderId,
+              p_user_id: null,
+              p_amount: amount,
+              p_currency: currency,
+              p_failure_reason: `Missing mandatory metadata.userId for PaymentIntent ${paymentIntent.id}`,
+              p_diagnostic_data: {
+                paymentIntentId: paymentIntent.id,
+                orderId,
+                amount,
+                currency,
+                metadataKeys: Object.keys(paymentIntent.metadata || {}),
+                missingField: "userId",
+              },
+            },
+          );
+
+          if (recError) {
+            console.error("CRITICAL: Failed to durably record Stripe reconciliation event:", recError);
+            return jsonResponse(
+              {
+                error: "Failed to persist reconciliation state for missing userId. Webhook delivery will be retried.",
+                paymentIntentId: paymentIntent.id,
+              },
+              500,
+            );
+          }
+
           return jsonResponse(
             {
               error: `Missing userId metadata for successful PaymentIntent ${paymentIntent.id}. Purchaser identity verification required.`,
               paymentIntentId: paymentIntent.id,
+              reconciliationId: recData?.reconciliation_id,
               requiresReconciliation: true,
             },
             400,
@@ -124,8 +195,40 @@ serve(async (req) => {
 
         if (fulfillError) {
           console.error("Webhook record_and_fulfill_stripe_event failed:", fulfillError);
+
+          // Durably persist reconciliation record for fulfillment failures (stock, mismatch, etc.)
+          const { data: recData, error: recError } = await serviceClient.rpc(
+            "record_stripe_reconciliation_event",
+            {
+              p_event_id: event.id,
+              p_event_type: event.type,
+              p_stripe_object_id: paymentIntent.id,
+              p_order_id: orderId,
+              p_user_id: userId,
+              p_amount: amount,
+              p_currency: currency,
+              p_failure_reason: `Order fulfillment failed: ${fulfillError.message}`,
+              p_diagnostic_data: {
+                paymentIntentId: paymentIntent.id,
+                orderId,
+                userId,
+                amount,
+                currency,
+                errorMessage: fulfillError.message,
+              },
+            },
+          );
+
+          if (recError) {
+            console.error("CRITICAL: Failed to persist reconciliation record for fulfillment error:", recError);
+          }
+
           return jsonResponse(
-            { error: `Order fulfillment failed: ${fulfillError.message}` },
+            {
+              error: `Order fulfillment failed: ${fulfillError.message}`,
+              reconciliationId: recData?.reconciliation_id,
+              requiresReconciliation: true,
+            },
             500,
           );
         }

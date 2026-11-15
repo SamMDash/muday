@@ -106,7 +106,9 @@ function verifyAppleReceiptPayload(
     return { valid: false, error: "Membership subscription has expired" };
   }
 
-  // 6. Account binding check (StoreKit 2 appAccountToken or StoreKit 1 applicationUsername)
+  // 6. MANDATORY Account Binding Check (Task 2)
+  // Extract account-binding token from verified transaction or receipt.
+  // Must NOT be optional. If missing, reject immediately.
   const appAccountToken =
     targetPurchase.app_account_token ||
     targetPurchase.appAccountToken ||
@@ -114,10 +116,19 @@ function verifyAppleReceiptPayload(
     receipt.app_account_token ||
     receipt.appAccountToken ||
     receipt.application_username;
-  if (appAccountToken && authenticatedUserId) {
-    if (appAccountToken.toLowerCase() !== authenticatedUserId.toLowerCase()) {
-      return { valid: false, error: "Purchase is bound to a different application account" };
-    }
+
+  if (!appAccountToken || typeof appAccountToken !== "string" || appAccountToken.trim() === "") {
+    return {
+      valid: false,
+      error: "Transaction lacks mandatory account-binding token (StoreKit appAccountToken / applicationUsername). Purchase cannot be verified.",
+    };
+  }
+
+  if (!authenticatedUserId || appAccountToken.toLowerCase() !== authenticatedUserId.toLowerCase()) {
+    return {
+      valid: false,
+      error: "Purchase is bound to a different application account.",
+    };
   }
 
   return { valid: true };
@@ -284,6 +295,53 @@ test("Apple IAP: Rejects expired membership subscription", () => {
   );
   assert.strictEqual(result.valid, false);
   assert.match(result.error, /expired/);
+});
+
+test("Apple IAP: Rejects receipt when account binding token is missing completely", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_valid_001",
+        purchase_date_ms: String(Date.now() - 50000),
+        expires_date_ms: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+      }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(
+    payload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_valid_001",
+    "legitimate_owner_uuid"
+  );
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /lacks mandatory account-binding token/);
+});
+
+test("Apple IAP: Rejects receipt when account binding token is empty or whitespace", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_valid_001",
+        app_account_token: "   ",
+        purchase_date_ms: String(Date.now() - 50000),
+        expires_date_ms: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+      }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(
+    payload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_valid_001",
+    "legitimate_owner_uuid"
+  );
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /lacks mandatory account-binding token/);
 });
 
 test("Apple IAP: Rejects receipt when app_account_token does not match authenticated user", () => {
@@ -604,29 +662,165 @@ test("Stripe: Accepts valid PaymentIntent with matching metadata, amount, and cu
 // -----------------------------------------------------------------------------
 // 3. Stripe Webhook Finding A & B Remediation Logic
 // -----------------------------------------------------------------------------
-function handleStripeWebhookPaymentIntentSucceeded(paymentIntent) {
-  const orderId = paymentIntent.metadata?.orderId;
-  if (!orderId || orderId.trim() === "") {
-    return {
-      status: 400,
-      body: {
-        error: "Webhook received payment_intent.succeeded without required orderId metadata. Payment requires manual or automated reconciliation.",
-        paymentIntentId: paymentIntent.id,
-        requiresReconciliation: true,
-      },
-    };
+// -----------------------------------------------------------------------------
+// 3. Stripe Webhook Finding A & B Durable Reconciliation Logic
+// -----------------------------------------------------------------------------
+const mockReconciliationDb = new Map();
+
+function mockRecordStripeReconciliationEvent({
+  eventId,
+  eventType,
+  stripeObjectId,
+  orderId,
+  userId,
+  amount,
+  currency,
+  failureReason,
+  diagnosticData,
+  simulatedDbFailure = false,
+}) {
+  if (simulatedDbFailure) {
+    throw new Error("Simulated database connection failure");
   }
 
+  const existing = mockReconciliationDb.get(eventId);
+  if (existing) {
+    existing.updatedAt = new Date();
+    existing.failureReason = failureReason;
+    existing.diagnosticData = diagnosticData;
+    return { success: true, reconciliationId: existing.id, status: existing.status };
+  }
+
+  const id = `rec_${mockReconciliationDb.size + 1}_${eventId}`;
+  const record = {
+    id,
+    eventId,
+    eventType: eventType || "payment_intent.succeeded",
+    stripeObjectId: stripeObjectId || "unknown",
+    orderId: orderId || null,
+    userId: userId || null,
+    amount,
+    currency,
+    failureReason,
+    diagnosticData: diagnosticData || {},
+    status: "pending",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  mockReconciliationDb.set(eventId, record);
+  return { success: true, reconciliationId: id, status: "pending" };
+}
+
+function mockReconcileStripePayment(reconciliationId, orderId, userId, adminNotes) {
+  let targetRec = null;
+  for (const rec of mockReconciliationDb.values()) {
+    if (rec.id === reconciliationId) {
+      targetRec = rec;
+      break;
+    }
+  }
+
+  if (!targetRec) {
+    throw new Error(`Reconciliation record ${reconciliationId} not found`);
+  }
+
+  if (targetRec.status === "reconciled") {
+    return { success: true, alreadyReconciled: true, orderId };
+  }
+
+  if (targetRec.status === "rejected") {
+    throw new Error(`Cannot reconcile rejected record ${reconciliationId}`);
+  }
+
+  targetRec.status = "reconciled";
+  targetRec.reconciledAt = new Date();
+  targetRec.reconciliationNotes = adminNotes;
+  targetRec.orderId = orderId;
+  targetRec.userId = userId;
+
+  return {
+    success: true,
+    reconciliationId,
+    orderId,
+    status: "reconciled",
+  };
+}
+
+function handleStripeWebhookPaymentIntentSucceeded(paymentIntent, eventId = "evt_default_123", simulatedDbFailure = false) {
+  const orderId = paymentIntent.metadata?.orderId;
   const userId = paymentIntent.metadata?.userId;
-  if (!userId || userId.trim() === "") {
-    return {
-      status: 400,
-      body: {
-        error: "Webhook received payment_intent.succeeded without required userId metadata. Payment requires manual or automated reconciliation.",
-        paymentIntentId: paymentIntent.id,
-        requiresReconciliation: true,
-      },
-    };
+  const amount = (paymentIntent.amount || 0) / 100;
+  const currency = paymentIntent.currency || "usd";
+
+  if (!orderId || typeof orderId !== "string" || orderId.trim() === "") {
+    try {
+      const rec = mockRecordStripeReconciliationEvent({
+        eventId,
+        eventType: "payment_intent.succeeded",
+        stripeObjectId: paymentIntent.id,
+        orderId: null,
+        userId: userId || null,
+        amount,
+        currency,
+        failureReason: `Missing mandatory metadata.orderId for PaymentIntent ${paymentIntent.id}`,
+        diagnosticData: { paymentIntentId: paymentIntent.id, missingField: "orderId" },
+        simulatedDbFailure,
+      });
+
+      return {
+        status: 400,
+        body: {
+          error: "Webhook received payment_intent.succeeded without required orderId metadata. Payment requires manual or automated reconciliation.",
+          paymentIntentId: paymentIntent.id,
+          reconciliationId: rec.reconciliationId,
+          requiresReconciliation: true,
+        },
+      };
+    } catch (err) {
+      return {
+        status: 500,
+        body: {
+          error: "Failed to persist reconciliation state for missing orderId. Webhook delivery will be retried.",
+          paymentIntentId: paymentIntent.id,
+        },
+      };
+    }
+  }
+
+  if (!userId || typeof userId !== "string" || userId.trim() === "") {
+    try {
+      const rec = mockRecordStripeReconciliationEvent({
+        eventId,
+        eventType: "payment_intent.succeeded",
+        stripeObjectId: paymentIntent.id,
+        orderId,
+        userId: null,
+        amount,
+        currency,
+        failureReason: `Missing mandatory metadata.userId for PaymentIntent ${paymentIntent.id}`,
+        diagnosticData: { paymentIntentId: paymentIntent.id, orderId, missingField: "userId" },
+        simulatedDbFailure,
+      });
+
+      return {
+        status: 400,
+        body: {
+          error: "Webhook received payment_intent.succeeded without required userId metadata. Payment requires manual or automated reconciliation.",
+          paymentIntentId: paymentIntent.id,
+          reconciliationId: rec.reconciliationId,
+          requiresReconciliation: true,
+        },
+      };
+    } catch (err) {
+      return {
+        status: 500,
+        body: {
+          error: "Failed to persist reconciliation state for missing userId. Webhook delivery will be retried.",
+          paymentIntentId: paymentIntent.id,
+        },
+      };
+    }
   }
 
   return {
@@ -640,27 +834,51 @@ function handleStripeWebhookPaymentIntentSucceeded(paymentIntent) {
   };
 }
 
-test("Stripe Webhook (Finding B): Fails closed with 400 when metadata.orderId is missing or empty", () => {
-  // Missing metadata
+test("Stripe Webhook (Finding B): Fails closed with 400 and creates durable reconciliation record when metadata.orderId is missing or empty", () => {
+  mockReconciliationDb.clear();
   const piMissing = { id: "pi_test_001", metadata: {} };
-  const res1 = handleStripeWebhookPaymentIntentSucceeded(piMissing);
+  const res1 = handleStripeWebhookPaymentIntentSucceeded(piMissing, "evt_missing_order_1");
   assert.strictEqual(res1.status, 400);
   assert.strictEqual(res1.body.requiresReconciliation, true);
+  assert.ok(res1.body.reconciliationId);
   assert.match(res1.body.error, /without required orderId metadata/);
+
+  // Verify record was durably stored in reconciliation database
+  const storedRec = mockReconciliationDb.get("evt_missing_order_1");
+  assert.ok(storedRec);
+  assert.strictEqual(storedRec.status, "pending");
+  assert.strictEqual(storedRec.stripeObjectId, "pi_test_001");
+  assert.strictEqual(storedRec.orderId, null);
 
   // Blank metadata
   const piBlank = { id: "pi_test_002", metadata: { orderId: "   " } };
-  const res2 = handleStripeWebhookPaymentIntentSucceeded(piBlank);
+  const res2 = handleStripeWebhookPaymentIntentSucceeded(piBlank, "evt_blank_order_2");
   assert.strictEqual(res2.status, 400);
   assert.strictEqual(res2.body.requiresReconciliation, true);
+  assert.ok(res2.body.reconciliationId);
 });
 
-test("Stripe Webhook (Finding A): Fails closed with 400 when metadata.userId is missing or empty", () => {
+test("Stripe Webhook (Finding A): Fails closed with 400 and creates durable reconciliation record when metadata.userId is missing or empty", () => {
   const piNoUser = { id: "pi_test_003", metadata: { orderId: "order_123" } };
-  const res = handleStripeWebhookPaymentIntentSucceeded(piNoUser);
+  const res = handleStripeWebhookPaymentIntentSucceeded(piNoUser, "evt_missing_user_3");
   assert.strictEqual(res.status, 400);
   assert.strictEqual(res.body.requiresReconciliation, true);
+  assert.ok(res.body.reconciliationId);
   assert.match(res.body.error, /without required userId metadata/);
+
+  const storedRec = mockReconciliationDb.get("evt_missing_user_3");
+  assert.ok(storedRec);
+  assert.strictEqual(storedRec.status, "pending");
+  assert.strictEqual(storedRec.orderId, "order_123");
+  assert.strictEqual(storedRec.userId, null);
+});
+
+test("Stripe Webhook: Returns 500 when database reconciliation write fails so Stripe retries delivery", () => {
+  const piNoOrder = { id: "pi_test_db_fail", metadata: {} };
+  const res = handleStripeWebhookPaymentIntentSucceeded(piNoOrder, "evt_db_fail", true);
+  assert.strictEqual(res.status, 500);
+  assert.strictEqual(res.body.requiresReconciliation, undefined);
+  assert.match(res.body.error, /Failed to persist reconciliation state/);
 });
 
 test("Stripe Webhook: Accepts payment_intent.succeeded when both orderId and userId are present", () => {
@@ -668,26 +886,382 @@ test("Stripe Webhook: Accepts payment_intent.succeeded when both orderId and use
     id: "pi_test_004",
     metadata: { orderId: "order_123", userId: "user_buyer_1" },
   };
-  const res = handleStripeWebhookPaymentIntentSucceeded(piValid);
+  const res = handleStripeWebhookPaymentIntentSucceeded(piValid, "evt_valid_4");
   assert.strictEqual(res.status, 200);
   assert.strictEqual(res.body.success, true);
   assert.strictEqual(res.body.orderId, "order_123");
   assert.strictEqual(res.body.userId, "user_buyer_1");
 });
 
+test("Stripe Reconciliation: Administrative workflow successfully reconciles pending record", () => {
+  // Setup a pending reconciliation record
+  const piUnlinked = { id: "pi_reconcile_me", metadata: {} };
+  const res = handleStripeWebhookPaymentIntentSucceeded(piUnlinked, "evt_to_reconcile");
+  const recId = res.body.reconciliationId;
+
+  // Execute reconciliation
+  const reconcileResult = mockReconcileStripePayment(recId, "order_resolved_999", "user_verified_888", "Matched via customer support receipt");
+  assert.strictEqual(reconcileResult.success, true);
+  assert.strictEqual(reconcileResult.status, "reconciled");
+
+  // Verify status in database
+  const record = mockReconciliationDb.get("evt_to_reconcile");
+  assert.strictEqual(record.status, "reconciled");
+  assert.strictEqual(record.orderId, "order_resolved_999");
+  assert.strictEqual(record.userId, "user_verified_888");
+  assert.strictEqual(record.reconciliationNotes, "Matched via customer support receipt");
+
+  // Re-reconciliation idempotency
+  const reResult = mockReconcileStripePayment(recId, "order_resolved_999", "user_verified_888", "Duplicate try");
+  assert.strictEqual(reResult.alreadyReconciled, true);
+});
+
 // -----------------------------------------------------------------------------
-// 4. Google Play Billing Fail-Closed Backend Configuration Logic
+// 4. Google Play Developer API Integration & Verification (Task 1)
 // -----------------------------------------------------------------------------
+const ALLOWED_GOOGLE_PACKAGE_NAMES = new Set([
+  "com.hibir.zemen",
+  "com.hibir.zemen.debug",
+]);
+
+function verifyGooglePlayPurchasePayload(
+  googleData,
+  expectedProductId,
+  expectedTransactionId,
+  authenticatedUserId,
+  packageName = "com.hibir.zemen"
+) {
+  if (!googleData || typeof googleData !== "object") {
+    return { valid: false, error: "Empty or invalid Google Play verification data" };
+  }
+
+  // 1. Verify package name
+  if (!ALLOWED_GOOGLE_PACKAGE_NAMES.has(packageName)) {
+    return { valid: false, error: `Unauthorized package name: ${packageName}` };
+  }
+
+  // 2. Identify subscription vs product purchase
+  const isSubscriptionV2 = Array.isArray(googleData.lineItems);
+  const isSubscriptionV1 =
+    googleData.kind === "androidpublisher#subscriptionPurchase" ||
+    googleData.expiryTimeMillis !== undefined;
+  const isProduct =
+    googleData.kind === "androidpublisher#productPurchase" ||
+    googleData.purchaseState !== undefined;
+
+  // 3. MANDATORY Account Binding Check (Task 1 & Task 2 parity)
+  const accountId =
+    googleData.obfuscatedExternalAccountId ||
+    googleData.externalAccountIdentifiers?.obfuscatedExternalAccountId ||
+    googleData.obfuscatedAccountId;
+
+  if (!accountId || typeof accountId !== "string" || accountId.trim() === "") {
+    return {
+      valid: false,
+      error: "Google Play purchase lacks mandatory obfuscatedExternalAccountId binding. Purchase cannot be verified.",
+    };
+  }
+
+  if (accountId.toLowerCase() !== authenticatedUserId.toLowerCase()) {
+    return {
+      valid: false,
+      error: "Google Play purchase is bound to a different application account.",
+    };
+  }
+
+  if (isSubscriptionV2) {
+    const item = googleData.lineItems.find((l) => l.productId === expectedProductId);
+    if (!item) {
+      return { valid: false, error: `Subscription line item not found for product ${expectedProductId}` };
+    }
+    const state = googleData.subscriptionState;
+    if (state !== "SUBSCRIPTION_STATE_ACTIVE" && state !== "SUBSCRIPTION_STATE_IN_GRACE_PERIOD") {
+      return { valid: false, error: `Google Play subscription is not active (state: ${state})` };
+    }
+    const expiryTime = item.expiryTime ? new Date(item.expiryTime).getTime() : 0;
+    if (expiryTime <= Date.now()) {
+      return { valid: false, error: "Google Play subscription has expired" };
+    }
+    return {
+      valid: true,
+      orderId: googleData.latestOrderId || expectedTransactionId,
+      productType: "subscription",
+    };
+  } else if (isSubscriptionV1) {
+    if (googleData.paymentState === 0) {
+      return { valid: false, error: "Google Play payment is still pending confirmation" };
+    }
+    if (googleData.paymentState !== 1 && googleData.paymentState !== 2) {
+      return { valid: false, error: `Invalid Google Play paymentState: ${googleData.paymentState}` };
+    }
+    if (googleData.cancelReason !== undefined && googleData.cancelReason !== null) {
+      return { valid: false, error: `Google Play subscription was cancelled (reason: ${googleData.cancelReason})` };
+    }
+    const expiresMs = Number(googleData.expiryTimeMillis);
+    if (isNaN(expiresMs) || expiresMs <= Date.now()) {
+      return { valid: false, error: "Google Play subscription has expired" };
+    }
+    return {
+      valid: true,
+      orderId: googleData.orderId || expectedTransactionId,
+      purchaseTimeMillis: googleData.startTimeMillis,
+      productType: "subscription",
+    };
+  } else if (isProduct) {
+    if (googleData.purchaseState === 1) {
+      return { valid: false, error: "Google Play purchase was canceled or refunded" };
+    }
+    if (googleData.purchaseState === 2) {
+      return { valid: false, error: "Google Play purchase is pending confirmation" };
+    }
+    if (googleData.purchaseState !== 0) {
+      return { valid: false, error: `Invalid Google Play purchaseState: ${googleData.purchaseState}` };
+    }
+    return {
+      valid: true,
+      orderId: googleData.orderId || expectedTransactionId,
+      purchaseTimeMillis: googleData.purchaseTimeMillis,
+      productType: "product",
+    };
+  }
+
+  return { valid: false, error: "Unrecognized Google Play purchase response format" };
+}
+
+test("Google Play IAP: Accepts active subscription V1 with future expiry and matching account binding", () => {
+  const v1Payload = {
+    kind: "androidpublisher#subscriptionPurchase",
+    startTimeMillis: String(Date.now() - 100000),
+    expiryTimeMillis: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    paymentState: 1, // Received
+    orderId: "GPA.1234-5678-9012-34567",
+    obfuscatedExternalAccountId: "user_buyer_123",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    v1Payload,
+    "com.hibir.zemen.membership_yearly",
+    "GPA.1234-5678-9012-34567",
+    "user_buyer_123"
+  );
+  assert.strictEqual(res.valid, true);
+  assert.strictEqual(res.productType, "subscription");
+  assert.strictEqual(res.orderId, "GPA.1234-5678-9012-34567");
+});
+
+test("Google Play IAP: Accepts active subscription V2 with lineItems and matching account binding", () => {
+  const v2Payload = {
+    kind: "androidpublisher#subscriptionPurchaseV2",
+    subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+    latestOrderId: "GPA.9999-8888-7777-66666",
+    lineItems: [
+      {
+        productId: "com.hibir.zemen.membership_yearly",
+        expiryTime: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+      },
+    ],
+    externalAccountIdentifiers: {
+      obfuscatedExternalAccountId: "user_buyer_v2",
+    },
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    v2Payload,
+    "com.hibir.zemen.membership_yearly",
+    "GPA.9999-8888-7777-66666",
+    "user_buyer_v2"
+  );
+  assert.strictEqual(res.valid, true);
+  assert.strictEqual(res.productType, "subscription");
+});
+
+test("Google Play IAP: Accepts valid in-app product purchase with matching account binding", () => {
+  const prodPayload = {
+    kind: "androidpublisher#productPurchase",
+    purchaseTimeMillis: String(Date.now() - 50000),
+    purchaseState: 0, // Purchased
+    orderId: "GPA.1111-2222-3333-44444",
+    obfuscatedExternalAccountId: "user_product_buyer",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    prodPayload,
+    "com.hibir.zemen.membership_yearly",
+    "GPA.1111-2222-3333-44444",
+    "user_product_buyer"
+  );
+  assert.strictEqual(res.valid, true);
+  assert.strictEqual(res.productType, "product");
+});
+
+test("Google Play IAP: Rejects purchase when obfuscatedExternalAccountId is missing completely", () => {
+  const noAccountPayload = {
+    kind: "androidpublisher#subscriptionPurchase",
+    expiryTimeMillis: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    paymentState: 1,
+    orderId: "GPA.1234-5678-9012-34567",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    noAccountPayload,
+    "com.hibir.zemen.membership_yearly",
+    "GPA.1234-5678-9012-34567",
+    "user_buyer_123"
+  );
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /lacks mandatory obfuscatedExternalAccountId binding/);
+});
+
+test("Google Play IAP: Rejects purchase when obfuscatedExternalAccountId mismatches authenticated user", () => {
+  const mismatchedPayload = {
+    kind: "androidpublisher#subscriptionPurchase",
+    expiryTimeMillis: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    paymentState: 1,
+    orderId: "GPA.1234-5678-9012-34567",
+    obfuscatedExternalAccountId: "attacker_account_uuid",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    mismatchedPayload,
+    "com.hibir.zemen.membership_yearly",
+    "GPA.1234-5678-9012-34567",
+    "legitimate_buyer_uuid"
+  );
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /bound to a different application account/);
+});
+
+test("Google Play IAP: Rejects pending subscription payment (paymentState: 0)", () => {
+  const pendingPayload = {
+    kind: "androidpublisher#subscriptionPurchase",
+    expiryTimeMillis: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    paymentState: 0, // Pending
+    obfuscatedExternalAccountId: "user_123",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    pendingPayload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_pending",
+    "user_123"
+  );
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /still pending confirmation/);
+});
+
+test("Google Play IAP: Rejects cancelled subscription (cancelReason present)", () => {
+  const cancelledPayload = {
+    kind: "androidpublisher#subscriptionPurchase",
+    expiryTimeMillis: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    paymentState: 1,
+    cancelReason: 1, // User cancelled
+    obfuscatedExternalAccountId: "user_123",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    cancelledPayload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_cancelled",
+    "user_123"
+  );
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /cancelled/);
+});
+
+test("Google Play IAP: Rejects expired subscription (expiryTimeMillis in past)", () => {
+  const expiredPayload = {
+    kind: "androidpublisher#subscriptionPurchase",
+    expiryTimeMillis: String(Date.now() - 50000), // In past
+    paymentState: 1,
+    obfuscatedExternalAccountId: "user_123",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    expiredPayload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_expired",
+    "user_123"
+  );
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /has expired/);
+});
+
+test("Google Play IAP: Rejects pending in-app product purchase (purchaseState: 2)", () => {
+  const pendingProd = {
+    kind: "androidpublisher#productPurchase",
+    purchaseState: 2, // Pending
+    obfuscatedExternalAccountId: "user_123",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    pendingProd,
+    "com.hibir.zemen.membership_yearly",
+    "tx_pending_prod",
+    "user_123"
+  );
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /pending confirmation/);
+});
+
+test("Google Play IAP: Rejects cancelled or refunded in-app product purchase (purchaseState: 1)", () => {
+  const refundedProd = {
+    kind: "androidpublisher#productPurchase",
+    purchaseState: 1, // Canceled / refunded
+    obfuscatedExternalAccountId: "user_123",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    refundedProd,
+    "com.hibir.zemen.membership_yearly",
+    "tx_refunded",
+    "user_123"
+  );
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /canceled or refunded/);
+});
+
+test("Google Play IAP: Rejects unauthorized package name (package spoofing)", () => {
+  const spoofedPayload = {
+    kind: "androidpublisher#subscriptionPurchase",
+    expiryTimeMillis: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    paymentState: 1,
+    obfuscatedExternalAccountId: "user_123",
+  };
+  const res = verifyGooglePlayPurchasePayload(
+    spoofedPayload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_spoof",
+    "user_123",
+    "com.unauthorized.malicious.app" // Spoofed package
+  );
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Unauthorized package name/);
+});
+
+test("Google Play IAP: Rejects empty or invalid response data", () => {
+  const resNull = verifyGooglePlayPurchasePayload(null, "p1", "t1", "u1");
+  assert.strictEqual(resNull.valid, false);
+
+  const resEmpty = verifyGooglePlayPurchasePayload({}, "p1", "t1", "u1");
+  assert.strictEqual(resEmpty.valid, false);
+});
+
 function verifyGooglePlayBackendConfig(serviceAccountKeyEnv) {
   if (!serviceAccountKeyEnv || serviceAccountKeyEnv.trim() === "") {
     return {
       status: 503,
       body: {
-        error: "Google Play Billing backend verification is temporarily unavailable. Please try again later.",
+        error: "Google Play Store verification is not yet configured on this server. Please contact support.",
         code: "GOOGLE_PLAY_UNCONFIGURED",
       },
     };
   }
+
+  try {
+    const parsed = JSON.parse(serviceAccountKeyEnv);
+    if (!parsed.client_email || !parsed.private_key) {
+      throw new Error("Missing client_email or private_key in service account key");
+    }
+  } catch (err) {
+    return {
+      status: 500,
+      body: {
+        error: "Server configuration error for Google Play verification.",
+        code: "GOOGLE_PLAY_CONFIG_ERROR",
+      },
+    };
+  }
+
   return { status: 200 };
 }
 
@@ -701,8 +1275,24 @@ test("Google Play IAP: Fails closed with 503 when backend service account key is
   assert.strictEqual(resEmpty.body.code, "GOOGLE_PLAY_UNCONFIGURED");
 });
 
-test("Google Play IAP: Allows validation attempt when service account key is configured", () => {
-  const res = verifyGooglePlayBackendConfig('{"type": "service_account", "client_email": "play@iam.gserviceaccount.com"}');
+test("Google Play IAP: Fails closed with 500 when backend service account key is invalid JSON", () => {
+  const resBadJson = verifyGooglePlayBackendConfig("not-json");
+  assert.strictEqual(resBadJson.status, 500);
+  assert.strictEqual(resBadJson.body.code, "GOOGLE_PLAY_CONFIG_ERROR");
+
+  const resMissingFields = verifyGooglePlayBackendConfig('{"client_email": "a@b.com"}');
+  assert.strictEqual(resMissingFields.status, 500);
+  assert.strictEqual(resMissingFields.body.code, "GOOGLE_PLAY_CONFIG_ERROR");
+});
+
+test("Google Play IAP: Allows validation attempt when service account key is properly configured", () => {
+  const res = verifyGooglePlayBackendConfig(
+    JSON.stringify({
+      type: "service_account",
+      client_email: "play@iam.gserviceaccount.com",
+      private_key: "-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----",
+    })
+  );
   assert.strictEqual(res.status, 200);
 });
 
