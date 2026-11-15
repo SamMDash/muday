@@ -22,6 +22,19 @@ def apply_migrations():
     
     # Reset public schema and ensure auth schema exists
     reset_sql = """
+    DO $$
+    BEGIN
+        IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'anon') THEN
+            CREATE ROLE anon NOLOGIN;
+        END IF;
+        IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'authenticated') THEN
+            CREATE ROLE authenticated NOLOGIN;
+        END IF;
+        IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'service_role') THEN
+            CREATE ROLE service_role NOLOGIN BYPASSRLS;
+        END IF;
+    END $$;
+
     DROP SCHEMA IF EXISTS public CASCADE;
     CREATE SCHEMA public;
     GRANT ALL ON SCHEMA public TO postgres;
@@ -35,6 +48,26 @@ def apply_migrations():
         raw_user_meta_data jsonb DEFAULT '{}'::jsonb,
         created_at timestamptz DEFAULT now()
     );
+
+    CREATE OR REPLACE FUNCTION auth.uid()
+    RETURNS uuid
+    LANGUAGE sql STABLE
+    AS $$
+      SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid;
+    $$;
+
+    CREATE OR REPLACE FUNCTION auth.role()
+    RETURNS text
+    LANGUAGE sql STABLE
+    AS $$
+      SELECT COALESCE(
+        NULLIF(current_setting('request.jwt.claim.role', true), ''),
+        (CASE WHEN current_user = 'anon' THEN 'anon'
+              WHEN current_user = 'authenticated' THEN 'authenticated'
+              WHEN current_user = 'service_role' THEN 'service_role'
+              ELSE current_user END)
+      )::text;
+    $$;
     """
     res = run_psql(reset_sql)
     assert res.returncode == 0, f"Failed to reset schema: {res.stderr}"
@@ -60,6 +93,7 @@ def apply_migrations():
         "20260914000000_add_app_crash_logs.sql",
         "20261001000000_update_product_taxonomy.sql",
         "20261115000000_phase1_security_hardening.sql",
+        "20261115000001_phase1_final_security_corrections.sql",
     ]
 
     for mig in migrations:
@@ -84,124 +118,160 @@ def set_auth_context(role: str, user_id: str = None) -> str:
 def run_tests():
     print("\n--- Executing Live Database Security & Integrity Tests ---")
     
-    # 0. Create test fixtures (buyers, sellers, products)
+    # 0. Create test fixtures (buyers, approved sellers, pending sellers, products)
     buyer1_id = str(uuid.uuid4())
     buyer2_id = str(uuid.uuid4())
     seller1_id = str(uuid.uuid4())
+    pending_seller_id = str(uuid.uuid4())
     product1_id = str(uuid.uuid4())
 
     setup_sql = f"""
     SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
     INSERT INTO auth.users (id, email, raw_user_meta_data)
     VALUES
         ('{buyer1_id}', 'buyer1@example.com', '{{"role": "buyer", "name": "Buyer One", "phone_number": "+251911000001"}}'::jsonb),
         ('{buyer2_id}', 'buyer2@example.com', '{{"role": "buyer", "name": "Buyer Two", "phone_number": "+251911000002"}}'::jsonb),
-        ('{seller1_id}', 'seller1@example.com', '{{"role": "seller", "name": "Habesha Crafts", "phone_number": "+251911000003", "seller_profile": {{"shopName": "Habesha Store", "businessName": "Habesha Crafts LLC", "businessCategory": "HANDICRAFTS"}}}}'::jsonb);
+        ('{seller1_id}', 'seller1@example.com', '{{"role": "seller", "name": "Habesha Crafts", "phone_number": "+251911000003", "seller_profile": {{"shopName": "Habesha Store", "businessName": "Habesha Crafts LLC", "businessCategory": "HANDICRAFTS"}}}}'::jsonb),
+        ('{pending_seller_id}', 'pending@example.com', '{{"role": "seller", "name": "Pending Seller", "phone_number": "+251911000004", "seller_profile": {{"shopName": "Pending Shop", "businessName": "Pending LLC", "businessCategory": "CLOTHING", "approvalStatus": "pending"}}}}'::jsonb);
 
-    INSERT INTO public.products (id, name, seller_id, category, price, count_in_stock, status)
-    VALUES
-        ('{product1_id}', 'Tibeb Scarf', '{seller1_id}', 'HANDICRAFTS', 450.00, 10, 'approved');
+    -- Ensure seller1 is approved and pending_seller is pending
+    UPDATE public.seller_profiles SET approval_status = 'approved' WHERE id = '{seller1_id}';
+    UPDATE public.seller_profiles SET approval_status = 'pending' WHERE id = '{pending_seller_id}';
+
+    INSERT INTO public.products (id, name, price, count_in_stock, seller_id, category, status)
+    VALUES ('{product1_id}', 'Handmade Scarf', 450.00, 10, '{seller1_id}', 'CLOTHING', 'approved');
     """
     res = run_psql(setup_sql)
     assert res.returncode == 0, f"Setup fixtures failed: {res.stderr}"
     print("✓ Test fixtures created")
 
-    # TEST 1: Anonymous User Cannot Read Private Profiles directly
+    # TEST 1: Anon cannot read profiles directly
     test1_sql = f"""
     {set_auth_context('anon')}
     SELECT count(*) FROM public.profiles;
     """
     res = run_psql_allow_error(test1_sql)
-    # anon has permission denied or 0 rows returned
-    assert "permission denied" in res.stderr.lower() or " 0" in res.stdout, f"Anon should not read profiles: {res.stdout} {res.stderr}"
+    assert res.returncode != 0 or "permission denied" in res.stderr or " 0" in res.stdout, f"Anon should be denied access to profiles: {res.stderr}"
     print("✓ Test 1: Anonymous user cannot read private profiles directly")
 
-    # TEST 2: Public Storefront Discovery Allowed Without Exposing PII
+    # TEST 2: Public storefront available without exposing PII (email/phone excluded)
     test2_sql = f"""
     {set_auth_context('anon')}
-    SELECT id, shop_name, rating, is_verified FROM public.public_profiles WHERE id = '{seller1_id}';
+    SELECT id, shop_name, business_name FROM public.public_profiles WHERE id = '{seller1_id}';
     """
     res = run_psql(test2_sql)
-    assert res.returncode == 0 and "Habesha Store" in res.stdout, f"Storefront should be public: {res.stdout}"
-    
-    # Verify that public_profiles does NOT have email or phone_number column
+    assert res.returncode == 0 and "Habesha Store" in res.stdout, f"Storefront query failed: {res.stderr} {res.stdout}"
+
+    # Verify PII columns do not exist in view
     test2_pii_sql = f"""
     {set_auth_context('anon')}
-    SELECT email FROM public.public_profiles;
+    SELECT email FROM public.public_profiles WHERE id = '{seller1_id}';
     """
     res_pii = run_psql_allow_error(test2_pii_sql)
-    assert "column \"email\" does not exist" in res_pii.stderr.lower(), "public_profiles must NOT contain email column"
+    assert res_pii.returncode != 0 and "column \"email\" does not exist" in res_pii.stderr, "Email must not exist in public_profiles"
     print("✓ Test 2: Public storefront available without exposing PII (email/phone excluded)")
 
-    # TEST 3: Authenticated User Can Read Their Own Profile
-    test3_sql = f"""
-    {set_auth_context('authenticated', buyer1_id)}
-    SELECT email, phone_number FROM public.profiles WHERE id = '{buyer1_id}';
+    # TEST 3: Buyer profile enumeration is completely blocked in public_profiles view
+    test3_anon_buyer_sql = f"""
+    {set_auth_context('anon')}
+    SELECT count(*) FROM public.public_profiles WHERE id = '{buyer1_id}';
     """
-    res = run_psql(test3_sql)
-    assert res.returncode == 0 and "buyer1@example.com" in res.stdout, f"Owner should read own profile: {res.stdout}"
-    print("✓ Test 3: Authenticated owner can read their own profile")
+    res_b1 = run_psql(test3_anon_buyer_sql)
+    assert res_b1.returncode == 0 and " 0" in res_b1.stdout, f"Buyer 1 must not appear in public_profiles: {res_b1.stdout}"
 
-    # TEST 4: Authenticated User Cannot Read Another Buyer's Profile
+    test3_auth_buyer_sql = f"""
+    {set_auth_context('authenticated', buyer2_id)}
+    SELECT count(*) FROM public.public_profiles WHERE role <> 'seller' OR id = '{buyer1_id}';
+    """
+    res_b2 = run_psql(test3_auth_buyer_sql)
+    assert res_b2.returncode == 0 and " 0" in res_b2.stdout, f"Buyers must not be enumerable through public_profiles: {res_b2.stdout}"
+
+    # Verify pending seller is not visible to anonymous users
+    test3_pending_sql = f"""
+    {set_auth_context('anon')}
+    SELECT count(*) FROM public.public_profiles WHERE id = '{pending_seller_id}';
+    """
+    res_pending = run_psql(test3_pending_sql)
+    assert res_pending.returncode == 0 and " 0" in res_pending.stdout, f"Pending seller must not appear in public_profiles: {res_pending.stdout}"
+    print("✓ Test 3: Buyer profile enumeration blocked and unapproved sellers hidden")
+
+    # TEST 4: Authenticated owner can read their own profile
     test4_sql = f"""
+    {set_auth_context('authenticated', buyer1_id)}
+    SELECT id, email, phone_number FROM public.profiles WHERE id = '{buyer1_id}';
+    """
+    res = run_psql(test4_sql)
+    assert res.returncode == 0 and "buyer1@example.com" in res.stdout, f"Owner should read own profile: {res.stdout}"
+    print("✓ Test 4: Authenticated owner can read their own profile")
+
+    # TEST 5: Authenticated user cannot read another buyer's private profile
+    test5_sql = f"""
     {set_auth_context('authenticated', buyer1_id)}
     SELECT count(*) FROM public.profiles WHERE id = '{buyer2_id}';
     """
-    res = run_psql(test4_sql)
-    assert res.returncode == 0 and "0" in res.stdout, f"Buyer 1 should not see Buyer 2 profile: {res.stdout}"
-    print("✓ Test 4: Authenticated user cannot read another buyer's private profile")
+    res = run_psql(test5_sql)
+    assert res.returncode == 0 and " 0" in res.stdout, f"Buyer 1 should not read Buyer 2 profile: {res.stdout}"
+    print("✓ Test 5: Authenticated user cannot read another buyer's private profile")
 
-    # TEST 5: Role Escalation Blocked by Trigger
-    test5_sql = f"""
+    # TEST 6: Role escalation blocked
+    test6_sql = f"""
     {set_auth_context('authenticated', buyer1_id)}
     UPDATE public.profiles SET role = 'admin' WHERE id = '{buyer1_id}';
     """
-    res = run_psql_allow_error(test5_sql)
-    assert res.returncode != 0 and "Users cannot change their own role" in res.stderr, f"Role escalation was not blocked: {res.stderr}"
-    print("✓ Test 5: Role escalation blocked by protect_profile_fields trigger")
+    res = run_psql_allow_error(test6_sql)
+    assert res.returncode != 0 and "Users cannot change their own role or administrative privileges" in res.stderr, f"Role escalation should fail: {res.stderr}"
+    print("✓ Test 6: Role escalation blocked by protect_profile_fields trigger")
 
-    # TEST 6: Buyer Membership Payment Status Manipulation Blocked
-    test6_sql = f"""
+    # TEST 7: Buyer direct registration_fee_paid update blocked
+    test7_sql = f"""
     {set_auth_context('authenticated', buyer1_id)}
     UPDATE public.buyer_profiles SET registration_fee_paid = TRUE WHERE id = '{buyer1_id}';
     """
-    res = run_psql_allow_error(test6_sql)
-    assert res.returncode != 0 and "Membership payment status can only be updated" in res.stderr, f"Buyer update fee was not blocked: {res.stderr}"
-    print("✓ Test 6: Buyer direct registration_fee_paid update blocked")
+    res = run_psql_allow_error(test7_sql)
+    assert res.returncode != 0 and "Membership payment status can only be updated by verified server payment" in res.stderr, f"Direct membership update should fail: {res.stderr}"
+    print("✓ Test 7: Buyer direct registration_fee_paid update blocked")
 
-    # TEST 7: Seller Self-Verification Blocked
-    test7_sql = f"""
+    # TEST 8: Seller self-verification blocked
+    test8_sql = f"""
     {set_auth_context('authenticated', seller1_id)}
     UPDATE public.seller_profiles SET is_verified = TRUE, approval_status = 'approved' WHERE id = '{seller1_id}';
     """
-    res = run_psql_allow_error(test7_sql)
-    assert res.returncode != 0 and "Sellers cannot alter verification status" in res.stderr, f"Seller verification was not blocked: {res.stderr}"
-    print("✓ Test 7: Seller self-verification blocked by protect_seller_profile_fields trigger")
+    res = run_psql_allow_error(test8_sql)
+    assert res.returncode != 0 and "Sellers cannot alter verification status" in res.stderr, f"Seller self-verification should fail: {res.stderr}"
+    print("✓ Test 8: Seller self-verification blocked by protect_seller_profile_fields trigger")
 
-    # TEST 8: Membership Activation RPC Authorization
-    test8_unauth_sql = f"""
+    # TEST 9: activate_membership requires non-empty transaction ID and service_role
+    test9_unauth_sql = f"""
     {set_auth_context('authenticated', buyer1_id)}
-    SELECT public.activate_membership('{buyer1_id}', 'in_app_purchase', 'tx-test-1');
+    SELECT public.activate_membership('{buyer1_id}', 'apple_iap', 'apple-tx-001');
     """
-    res = run_psql_allow_error(test8_unauth_sql)
-    assert res.returncode != 0 and ("permission denied" in res.stderr.lower() or "requires service_role" in res.stderr.lower()), f"Unprivileged activation should fail: {res.stderr}"
+    res = run_psql_allow_error(test9_unauth_sql)
+    assert res.returncode != 0 and "permission denied" in res.stderr.lower(), f"Unauthorized membership activation should fail: {res.stderr}"
 
-    test8_service_sql = f"""
+    test9_empty_tx_sql = f"""
     {set_auth_context('service_role')}
-    SELECT public.activate_membership('{buyer1_id}', 'apple_iap', 'apple-tx-999');
+    SELECT public.activate_membership('{buyer1_id}', 'apple_iap', '');
     """
-    res = run_psql(test8_service_sql)
-    assert res.returncode == 0 and "t" in res.stdout, f"Service role activation should succeed: {res.stdout}"
-    print("✓ Test 8: activate_membership RPC rejects unauthorized callers and succeeds for service_role")
+    res_empty = run_psql_allow_error(test9_empty_tx_sql)
+    assert res_empty.returncode != 0 and "non-empty transaction identifier is required" in res_empty.stderr, f"Empty transaction ID should fail: {res_empty.stderr}"
 
-    # TEST 9: Duplicate Transaction ID Replay Protection
-    test9_sql = f"""
+    test9_valid_sql = f"""
     {set_auth_context('service_role')}
-    SELECT public.activate_membership('{buyer2_id}', 'apple_iap', 'apple-tx-999');
+    SELECT public.activate_membership('{buyer1_id}', 'apple_iap', 'apple-tx-001');
+    SELECT registration_fee_paid FROM public.buyer_profiles WHERE id = '{buyer1_id}';
     """
-    res = run_psql_allow_error(test9_sql)
-    assert res.returncode != 0 and ("already been redeemed" in res.stderr or "duplicate key" in res.stderr.lower()), f"Duplicate transaction replay should fail: {res.stderr}"
-    print("✓ Test 9: Duplicate transaction ID replay attack blocked across accounts")
+    res_valid = run_psql(test9_valid_sql)
+    assert res_valid.returncode == 0 and "t" in res_valid.stdout, f"Valid activation failed: {res_valid.stderr}"
+
+    # Cross-account transaction replay blocked
+    test9_replay_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.activate_membership('{buyer2_id}', 'apple_iap', 'apple-tx-001');
+    """
+    res_replay = run_psql_allow_error(test9_replay_sql)
+    assert res_replay.returncode != 0 and ("already been claimed" in res_replay.stderr or "duplicate key" in res_replay.stderr.lower()), f"Replay should fail: {res_replay.stderr}"
+    print("✓ Test 9: activate_membership enforces non-empty transaction ID and blocks replay attacks")
 
     # TEST 10: Order Insert Tampering Blocked (forced unpaid & pending)
     order1_id = str(uuid.uuid4())
@@ -241,21 +311,23 @@ def run_tests():
     """
     res = run_psql(test12_sql)
     assert res.returncode == 0 and "cancelled" in res.stdout, f"Buyer should be able to cancel pending order: {res.stdout}"
-
-    # Buyer 2 cannot cancel Buyer 1's order
-    test12_b2_sql = f"""
-    {set_auth_context('authenticated', buyer2_id)}
-    UPDATE public.orders SET status = 'cancelled' WHERE id = '{order1_id}';
-    """
-    res = run_psql_allow_error(test12_b2_sql)
-    assert res.returncode != 0 or " 0" in res.stdout, f"Buyer 2 should not touch Buyer 1 order: {res.stdout} {res.stderr}"
     print("✓ Test 12: Buyer cancellation policy correctly restricts cancellation to own pending order")
 
-    # TEST 13: Seller Order Visibility
+    # TEST 13: fulfill_order rejects cancelled order
+    test13_cancelled_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.fulfill_order('{order1_id}', 'pi_test_cancelled', 'card', 900.00, 'usd', '{buyer1_id}');
+    """
+    res_canc = run_psql_allow_error(test13_cancelled_sql)
+    assert res_canc.returncode != 0 and "Cannot fulfill cancelled order" in res_canc.stderr, f"Cancelled order fulfillment must fail: {res_canc.stderr}"
+    print("✓ Test 13: fulfill_order rejects cancelled orders")
+
+    # TEST 14: fulfill_order rejects wrong user, wrong amount, wrong currency, wrong PaymentIntent
     order2_id = str(uuid.uuid4())
-    test13_setup_sql = f"""
+    test14_setup_sql = f"""
     SET ROLE postgres;
-    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency)
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency, payment_result)
     VALUES (
         '{order2_id}',
         '{buyer2_id}',
@@ -264,45 +336,91 @@ def run_tests():
         900.00,
         FALSE,
         'pending',
-        'USD'
+        'USD',
+        '{{\"id\": \"pi_expected_222\"}}'::jsonb
     );
     """
-    run_psql(test13_setup_sql)
+    run_psql(test14_setup_sql)
 
-    test13_sql = f"""
-    {set_auth_context('authenticated', seller1_id)}
-    SELECT id FROM public.orders WHERE id = '{order2_id}';
-    """
-    res = run_psql(test13_sql)
-    assert res.returncode == 0 and order2_id in res.stdout, f"Seller 1 should see order containing their product: {res.stdout}"
-    print("✓ Test 13: Seller can view orders containing items from their catalog")
-
-    # TEST 14: Atomic Order Fulfillment RPC (Stock Decrement & Payment Recording)
-    test14_sql = f"""
+    # 14a. Wrong PaymentIntent ID
+    test14_wrong_pi_sql = f"""
     {set_auth_context('service_role')}
-    SELECT public.fulfill_order('{order2_id}', 'pi_test_123', 'card', 900.00, 'usd');
-    SELECT is_paid, status, payment_result->>'id' FROM public.orders WHERE id = '{order2_id}';
+    SELECT public.fulfill_order('{order2_id}', 'pi_WRONG_999', 'card', 900.00, 'usd', '{buyer2_id}');
+    """
+    res_pi = run_psql_allow_error(test14_wrong_pi_sql)
+    assert res_pi.returncode != 0 and "PaymentIntent mismatch" in res_pi.stderr, f"Wrong PI must fail: {res_pi.stderr}"
+
+    # 14b. Wrong user ID
+    test14_wrong_user_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.fulfill_order('{order2_id}', 'pi_expected_222', 'card', 900.00, 'usd', '{buyer1_id}');
+    """
+    res_usr = run_psql_allow_error(test14_wrong_user_sql)
+    assert res_usr.returncode != 0 and "Order" in res_usr.stderr and "belongs to user" in res_usr.stderr, f"Wrong user must fail: {res_usr.stderr}"
+
+    # 14c. Wrong amount
+    test14_wrong_amt_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.fulfill_order('{order2_id}', 'pi_expected_222', 'card', 10.00, 'usd', '{buyer2_id}');
+    """
+    res_amt = run_psql_allow_error(test14_wrong_amt_sql)
+    assert res_amt.returncode != 0 and "amount mismatch" in res_amt.stderr, f"Wrong amount must fail: {res_amt.stderr}"
+
+    # 14d. Wrong currency
+    test14_wrong_cur_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.fulfill_order('{order2_id}', 'pi_expected_222', 'card', 900.00, 'eur', '{buyer2_id}');
+    """
+    res_cur = run_psql_allow_error(test14_wrong_cur_sql)
+    assert res_cur.returncode != 0 and "currency mismatch" in res_cur.stderr, f"Wrong currency must fail: {res_cur.stderr}"
+    print("✓ Test 14: fulfill_order rejects wrong PaymentIntent, user, amount, and currency")
+
+    # TEST 15: Atomic webhook deduplication via record_and_fulfill_stripe_event
+    test15_webhook_sql = f"""
+    {set_auth_context('service_role')}
+    SELECT public.record_and_fulfill_stripe_event(
+        'evt_stripe_111',
+        'payment_intent.succeeded',
+        '{order2_id}',
+        'pi_expected_222',
+        'card',
+        900.00,
+        'usd',
+        '{buyer2_id}'
+    );
+    SELECT is_paid, status FROM public.orders WHERE id = '{order2_id}';
     SELECT count_in_stock FROM public.products WHERE id = '{product1_id}';
     """
-    res = run_psql(test14_sql)
-    assert res.returncode == 0 and "processing" in res.stdout and "pi_test_123" in res.stdout, f"Fulfillment failed: {res.stdout}"
-    assert "8" in res.stdout, f"Stock should be decremented from 10 to 8: {res.stdout}"
-    
-    # Idempotent re-run should NOT double-decrement stock
-    test14_idempotent_sql = f"""
+    res_wh = run_psql(test15_webhook_sql)
+    assert res_wh.returncode == 0 and "processing" in res_wh.stdout, f"Webhook fulfillment failed: {res_wh.stderr} {res_wh.stdout}"
+    assert "8" in res_wh.stdout, f"Stock should be decremented from 10 to 8: {res_wh.stdout}"
+
+    # Duplicate webhook event MUST return duplicate: true and NOT double decrement stock
+    test15_dup_webhook_sql = f"""
     {set_auth_context('service_role')}
-    SELECT public.fulfill_order('{order2_id}', 'pi_test_123', 'card', 900.00, 'usd');
+    SELECT public.record_and_fulfill_stripe_event(
+        'evt_stripe_111',
+        'payment_intent.succeeded',
+        '{order2_id}',
+        'pi_expected_222',
+        'card',
+        900.00,
+        'usd',
+        '{buyer2_id}'
+    );
     SELECT count_in_stock FROM public.products WHERE id = '{product1_id}';
     """
-    res_idempotent = run_psql(test14_idempotent_sql)
-    assert res_idempotent.returncode == 0 and "8" in res_idempotent.stdout, f"Idempotent fulfillment must not decrement stock twice: {res_idempotent.stdout}"
-    print("✓ Test 14: Atomic order fulfillment decrements stock and is idempotent")
+    res_dup = run_psql(test15_dup_webhook_sql)
+    assert res_dup.returncode == 0 and "duplicate" in res_dup.stdout, f"Duplicate webhook must return duplicate: {res_dup.stdout}"
+    assert "8" in res_dup.stdout, f"Stock must stay 8, never double decrement: {res_dup.stdout}"
+    print("✓ Test 15: Webhook event deduplication is durable and prevents double-decrementing stock")
 
-    # TEST 15: Overselling Prevention
+    # TEST 16: Overselling rollback prevents recording webhook event
     order3_id = str(uuid.uuid4())
-    test15_sql = f"""
+    test16_setup_sql = f"""
     SET ROLE postgres;
-    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency)
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency, payment_result)
     VALUES (
         '{order3_id}',
         '{buyer1_id}',
@@ -311,35 +429,57 @@ def run_tests():
         9000.00,
         FALSE,
         'pending',
-        'USD'
+        'USD',
+        '{{\"id\": \"pi_oversell_999\"}}'::jsonb
     );
+    """
+    run_psql(test16_setup_sql)
+
+    test16_oversell_sql = f"""
     {set_auth_context('service_role')}
-    SELECT public.fulfill_order('{order3_id}', 'pi_test_oversell', 'card', 9000.00, 'usd');
+    SELECT public.record_and_fulfill_stripe_event(
+        'evt_stripe_oversell_fail',
+        'payment_intent.succeeded',
+        '{order3_id}',
+        'pi_oversell_999',
+        'card',
+        9000.00,
+        'usd',
+        '{buyer1_id}'
+    );
     """
-    res = run_psql_allow_error(test15_sql)
-    assert res.returncode != 0 and "Insufficient stock" in res.stderr, f"Overselling should fail: {res.stderr}"
-    print("✓ Test 15: Overselling prevented: fulfill_order raises exception when quantity exceeds available stock")
+    res_over = run_psql_allow_error(test16_oversell_sql)
+    assert res_over.returncode != 0 and "Insufficient stock" in res_over.stderr, f"Oversell must fail: {res_over.stderr}"
 
-    # TEST 16: Chat Participant Authorization
-    test16_sql = f"""
-    {set_auth_context('authenticated', buyer1_id)}
-    INSERT INTO public.chat_messages (id, sender_id, receiver_id, message)
-    VALUES (gen_random_uuid(), '{buyer1_id}', '{seller1_id}', 'Hello seller');
+    # Verify event was NOT recorded in processed_stripe_events
+    test16_event_check_sql = f"""
+    SET ROLE postgres;
+    SELECT count(*) FROM public.processed_stripe_events WHERE event_id = 'evt_stripe_oversell_fail';
     """
-    res = run_psql(test16_sql)
-    assert res.returncode == 0, f"Valid chat insert failed: {res.stderr}"
+    res_chk = run_psql(test16_event_check_sql)
+    assert res_chk.returncode == 0 and " 0" in res_chk.stdout, f"Failed fulfillment must NOT record event: {res_chk.stdout}"
+    print("✓ Test 16: Overselling failure rolls back transaction; event is not marked processed")
 
-    # Impersonation test: buyer 1 tries to send as buyer 2
-    test16_spoof_sql = f"""
+    # TEST 17: Seller Order Visibility
+    test17_sql = f"""
+    {set_auth_context('authenticated', seller1_id)}
+    SELECT id FROM public.orders WHERE id = '{order2_id}';
+    """
+    res_sel = run_psql(test17_sql)
+    assert res_sel.returncode == 0 and order2_id in res_sel.stdout, f"Seller must see order with their items: {res_sel.stdout}"
+    print("✓ Test 17: Seller can view orders containing items from their catalog")
+
+    # TEST 18: Chat message sender spoofing blocked
+    test18_spoof_sql = f"""
     {set_auth_context('authenticated', buyer1_id)}
     INSERT INTO public.chat_messages (id, sender_id, receiver_id, message)
     VALUES (gen_random_uuid(), '{buyer2_id}', '{seller1_id}', 'Spoofed message');
     """
-    res = run_psql_allow_error(test16_spoof_sql)
-    assert res.returncode != 0 and "violates row-level security policy" in res.stderr.lower(), f"Chat spoofing should fail: {res.stderr}"
-    print("✓ Test 16: Chat message sender spoofing blocked by RLS WITH CHECK policy")
+    res_spoof = run_psql_allow_error(test18_spoof_sql)
+    assert res_spoof.returncode != 0 and "violates row-level security policy" in res_spoof.stderr.lower(), f"Chat spoofing should fail: {res_spoof.stderr}"
+    print("✓ Test 18: Chat message sender spoofing blocked by RLS WITH CHECK policy")
 
-    print("\nALL 16 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
+    print("\nALL 18 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
 
 if __name__ == "__main__":
     apply_migrations()

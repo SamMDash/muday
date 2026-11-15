@@ -72,22 +72,38 @@ serve(async (req) => {
       if (event.type === "payment_intent.succeeded") {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
         const orderId = paymentIntent.metadata?.orderId;
+        const userId = paymentIntent.metadata?.userId;
         const currency = paymentIntent.currency;
         const amount = paymentIntent.amount / 100;
 
         if (orderId) {
-          console.log(`Fulfilling order ${orderId} via Stripe webhook.`);
-          const { error: fulfillError } = await serviceClient.rpc("fulfill_order", {
-            p_order_id: orderId,
-            p_payment_intent_id: paymentIntent.id,
-            p_payment_method: "card",
-            p_amount: amount,
-            p_currency: currency,
-          });
+          console.log(`Processing Stripe webhook event ${event.id} for order ${orderId}.`);
+          // Transactional event deduplication and fulfillment in a single PostgreSQL function
+          const { data: eventResult, error: fulfillError } = await serviceClient.rpc(
+            "record_and_fulfill_stripe_event",
+            {
+              p_event_id: event.id,
+              p_event_type: event.type,
+              p_order_id: orderId,
+              p_payment_intent_id: paymentIntent.id,
+              p_payment_method: "card",
+              p_amount: amount,
+              p_currency: currency,
+              p_user_id: userId ?? null,
+            },
+          );
 
           if (fulfillError) {
-            console.error("Webhook fulfill_order failed:", fulfillError);
-            return jsonResponse({ error: "Order fulfillment failed." }, 500);
+            console.error("Webhook record_and_fulfill_stripe_event failed:", fulfillError);
+            return jsonResponse(
+              { error: `Order fulfillment failed: ${fulfillError.message}` },
+              500,
+            );
+          }
+
+          if (eventResult?.duplicate) {
+            console.log(`Webhook event ${event.id} was already processed previously.`);
+            return jsonResponse({ received: true, duplicate: true }, 200);
           }
         }
       }
@@ -184,16 +200,24 @@ serve(async (req) => {
 
       const amountInCents = Math.round(authoritativeTotal * 100);
 
-      // 5. Prevent duplicate charges: Check if existing pending PaymentIntent is reusable
+      // 5. Prevent duplicate charges: Check if existing pending PaymentIntent is strictly reusable
       const existingPaymentResult = order.payment_result as Record<string, unknown> | null;
       if (existingPaymentResult?.id && typeof existingPaymentResult.id === "string") {
         try {
           const existingPi = await stripe.paymentIntents.retrieve(existingPaymentResult.id as string);
-          if (
+          const isPending =
             existingPi.status === "requires_payment_method" ||
             existingPi.status === "requires_confirmation" ||
-            existingPi.status === "requires_action"
-          ) {
+            existingPi.status === "requires_action";
+
+          // Strict validation: Amount, currency, orderId and userId must match authoritative order
+          const matchesOrder =
+            existingPi.amount === amountInCents &&
+            existingPi.currency.toLowerCase() === orderCurrency &&
+            existingPi.metadata?.orderId === order.id &&
+            existingPi.metadata?.userId === user.id;
+
+          if (isPending && matchesOrder) {
             return jsonResponse({
               clientSecret: existingPi.client_secret,
               paymentIntentId: existingPi.id,
@@ -203,7 +227,7 @@ serve(async (req) => {
             }, 200);
           }
         } catch (_) {
-          // If retrieve failed, proceed to create new intent
+          // If retrieve failed or parameters mismatched, proceed to create fresh intent
         }
       }
 
@@ -225,8 +249,8 @@ serve(async (req) => {
         },
       );
 
-      // Save pending PaymentIntent ID to order payment_result
-      await serviceClient
+      // Save pending PaymentIntent ID to order payment_result (do not ignore errors)
+      const { error: saveError } = await serviceClient
         .from("orders")
         .update({
           payment_result: {
@@ -237,6 +261,11 @@ serve(async (req) => {
           },
         })
         .eq("id", order.id);
+
+      if (saveError) {
+        console.error("Failed to persist PaymentIntent details to order:", saveError);
+        return jsonResponse({ error: "Failed to persist payment details to order." }, 500);
+      }
 
       return jsonResponse({
         clientSecret: paymentIntent.client_secret,
@@ -300,6 +329,7 @@ serve(async (req) => {
           p_payment_method: "card",
           p_amount: paymentIntent.amount / 100,
           p_currency: paymentIntent.currency,
+          p_user_id: user.id,
         });
 
         if (fulfillError) {

@@ -35,10 +35,15 @@ const ALLOWED_APPLE_BUNDLE_IDS = new Set([
 function verifyAppleReceiptPayload(
   appleData,
   expectedProductId,
-  expectedTransactionId
+  expectedTransactionId,
+  authenticatedUserId
 ) {
   if (!appleData || appleData.status !== 0) {
     return { valid: false, error: `Apple verification failed with status: ${appleData?.status}` };
+  }
+
+  if (!expectedTransactionId || expectedTransactionId.trim() === "") {
+    return { valid: false, error: "A non-empty transaction identifier is required for verification." };
   }
 
   const receipt = appleData.receipt;
@@ -65,26 +70,21 @@ function verifyAppleReceiptPayload(
     return { valid: false, error: "No purchase records found in Apple receipt" };
   }
 
-  // 3. Find matching transaction for the requested membership product
-  const matchingPurchases = purchases.filter((item) => item.product_id === expectedProductId);
-  if (matchingPurchases.length === 0) {
-    return { valid: false, error: `Requested product ${expectedProductId} not found in receipt` };
+  // 3. Find exact matching transaction by transaction_id
+  const targetPurchase = purchases.find((item) => item.transaction_id === expectedTransactionId);
+  if (!targetPurchase) {
+    return {
+      valid: false,
+      error: `Transaction ID ${expectedTransactionId} does not match any transaction record in receipt`,
+    };
   }
 
-  let targetPurchase = matchingPurchases[0];
-  if (expectedTransactionId) {
-    const matched = matchingPurchases.find(
-      (item) =>
-        item.transaction_id === expectedTransactionId ||
-        item.original_transaction_id === expectedTransactionId,
-    );
-    if (!matched) {
-      return {
-        valid: false,
-        error: `Transaction ID ${expectedTransactionId} does not match receipt transactions`,
-      };
-    }
-    targetPurchase = matched;
+  // Verify that the matched transaction is for the expected product
+  if (targetPurchase.product_id !== expectedProductId) {
+    return {
+      valid: false,
+      error: `Transaction ${expectedTransactionId} is for product ${targetPurchase.product_id}, expected ${expectedProductId}`,
+    };
   }
 
   // 4. Verify purchase is not revoked/refunded
@@ -92,11 +92,25 @@ function verifyAppleReceiptPayload(
     return { valid: false, error: "Purchase was cancelled or refunded by Apple" };
   }
 
-  // 5. Verify subscription expiration
-  if (targetPurchase.expires_date_ms) {
-    const expiresMs = Number(targetPurchase.expires_date_ms);
-    if (!isNaN(expiresMs) && expiresMs < Date.now()) {
-      return { valid: false, error: "Membership subscription has expired" };
+  // 5. Require valid, parseable subscription expiration timestamp for yearly subscription
+  if (!targetPurchase.expires_date_ms) {
+    return { valid: false, error: "Subscription purchase record is missing an expiration timestamp" };
+  }
+
+  const expiresMs = Number(targetPurchase.expires_date_ms);
+  if (isNaN(expiresMs) || expiresMs <= 0) {
+    return { valid: false, error: "Subscription expiration timestamp is invalid or unparseable" };
+  }
+
+  if (expiresMs <= Date.now()) {
+    return { valid: false, error: "Membership subscription has expired" };
+  }
+
+  // 6. Account binding check (StoreKit 2 appAccountToken) if present in receipt
+  const appAccountToken = targetPurchase.app_account_token || receipt.app_account_token;
+  if (appAccountToken && authenticatedUserId) {
+    if (appAccountToken.toLowerCase() !== authenticatedUserId.toLowerCase()) {
+      return { valid: false, error: "Purchase is bound to a different application account" };
     }
   }
 
@@ -104,15 +118,32 @@ function verifyAppleReceiptPayload(
 }
 
 test("Apple IAP: Rejects payload with status != 0", () => {
-  const result = verifyAppleReceiptPayload({ status: 21002 }, "com.hibir.zemen.membership_yearly");
+  const result = verifyAppleReceiptPayload({ status: 21002 }, "com.hibir.zemen.membership_yearly", "tx_123");
   assert.strictEqual(result.valid, false);
   assert.match(result.error, /status: 21002/);
 });
 
 test("Apple IAP: Rejects payload with missing receipt object", () => {
-  const result = verifyAppleReceiptPayload({ status: 0 }, "com.hibir.zemen.membership_yearly");
+  const result = verifyAppleReceiptPayload({ status: 0 }, "com.hibir.zemen.membership_yearly", "tx_123");
   assert.strictEqual(result.valid, false);
   assert.match(result.error, /Missing receipt/);
+});
+
+test("Apple IAP: Rejects payload when transactionId is missing or empty", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{ product_id: "com.hibir.zemen.membership_yearly", transaction_id: "100" }],
+    },
+  };
+  const result1 = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly", "");
+  assert.strictEqual(result1.valid, false);
+  assert.match(result1.error, /non-empty transaction identifier is required/);
+
+  const result2 = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly", null);
+  assert.strictEqual(result2.valid, false);
+  assert.match(result2.error, /non-empty transaction identifier is required/);
 });
 
 test("Apple IAP: Rejects unauthorized bundle ID (bundle spoofing attempt)", () => {
@@ -123,7 +154,7 @@ test("Apple IAP: Rejects unauthorized bundle ID (bundle spoofing attempt)", () =
       in_app: [{ product_id: "com.hibir.zemen.membership_yearly", transaction_id: "100" }],
     },
   };
-  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly");
+  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly", "100");
   assert.strictEqual(result.valid, false);
   assert.match(result.error, /Unauthorized bundle ID/);
 });
@@ -136,22 +167,26 @@ test("Apple IAP: Rejects empty in_app purchases", () => {
       in_app: [],
     },
   };
-  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly");
+  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly", "100");
   assert.strictEqual(result.valid, false);
   assert.match(result.error, /No purchase records found/);
 });
 
-test("Apple IAP: Rejects receipt where product ID does not match requested product", () => {
+test("Apple IAP: Rejects receipt where product ID does not match expected product", () => {
   const payload = {
     status: 0,
     receipt: {
       bundle_id: "com.hibir.zemen",
-      in_app: [{ product_id: "some_unrelated_product", transaction_id: "100" }],
+      in_app: [{
+        product_id: "unrelated_product",
+        transaction_id: "tx_12345",
+        expires_date_ms: String(Date.now() + 1000000),
+      }],
     },
   };
-  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly");
+  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly", "tx_12345");
   assert.strictEqual(result.valid, false);
-  assert.match(result.error, /not found in receipt/);
+  assert.match(result.error, /expected com.hibir.zemen.membership_yearly/);
 });
 
 test("Apple IAP: Rejects receipt when transaction ID does not match receipt transactions", () => {
@@ -168,7 +203,7 @@ test("Apple IAP: Rejects receipt when transaction ID does not match receipt tran
     "tx_99999"
   );
   assert.strictEqual(result.valid, false);
-  assert.match(result.error, /does not match receipt transactions/);
+  assert.match(result.error, /does not match any transaction record/);
 });
 
 test("Apple IAP: Rejects receipt when purchase has been cancelled or refunded", () => {
@@ -180,6 +215,7 @@ test("Apple IAP: Rejects receipt when purchase has been cancelled or refunded", 
         product_id: "com.hibir.zemen.membership_yearly",
         transaction_id: "tx_12345",
         cancellation_date_ms: "1600000000000",
+        expires_date_ms: String(Date.now() + 1000000),
       }],
     },
   };
@@ -190,6 +226,37 @@ test("Apple IAP: Rejects receipt when purchase has been cancelled or refunded", 
   );
   assert.strictEqual(result.valid, false);
   assert.match(result.error, /cancelled or refunded/);
+});
+
+test("Apple IAP: Rejects subscription with missing or unparseable expiration timestamp", () => {
+  const payloadMissing = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_12345",
+      }],
+    },
+  };
+  const res1 = verifyAppleReceiptPayload(payloadMissing, "com.hibir.zemen.membership_yearly", "tx_12345");
+  assert.strictEqual(res1.valid, false);
+  assert.match(res1.error, /missing an expiration timestamp/);
+
+  const payloadUnparseable = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_12345",
+        expires_date_ms: "not_a_number",
+      }],
+    },
+  };
+  const res2 = verifyAppleReceiptPayload(payloadUnparseable, "com.hibir.zemen.membership_yearly", "tx_12345");
+  assert.strictEqual(res2.valid, false);
+  assert.match(res2.error, /invalid or unparseable/);
 });
 
 test("Apple IAP: Rejects expired membership subscription", () => {
@@ -213,7 +280,7 @@ test("Apple IAP: Rejects expired membership subscription", () => {
   assert.match(result.error, /expired/);
 });
 
-test("Apple IAP: Accepts valid receipt with future expiry and matching identifiers", () => {
+test("Apple IAP: Rejects receipt when app_account_token does not match authenticated user", () => {
   const payload = {
     status: 0,
     receipt: {
@@ -221,30 +288,7 @@ test("Apple IAP: Accepts valid receipt with future expiry and matching identifie
       in_app: [{
         product_id: "com.hibir.zemen.membership_yearly",
         transaction_id: "tx_valid_001",
-        original_transaction_id: "tx_orig_001",
-        purchase_date_ms: String(Date.now() - 50000),
-        expires_date_ms: String(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year in future
-      }],
-    },
-  };
-  const result = verifyAppleReceiptPayload(
-    payload,
-    "com.hibir.zemen.membership_yearly",
-    "tx_valid_001"
-  );
-  assert.strictEqual(result.valid, true);
-  assert.strictEqual(result.error, undefined);
-});
-
-test("Apple IAP: Matches via original_transaction_id during renewals", () => {
-  const payload = {
-    status: 0,
-    receipt: {
-      bundle_id: "com.hibir.zemen",
-      in_app: [{
-        product_id: "com.hibir.zemen.membership_yearly",
-        transaction_id: "tx_renewal_002",
-        original_transaction_id: "tx_orig_001",
+        app_account_token: "legitimate_owner_uuid",
         purchase_date_ms: String(Date.now() - 50000),
         expires_date_ms: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
       }],
@@ -253,9 +297,36 @@ test("Apple IAP: Matches via original_transaction_id during renewals", () => {
   const result = verifyAppleReceiptPayload(
     payload,
     "com.hibir.zemen.membership_yearly",
-    "tx_orig_001"
+    "tx_valid_001",
+    "attacker_uuid" // Mismatched user
+  );
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /bound to a different application account/);
+});
+
+test("Apple IAP: Accepts valid receipt with future expiry, exact transaction, and matching account token", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_valid_001",
+        original_transaction_id: "tx_orig_001",
+        app_account_token: "user_uuid_123",
+        purchase_date_ms: String(Date.now() - 50000),
+        expires_date_ms: String(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year in future
+      }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(
+    payload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_valid_001",
+    "user_uuid_123"
   );
   assert.strictEqual(result.valid, true);
+  assert.strictEqual(result.error, undefined);
 });
 
 // -----------------------------------------------------------------------------
@@ -292,6 +363,21 @@ function computeStripeAmountInCents(totalPrice) {
 
 function constructIdempotencyKey(orderId, amountInCents) {
   return `create_pi_${orderId}_${amountInCents}`;
+}
+
+function shouldReusePendingPaymentIntent(existingPi, order, amountInCents, orderCurrency, userId) {
+  const isPending =
+    existingPi.status === "requires_payment_method" ||
+    existingPi.status === "requires_confirmation" ||
+    existingPi.status === "requires_action";
+
+  const matchesOrder =
+    existingPi.amount === amountInCents &&
+    existingPi.currency.toLowerCase() === orderCurrency &&
+    existingPi.metadata?.orderId === order.id &&
+    existingPi.metadata?.userId === userId;
+
+  return isPending && matchesOrder;
 }
 
 function validatePaymentIntentBinding(paymentIntent, order, authenticatedUserId) {
@@ -348,6 +434,42 @@ test("Stripe: Idempotency key is deterministically generated from orderId and am
   const key2 = constructIdempotencyKey("order_abc_123", 4550);
   assert.strictEqual(key1, "create_pi_order_abc_123_4550");
   assert.strictEqual(key1, key2);
+});
+
+test("Stripe: Strict PaymentIntent reuse prevents reuse when amount or currency changed", () => {
+  const mockOrder = { id: "order_123", total_price: 50.00, currency: "usd" };
+  const mockPiMismatchedAmount = {
+    status: "requires_payment_method",
+    amount: 4000, // $40 instead of $50
+    currency: "usd",
+    metadata: { orderId: "order_123", userId: "user_1" },
+  };
+  assert.strictEqual(
+    shouldReusePendingPaymentIntent(mockPiMismatchedAmount, mockOrder, 5000, "usd", "user_1"),
+    false
+  );
+
+  const mockPiMismatchedCurrency = {
+    status: "requires_payment_method",
+    amount: 5000,
+    currency: "eur", // EUR instead of USD
+    metadata: { orderId: "order_123", userId: "user_1" },
+  };
+  assert.strictEqual(
+    shouldReusePendingPaymentIntent(mockPiMismatchedCurrency, mockOrder, 5000, "usd", "user_1"),
+    false
+  );
+
+  const mockPiMatching = {
+    status: "requires_payment_method",
+    amount: 5000,
+    currency: "usd",
+    metadata: { orderId: "order_123", userId: "user_1" },
+  };
+  assert.strictEqual(
+    shouldReusePendingPaymentIntent(mockPiMatching, mockOrder, 5000, "usd", "user_1"),
+    true
+  );
 });
 
 test("Stripe: Rejects payment confirmation when orderId metadata mismatches", () => {

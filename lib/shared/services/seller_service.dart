@@ -123,7 +123,16 @@ class SellerService {
               .from('public_profiles')
               .select('*')
               .eq('id', sellerId)
-              .single();
+              .maybeSingle();
+
+      if (sellerResponse == null) return null;
+
+      // Ensure a buyer profile cannot be accidentally interpreted as a seller
+      final role = (sellerResponse['role'] ?? '').toString().toLowerCase();
+      final approval = (sellerResponse['approval_status'] ?? '').toString().toLowerCase();
+      if (role != 'seller' || (approval.isNotEmpty && approval != 'approved')) {
+        return null;
+      }
 
       final seller = SellerItem.fromJson(sellerResponse);
 

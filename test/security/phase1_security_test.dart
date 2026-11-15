@@ -47,11 +47,16 @@ void main() {
 
   group('Phase 1 Security: Database Hardening Migration Verification', () {
     late String migrationSql;
+    late String correctionsSql;
 
     setUpAll(() {
       final file = File('supabase/migrations/20261115000000_phase1_security_hardening.sql');
       expect(file.existsSync(), isTrue, reason: 'Security migration file must exist');
       migrationSql = file.readAsStringSync();
+
+      final corrFile = File('supabase/migrations/20261115000001_phase1_final_security_corrections.sql');
+      expect(corrFile.existsSync(), isTrue, reason: 'Final corrections migration file must exist');
+      correctionsSql = corrFile.readAsStringSync();
     });
 
     test('Migration enforces is_privileged_caller instead of flawed auth.uid() IS NULL', () {
@@ -66,6 +71,26 @@ void main() {
       expect(migrationSql.contains('WITH (security_barrier = true)'), isTrue);
     });
 
+    test('Final corrections migration restricts public_profiles strictly to approved sellers via INNER JOIN', () {
+      expect(correctionsSql.contains('INNER JOIN public.seller_profiles sp ON p.id = sp.id'), isTrue);
+      expect(correctionsSql.contains("sp.approval_status = 'approved'"), isTrue);
+      expect(correctionsSql.contains("p.role = 'seller'"), isTrue);
+    });
+
+    test('Final corrections migration creates processed_stripe_events table for webhook idempotency', () {
+      expect(correctionsSql.contains('CREATE TABLE IF NOT EXISTS public.processed_stripe_events'), isTrue);
+      expect(correctionsSql.contains('event_id TEXT PRIMARY KEY'), isTrue);
+      expect(correctionsSql.contains('GRANT ALL ON public.processed_stripe_events TO service_role'), isTrue);
+    });
+
+    test('Final corrections migration strengthens fulfill_order and record_and_fulfill_stripe_event', () {
+      expect(correctionsSql.contains('FUNCTION public.fulfill_order'), isTrue);
+      expect(correctionsSql.contains('PaymentIntent mismatch for order'), isTrue);
+      expect(correctionsSql.contains('Cannot fulfill cancelled order'), isTrue);
+      expect(correctionsSql.contains('FUNCTION public.record_and_fulfill_stripe_event'), isTrue);
+      expect(correctionsSql.contains('Webhook event already processed'), isTrue);
+    });
+
     test('Migration enforces profile role and privilege immutability trigger', () {
       expect(migrationSql.contains('protect_profile_fields'), isTrue);
       expect(migrationSql.contains('Users cannot change their own role or administrative privileges'), isTrue);
@@ -75,8 +100,8 @@ void main() {
       expect(migrationSql.contains('protect_buyer_profile_fields'), isTrue);
       expect(migrationSql.contains('protect_buyer_profile_insert'), isTrue);
       expect(migrationSql.contains('Membership payment status can only be updated by verified server payment'), isTrue);
-      expect(migrationSql.contains('FUNCTION public.activate_membership'), isTrue);
-      expect(migrationSql.contains('idx_buyer_profiles_transaction_id'), isTrue);
+      expect(correctionsSql.contains('FUNCTION public.activate_membership'), isTrue);
+      expect(correctionsSql.contains('A non-empty transaction identifier is required'), isTrue);
     });
 
     test('Migration locks seller verification, rating and sales stats', () {
@@ -109,7 +134,7 @@ void main() {
   });
 
   group('Phase 1 Security: Edge Function Hardening Verification', () {
-    test('stripe-payment function enforces authoritative order total, currency check, and fulfill_order RPC', () {
+    test('stripe-payment function enforces authoritative total, currency check, and record_and_fulfill_stripe_event', () {
       final file = File('supabase/functions/stripe-payment/index.ts');
       expect(file.existsSync(), isTrue);
       final content = file.readAsStringSync();
@@ -121,12 +146,12 @@ void main() {
       // Must enforce currency check rejecting domestic ETB
       expect(content.contains('UNSUPPORTED_CURRENCY'), isTrue);
       expect(content.contains('STRIPE_SUPPORTED_CURRENCIES'), isTrue);
-      // Must use idempotency key and fulfill_order RPC
+      // Must use idempotency key and record_and_fulfill_stripe_event RPC
       expect(content.contains('idempotencyKey'), isTrue);
-      expect(content.contains('fulfill_order'), isTrue);
+      expect(content.contains('record_and_fulfill_stripe_event'), isTrue);
     });
 
-    test('validate-iap-receipt function enforces fail-closed server receipt validation', () {
+    test('validate-iap-receipt function enforces non-empty transaction ID and fail-closed receipt validation', () {
       final file = File('supabase/functions/validate-iap-receipt/index.ts');
       expect(file.existsSync(), isTrue);
       final content = file.readAsStringSync();
@@ -134,6 +159,8 @@ void main() {
       // Must enforce valid product IDs
       expect(content.contains('VALID_PRODUCT_IDS'), isTrue);
       expect(content.contains('com.hibir.zemen.membership_yearly'), isTrue);
+      // Must enforce non-empty transaction ID
+      expect(content.contains('A non-empty transactionId is required'), isTrue);
       // In-depth Apple verification logic
       expect(content.contains('verifyAppleReceiptPayload'), isTrue);
       expect(content.contains('cancellation_date_ms'), isTrue);

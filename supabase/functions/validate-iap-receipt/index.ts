@@ -29,15 +29,21 @@ interface AppleReceiptItem {
   purchase_date_ms: string;
   expires_date_ms?: string;
   cancellation_date_ms?: string;
+  app_account_token?: string;
 }
 
 function verifyAppleReceiptPayload(
   appleData: any,
   expectedProductId: string,
-  expectedTransactionId?: string,
+  expectedTransactionId: string,
+  authenticatedUserId?: string,
 ): { valid: boolean; error?: string } {
   if (!appleData || appleData.status !== 0) {
     return { valid: false, error: `Apple verification failed with status: ${appleData?.status}` };
+  }
+
+  if (!expectedTransactionId || expectedTransactionId.trim() === "") {
+    return { valid: false, error: "A non-empty transaction identifier is required for verification." };
   }
 
   const receipt = appleData.receipt;
@@ -64,26 +70,21 @@ function verifyAppleReceiptPayload(
     return { valid: false, error: "No purchase records found in Apple receipt" };
   }
 
-  // 3. Find matching transaction for the requested membership product
-  const matchingPurchases = purchases.filter((item) => item.product_id === expectedProductId);
-  if (matchingPurchases.length === 0) {
-    return { valid: false, error: `Requested product ${expectedProductId} not found in receipt` };
+  // 3. Find exact matching transaction by transaction_id
+  const targetPurchase = purchases.find((item) => item.transaction_id === expectedTransactionId);
+  if (!targetPurchase) {
+    return {
+      valid: false,
+      error: `Transaction ID ${expectedTransactionId} does not match any transaction record in receipt`,
+    };
   }
 
-  let targetPurchase = matchingPurchases[0];
-  if (expectedTransactionId) {
-    const matched = matchingPurchases.find(
-      (item) =>
-        item.transaction_id === expectedTransactionId ||
-        item.original_transaction_id === expectedTransactionId,
-    );
-    if (!matched) {
-      return {
-        valid: false,
-        error: `Transaction ID ${expectedTransactionId} does not match receipt transactions`,
-      };
-    }
-    targetPurchase = matched;
+  // Verify that the matched transaction is for the expected product
+  if (targetPurchase.product_id !== expectedProductId) {
+    return {
+      valid: false,
+      error: `Transaction ${expectedTransactionId} is for product ${targetPurchase.product_id}, expected ${expectedProductId}`,
+    };
   }
 
   // 4. Verify purchase is not revoked/refunded
@@ -91,11 +92,25 @@ function verifyAppleReceiptPayload(
     return { valid: false, error: "Purchase was cancelled or refunded by Apple" };
   }
 
-  // 5. Verify subscription expiration
-  if (targetPurchase.expires_date_ms) {
-    const expiresMs = Number(targetPurchase.expires_date_ms);
-    if (!isNaN(expiresMs) && expiresMs < Date.now()) {
-      return { valid: false, error: "Membership subscription has expired" };
+  // 5. Require valid, parseable subscription expiration timestamp for yearly subscription
+  if (!targetPurchase.expires_date_ms) {
+    return { valid: false, error: "Subscription purchase record is missing an expiration timestamp" };
+  }
+
+  const expiresMs = Number(targetPurchase.expires_date_ms);
+  if (isNaN(expiresMs) || expiresMs <= 0) {
+    return { valid: false, error: "Subscription expiration timestamp is invalid or unparseable" };
+  }
+
+  if (expiresMs <= Date.now()) {
+    return { valid: false, error: "Membership subscription has expired" };
+  }
+
+  // 6. Account binding check (StoreKit 2 appAccountToken) if present in receipt
+  const appAccountToken = targetPurchase.app_account_token || (receipt as any).app_account_token;
+  if (appAccountToken && authenticatedUserId) {
+    if (appAccountToken.toLowerCase() !== authenticatedUserId.toLowerCase()) {
+      return { valid: false, error: "Purchase is bound to a different application account" };
     }
   }
 
@@ -149,6 +164,10 @@ serve(async (req) => {
 
     if (!VALID_PRODUCT_IDS.has(productId)) {
       return json({ success: false, error: `Invalid productId: ${productId}` }, 400);
+    }
+
+    if (!transactionId || typeof transactionId !== "string" || transactionId.trim() === "") {
+      return json({ success: false, error: "A non-empty transactionId is required for membership activation." }, 400);
     }
 
     if (!verificationData || typeof verificationData !== "string") {
@@ -208,7 +227,8 @@ serve(async (req) => {
         const verificationResult = verifyAppleReceiptPayload(
           appleData,
           productId,
-          transactionId,
+          transactionId.trim(),
+          user.id,
         );
 
         if (!verificationResult.valid) {
@@ -270,7 +290,7 @@ serve(async (req) => {
       {
         target_user_id: user.id,
         p_payment_method: paymentMethod,
-        p_transaction_id: transactionId ?? null,
+        p_transaction_id: transactionId.trim(),
       },
     );
 

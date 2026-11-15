@@ -292,7 +292,7 @@ class ProductService {
                   .eq('id', sellerId)
                   .maybeSingle();
 
-          if (profiles != null) {
+          if (profiles != null && profiles['role'] == 'seller') {
             productJson = {...productJson, 'seller': profiles};
           }
           if (sellerProfiles != null) {

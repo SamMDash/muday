@@ -256,6 +256,15 @@ class IAPService extends StateNotifier<IAPState> {
         return false;
       }
 
+      if (purchaseDetails.purchaseID == null || purchaseDetails.purchaseID!.trim().isEmpty) {
+        AppLogger.error('Cannot verify IAP: Missing transaction identifier from store.');
+        state = state.copyWith(
+          isPurchasing: false,
+          errorMessage: 'Store transaction identifier is missing. Please retry your purchase.',
+        );
+        return false;
+      }
+
       // Invoke server-side receipt validation
       final response = await supabase.functions.invoke(
         'validate-iap-receipt',
