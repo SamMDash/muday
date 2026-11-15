@@ -39,10 +39,8 @@ class IAPState {
 
   ProductDetails? get yearlyProduct {
     if (products.isEmpty) return null;
-    return products.firstWhere(
-      (p) => IAPProductIds.all.contains(p.id),
-      orElse: () => products.first,
-    );
+    final matches = products.where((p) => IAPProductIds.all.contains(p.id));
+    return matches.isNotEmpty ? matches.first : null;
   }
 
   IAPState copyWith({
@@ -81,6 +79,15 @@ class IAPService extends StateNotifier<IAPState> {
 
   Future<void> _initIAP() async {
     try {
+      if (kIsWeb) {
+        state = state.copyWith(
+          isAvailable: false,
+          isLoading: false,
+          errorMessage: 'In-app purchases are only supported on iOS and Android devices.',
+        );
+        return;
+      }
+
       // Listen to purchase stream
       final Stream<List<PurchaseDetails>> purchaseUpdated = _iap.purchaseStream;
       _subscription = purchaseUpdated.listen(

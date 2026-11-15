@@ -1,260 +1,350 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.7'
-import Stripe from 'https://esm.sh/stripe@11.1.0?target=deno'
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import Stripe from "https://esm.sh/stripe@14.18.0?target=deno";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
+};
 
-const jsonResponse = (data: Record<string, unknown>, status = 200) =>
-  new Response(JSON.stringify(data), {
+const jsonResponse = (body: Record<string, unknown>, status = 200) =>
+  new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  })
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+// Supported currencies for Stripe processing
+const STRIPE_SUPPORTED_CURRENCIES = new Set(["usd", "eur", "gbp", "cad"]);
 
 serve(async (req) => {
-  // Handle CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY') ?? ''
-
-    if (!stripeSecretKey) {
-      return jsonResponse({ error: 'Stripe gateway is not configured on the server.' }, 503)
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+    if (!stripeKey) {
+      console.error("STRIPE_SECRET_KEY is not configured.");
+      return jsonResponse({ error: "Stripe gateway is not configured on this server." }, 503);
     }
 
-    const stripe = new Stripe(stripeSecretKey, {
+    const stripe = new Stripe(stripeKey, {
+      apiVersion: "2023-10-16",
       httpClient: Stripe.createFetchHttpClient(),
-    })
+    });
 
-    // User client to authenticate the caller
-    const authHeader = req.headers.get('Authorization') ?? ''
-    const userClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-    })
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-    // Service client with admin permissions for order verification and updates
+    if (!supabaseUrl || !serviceRoleKey) {
+      return jsonResponse({ error: "Server database configuration error." }, 500);
+    }
+
     const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
-    })
+    });
 
-    // Verify authenticated user
-    const { data: { user }, error: authError } = await userClient.auth.getUser()
-    if (authError || !user) {
-      return jsonResponse({ error: 'Unauthorized: Valid authentication required.' }, 401)
+    // =========================================================================
+    // WEBHOOK HANDLING: Signed, Idempotent Webhook Processing
+    // =========================================================================
+    const stripeSignature = req.headers.get("stripe-signature");
+    const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
+
+    if (stripeSignature && webhookSecret) {
+      const rawBody = await req.text();
+      let event: Stripe.Event;
+
+      try {
+        event = await stripe.webhooks.constructEventAsync(
+          rawBody,
+          stripeSignature,
+          webhookSecret,
+        );
+      } catch (err) {
+        console.error("Webhook signature verification failed:", err);
+        return jsonResponse(
+          { error: `Webhook signature verification failed: ${err instanceof Error ? err.message : String(err)}` },
+          400,
+        );
+      }
+
+      if (event.type === "payment_intent.succeeded") {
+        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        const orderId = paymentIntent.metadata?.orderId;
+        const currency = paymentIntent.currency;
+        const amount = paymentIntent.amount / 100;
+
+        if (orderId) {
+          console.log(`Fulfilling order ${orderId} via Stripe webhook.`);
+          const { error: fulfillError } = await serviceClient.rpc("fulfill_order", {
+            p_order_id: orderId,
+            p_payment_intent_id: paymentIntent.id,
+            p_payment_method: "card",
+            p_amount: amount,
+            p_currency: currency,
+          });
+
+          if (fulfillError) {
+            console.error("Webhook fulfill_order failed:", fulfillError);
+            return jsonResponse({ error: "Order fulfillment failed." }, 500);
+          }
+        }
+      }
+
+      return jsonResponse({ received: true }, 200);
     }
 
-    const body = await req.json().catch(() => ({}))
-    const { action, orderId, paymentIntentId } = body
+    // =========================================================================
+    // API ACTIONS: create-payment-intent, confirm-payment
+    // =========================================================================
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return jsonResponse({ error: "Missing authorization header." }, 401);
+    }
 
-    if (!action) {
-      return jsonResponse({ error: 'Missing action parameter.' }, 400)
+    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const {
+      data: { user },
+      error: authError,
+    } = await userClient.auth.getUser();
+
+    if (authError || !user) {
+      return jsonResponse({ error: "Unauthorized." }, 401);
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const { action, orderId, paymentIntentId } = body;
+
+    if (!orderId || typeof orderId !== "string") {
+      return jsonResponse({ error: "Missing or invalid orderId." }, 400);
+    }
+
+    // 1. Fetch authoritative order from database
+    const { data: order, error: orderError } = await serviceClient
+      .from("orders")
+      .select("*")
+      .eq("id", orderId)
+      .maybeSingle();
+
+    if (orderError || !order) {
+      return jsonResponse({ error: "Order not found." }, 404);
+    }
+
+    // 2. Ownership verification
+    if (order.user_id !== user.id) {
+      return jsonResponse({ error: "Forbidden: You do not own this order." }, 403);
     }
 
     // =========================================================================
     // ACTION: create-payment-intent
     // =========================================================================
-    if (action === 'create-payment-intent') {
-      if (!orderId) {
-        return jsonResponse({ error: 'Missing required orderId parameter.' }, 400)
-      }
-
-      // 1. Fetch authoritative order from database using service client
-      const { data: order, error: orderError } = await serviceClient
-        .from('orders')
-        .select('*')
-        .eq('id', orderId)
-        .maybeSingle()
-
-      if (orderError || !order) {
-        return jsonResponse({ error: 'Order not found.' }, 404)
-      }
-
-      // 2. Verify order ownership
-      if (order.user_id !== user.id) {
-        return jsonResponse({ error: 'Forbidden: You do not own this order.' }, 403)
-      }
-
-      // 3. Verify order is in pending, unpaid state
+    if (action === "create-payment-intent") {
       if (order.is_paid === true) {
-        return jsonResponse({ error: 'Order has already been paid.' }, 400)
+        return jsonResponse({ error: "Order has already been paid." }, 400);
       }
 
-      if (order.status === 'cancelled') {
-        return jsonResponse({ error: 'Cannot process payment for a cancelled order.' }, 400)
+      if (order.status === "cancelled") {
+        return jsonResponse({ error: "Cannot process payment for a cancelled order." }, 400);
       }
 
-      // 4. Compute authoritative total from order record (never trust client amount)
-      const authoritativeTotal = Number(order.total_price)
+      // 3. Currency Validation
+      const orderCurrency = (order.currency ?? "ETB").toLowerCase();
+
+      if (orderCurrency === "etb") {
+        return jsonResponse(
+          {
+            error:
+              "Currency ETB (Ethiopian Birr) is not directly supported by Stripe card processing. " +
+              "Domestic orders must be paid via domestic gateways (e.g. Telebirr/CBE) or converted via an approved forex rate.",
+            code: "UNSUPPORTED_CURRENCY",
+          },
+          400,
+        );
+      }
+
+      if (!STRIPE_SUPPORTED_CURRENCIES.has(orderCurrency)) {
+        return jsonResponse(
+          {
+            error: `Currency ${orderCurrency.toUpperCase()} is not supported by the payment gateway.`,
+            code: "UNSUPPORTED_CURRENCY",
+          },
+          400,
+        );
+      }
+
+      // 4. Compute authoritative total from order record (client amount is never trusted)
+      const authoritativeTotal = Number(order.total_price);
       if (isNaN(authoritativeTotal) || authoritativeTotal <= 0) {
-        return jsonResponse({ error: 'Invalid order total in database.' }, 400)
+        return jsonResponse({ error: "Invalid order total in database." }, 400);
       }
 
-      // Stripe supports USD, EUR, etc. (Stripe does not support domestic ETB accounts)
-      // Standardize to USD currency
-      const currency = 'usd'
-      const amountInCents = Math.round(authoritativeTotal * 100)
+      const amountInCents = Math.round(authoritativeTotal * 100);
 
-      // 5. Create PaymentIntent strictly bound to this order and user
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: amountInCents,
-        currency,
-        metadata: {
-          userId: user.id,
-          orderId: order.id,
-          authoritativeAmount: String(authoritativeTotal),
+      // 5. Prevent duplicate charges: Check if existing pending PaymentIntent is reusable
+      const existingPaymentResult = order.payment_result as Record<string, unknown> | null;
+      if (existingPaymentResult?.id && typeof existingPaymentResult.id === "string") {
+        try {
+          const existingPi = await stripe.paymentIntents.retrieve(existingPaymentResult.id as string);
+          if (
+            existingPi.status === "requires_payment_method" ||
+            existingPi.status === "requires_confirmation" ||
+            existingPi.status === "requires_action"
+          ) {
+            return jsonResponse({
+              clientSecret: existingPi.client_secret,
+              paymentIntentId: existingPi.id,
+              amount: authoritativeTotal,
+              currency: orderCurrency,
+              reused: true,
+            }, 200);
+          }
+        } catch (_) {
+          // If retrieve failed, proceed to create new intent
+        }
+      }
+
+      // 6. Create PaymentIntent strictly bound to this order, user, and currency with idempotency key
+      const idempotencyKey = `create_pi_${order.id}_${amountInCents}`;
+      const paymentIntent = await stripe.paymentIntents.create(
+        {
+          amount: amountInCents,
+          currency: orderCurrency,
+          metadata: {
+            userId: user.id,
+            orderId: order.id,
+            authoritativeAmount: String(authoritativeTotal),
+            currency: orderCurrency,
+          },
         },
-      })
+        {
+          idempotencyKey,
+        },
+      );
+
+      // Save pending PaymentIntent ID to order payment_result
+      await serviceClient
+        .from("orders")
+        .update({
+          payment_result: {
+            id: paymentIntent.id,
+            status: paymentIntent.status,
+            amount: paymentIntent.amount,
+            currency: paymentIntent.currency,
+          },
+        })
+        .eq("id", order.id);
 
       return jsonResponse({
         clientSecret: paymentIntent.client_secret,
         paymentIntentId: paymentIntent.id,
         amount: authoritativeTotal,
-        currency,
-      }, 200)
+        currency: orderCurrency,
+      }, 200);
     }
 
     // =========================================================================
     // ACTION: confirm-payment
     // =========================================================================
-    if (action === 'confirm-payment') {
-      if (!paymentIntentId || !orderId) {
-        return jsonResponse({ error: 'Missing paymentIntentId or orderId.' }, 400)
+    if (action === "confirm-payment") {
+      if (!paymentIntentId || typeof paymentIntentId !== "string") {
+        return jsonResponse({ error: "Missing paymentIntentId." }, 400);
       }
 
-      // 1. Fetch authoritative order from database
-      const { data: order, error: orderError } = await serviceClient
-        .from('orders')
-        .select('*')
-        .eq('id', orderId)
-        .maybeSingle()
-
-      if (orderError || !order) {
-        return jsonResponse({ error: 'Order not found.' }, 404)
-      }
-
-      // 2. Verify order ownership
-      if (order.user_id !== user.id) {
-        return jsonResponse({ error: 'Forbidden: You do not own this order.' }, 403)
-      }
-
-      // Idempotency: if already paid, return existing confirmed order
+      // Idempotency: if already paid, return success immediately
       if (order.is_paid === true) {
-        return jsonResponse({ success: true, order, message: 'Order is already confirmed.' }, 200)
+        return jsonResponse({ success: true, order, message: "Order is already confirmed." }, 200);
       }
 
-      // 3. Retrieve authoritative payment status directly from Stripe
-      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
+      // Retrieve authoritative status directly from Stripe
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
 
-      // 4. Bind check: Verify metadata matches this order and user (prevents replay attacks)
+      // Security validations: metadata bindings
       if (paymentIntent.metadata?.orderId !== orderId) {
         return jsonResponse({
-          error: 'Security validation failed: PaymentIntent is not bound to this order.',
-        }, 400)
+          error: "Security validation failed: PaymentIntent is not bound to this order.",
+        }, 400);
       }
 
       if (paymentIntent.metadata?.userId !== user.id) {
         return jsonResponse({
-          error: 'Security validation failed: PaymentIntent user mismatch.',
-        }, 403)
+          error: "Security validation failed: PaymentIntent user mismatch.",
+        }, 403);
       }
 
-      // 5. Amount check: Verify paid amount matches order total in database
-      const expectedCents = Math.round(Number(order.total_price) * 100)
+      // Amount verification: paid amount must match order total
+      const expectedCents = Math.round(Number(order.total_price) * 100);
       if (paymentIntent.amount !== expectedCents) {
         return jsonResponse({
-          error: 'Security validation failed: Paid amount does not match order total.',
-        }, 400)
+          error: "Security validation failed: Paid amount does not match order total in database.",
+        }, 400);
       }
 
-      // 6. Verify status with Stripe
-      if (paymentIntent.status === 'succeeded') {
-        const now = new Date().toISOString()
+      // Currency verification: paid currency must match order currency
+      const expectedCurrency = (order.currency ?? "USD").toLowerCase();
+      if (paymentIntent.currency.toLowerCase() !== expectedCurrency) {
+        return jsonResponse({
+          error: "Security validation failed: Paid currency does not match order currency.",
+        }, 400);
+      }
 
-        // Update order status using serviceClient (bypassing client-level restrictions safely)
-        const { data: updatedOrder, error: updateError } = await serviceClient
-          .from('orders')
-          .update({
-            is_paid: true,
-            paid_at: now,
-            status: 'processing',
-            payment_result: {
-              id: paymentIntent.id,
-              status: paymentIntent.status,
-              amount: paymentIntent.amount,
-              currency: paymentIntent.currency,
-              update_time: now,
-            },
-          })
-          .eq('id', orderId)
-          .select()
-          .single()
+      // Status check
+      if (paymentIntent.status === "succeeded") {
+        // Atomic fulfillment via PostgreSQL RPC function: decrements inventory and updates status safely
+        const { error: fulfillError } = await serviceClient.rpc("fulfill_order", {
+          p_order_id: orderId,
+          p_payment_intent_id: paymentIntent.id,
+          p_payment_method: "card",
+          p_amount: paymentIntent.amount / 100,
+          p_currency: paymentIntent.currency,
+        });
 
-        if (updateError) {
-          return jsonResponse({ error: 'Failed to update order payment status in database.' }, 500)
+        if (fulfillError) {
+          console.error("fulfill_order RPC error:", fulfillError);
+          return jsonResponse({ error: fulfillError.message ?? "Failed to fulfill order." }, 400);
         }
 
-        // 7. Decrement inventory for purchased products safely
-        try {
-          if (Array.isArray(order.order_items)) {
-            for (const item of order.order_items) {
-              const productId = item.product || item.productId
-              const qty = Number(item.qty || item.quantity || 1)
-              if (productId && qty > 0) {
-                const { data: prod } = await serviceClient
-                  .from('products')
-                  .select('count_in_stock')
-                  .eq('id', productId)
-                  .maybeSingle()
+        // Fetch refreshed order
+        const { data: updatedOrder } = await serviceClient
+          .from("orders")
+          .select("*")
+          .eq("id", orderId)
+          .single();
 
-                if (prod && typeof prod.count_in_stock === 'number') {
-                  const newStock = Math.max(0, prod.count_in_stock - qty)
-                  await serviceClient
-                    .from('products')
-                    .update({ count_in_stock: newStock })
-                    .eq('id', productId)
-                }
-              }
-            }
-          }
-        } catch (stockError) {
-          console.error('Inventory decrement error (non-fatal):', stockError)
-        }
-
-        // 8. Create user notification if notifications table exists
+        // Create user notification
         try {
-          await serviceClient.from('notifications').insert({
+          await serviceClient.from("notifications").insert({
             user_id: user.id,
-            title: 'Payment Confirmed',
+            title: "Payment Confirmed",
             body: `Your payment for order #${orderId.slice(0, 8)} has been confirmed.`,
-            type: 'payment',
-            data: { orderId, status: 'processing' },
-          })
+            type: "payment",
+            data: { orderId, status: "processing" },
+          });
         } catch (_) {
-          // Non-fatal if notifications table is unavailable
+          // Non-critical
         }
 
-        return jsonResponse({ success: true, order: updatedOrder }, 200)
+        return jsonResponse({ success: true, order: updatedOrder }, 200);
       } else {
         return jsonResponse({
           success: false,
           status: paymentIntent.status,
-          message: 'Payment has not succeeded yet.',
-        }, 400)
+          message: "Payment has not succeeded yet.",
+        }, 400);
       }
     }
 
-    return jsonResponse({ error: 'Invalid action parameter.' }, 400)
+    return jsonResponse({ error: "Invalid action parameter." }, 400);
   } catch (error) {
-    console.error('Stripe edge function error:', error)
-    return jsonResponse({
-      error: error instanceof Error ? error.message : 'Internal payment service error.',
-    }, 500)
+    console.error("Stripe edge function error:", error);
+    return jsonResponse(
+      {
+        error: error instanceof Error ? error.message : "Internal payment service error.",
+      },
+      500,
+    );
   }
-})
+});

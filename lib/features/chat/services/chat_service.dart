@@ -75,7 +75,7 @@ class ChatService {
           otherUserIds.isEmpty
               ? const []
               : await _client
-                  .from('profiles')
+                  .from('public_profiles')
                   .select('id,name,display_name,role')
                   .inFilter('id', otherUserIds.toList());
 

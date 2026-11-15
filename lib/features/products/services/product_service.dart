@@ -281,7 +281,7 @@ class ProductService {
         try {
           final profiles =
               await _client
-                  .from('profiles')
+                  .from('public_profiles')
                   .select('*')
                   .eq('id', sellerId)
                   .maybeSingle();

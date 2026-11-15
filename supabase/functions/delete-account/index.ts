@@ -72,7 +72,8 @@ serve(async (req) => {
       .update({ user_id: null })
       .eq("user_id", targetUserId);
     if (orderAnonError && !orderAnonError.message.toLowerCase().includes("does not exist")) {
-      console.warn("Failed to anonymize orders for user:", orderAnonError);
+      console.error("Failed to anonymize orders for user:", orderAnonError);
+      throw new Error(`Critical failure anonymizing user orders: ${orderAnonError.message}`);
     }
 
     // Clean up personal and shopping data before auth deletion
@@ -91,13 +92,20 @@ serve(async (req) => {
     for (const [table, column] of cleanupTables) {
       const { error } = await serviceClient.from(table).delete().eq(column, targetUserId);
       if (error && !error.message.toLowerCase().includes("does not exist")) {
-        console.warn(`Cleanup failed for ${table}:`, error);
+        console.error(`Cleanup failed for ${table}:`, error);
+        // Fail-closed for core profile tables
+        if (table === "profiles" || table === "buyer_profiles" || table === "seller_profiles") {
+          throw new Error(`Failed to remove user record from ${table}: ${error.message}`);
+        }
       }
     }
 
     const { error: deleteAuthError } =
       await serviceClient.auth.admin.deleteUser(targetUserId);
-    if (deleteAuthError) throw deleteAuthError;
+    if (deleteAuthError) {
+      console.error("Failed to delete auth user:", deleteAuthError);
+      throw new Error(`Failed to delete user authentication record: ${deleteAuthError.message}`);
+    }
 
     return json({ success: true, userId: targetUserId });
   } catch (error) {

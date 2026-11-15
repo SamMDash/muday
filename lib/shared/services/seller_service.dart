@@ -43,12 +43,12 @@ class SellerService {
     final categoryUpper = category.toUpperCase();
 
     try {
-      // Query profiles table for role='seller' and matching business category in seller_profiles
+      // Query public_profiles view for role='seller' and matching business category
       final response = await _client
-          .from('profiles')
-          .select('*, seller_profile:seller_profiles!inner(*)')
+          .from('public_profiles')
+          .select('*')
           .eq('role', 'seller')
-          .eq('seller_profiles.business_category', categoryUpper);
+          .eq('business_category', categoryUpper);
 
       final List<dynamic> data = response;
       final sellers = data.map((s) => SellerItem.fromJson(s)).toList();
@@ -99,8 +99,8 @@ class SellerService {
   static Future<List<SellerItem>> getTopSellers({int limit = 6}) async {
     try {
       final response = await _client
-          .from('profiles')
-          .select('*, seller_profile:seller_profiles(*)')
+          .from('public_profiles')
+          .select('*')
           .eq('role', 'seller')
           .limit(limit);
 
@@ -117,11 +117,11 @@ class SellerService {
   /// Get seller profile by ID with products from Supabase
   static Future<SellerProfile?> getSellerProfile(String sellerId) async {
     try {
-      // 1. Fetch seller info
+      // 1. Fetch seller info from public_profiles
       final sellerResponse =
           await _client
-              .from('profiles')
-              .select('*, seller_profile:seller_profiles(*)')
+              .from('public_profiles')
+              .select('*')
               .eq('id', sellerId)
               .single();
 
@@ -332,6 +332,8 @@ class SellerItem {
       profile = Map<String, dynamic>.from(rawSeller);
     } else if (rawSeller is List && rawSeller.isNotEmpty) {
       profile = Map<String, dynamic>.from(rawSeller.first);
+    } else {
+      profile = Map<String, dynamic>.from(json);
     }
 
     // Address can be 'businessAddress' or 'business_address'

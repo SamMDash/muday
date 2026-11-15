@@ -1,0 +1,418 @@
+/**
+ * Edge Functions Unit Test Suite
+ * Tests security logic for validate-iap-receipt and stripe-payment
+ */
+
+import assert from "node:assert";
+
+console.log("================================================================================");
+console.log("RUNNING EDGE FUNCTION UNIT TESTS");
+console.log("================================================================================");
+
+let testsPassed = 0;
+let testsFailed = 0;
+
+function test(name, fn) {
+  try {
+    fn();
+    console.log(`[PASS] ${name}`);
+    testsPassed++;
+  } catch (err) {
+    console.error(`[FAIL] ${name}`);
+    console.error(`       Error: ${err.message}`);
+    testsFailed++;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 1. Apple Receipt Validation Unit Logic (Mirroring validate-iap-receipt)
+// -----------------------------------------------------------------------------
+const ALLOWED_APPLE_BUNDLE_IDS = new Set([
+  "com.hibir.zemen",
+  "com.hibir.zemen.debug",
+]);
+
+function verifyAppleReceiptPayload(
+  appleData,
+  expectedProductId,
+  expectedTransactionId
+) {
+  if (!appleData || appleData.status !== 0) {
+    return { valid: false, error: `Apple verification failed with status: ${appleData?.status}` };
+  }
+
+  const receipt = appleData.receipt;
+  if (!receipt) {
+    return { valid: false, error: "Missing receipt object in Apple response" };
+  }
+
+  // 1. Verify bundle identifier
+  const bundleId = receipt.bundle_id;
+  if (!ALLOWED_APPLE_BUNDLE_IDS.has(bundleId)) {
+    return { valid: false, error: `Unauthorized bundle ID in receipt: ${bundleId}` };
+  }
+
+  // 2. Gather all purchase items from in_app and latest_receipt_info
+  const purchases = [];
+  if (Array.isArray(receipt.in_app)) {
+    purchases.push(...receipt.in_app);
+  }
+  if (Array.isArray(appleData.latest_receipt_info)) {
+    purchases.push(...appleData.latest_receipt_info);
+  }
+
+  if (purchases.length === 0) {
+    return { valid: false, error: "No purchase records found in Apple receipt" };
+  }
+
+  // 3. Find matching transaction for the requested membership product
+  const matchingPurchases = purchases.filter((item) => item.product_id === expectedProductId);
+  if (matchingPurchases.length === 0) {
+    return { valid: false, error: `Requested product ${expectedProductId} not found in receipt` };
+  }
+
+  let targetPurchase = matchingPurchases[0];
+  if (expectedTransactionId) {
+    const matched = matchingPurchases.find(
+      (item) =>
+        item.transaction_id === expectedTransactionId ||
+        item.original_transaction_id === expectedTransactionId,
+    );
+    if (!matched) {
+      return {
+        valid: false,
+        error: `Transaction ID ${expectedTransactionId} does not match receipt transactions`,
+      };
+    }
+    targetPurchase = matched;
+  }
+
+  // 4. Verify purchase is not revoked/refunded
+  if (targetPurchase.cancellation_date_ms) {
+    return { valid: false, error: "Purchase was cancelled or refunded by Apple" };
+  }
+
+  // 5. Verify subscription expiration
+  if (targetPurchase.expires_date_ms) {
+    const expiresMs = Number(targetPurchase.expires_date_ms);
+    if (!isNaN(expiresMs) && expiresMs < Date.now()) {
+      return { valid: false, error: "Membership subscription has expired" };
+    }
+  }
+
+  return { valid: true };
+}
+
+test("Apple IAP: Rejects payload with status != 0", () => {
+  const result = verifyAppleReceiptPayload({ status: 21002 }, "com.hibir.zemen.membership_yearly");
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /status: 21002/);
+});
+
+test("Apple IAP: Rejects payload with missing receipt object", () => {
+  const result = verifyAppleReceiptPayload({ status: 0 }, "com.hibir.zemen.membership_yearly");
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /Missing receipt/);
+});
+
+test("Apple IAP: Rejects unauthorized bundle ID (bundle spoofing attempt)", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.malicious.app",
+      in_app: [{ product_id: "com.hibir.zemen.membership_yearly", transaction_id: "100" }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly");
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /Unauthorized bundle ID/);
+});
+
+test("Apple IAP: Rejects empty in_app purchases", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [],
+    },
+  };
+  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly");
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /No purchase records found/);
+});
+
+test("Apple IAP: Rejects receipt where product ID does not match requested product", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{ product_id: "some_unrelated_product", transaction_id: "100" }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(payload, "com.hibir.zemen.membership_yearly");
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /not found in receipt/);
+});
+
+test("Apple IAP: Rejects receipt when transaction ID does not match receipt transactions", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{ product_id: "com.hibir.zemen.membership_yearly", transaction_id: "tx_12345" }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(
+    payload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_99999"
+  );
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /does not match receipt transactions/);
+});
+
+test("Apple IAP: Rejects receipt when purchase has been cancelled or refunded", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_12345",
+        cancellation_date_ms: "1600000000000",
+      }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(
+    payload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_12345"
+  );
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /cancelled or refunded/);
+});
+
+test("Apple IAP: Rejects expired membership subscription", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_12345",
+        expires_date_ms: String(Date.now() - 1000000), // in the past
+      }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(
+    payload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_12345"
+  );
+  assert.strictEqual(result.valid, false);
+  assert.match(result.error, /expired/);
+});
+
+test("Apple IAP: Accepts valid receipt with future expiry and matching identifiers", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_valid_001",
+        original_transaction_id: "tx_orig_001",
+        purchase_date_ms: String(Date.now() - 50000),
+        expires_date_ms: String(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year in future
+      }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(
+    payload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_valid_001"
+  );
+  assert.strictEqual(result.valid, true);
+  assert.strictEqual(result.error, undefined);
+});
+
+test("Apple IAP: Matches via original_transaction_id during renewals", () => {
+  const payload = {
+    status: 0,
+    receipt: {
+      bundle_id: "com.hibir.zemen",
+      in_app: [{
+        product_id: "com.hibir.zemen.membership_yearly",
+        transaction_id: "tx_renewal_002",
+        original_transaction_id: "tx_orig_001",
+        purchase_date_ms: String(Date.now() - 50000),
+        expires_date_ms: String(Date.now() + 365 * 24 * 60 * 60 * 1000),
+      }],
+    },
+  };
+  const result = verifyAppleReceiptPayload(
+    payload,
+    "com.hibir.zemen.membership_yearly",
+    "tx_orig_001"
+  );
+  assert.strictEqual(result.valid, true);
+});
+
+// -----------------------------------------------------------------------------
+// 2. Stripe Currency and Order Validation Unit Logic
+// -----------------------------------------------------------------------------
+const STRIPE_SUPPORTED_CURRENCIES = new Set(["usd", "eur", "gbp", "cad"]);
+
+function validateStripeCurrency(currency) {
+  const norm = (currency ?? "ETB").toLowerCase();
+  if (norm === "etb") {
+    return {
+      valid: false,
+      error: "Currency ETB (Ethiopian Birr) is not directly supported by Stripe card processing. Domestic orders must be paid via domestic gateways (e.g. Telebirr/CBE) or converted via an approved forex rate.",
+      code: "UNSUPPORTED_CURRENCY",
+    };
+  }
+  if (!STRIPE_SUPPORTED_CURRENCIES.has(norm)) {
+    return {
+      valid: false,
+      error: `Currency ${norm.toUpperCase()} is not supported by the payment gateway.`,
+      code: "UNSUPPORTED_CURRENCY",
+    };
+  }
+  return { valid: true, currency: norm };
+}
+
+function computeStripeAmountInCents(totalPrice) {
+  const total = Number(totalPrice);
+  if (isNaN(total) || total <= 0) {
+    throw new Error("Invalid order total in database.");
+  }
+  return Math.round(total * 100);
+}
+
+function constructIdempotencyKey(orderId, amountInCents) {
+  return `create_pi_${orderId}_${amountInCents}`;
+}
+
+function validatePaymentIntentBinding(paymentIntent, order, authenticatedUserId) {
+  if (paymentIntent.metadata?.orderId !== order.id) {
+    return { valid: false, error: "Security validation failed: PaymentIntent is not bound to this order." };
+  }
+  if (paymentIntent.metadata?.userId !== authenticatedUserId) {
+    return { valid: false, error: "Security validation failed: PaymentIntent user mismatch." };
+  }
+  const expectedCents = Math.round(Number(order.total_price) * 100);
+  if (paymentIntent.amount !== expectedCents) {
+    return { valid: false, error: "Security validation failed: Paid amount does not match order total in database." };
+  }
+  const expectedCurrency = (order.currency ?? "USD").toLowerCase();
+  if (paymentIntent.currency.toLowerCase() !== expectedCurrency) {
+    return { valid: false, error: "Security validation failed: Paid currency does not match order currency." };
+  }
+  return { valid: true };
+}
+
+test("Stripe: Rejects domestic ETB currency with informative message", () => {
+  const res = validateStripeCurrency("ETB");
+  assert.strictEqual(res.valid, false);
+  assert.strictEqual(res.code, "UNSUPPORTED_CURRENCY");
+  assert.match(res.error, /Telebirr\/CBE/);
+});
+
+test("Stripe: Rejects unsupported currency (e.g. JPY, INR, KES)", () => {
+  const res = validateStripeCurrency("KES");
+  assert.strictEqual(res.valid, false);
+  assert.strictEqual(res.code, "UNSUPPORTED_CURRENCY");
+  assert.match(res.error, /KES is not supported/);
+});
+
+test("Stripe: Accepts valid international currencies (usd, eur, gbp, cad)", () => {
+  for (const c of ["usd", "USD", "eur", "gbp", "cad"]) {
+    const res = validateStripeCurrency(c);
+    assert.strictEqual(res.valid, true);
+    assert.strictEqual(res.currency, c.toLowerCase());
+  }
+});
+
+test("Stripe: Authoritative amount computation handles fractional decimals accurately", () => {
+  assert.strictEqual(computeStripeAmountInCents(29.99), 2999);
+  assert.strictEqual(computeStripeAmountInCents("45.50"), 4550);
+  assert.strictEqual(computeStripeAmountInCents(100), 10000);
+  assert.throws(() => computeStripeAmountInCents(0), /Invalid order total/);
+  assert.throws(() => computeStripeAmountInCents(-5), /Invalid order total/);
+  assert.throws(() => computeStripeAmountInCents("invalid"), /Invalid order total/);
+});
+
+test("Stripe: Idempotency key is deterministically generated from orderId and amountInCents", () => {
+  const key1 = constructIdempotencyKey("order_abc_123", 4550);
+  const key2 = constructIdempotencyKey("order_abc_123", 4550);
+  assert.strictEqual(key1, "create_pi_order_abc_123_4550");
+  assert.strictEqual(key1, key2);
+});
+
+test("Stripe: Rejects payment confirmation when orderId metadata mismatches", () => {
+  const mockOrder = { id: "order_123", total_price: 50.00, currency: "usd" };
+  const mockPi = {
+    amount: 5000,
+    currency: "usd",
+    metadata: { orderId: "order_DIFFERENT", userId: "user_abc" },
+  };
+  const res = validatePaymentIntentBinding(mockPi, mockOrder, "user_abc");
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /not bound to this order/);
+});
+
+test("Stripe: Rejects payment confirmation when userId mismatches caller", () => {
+  const mockOrder = { id: "order_123", total_price: 50.00, currency: "usd" };
+  const mockPi = {
+    amount: 5000,
+    currency: "usd",
+    metadata: { orderId: "order_123", userId: "attacker_user" },
+  };
+  const res = validatePaymentIntentBinding(mockPi, mockOrder, "legit_user");
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /user mismatch/);
+});
+
+test("Stripe: Rejects payment confirmation when paid amount is less than authoritative total", () => {
+  const mockOrder = { id: "order_123", total_price: 50.00, currency: "usd" }; // $50
+  const mockPi = {
+    amount: 100, // Attacker paid $1.00
+    currency: "usd",
+    metadata: { orderId: "order_123", userId: "user_abc" },
+  };
+  const res = validatePaymentIntentBinding(mockPi, mockOrder, "user_abc");
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Paid amount does not match/);
+});
+
+test("Stripe: Rejects payment confirmation when currency mismatches", () => {
+  const mockOrder = { id: "order_123", total_price: 50.00, currency: "eur" };
+  const mockPi = {
+    amount: 5000,
+    currency: "usd", // Paid USD instead of EUR
+    metadata: { orderId: "order_123", userId: "user_abc" },
+  };
+  const res = validatePaymentIntentBinding(mockPi, mockOrder, "user_abc");
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /Paid currency does not match/);
+});
+
+test("Stripe: Accepts valid PaymentIntent with matching metadata, amount, and currency", () => {
+  const mockOrder = { id: "order_123", total_price: 50.00, currency: "usd" };
+  const mockPi = {
+    amount: 5000,
+    currency: "usd",
+    metadata: { orderId: "order_123", userId: "user_abc" },
+  };
+  const res = validatePaymentIntentBinding(mockPi, mockOrder, "user_abc");
+  assert.strictEqual(res.valid, true);
+});
+
+console.log("================================================================================");
+console.log(`TOTAL EDGE FUNCTION TESTS: ${testsPassed + testsFailed} | PASSED: ${testsPassed} | FAILED: ${testsFailed}`);
+console.log("================================================================================");
+
+if (testsFailed > 0) {
+  process.exit(1);
+}

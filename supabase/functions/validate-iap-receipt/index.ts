@@ -17,6 +17,91 @@ const VALID_PRODUCT_IDS = new Set([
   "muday_membership_yearly",
 ]);
 
+const ALLOWED_APPLE_BUNDLE_IDS = new Set([
+  "com.hibir.zemen",
+  "com.hibir.zemen.debug",
+]);
+
+interface AppleReceiptItem {
+  product_id: string;
+  transaction_id: string;
+  original_transaction_id?: string;
+  purchase_date_ms: string;
+  expires_date_ms?: string;
+  cancellation_date_ms?: string;
+}
+
+function verifyAppleReceiptPayload(
+  appleData: any,
+  expectedProductId: string,
+  expectedTransactionId?: string,
+): { valid: boolean; error?: string } {
+  if (!appleData || appleData.status !== 0) {
+    return { valid: false, error: `Apple verification failed with status: ${appleData?.status}` };
+  }
+
+  const receipt = appleData.receipt;
+  if (!receipt) {
+    return { valid: false, error: "Missing receipt object in Apple response" };
+  }
+
+  // 1. Verify bundle identifier
+  const bundleId = receipt.bundle_id;
+  if (!ALLOWED_APPLE_BUNDLE_IDS.has(bundleId)) {
+    return { valid: false, error: `Unauthorized bundle ID in receipt: ${bundleId}` };
+  }
+
+  // 2. Gather all purchase items from in_app and latest_receipt_info
+  const purchases: AppleReceiptItem[] = [];
+  if (Array.isArray(receipt.in_app)) {
+    purchases.push(...receipt.in_app);
+  }
+  if (Array.isArray(appleData.latest_receipt_info)) {
+    purchases.push(...appleData.latest_receipt_info);
+  }
+
+  if (purchases.length === 0) {
+    return { valid: false, error: "No purchase records found in Apple receipt" };
+  }
+
+  // 3. Find matching transaction for the requested membership product
+  const matchingPurchases = purchases.filter((item) => item.product_id === expectedProductId);
+  if (matchingPurchases.length === 0) {
+    return { valid: false, error: `Requested product ${expectedProductId} not found in receipt` };
+  }
+
+  let targetPurchase = matchingPurchases[0];
+  if (expectedTransactionId) {
+    const matched = matchingPurchases.find(
+      (item) =>
+        item.transaction_id === expectedTransactionId ||
+        item.original_transaction_id === expectedTransactionId,
+    );
+    if (!matched) {
+      return {
+        valid: false,
+        error: `Transaction ID ${expectedTransactionId} does not match receipt transactions`,
+      };
+    }
+    targetPurchase = matched;
+  }
+
+  // 4. Verify purchase is not revoked/refunded
+  if (targetPurchase.cancellation_date_ms) {
+    return { valid: false, error: "Purchase was cancelled or refunded by Apple" };
+  }
+
+  // 5. Verify subscription expiration
+  if (targetPurchase.expires_date_ms) {
+    const expiresMs = Number(targetPurchase.expires_date_ms);
+    if (!isNaN(expiresMs) && expiresMs < Date.now()) {
+      return { valid: false, error: "Membership subscription has expired" };
+    }
+  }
+
+  return { valid: true };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -40,7 +125,7 @@ serve(async (req) => {
       return json({ success: false, error: "Missing authorization header" }, 401);
     }
 
-    // Authenticate caller
+    // Authenticate caller JWT
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -73,7 +158,6 @@ serve(async (req) => {
     const normalizedPlatform = (typeof platform === "string" ? platform.toLowerCase() : "") ||
       (typeof source === "string" && source.toLowerCase().includes("apple") ? "ios" : "android");
 
-    // Fail-closed verification
     let verified = false;
 
     if (normalizedPlatform === "ios" || normalizedPlatform === "app_store") {
@@ -89,45 +173,59 @@ serve(async (req) => {
         );
       }
 
-      // In production, verify receipt against Apple's verifyReceipt endpoint
-      // https://buy.itunes.apple.com/verifyReceipt (production) or https://sandbox.itunes.apple.com/verifyReceipt
       try {
         const verifyUrl = Deno.env.get("ENVIRONMENT") === "production"
           ? "https://buy.itunes.apple.com/verifyReceipt"
           : "https://sandbox.itunes.apple.com/verifyReceipt";
 
-        const appleResponse = await fetch(verifyUrl, {
+        let appleResponse = await fetch(verifyUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             "receipt-data": verificationData,
             password: appleSharedSecret,
-            "exclude-old-transactions": true,
+            "exclude-old-transactions": false,
           }),
         });
 
-        const appleData = await appleResponse.json();
-        if (appleData.status === 0) {
-          verified = true;
-        } else if (appleData.status === 21007) {
-          // Sandbox receipt sent to production - retry with sandbox
-          const sandboxRes = await fetch("https://sandbox.itunes.apple.com/verifyReceipt", {
+        let appleData = await appleResponse.json();
+
+        // Status 21007 indicates sandbox receipt sent to production server - retry with sandbox
+        if (appleData.status === 21007) {
+          appleResponse = await fetch("https://sandbox.itunes.apple.com/verifyReceipt", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               "receipt-data": verificationData,
               password: appleSharedSecret,
-              "exclude-old-transactions": true,
+              "exclude-old-transactions": false,
             }),
           });
-          const sandboxData = await sandboxRes.json();
-          if (sandboxData.status === 0) {
-            verified = true;
-          }
+          appleData = await appleResponse.json();
         }
+
+        // Perform in-depth verification of receipt details
+        const verificationResult = verifyAppleReceiptPayload(
+          appleData,
+          productId,
+          transactionId,
+        );
+
+        if (!verificationResult.valid) {
+          console.error("Apple receipt content validation failed:", verificationResult.error);
+          return json(
+            { success: false, error: verificationResult.error ?? "Invalid receipt" },
+            400,
+          );
+        }
+
+        verified = true;
       } catch (err) {
-        console.error("Apple receipt verification error:", err);
-        return json({ success: false, error: "Failed to communicate with store verification service." }, 502);
+        console.error("Apple receipt verification network error:", err);
+        return json(
+          { success: false, error: "Failed to communicate with store verification service." },
+          502,
+        );
       }
     } else if (normalizedPlatform === "android" || normalizedPlatform === "google_play") {
       const googleServiceKey = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_KEY");
@@ -136,32 +234,32 @@ serve(async (req) => {
         return json(
           {
             success: false,
-            error: "In-app purchase validation is not configured on the server. Please contact support.",
+            error: "Google Play Store verification is not yet configured on this server. Please contact support.",
           },
           503,
         );
       }
 
-      // Fail-closed until Google Play Developer API OAuth2 integration is configured with token
-      console.warn("Google Play receipt validation requested with credentials.");
-      // In production, parse googleServiceKey JSON and call googleapis.com/androidpublisher/v3
-      // For now, if key exists and is non-empty, fail-closed on unauthenticated Google token
+      // Fail-closed: Never simulate successful verification for Google Play
       return json(
         {
           success: false,
-          error: "Google Play purchase verification could not be completed with store API.",
+          error: "Google Play Developer API backend verification is pending service account activation.",
         },
-        502,
+        503,
       );
     } else {
       return json({ success: false, error: `Unsupported platform: ${platform}` }, 400);
     }
 
     if (!verified) {
-      return json({ success: false, error: "Receipt verification failed. Purchase is invalid or expired." }, 400);
+      return json(
+        { success: false, error: "Receipt verification failed. Purchase is invalid or expired." },
+        400,
+      );
     }
 
-    // Server-side privileged fulfillment using service role client
+    // Privileged membership activation via service client
     const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
@@ -173,15 +271,15 @@ serve(async (req) => {
         target_user_id: user.id,
         p_payment_method: paymentMethod,
         p_transaction_id: transactionId ?? null,
-        p_amount: 49.99,
       },
     );
 
     if (rpcError || !activated) {
       console.error("activate_membership RPC failed:", rpcError);
+      const errorMsg = rpcError?.message ?? "Database activation failed";
       return json(
-        { success: false, error: "Failed to activate user membership in database." },
-        500,
+        { success: false, error: errorMsg },
+        400,
       );
     }
 

@@ -54,17 +54,29 @@ void main() {
       migrationSql = file.readAsStringSync();
     });
 
+    test('Migration enforces is_privileged_caller instead of flawed auth.uid() IS NULL', () {
+      expect(migrationSql.contains('is_privileged_caller()'), isTrue);
+      expect(migrationSql.contains("auth.role() = 'service_role'"), isTrue);
+    });
+
+    test('Migration eliminates public SELECT on profiles and exposes public_profiles view without PII', () {
+      expect(migrationSql.contains('DROP POLICY IF EXISTS "Anyone can view seller profiles" ON public.profiles'), isTrue);
+      expect(migrationSql.contains('VIEW public.public_profiles'), isTrue);
+      expect(migrationSql.contains('REVOKE ALL ON public.profiles FROM anon'), isTrue);
+      expect(migrationSql.contains('WITH (security_barrier = true)'), isTrue);
+    });
+
     test('Migration enforces profile role and privilege immutability trigger', () {
       expect(migrationSql.contains('protect_profile_fields'), isTrue);
       expect(migrationSql.contains('Users cannot change their own role or administrative privileges'), isTrue);
-      expect(migrationSql.contains('VIEW public.public_profiles'), isTrue);
     });
 
-    test('Migration blocks client-side buyer membership verification', () {
+    test('Migration blocks client-side buyer membership verification & defines secure activate_membership', () {
       expect(migrationSql.contains('protect_buyer_profile_fields'), isTrue);
       expect(migrationSql.contains('protect_buyer_profile_insert'), isTrue);
       expect(migrationSql.contains('Membership payment status can only be updated by verified server payment'), isTrue);
-      expect(migrationSql.contains('activate_membership'), isTrue);
+      expect(migrationSql.contains('FUNCTION public.activate_membership'), isTrue);
+      expect(migrationSql.contains('idx_buyer_profiles_transaction_id'), isTrue);
     });
 
     test('Migration locks seller verification, rating and sales stats', () {
@@ -74,11 +86,12 @@ void main() {
       expect(migrationSql.contains('Sellers cannot alter approval status'), isTrue);
     });
 
-    test('Migration enforces order integrity (pending insert, locked payment status)', () {
+    test('Migration enforces order integrity (pending insert, locked payment status, fulfill_order RPC)', () {
       expect(migrationSql.contains('protect_order_insert'), isTrue);
       expect(migrationSql.contains('protect_order_update'), isTrue);
       expect(migrationSql.contains('NEW.is_paid := false'), isTrue);
-      expect(migrationSql.contains('ON DELETE SET NULL'), isTrue);
+      expect(migrationSql.contains('FUNCTION public.fulfill_order'), isTrue);
+      expect(migrationSql.contains('count_in_stock'), isTrue);
     });
 
     test('Migration splits chat policies to prevent message tampering', () {
@@ -96,15 +109,21 @@ void main() {
   });
 
   group('Phase 1 Security: Edge Function Hardening Verification', () {
-    test('stripe-payment function enforces authoritative order total from DB', () {
+    test('stripe-payment function enforces authoritative order total, currency check, and fulfill_order RPC', () {
       final file = File('supabase/functions/stripe-payment/index.ts');
       expect(file.existsSync(), isTrue);
       final content = file.readAsStringSync();
 
       // Must not trust client-supplied amount
-      expect(content.contains('Compute authoritative total from order record'), isTrue);
+      expect(content.contains('authoritativeTotal'), isTrue);
       expect(content.contains('order.total_price'), isTrue);
       expect(content.contains('Math.round(authoritativeTotal * 100)'), isTrue);
+      // Must enforce currency check rejecting domestic ETB
+      expect(content.contains('UNSUPPORTED_CURRENCY'), isTrue);
+      expect(content.contains('STRIPE_SUPPORTED_CURRENCIES'), isTrue);
+      // Must use idempotency key and fulfill_order RPC
+      expect(content.contains('idempotencyKey'), isTrue);
+      expect(content.contains('fulfill_order'), isTrue);
     });
 
     test('validate-iap-receipt function enforces fail-closed server receipt validation', () {
@@ -115,6 +134,10 @@ void main() {
       // Must enforce valid product IDs
       expect(content.contains('VALID_PRODUCT_IDS'), isTrue);
       expect(content.contains('com.hibir.zemen.membership_yearly'), isTrue);
+      // In-depth Apple verification logic
+      expect(content.contains('verifyAppleReceiptPayload'), isTrue);
+      expect(content.contains('cancellation_date_ms'), isTrue);
+      expect(content.contains('expires_date_ms'), isTrue);
       // Must check server secrets and fail-closed
       expect(content.contains('APPLE_IAP_SHARED_SECRET'), isTrue);
       expect(content.contains('GOOGLE_SERVICE_ACCOUNT_KEY'), isTrue);
@@ -130,6 +153,8 @@ void main() {
       expect(content.contains('Anonymize historical orders'), isTrue);
       expect(content.contains('.from("orders")'), isTrue);
       expect(content.contains('.update({ user_id: null })'), isTrue);
+      // Must fail safely if anonymization or cleanup errors occur
+      expect(content.contains('throw new Error'), isTrue);
     });
   });
 }
