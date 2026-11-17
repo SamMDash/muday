@@ -725,8 +725,8 @@ export async function verifyGooglePubSubOidcToken(
         error: `OIDC email mismatch: expected '${options.expectedEmail.trim()}', got '${payload.email}'.`,
       };
     }
-    if (payload.email_verified === false) {
-      return { valid: false, error: "OIDC email is not verified by Google." };
+    if (payload.email_verified !== true) {
+      return { valid: false, error: "OIDC email is not verified by Google (expected email_verified: true)." };
     }
   }
 

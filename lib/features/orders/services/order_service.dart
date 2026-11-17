@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
+import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 import 'package:zemen/core/error/api_exception.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
@@ -152,6 +153,26 @@ class OrderService {
   void _updateOrderStatus(OrderModel order) {
     if (_orderStreamControllers.containsKey(order.id)) {
       _orderStreamControllers[order.id]!.add(order);
+    }
+  }
+
+  /// Get fulfillment packages for an order (buyer or seller)
+  Future<List<OrderFulfillmentModel>> getOrderFulfillments(String orderId) async {
+    try {
+      final response = await _client
+          .from('order_fulfillments')
+          .select()
+          .eq('order_id', orderId)
+          .order('created_at', ascending: true);
+
+      final List<dynamic> data = response;
+      return data
+          .whereType<Map<String, dynamic>>()
+          .map((json) => OrderFulfillmentModel.fromJson(json))
+          .toList();
+    } catch (e) {
+      logger.e('Error fetching order fulfillments: $e');
+      return [];
     }
   }
 }

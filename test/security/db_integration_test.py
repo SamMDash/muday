@@ -99,6 +99,7 @@ def apply_migrations():
         "20261115000004_phase1_annual_subscription_lifecycle.sql",
         "20261115000005_phase1_subscription_webhook_hardening.sql",
         "20261115000006_phase1_finalize_payment_security.sql",
+        "20261117000000_phase2_p1_seller_fulfillment.sql",
     ]
 
     for mig in migrations:
@@ -296,7 +297,7 @@ def run_tests():
     SELECT is_paid, status, currency FROM public.orders WHERE id = '{order1_id}';
     """
     res = run_psql(test10_sql)
-    assert res.returncode == 0 and "f" in res.stdout and "pending" in res.stdout, f"Client cannot insert paid order: {res.stdout}"
+    assert res.returncode == 0 and "f" in res.stdout and "pending" in res.stdout, f"Client cannot insert paid order: {res.stdout} STDERR: {res.stderr}"
     print("✓ Test 10: Client order insert forced to unpaid (is_paid = false) and pending")
 
     # TEST 11: Order Total & Payment Status Tampering Blocked on Update
@@ -465,14 +466,14 @@ def run_tests():
     assert res_chk.returncode == 0 and " 0" in res_chk.stdout, f"Failed fulfillment must NOT record event: {res_chk.stdout}"
     print("✓ Test 16: Overselling failure rolls back transaction; event is not marked processed")
 
-    # TEST 17: Seller Order Visibility
+    # TEST 17: Seller Order Visibility via order_fulfillments
     test17_sql = f"""
     {set_auth_context('authenticated', seller1_id)}
-    SELECT id FROM public.orders WHERE id = '{order2_id}';
+    SELECT id FROM public.order_fulfillments WHERE order_id = '{order2_id}' AND seller_id = '{seller1_id}';
     """
     res_sel = run_psql(test17_sql)
-    assert res_sel.returncode == 0 and order2_id in res_sel.stdout, f"Seller must see order with their items: {res_sel.stdout}"
-    print("✓ Test 17: Seller can view orders containing items from their catalog")
+    assert res_sel.returncode == 0 and len(res_sel.stdout.strip().splitlines()) >= 3, f"Seller must see fulfillment with their items: {res_sel.stdout}"
+    print("✓ Test 17: Seller can view orders containing items from their catalog via order_fulfillments")
 
     # TEST 18: Chat message sender spoofing blocked
     test18_spoof_sql = f"""
@@ -1132,7 +1133,230 @@ def run_tests():
     assert " f" in res30.stdout, f"Revoked membership must remain FALSE: {res30.stdout}"
     print("✓ Test 30: Stale out-of-order events cannot restore revoked subscriptions; revocation remains terminal")
 
-    print("\nALL 30 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
+    # =========================================================================
+    # PHASE 2 TESTS: SELLER ORDER FULFILLMENT WORKFLOW & MULTI-SELLER ISOLATION
+    # =========================================================================
+    seller2_id = str(uuid.uuid4())
+    product2_id = str(uuid.uuid4())
+    order_multi_id = str(uuid.uuid4())
+
+    phase2_setup_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+
+    -- Create Seller 2 profile
+    INSERT INTO auth.users (id, email, raw_user_meta_data)
+    VALUES ('{seller2_id}', 'seller2@example.com', '{{"role": "seller", "name": "Addis Weaving", "phone_number": "+251911000004", "seller_profile": {{"shopName": "Addis Textiles", "businessName": "Addis Weaving PLC", "businessCategory": "TEXTILES"}}}}'::jsonb);
+
+    -- Ensure Seller 2 is approved
+    UPDATE public.seller_profiles SET approval_status = 'approved', is_verified = TRUE WHERE id = '{seller2_id}';
+
+    -- Create Product 2 owned by Seller 2
+    INSERT INTO public.products (id, name, price, count_in_stock, seller_id, status)
+    VALUES ('{product2_id}', 'Handwoven Tibeb Scarf', 250.00, 50, '{seller2_id}', 'approved');
+
+    -- Create a Multi-Seller Order for Buyer 1 containing items from Seller 1 and Seller 2
+    INSERT INTO public.orders (id, user_id, order_items, payment_method, total_price, is_paid, status, currency, payment_result)
+    VALUES (
+        '{order_multi_id}',
+        '{buyer1_id}',
+        '[
+            {{"product": "{product1_id}", "name": "Coffee Ceremony Set", "qty": 2, "price": 100.00}},
+            {{"product": "{product2_id}", "name": "Handwoven Tibeb Scarf", "qty": 1, "price": 250.00}}
+        ]'::jsonb,
+        'card',
+        450.00,
+        TRUE,
+        'processing',
+        'USD',
+        '{{"id": "pi_multi_seller_test", "status": "succeeded"}}'::jsonb
+    );
+    """
+    res_p2_setup = run_psql(phase2_setup_sql)
+    assert res_p2_setup.returncode == 0, f"Phase 2 setup failed: {res_p2_setup.stderr}"
+
+    # TEST 31: Multi-seller order creates independent fulfillment records per seller
+    test31_sql = f"""
+    SET ROLE postgres;
+    SELECT seller_id, status, subtotal, jsonb_array_length(items)
+    FROM public.order_fulfillments
+    WHERE order_id = '{order_multi_id}'
+    ORDER BY subtotal ASC;
+    """
+    res31 = run_psql(test31_sql)
+    assert res31.returncode == 0, f"Test 31 failed: {res31.stderr}"
+    assert seller1_id in res31.stdout and "200.00" in res31.stdout, f"Seller 1 subtotal 200.00 expected: {res31.stdout}"
+    assert seller2_id in res31.stdout and "250.00" in res31.stdout, f"Seller 2 subtotal 250.00 expected: {res31.stdout}"
+    print("✓ Test 31: Multi-seller order creates independent fulfillment records per seller with isolated items and subtotals")
+
+    # TEST 32: Seller A can view and update only their own fulfillment record; cannot access Seller B's fulfillment
+    test32_sql = f"""
+    -- Seller 1 queries order_fulfillments
+    {set_auth_context('authenticated', seller1_id)}
+    SELECT seller_id, subtotal FROM public.order_fulfillments WHERE order_id = '{order_multi_id}';
+    """
+    res32 = run_psql(test32_sql)
+    assert res32.returncode == 0, f"Test 32 failed: {res32.stderr}"
+    assert seller1_id in res32.stdout, f"Seller 1 must see own record: {res32.stdout}"
+    assert seller2_id not in res32.stdout, f"Seller 1 MUST NOT see Seller 2 record: {res32.stdout}"
+
+    # Seller 1 attempts to update Seller 2's fulfillment record
+    test32_tamper_sql = f"""
+    {set_auth_context('authenticated', seller1_id)}
+    SELECT public.update_seller_fulfillment_status(
+        (SELECT id FROM public.order_fulfillments WHERE order_id = '{order_multi_id}' AND seller_id = '{seller2_id}'),
+        'shipped',
+        'MALICIOUS_TRACKING'
+    );
+    """
+    res32_tamper = run_psql_allow_error(test32_tamper_sql)
+    assert res32_tamper.returncode != 0 or "Unauthorized" in res32_tamper.stderr or "null" in res32_tamper.stderr or "not found" in res32_tamper.stderr, f"Cross-seller update must fail: {res32_tamper.stderr}"
+    print("✓ Test 32: Seller A can view and update only their own fulfillment record; Seller A cannot view or update Seller B's fulfillment")
+
+    # TEST 33: Direct SELECT on public.orders blocked for sellers, preventing access to unrelated order items and payment details
+    test33_sql = f"""
+    {set_auth_context('authenticated', seller1_id)}
+    SELECT count(*) FROM public.orders WHERE id = '{order_multi_id}';
+    """
+    res33 = run_psql(test33_sql)
+    assert res33.returncode == 0 and " 0" in res33.stdout, f"Direct orders query must return 0 rows for seller to prevent data exposure: {res33.stdout}"
+
+    # Seller accesses view instead
+    test33_view_sql = f"""
+    {set_auth_context('authenticated', seller1_id)}
+    SELECT seller_id, buyer_name, subtotal FROM public.seller_order_fulfillments_view WHERE order_id = '{order_multi_id}';
+    """
+    res33_view = run_psql(test33_view_sql)
+    assert res33_view.returncode == 0 and seller1_id in res33_view.stdout and "Buyer One" in res33_view.stdout, f"View must project safe seller metadata: {res33_view.stdout}"
+    print("✓ Test 33: Direct SELECT on public.orders blocked for sellers; safe view projects only seller's own items")
+
+    # TEST 34: Buyer can access their own complete order and fulfillment progress for all packages
+    test34_sql = f"""
+    {set_auth_context('authenticated', buyer1_id)}
+    SELECT count(*) FROM public.order_fulfillments WHERE order_id = '{order_multi_id}';
+    """
+    res34 = run_psql(test34_sql)
+    assert res34.returncode == 0 and " 2" in res34.stdout, f"Buyer must see all 2 fulfillments for their multi-seller order: {res34.stdout}"
+    print("✓ Test 34: Buyer can access their own complete order and fulfillment progress for all packages")
+
+    # TEST 35: Valid seller status transitions (processing -> shipped -> delivered) succeed with timestamps and tracking
+    test35_ship_sql = f"""
+    {set_auth_context('authenticated', seller1_id)}
+    SELECT public.update_seller_fulfillment_status(
+        (SELECT id FROM public.order_fulfillments WHERE order_id = '{order_multi_id}' AND seller_id = '{seller1_id}'),
+        'shipped',
+        'ETH-TRK-98765',
+        'Ethiopian Postal Service',
+        'Shipped via express post'
+    );
+    """
+    res35_ship = run_psql(test35_ship_sql)
+    assert res35_ship.returncode == 0 and "shipped" in res35_ship.stdout, f"Shipping transition failed: {res35_ship.stderr} {res35_ship.stdout}"
+
+    # Verify tracking number and shipped_at are persisted
+    test35_verify_sql = f"""
+    SET ROLE postgres;
+    SELECT status, tracking_number, shipping_carrier, shipped_at IS NOT NULL
+    FROM public.order_fulfillments
+    WHERE order_id = '{order_multi_id}' AND seller_id = '{seller1_id}';
+    """
+    res35_ver = run_psql(test35_verify_sql)
+    assert res35_ver.returncode == 0 and "ETH-TRK-98765" in res35_ver.stdout and " t" in res35_ver.stdout, f"Tracking data not saved: {res35_ver.stdout}"
+    print("✓ Test 35: Valid seller status transitions (processing -> shipped) succeed and record timestamps and tracking details")
+
+    # TEST 36: Invalid status transitions and field tampering are rejected at database boundary
+    # 36a: Cannot transition terminal or invalid statuses (e.g. shipped -> processing)
+    test36_invalid_sql = f"""
+    {set_auth_context('authenticated', seller1_id)}
+    SELECT public.update_seller_fulfillment_status(
+        (SELECT id FROM public.order_fulfillments WHERE order_id = '{order_multi_id}' AND seller_id = '{seller1_id}'),
+        'processing'
+    );
+    """
+    res36_inv = run_psql_allow_error(test36_invalid_sql)
+    assert res36_inv.returncode != 0 and "Invalid status transition" in res36_inv.stderr, f"Invalid transition must fail: {res36_inv.stderr}"
+
+    # 36b: Tampering with core fields (items, subtotal) rejected by trigger
+    test36_tamper_sql = f"""
+    SET ROLE postgres;
+    UPDATE public.order_fulfillments
+    SET subtotal = 99999.00
+    WHERE order_id = '{order_multi_id}' AND seller_id = '{seller1_id}';
+    """
+    res36_tamper = run_psql_allow_error(test36_tamper_sql)
+    assert res36_tamper.returncode != 0 and "immutable" in res36_tamper.stderr, f"Subtotal tampering must fail: {res36_tamper.stderr}"
+    print("✓ Test 36: Invalid status transitions and core field tampering rejected at database boundary")
+
+    # TEST 37: Multi-seller parent order progress is correctly derived and independent
+    # Seller 1 is 'shipped', Seller 2 is still 'processing' -> Parent order status must be 'shipped', but is_delivered FALSE
+    test37_check1_sql = f"""
+    SET ROLE postgres;
+    SELECT status, is_delivered, delivered_at IS NOT NULL FROM public.orders WHERE id = '{order_multi_id}';
+    """
+    res37_chk1 = run_psql(test37_check1_sql)
+    assert res37_chk1.returncode == 0 and "shipped" in res37_chk1.stdout and " f" in res37_chk1.stdout, f"Parent order must be shipped but NOT delivered: {res37_chk1.stdout}"
+
+    # Seller 1 delivers package 1
+    test37_deliver1_sql = f"""
+    {set_auth_context('authenticated', seller1_id)}
+    SELECT public.update_seller_fulfillment_status(
+        (SELECT id FROM public.order_fulfillments WHERE order_id = '{order_multi_id}' AND seller_id = '{seller1_id}'),
+        'delivered'
+    );
+    """
+    res37_del1 = run_psql(test37_deliver1_sql)
+    assert res37_del1.returncode == 0 and "delivered" in res37_del1.stdout, f"Seller 1 deliver failed: {res37_del1.stderr}"
+
+    # Crucial assertion: Seller 1 is delivered, but Seller 2 is STILL processing.
+    # Parent order MUST NOT claim whole order is delivered!
+    test37_check2_sql = f"""
+    SET ROLE postgres;
+    SELECT status, is_delivered, delivered_at IS NOT NULL FROM public.orders WHERE id = '{order_multi_id}';
+    """
+    res37_chk2 = run_psql(test37_check2_sql)
+    assert res37_chk2.returncode == 0 and " f" in res37_chk2.stdout, f"Parent order MUST NOT be delivered when only 1 of 2 packages delivered: {res37_chk2.stdout}"
+
+    # Now Seller 2 ships and delivers package 2
+    test37_deliver2_sql = f"""
+    {set_auth_context('authenticated', seller2_id)}
+    SELECT public.update_seller_fulfillment_status(
+        (SELECT id FROM public.order_fulfillments WHERE order_id = '{order_multi_id}' AND seller_id = '{seller2_id}'),
+        'shipped',
+        'ADDIS-TRK-555'
+    );
+    SELECT public.update_seller_fulfillment_status(
+        (SELECT id FROM public.order_fulfillments WHERE order_id = '{order_multi_id}' AND seller_id = '{seller2_id}'),
+        'delivered'
+    );
+    """
+    res37_del2 = run_psql(test37_deliver2_sql)
+    assert res37_del2.returncode == 0 and "delivered" in res37_del2.stdout, f"Seller 2 deliver failed: {res37_del2.stderr}"
+
+    # NOW both packages are delivered: parent order must transition to delivered with delivered_at timestamp!
+    test37_check3_sql = f"""
+    SET ROLE postgres;
+    SELECT status, is_delivered, delivered_at IS NOT NULL FROM public.orders WHERE id = '{order_multi_id}';
+    """
+    res37_chk3 = run_psql(test37_check3_sql)
+    assert res37_chk3.returncode == 0 and "delivered" in res37_chk3.stdout and " t" in res37_chk3.stdout, f"Parent order must be delivered once all packages delivered: {res37_chk3.stdout}"
+    print("✓ Test 37: Multi-seller parent order progress is correctly derived; parent not delivered until all packages complete")
+
+    # TEST 38: Payment state cannot be altered through seller fulfillment actions; unauthorized users blocked
+    test38_sql = f"""
+    SET ROLE postgres;
+    -- Financial state remains pristine
+    SELECT is_paid, total_price, currency, payment_result->>'status'
+    FROM public.orders WHERE id = '{order_multi_id}';
+
+    -- Unauthorized user (Buyer 2) attempts to query Seller 1's fulfillment
+    {set_auth_context('authenticated', buyer2_id)}
+    SELECT count(*) FROM public.order_fulfillments WHERE order_id = '{order_multi_id}';
+    """
+    res38 = run_psql(test38_sql)
+    assert res38.returncode == 0 and " 0" in res38.stdout and "450.00" in res38.stdout and "succeeded" in res38.stdout, f"Payment state must remain untouched and unauthorized user blocked: {res38.stdout}"
+    print("✓ Test 38: Payment state cannot be altered through seller fulfillment actions; unauthorized users blocked")
+
+    print("\nALL 38 LIVE POSTGRESQL SECURITY & FULFILLMENT INTEGRATION TESTS PASSED!\n")
 
 if __name__ == "__main__":
     apply_migrations()

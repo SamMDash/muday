@@ -49,6 +49,10 @@ import 'features/help/presentation/screens/help_center_screen.dart';
 import 'shared/presentation/screens/legal_document_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
+import 'features/sellers/presentation/screens/seller_dashboard_screen.dart';
+import 'features/sellers/presentation/screens/seller_orders_screen.dart';
+import 'features/orders/presentation/screens/order_details_screen.dart';
+import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
@@ -826,6 +830,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           return SellerProfileScreen(sellerId: sellerId);
         },
       ),
+      // Seller Dashboard Route
+      GoRoute(
+        path: '/seller/dashboard',
+        name: 'sellerDashboard',
+        builder: (context, state) => const SellerDashboardScreen(),
+      ),
+      // Seller Orders & Fulfillment Route
+      GoRoute(
+        path: '/seller/orders',
+        name: 'sellerOrders',
+        builder: (context, state) => const SellerOrdersScreen(),
+      ),
       // Product Management Routes
       GoRoute(
         path: '/manage/products',
@@ -926,6 +942,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/orders',
         name: 'orders',
         builder: (context, state) => const OrderHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/orders/:id',
+        name: 'orderDetails',
+        builder: (context, state) {
+          final orderId = state.pathParameters['id']!;
+          return OrderDetailsScreen(orderId: orderId);
+        },
+      ),
+      GoRoute(
+        path: '/orders/:id/tracking',
+        name: 'orderTracking',
+        builder: (context, state) {
+          final orderId = state.pathParameters['id']!;
+          return OrderTrackingScreen(orderId: orderId);
+        },
       ),
       // Payment Methods Route
       GoRoute(

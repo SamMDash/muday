@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/orders/presentation/screens/order_tracking_screen.dart';
@@ -27,6 +28,7 @@ class OrderDetailsScreen extends ConsumerStatefulWidget {
 class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   bool _isLoading = true;
   OrderModel? _order;
+  List<OrderFulfillmentModel> _fulfillments = [];
   String? _errorMessage;
   bool _isRefreshing = false;
 
@@ -53,9 +55,13 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       final order = await ref
           .read(orderProvider.notifier)
           .getOrderDetails(widget.orderId);
+      final fulfillments = await ref
+          .read(orderServiceProvider)
+          .getOrderFulfillments(widget.orderId);
       if (mounted) {
         setState(() {
           _order = order;
+          _fulfillments = fulfillments;
           _isLoading = false;
           _isRefreshing = false;
         });
@@ -347,7 +353,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_order!.trackingNumber != null)
+          if (_order!.trackingNumber != null || _order!.isPaid || _fulfillments.isNotEmpty)
             SizedBox(
               height: 48,
               child: ElevatedButton.icon(
@@ -507,11 +513,47 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Order Tracking',
-                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Order Fulfillment',
+                    style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                  ),
+                  if (_order!.isPaid || _fulfillments.isNotEmpty)
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => OrderTrackingScreen(orderId: widget.orderId),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.location_on, size: 16, color: AppDesignSystem.warmGold),
+                      label: const Text(
+                        'Live Track',
+                        style: TextStyle(fontWeight: FontWeight.w800, color: AppDesignSystem.warmBrown, fontSize: 13),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 24),
+              if (_fulfillments.length > 1) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'PACKAGES IN THIS ORDER (${_fulfillments.length})',
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.8,
+                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (int i = 0; i < _fulfillments.length; i++)
+                  _buildPackageStatusCard(_fulfillments[i], i + 1),
+                const SizedBox(height: 16),
+              ],
+              const SizedBox(height: 16),
               _buildTimeline(),
             ],
           ),
@@ -520,7 +562,83 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     );
   }
 
+  Widget _buildPackageStatusCard(OrderFulfillmentModel fulfillment, int packageNum) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.inventory_2_outlined, size: 16, color: AppDesignSystem.warmBrown),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Package $packageNum (${fulfillment.items.length} items)',
+                    style: AppDesignSystem.bodySmall.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppDesignSystem.warmBrown,
+                    ),
+                  ),
+                  if (fulfillment.shippingCarrier != null && fulfillment.trackingNumber != null)
+                    Text(
+                      '${fulfillment.shippingCarrier}: ${fulfillment.trackingNumber}',
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        color: AppDesignSystem.warmGold,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          _buildStatusBadge(fulfillment.status),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTimeline() {
+    final hasMultiple = _fulfillments.length > 1;
+    final anyShipped = _fulfillments.any((f) => f.status == 'shipped' || f.status == 'delivered') ||
+        _order!.trackingNumber != null;
+
+    final firstFulfillment = _fulfillments.isNotEmpty ? _fulfillments.first : null;
+    final trackingDisplay = _order!.trackingNumber ?? firstFulfillment?.trackingNumber;
+    final carrierDisplay = firstFulfillment?.shippingCarrier;
+
+    String shippedSubtitle;
+    if (hasMultiple) {
+      final shippedCount = _fulfillments.where((f) => f.status == 'shipped' || f.status == 'delivered').length;
+      shippedSubtitle = anyShipped
+          ? '$shippedCount of ${_fulfillments.length} packages dispatched'
+          : (_order!.isPaid ? 'Packages being prepared' : 'Waiting for payment');
+    } else {
+      shippedSubtitle = trackingDisplay != null
+          ? '${carrierDisplay != null ? '$carrierDisplay: ' : ''}Tracking: $trackingDisplay'
+          : (_order!.isPaid ? 'Preparing package' : 'Waiting for processing');
+    }
+
+    String deliveredSubtitle;
+    if (_order!.isDelivered && _order!.deliveredAt != null) {
+      deliveredSubtitle = DateFormat.yMMMd().add_jm().format(_order!.deliveredAt!);
+    } else if (hasMultiple) {
+      final deliveredCount = _fulfillments.where((f) => f.status == 'delivered').length;
+      deliveredSubtitle = deliveredCount > 0
+          ? '$deliveredCount of ${_fulfillments.length} packages delivered'
+          : 'Estimated delivery in 3-5 days';
+    } else {
+      deliveredSubtitle = 'Estimated delivery in 3-5 days';
+    }
+
     return Column(
       children: [
         _buildTimelineTile(
@@ -550,21 +668,13 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         ),
         _buildTimelineTile(
           title: 'Shipped',
-          subtitle:
-              _order!.trackingNumber != null
-                  ? 'Tracking: ${_order!.trackingNumber}'
-                  : _order!.isPaid
-                  ? 'Preparing order'
-                  : 'Waiting for processing',
-          isComplete: _order!.trackingNumber != null,
-          icon: Icons.inventory_2_outlined,
+          subtitle: shippedSubtitle,
+          isComplete: anyShipped,
+          icon: Icons.local_shipping_outlined,
         ),
         _buildTimelineTile(
           title: 'Delivered',
-          subtitle:
-              _order!.isDelivered
-                  ? DateFormat.yMMMd().add_jm().format(_order!.deliveredAt!)
-                  : 'Estimated delivery in 3-5 days',
+          subtitle: deliveredSubtitle,
           isLast: true,
           isComplete: _order!.isDelivered,
           icon: Icons.check_circle_outline,
@@ -957,7 +1067,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           ),
           child: Row(
             children: [
-              if (_order!.trackingNumber != null)
+              if (_order!.trackingNumber != null || _order!.isPaid || _fulfillments.isNotEmpty)
                 Expanded(
                   child: Container(
                     height: 54,

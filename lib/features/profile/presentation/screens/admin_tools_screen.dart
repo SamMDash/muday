@@ -95,6 +95,24 @@ class AdminToolsScreen extends ConsumerWidget {
                                         }
                                       },
                                     ),
+                                    const SizedBox(height: 12),
+                                    _buildToolCard(
+                                      context,
+                                      icon: Icons.local_shipping_outlined,
+                                      title: 'Orders & Fulfillment',
+                                      description: 'Manage incoming orders and update fulfillment tracking',
+                                      color: Colors.amber.shade800,
+                                      onTap: () => context.pushNamed('sellerOrders'),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _buildToolCard(
+                                      context,
+                                      icon: Icons.dashboard_outlined,
+                                      title: 'Seller Dashboard',
+                                      description: 'View store statistics, revenue, and fulfillment summary',
+                                      color: Colors.deepPurple,
+                                      onTap: () => context.pushNamed('sellerDashboard'),
+                                    ),
                                     const SizedBox(height: 32),
                                   ],
 

@@ -5,6 +5,7 @@ import '../../../../core/design/app_design_system.dart';
 import '../../../auth/services/auth_service.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
+import 'package:zemen/features/sellers/presentation/providers/seller_fulfillment_provider.dart';
 
 /// Seller Dashboard Screen
 /// Main dashboard for sellers to manage their business
@@ -38,6 +39,19 @@ class SellerDashboardScreen extends ConsumerWidget {
         : (approvalStatus == 'rejected'
               ? AppDesignSystem.error
               : AppDesignSystem.warning);
+
+    final summaryAsync = ref.watch(sellerFulfillmentSummaryProvider);
+    final summary = summaryAsync.asData?.value;
+    final ordersCountStr = summaryAsync.isLoading
+        ? '—'
+        : (summary?['total_orders']?.toString() ?? '0');
+    final salesStr = summaryAsync.isLoading
+        ? '—'
+        : (summary?['total_revenue'] != null
+            ? 'ETB ${(summary!['total_revenue'] as num).toStringAsFixed(0)}'
+            : 'ETB 0');
+    final ratingVal = sellerProfile?['rating'];
+    final ratingStr = ratingVal != null ? ratingVal.toString() : '—';
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -107,7 +121,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                               context,
                               icon: Icons.shopping_bag_outlined,
                               label: 'Products',
-                              value: '0',
+                              value: '—',
                               color: AppDesignSystem.primary,
                             ),
                           ),
@@ -117,7 +131,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                               context,
                               icon: Icons.shopping_cart_outlined,
                               label: 'Orders',
-                              value: '0',
+                              value: ordersCountStr,
                               color: AppDesignSystem.success,
                             ),
                           ),
@@ -131,7 +145,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                               context,
                               icon: Icons.star_outline,
                               label: 'Rating',
-                              value: '0.0',
+                              value: ratingStr,
                               color: AppDesignSystem.warning,
                             ),
                           ),
@@ -141,7 +155,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                               context,
                               icon: Icons.monetization_on_outlined,
                               label: 'Sales',
-                              value: 'ETB 0',
+                              value: salesStr,
                               color: AppDesignSystem.info,
                             ),
                           ),
@@ -159,7 +173,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         title: 'Add Product',
                         subtitle: 'List a new product in your store',
                         onTap: () {
-                          // Navigate to add product screen
+                          context.pushNamed('addProduct');
                         },
                       ),
                       SizedBox(height: AppDesignSystem.spaceSM),
@@ -169,7 +183,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         title: 'Manage Products',
                         subtitle: 'View and edit your product listings',
                         onTap: () {
-                          // Navigate to manage products screen
+                          context.pushNamed('manageProducts');
                         },
                       ),
                       SizedBox(height: AppDesignSystem.spaceSM),
@@ -179,7 +193,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         title: 'View Orders',
                         subtitle: 'Check and process customer orders',
                         onTap: () {
-                          // Navigate to orders screen
+                          context.pushNamed('sellerOrders');
                         },
                       ),
                       SizedBox(height: AppDesignSystem.spaceSM),

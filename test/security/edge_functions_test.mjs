@@ -1242,6 +1242,17 @@ await test("Google Pub/Sub Push (Finding 1): Fails closed when expectedEmail is 
   assert.match(resEmpty.error, /Missing mandatory expectedEmail configuration \(fail-closed\)/);
 });
 
+await test("Google Pub/Sub Push: Accepts verified email claim (email_verified: true)", async () => {
+  const token = createGoogleOidcToken({ email_verified: true });
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, true);
+  assert.strictEqual(res.payload.email_verified, true);
+});
+
 await test("Google Pub/Sub Push: Rejects unverified email claim (email_verified: false)", async () => {
   const token = createGoogleOidcToken({ email_verified: false });
   const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
@@ -1251,6 +1262,48 @@ await test("Google Pub/Sub Push: Rejects unverified email claim (email_verified:
   });
   assert.strictEqual(res.valid, false);
   assert.match(res.error, /OIDC email is not verified by Google/);
+});
+
+await test("Google Pub/Sub Push: Rejects missing email_verified claim", async () => {
+  const token = createGoogleOidcToken({ email_verified: undefined });
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /OIDC email is not verified by Google/);
+});
+
+await test("Google Pub/Sub Push: Rejects malformed string email_verified claim ('true')", async () => {
+  const token = createGoogleOidcToken({ email_verified: "true" });
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /OIDC email is not verified by Google/);
+});
+
+await test("Google Pub/Sub Push: Rejects malformed null or numeric email_verified claim", async () => {
+  const tokenNull = createGoogleOidcToken({ email_verified: null });
+  const resNull = await verifyGooglePubSubOidcToken(`Bearer ${tokenNull}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(resNull.valid, false);
+  assert.match(resNull.error, /OIDC email is not verified by Google/);
+
+  const tokenNum = createGoogleOidcToken({ email_verified: 1 });
+  const resNum = await verifyGooglePubSubOidcToken(`Bearer ${tokenNum}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(resNum.valid, false);
+  assert.match(resNum.error, /OIDC email is not verified by Google/);
 });
 
 await test("Google Play Authoritative: Correctly maps active, grace period, on hold, paused, pending, canceled, expired", async () => {
