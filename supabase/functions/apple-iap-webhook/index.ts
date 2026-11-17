@@ -61,14 +61,19 @@ serve(async (req) => {
       return json({ success: false, error: `Unauthorized bundle identifier: ${transactionPayload.bundleId}` }, 400);
     }
 
+    if (notificationType === "TEST") {
+      console.log(`[Apple Webhook] Test notification received (UUID: ${notificationUUID}).`);
+      return json({ success: true, test: true, notificationUUID });
+    }
+
     console.log(`[Apple Webhook] Received ${notificationType} (subtype: ${subtype}) UUID: ${notificationUUID}`);
 
     // Map Apple notification to database lifecycle state
-    let mappedStatus = "active";
+    let mappedStatus: "active" | "cancelled" | "in_grace_period" | "billing_retry" | "expired" | "revoked" | null = null;
     let gracePeriodEndsAt: string | null = null;
     let revocationAt: string | null = null;
     let revocationReason: string | null = null;
-    let autoRenew = renewalPayload ? renewalPayload.autoRenewStatus === 1 : true;
+    const autoRenew = renewalPayload ? renewalPayload.autoRenewStatus === 1 : false;
 
     switch (notificationType) {
       case "SUBSCRIBED":
@@ -93,6 +98,7 @@ serve(async (req) => {
         mappedStatus = "expired";
         break;
       case "REVOKE":
+      case "REFUND":
         mappedStatus = "revoked";
         revocationAt = transactionPayload?.revocationDate
           ? new Date(Number(transactionPayload.revocationDate)).toISOString()
@@ -101,9 +107,20 @@ serve(async (req) => {
           ? `Apple revocation reason code: ${transactionPayload.revocationReason}`
           : "Apple App Store revocation";
         break;
+      case "CONSUMPTION_REQUEST":
+        console.log(`[Apple Webhook] Informational notification type ${notificationType}, safely skipped.`);
+        return json({ success: true, skipped: true, notificationType, notificationUUID });
       default:
-        mappedStatus = "active";
-        break;
+        // Fail-closed: Never default unknown notification types to "active"
+        console.warn(`[Apple Webhook] Unsupported or unknown Apple notification type: ${notificationType}. Safely rejected.`);
+        return json(
+          {
+            success: false,
+            error: `Unsupported Apple notification type: ${notificationType}. Entitlement unchanged.`,
+            notificationType,
+          },
+          400,
+        );
     }
 
     const originalTransactionId = transactionPayload?.originalTransactionId;
@@ -119,12 +136,31 @@ serve(async (req) => {
       }
     }
 
-    let periodEndsAt: string = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    // Authoritative expiration: Never fabricate one-year expiration dates.
+    let periodEndsAt: string | null = null;
     if (transactionPayload?.expiresDate) {
       const dateMs = Number(transactionPayload.expiresDate);
-      if (!isNaN(dateMs)) {
+      if (!isNaN(dateMs) && dateMs > 0) {
         periodEndsAt = new Date(dateMs).toISOString();
       }
+    }
+
+    // For states that confer access (active, cancelled, in_grace_period, billing_retry),
+    // a valid cryptographically verified expiresDate from Apple is strictly mandatory.
+    if (["active", "cancelled", "in_grace_period", "billing_retry"].includes(mappedStatus)) {
+      if (!periodEndsAt) {
+        console.error(`[Apple Webhook] Missing mandatory expiresDate in verified transaction payload for ${notificationType}`);
+        return json(
+          {
+            success: false,
+            error: `Missing mandatory expiresDate in transaction payload for ${notificationType}. Entitlement activation rejected.`,
+          },
+          400,
+        );
+      }
+    } else if (!periodEndsAt) {
+      // Terminal events (revoked, expired) use current timestamp if expiresDate was omitted by Apple
+      periodEndsAt = new Date().toISOString();
     }
 
     // Call database RPC with service role client

@@ -56,14 +56,28 @@ serve(async (req) => {
       return json({ success: false, error: "Server configuration error" }, 500);
     }
 
-    // 1. Mandatory Pub/Sub Push Authentication: Verify Google OIDC Bearer Token
+    // 1. Mandatory Pub/Sub Push Authentication: Verify Google OIDC Bearer Token (Fail-Closed)
     const authHeader = req.headers.get("Authorization");
-    const expectedAudience = Deno.env.get("GOOGLE_PUBSUB_AUDIENCE");
-    const expectedEmail = Deno.env.get("GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL");
+    const expectedAudience = Deno.env.get("GOOGLE_PUBSUB_AUDIENCE")?.trim();
+    const expectedEmail = Deno.env.get("GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL")?.trim();
+
+    if (!expectedAudience || !expectedEmail) {
+      console.error("[Google Play RTDN] Missing mandatory server configuration: GOOGLE_PUBSUB_AUDIENCE or GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL.");
+      return json(
+        {
+          success: false,
+          error: "Pub/Sub authentication configuration is missing on server. Request rejected (fail-closed).",
+          code: "PUBSUB_AUTH_UNCONFIGURED",
+        },
+        500,
+      );
+    }
 
     const authResult = await verifyGooglePubSubOidcToken(authHeader, {
-      expectedAudience: expectedAudience || undefined,
-      expectedEmail: expectedEmail || undefined,
+      expectedAudience,
+      expectedEmail,
+      requireAudience: true,
+      requireEmail: true,
     });
 
     if (!authResult.valid) {

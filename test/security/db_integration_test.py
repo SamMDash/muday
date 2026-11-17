@@ -98,6 +98,7 @@ def apply_migrations():
         "20261115000003_phase1_durable_stripe_reconciliation.sql",
         "20261115000004_phase1_annual_subscription_lifecycle.sql",
         "20261115000005_phase1_subscription_webhook_hardening.sql",
+        "20261115000006_phase1_finalize_payment_security.sql",
     ]
 
     for mig in migrations:
@@ -1068,7 +1069,70 @@ def run_tests():
     assert " 1" in res29.stdout, f"Only 1 event record must exist: {res29.stdout}"
     print("✓ Test 29: Google Cloud Pub/Sub message_id idempotency prevents duplicate event processing")
 
-    print("\nALL 29 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
+    # TEST 30: Revocation Protection & Stale Event Rejection
+    # Stale active events must NEVER restore a revoked subscription
+    revoked_buyer_id = str(uuid.uuid4())
+    test30_revocation_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'service_role';
+    INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ('{revoked_buyer_id}', 'revoked_buyer@example.com', '{{\"role\": \"buyer\", \"name\": \"Revoked Buyer\"}}'::jsonb);
+
+    -- 1. Initial active subscription
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{revoked_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_original_transaction_id := 'apple_orig_terminal_1'::text,
+        p_latest_transaction_id := 'apple_tx_term_1'::text,
+        p_current_period_starts_at := NOW(),
+        p_current_period_ends_at := (NOW() + INTERVAL '1 year')
+    );
+    SELECT public.has_active_membership('{revoked_buyer_id}'::uuid);
+
+    -- 2. Revoke subscription (store refund or fraud chargeback)
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{revoked_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'revoked'::text,
+        p_original_transaction_id := 'apple_orig_terminal_1'::text,
+        p_latest_transaction_id := 'apple_tx_term_1'::text,
+        p_current_period_ends_at := (NOW() + INTERVAL '1 year'),
+        p_revoked_at := NOW(),
+        p_revocation_reason := 'App Store refund'::text
+    );
+    SELECT status, revoked_at IS NOT NULL FROM public.buyer_subscriptions WHERE original_transaction_id = 'apple_orig_terminal_1';
+    SELECT membership_status, registration_fee_paid FROM public.buyer_profiles WHERE id = '{revoked_buyer_id}';
+    SELECT public.has_active_membership('{revoked_buyer_id}'::uuid);
+
+    -- 3. Stale out-of-order notification arrives (e.g. delayed 'active' event from before the refund)
+    SELECT public.sync_buyer_subscription(
+        p_user_id := '{revoked_buyer_id}'::uuid,
+        p_provider := 'apple'::text,
+        p_product_id := 'com.hibir.zemen.membership_yearly'::text,
+        p_status := 'active'::text,
+        p_original_transaction_id := 'apple_orig_terminal_1'::text,
+        p_latest_transaction_id := 'apple_tx_term_1'::text,
+        p_current_period_starts_at := (NOW() - INTERVAL '1 day'),
+        p_current_period_ends_at := (NOW() + INTERVAL '364 days'),
+        p_revoked_at := NULL
+    );
+
+    -- 4. Verify that stale event was IGNORED, status remains 'revoked', and access remains FALSE
+    SELECT status, revoked_at IS NOT NULL FROM public.buyer_subscriptions WHERE original_transaction_id = 'apple_orig_terminal_1';
+    SELECT membership_status, registration_fee_paid FROM public.buyer_profiles WHERE id = '{revoked_buyer_id}';
+    SELECT public.has_active_membership('{revoked_buyer_id}'::uuid);
+    """
+    res30 = run_psql(test30_revocation_sql)
+    assert res30.returncode == 0, f"Revocation protection test failed: {res30.stderr} {res30.stdout}"
+    assert "stale_ignored" in res30.stdout, f"RPC must return stale_ignored for post-revocation stale event: {res30.stdout}"
+    assert "revoked" in res30.stdout, f"Status must remain revoked: {res30.stdout}"
+    # Verify has_active_membership is false
+    assert " f" in res30.stdout, f"Revoked membership must remain FALSE: {res30.stdout}"
+    print("✓ Test 30: Stale out-of-order events cannot restore revoked subscriptions; revocation remains terminal")
+
+    print("\nALL 30 LIVE POSTGRESQL SECURITY INTEGRATION TESTS PASSED!\n")
 
 if __name__ == "__main__":
     apply_migrations()

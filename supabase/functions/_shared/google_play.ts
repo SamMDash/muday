@@ -629,6 +629,8 @@ export const defaultGoogleJwksClient = new DefaultGoogleJwksClient();
 export interface VerifyGoogleOidcOptions {
   expectedAudience?: string;
   expectedEmail?: string;
+  requireAudience?: boolean;
+  requireEmail?: boolean;
   jwksClient?: GoogleJwksClient;
   now?: number; // seconds timestamp for testing
 }
@@ -698,19 +700,33 @@ export async function verifyGooglePubSubOidcToken(
     return { valid: false, error: `OIDC token has expired (exp: ${payload.exp}, current: ${currentTime}).` };
   }
 
-  if (options.expectedAudience && payload.aud !== options.expectedAudience) {
-    return {
-      valid: false,
-      error: `OIDC audience mismatch: expected '${options.expectedAudience}', got '${payload.aud}'.`,
-    };
-  }
+  const requireAudience = options.requireAudience ?? true;
+  const requireEmail = options.requireEmail ?? true;
 
-  if (options.expectedEmail) {
-    if (!payload.email || payload.email.toLowerCase() !== options.expectedEmail.toLowerCase()) {
+  if (requireAudience) {
+    if (!options.expectedAudience || options.expectedAudience.trim() === "") {
+      return { valid: false, error: "Missing mandatory expectedAudience configuration (fail-closed)." };
+    }
+    if (!payload.aud || payload.aud !== options.expectedAudience.trim()) {
       return {
         valid: false,
-        error: `OIDC email mismatch: expected '${options.expectedEmail}', got '${payload.email}'.`,
+        error: `OIDC audience mismatch: expected '${options.expectedAudience.trim()}', got '${payload.aud}'.`,
       };
+    }
+  }
+
+  if (requireEmail) {
+    if (!options.expectedEmail || options.expectedEmail.trim() === "") {
+      return { valid: false, error: "Missing mandatory expectedEmail configuration (fail-closed)." };
+    }
+    if (!payload.email || payload.email.toLowerCase() !== options.expectedEmail.trim().toLowerCase()) {
+      return {
+        valid: false,
+        error: `OIDC email mismatch: expected '${options.expectedEmail.trim()}', got '${payload.email}'.`,
+      };
+    }
+    if (payload.email_verified === false) {
+      return { valid: false, error: "OIDC email is not verified by Google." };
     }
   }
 

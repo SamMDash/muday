@@ -607,6 +607,200 @@ await test("Apple Notification V2 Cryptographic: Rejects notification when neste
   );
 });
 
+// Helper simulating Apple Webhook notification dispatch and lifecycle mapping from supabase/functions/apple-iap-webhook/index.ts
+function simulateAppleWebhookProcessing(parsedNotification) {
+  const {
+    notificationUUID,
+    notificationType,
+    subtype,
+    transactionPayload,
+    renewalPayload,
+  } = parsedNotification;
+
+  if (transactionPayload?.bundleId && !ALLOWED_APPLE_BUNDLE_IDS.has(transactionPayload.bundleId)) {
+    return {
+      status: 400,
+      body: { success: false, error: `Unauthorized bundle identifier: ${transactionPayload.bundleId}` },
+    };
+  }
+
+  if (notificationType === "TEST") {
+    return {
+      status: 200,
+      body: { success: true, test: true, notificationUUID },
+    };
+  }
+
+  let mappedStatus = null;
+  let gracePeriodEndsAt = null;
+  let revocationAt = null;
+  let revocationReason = null;
+  const autoRenew = renewalPayload ? renewalPayload.autoRenewStatus === 1 : false;
+
+  switch (notificationType) {
+    case "SUBSCRIBED":
+    case "DID_RENEW":
+      mappedStatus = "active";
+      break;
+    case "DID_CHANGE_RENEWAL_STATUS":
+      mappedStatus = autoRenew ? "active" : "cancelled";
+      break;
+    case "DID_FAIL_TO_RENEW":
+      if (renewalPayload?.isInBillingRetryPeriod) {
+        mappedStatus = "billing_retry";
+      } else if (renewalPayload?.gracePeriodExpiresDate) {
+        mappedStatus = "in_grace_period";
+        gracePeriodEndsAt = new Date(Number(renewalPayload.gracePeriodExpiresDate)).toISOString();
+      } else {
+        mappedStatus = "billing_retry";
+      }
+      break;
+    case "GRACE_PERIOD_EXPIRED":
+    case "EXPIRED":
+      mappedStatus = "expired";
+      break;
+    case "REVOKE":
+    case "REFUND":
+      mappedStatus = "revoked";
+      revocationAt = transactionPayload?.revocationDate
+        ? new Date(Number(transactionPayload.revocationDate)).toISOString()
+        : new Date().toISOString();
+      revocationReason = transactionPayload?.revocationReason != null
+        ? `Apple revocation reason code: ${transactionPayload.revocationReason}`
+        : "Apple App Store revocation";
+      break;
+    case "CONSUMPTION_REQUEST":
+      return {
+        status: 200,
+        body: { success: true, skipped: true, notificationType, notificationUUID },
+      };
+    default:
+      return {
+        status: 400,
+        body: {
+          success: false,
+          error: `Unsupported Apple notification type: ${notificationType}. Entitlement unchanged.`,
+          notificationType,
+        },
+      };
+  }
+
+  let periodEndsAt = null;
+  if (transactionPayload?.expiresDate) {
+    const dateMs = Number(transactionPayload.expiresDate);
+    if (!isNaN(dateMs) && dateMs > 0) {
+      periodEndsAt = new Date(dateMs).toISOString();
+    }
+  }
+
+  if (["active", "cancelled", "in_grace_period", "billing_retry"].includes(mappedStatus)) {
+    if (!periodEndsAt) {
+      return {
+        status: 400,
+        body: {
+          success: false,
+          error: `Missing mandatory expiresDate in transaction payload for ${notificationType}. Entitlement activation rejected.`,
+        },
+      };
+    }
+  } else if (!periodEndsAt) {
+    periodEndsAt = new Date().toISOString();
+  }
+
+  return {
+    status: 200,
+    body: {
+      success: true,
+      mappedStatus,
+      periodEndsAt,
+      transactionId: transactionPayload?.transactionId || transactionPayload?.originalTransactionId,
+      notificationUUID,
+    },
+  };
+}
+
+await test("Apple Notification V2 (Finding 2): Safely handles TEST notifications without altering subscriptions", () => {
+  const notif = {
+    notificationUUID: "uuid-test-999",
+    notificationType: "TEST",
+    environment: "Sandbox",
+    transactionPayload: null,
+  };
+  const res = simulateAppleWebhookProcessing(notif);
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.body.success, true);
+  assert.strictEqual(res.body.test, true);
+});
+
+await test("Apple Notification V2 (Finding 2): Safely handles CONSUMPTION_REQUEST notifications without altering subscriptions", () => {
+  const notif = {
+    notificationUUID: "uuid-consumption-888",
+    notificationType: "CONSUMPTION_REQUEST",
+    environment: "Production",
+    transactionPayload: { bundleId: "com.hibir.zemen" },
+  };
+  const res = simulateAppleWebhookProcessing(notif);
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.body.success, true);
+  assert.strictEqual(res.body.skipped, true);
+});
+
+await test("Apple Notification V2 (Finding 2): Strictly fails closed for unknown notification types (never activates active status)", () => {
+  const unknownTypes = ["OFFER_REDEEMED", "PRICE_INCREASE", "REFUND_REVERSED", "SOMETHING_NEW"];
+  for (const t of unknownTypes) {
+    const notif = {
+      notificationUUID: `uuid-${t}`,
+      notificationType: t,
+      environment: "Production",
+      transactionPayload: {
+        bundleId: "com.hibir.zemen",
+        transactionId: "tx_123",
+        expiresDate: Date.now() + 1000000,
+      },
+    };
+    const res = simulateAppleWebhookProcessing(notif);
+    assert.strictEqual(res.status, 400);
+    assert.strictEqual(res.body.success, false);
+    assert.match(res.body.error, /Unsupported Apple notification type: .*\. Entitlement unchanged\./);
+  }
+});
+
+await test("Apple Notification V2 (Finding 2): Rejects access-granting notification missing expiresDate (no fabricated dates)", () => {
+  const notifNoExpiry = {
+    notificationUUID: "uuid-no-expiry-111",
+    notificationType: "SUBSCRIBED",
+    environment: "Production",
+    transactionPayload: {
+      bundleId: "com.hibir.zemen",
+      transactionId: "tx_no_expiry",
+      originalTransactionId: "tx_no_expiry_orig",
+      purchaseDate: Date.now() - 1000,
+      // expiresDate omitted entirely
+    },
+  };
+  const res = simulateAppleWebhookProcessing(notifNoExpiry);
+  assert.strictEqual(res.status, 400);
+  assert.strictEqual(res.body.success, false);
+  assert.match(res.body.error, /Missing mandatory expiresDate in transaction payload.*Entitlement activation rejected/);
+});
+
+await test("Apple Notification V2: Rejects notification with unauthorized bundle ID", () => {
+  const notif = {
+    notificationUUID: "uuid-bad-bundle",
+    notificationType: "SUBSCRIBED",
+    environment: "Production",
+    transactionPayload: {
+      bundleId: "com.malicious.app",
+      transactionId: "tx_bad_bundle",
+      expiresDate: Date.now() + 1000000,
+    },
+  };
+  const res = simulateAppleWebhookProcessing(notif);
+  assert.strictEqual(res.status, 400);
+  assert.strictEqual(res.body.success, false);
+  assert.match(res.body.error, /Unauthorized bundle identifier/);
+});
+
 // =============================================================================
 // SECTION 2: Google Play Developer API & RTDN (Production Module: google_play.ts)
 // =============================================================================
@@ -912,11 +1106,14 @@ function createGoogleOidcToken(claims = {}, headerOverrides = {}, signingKey = g
   return `${hB64}.${pB64}.${sig.toString("base64url")}`;
 }
 
+const defaultExpectedAudience = "https://my-app.supabase.co/functions/v1/google-play-webhook";
+const defaultExpectedEmail = "pubsub@project.iam.gserviceaccount.com";
+
 await test("Google Pub/Sub Push: Accepts valid authenticated OIDC Bearer token from Google JWKS", async () => {
   const token = createGoogleOidcToken();
   const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
-    expectedAudience: "https://my-app.supabase.co/functions/v1/google-play-webhook",
-    expectedEmail: "pubsub@project.iam.gserviceaccount.com",
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
     jwksClient: mockGoogleJwks,
   });
   assert.strictEqual(res.valid, true);
@@ -924,17 +1121,29 @@ await test("Google Pub/Sub Push: Accepts valid authenticated OIDC Bearer token f
 });
 
 await test("Google Pub/Sub Push: Rejects push request missing Authorization header", async () => {
-  const res = await verifyGooglePubSubOidcToken(null, { jwksClient: mockGoogleJwks });
+  const res = await verifyGooglePubSubOidcToken(null, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
   assert.strictEqual(res.valid, false);
   assert.match(res.error, /Missing Authorization header/);
 });
 
 await test("Google Pub/Sub Push: Rejects malformed Authorization header", async () => {
-  const res1 = await verifyGooglePubSubOidcToken("Basic 12345", { jwksClient: mockGoogleJwks });
+  const res1 = await verifyGooglePubSubOidcToken("Basic 12345", {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
   assert.strictEqual(res1.valid, false);
   assert.match(res1.error, /Expected 'Bearer <token>'/);
 
-  const res2 = await verifyGooglePubSubOidcToken("Bearer not-three-segments", { jwksClient: mockGoogleJwks });
+  const res2 = await verifyGooglePubSubOidcToken("Bearer not-three-segments", {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
   assert.strictEqual(res2.valid, false);
   assert.match(res2.error, /expected 3 dot-separated segments/);
 });
@@ -945,6 +1154,8 @@ await test("Google Pub/Sub Push: Rejects OIDC token with invalid cryptographic s
   const badToken = `${parts[0]}.${parts[1]}.${Buffer.alloc(256, 0x00).toString("base64url")}`;
 
   const res = await verifyGooglePubSubOidcToken(`Bearer ${badToken}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
     jwksClient: mockGoogleJwks,
   });
   assert.strictEqual(res.valid, false);
@@ -954,6 +1165,8 @@ await test("Google Pub/Sub Push: Rejects OIDC token with invalid cryptographic s
 await test("Google Pub/Sub Push: Rejects OIDC token from untrusted issuer", async () => {
   const token = createGoogleOidcToken({ iss: "https://evil-issuer.com" });
   const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
     jwksClient: mockGoogleJwks,
   });
   assert.strictEqual(res.valid, false);
@@ -963,7 +1176,8 @@ await test("Google Pub/Sub Push: Rejects OIDC token from untrusted issuer", asyn
 await test("Google Pub/Sub Push: Rejects OIDC token with mismatched audience", async () => {
   const token = createGoogleOidcToken({ aud: "https://wrong-audience.com" });
   const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
-    expectedAudience: "https://my-app.supabase.co/functions/v1/google-play-webhook",
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
     jwksClient: mockGoogleJwks,
   });
   assert.strictEqual(res.valid, false);
@@ -973,6 +1187,8 @@ await test("Google Pub/Sub Push: Rejects OIDC token with mismatched audience", a
 await test("Google Pub/Sub Push: Rejects expired OIDC token", async () => {
   const token = createGoogleOidcToken({ exp: Math.floor(Date.now() / 1000) - 300 });
   const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
     jwksClient: mockGoogleJwks,
   });
   assert.strictEqual(res.valid, false);
@@ -982,11 +1198,59 @@ await test("Google Pub/Sub Push: Rejects expired OIDC token", async () => {
 await test("Google Pub/Sub Push: Rejects OIDC token when service account email mismatches", async () => {
   const token = createGoogleOidcToken({ email: "attacker@iam.gserviceaccount.com" });
   const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
-    expectedEmail: "pubsub@project.iam.gserviceaccount.com",
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
     jwksClient: mockGoogleJwks,
   });
   assert.strictEqual(res.valid, false);
   assert.match(res.error, /OIDC email mismatch/);
+});
+
+await test("Google Pub/Sub Push (Finding 1): Fails closed when expectedAudience is missing or empty", async () => {
+  const token = createGoogleOidcToken();
+  const resMissing = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(resMissing.valid, false);
+  assert.match(resMissing.error, /Missing mandatory expectedAudience configuration \(fail-closed\)/);
+
+  const resEmpty = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: "   ",
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(resEmpty.valid, false);
+  assert.match(resEmpty.error, /Missing mandatory expectedAudience configuration \(fail-closed\)/);
+});
+
+await test("Google Pub/Sub Push (Finding 1): Fails closed when expectedEmail is missing or empty", async () => {
+  const token = createGoogleOidcToken();
+  const resMissing = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: defaultExpectedAudience,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(resMissing.valid, false);
+  assert.match(resMissing.error, /Missing mandatory expectedEmail configuration \(fail-closed\)/);
+
+  const resEmpty = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: "  ",
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(resEmpty.valid, false);
+  assert.match(resEmpty.error, /Missing mandatory expectedEmail configuration \(fail-closed\)/);
+});
+
+await test("Google Pub/Sub Push: Rejects unverified email claim (email_verified: false)", async () => {
+  const token = createGoogleOidcToken({ email_verified: false });
+  const res = await verifyGooglePubSubOidcToken(`Bearer ${token}`, {
+    expectedAudience: defaultExpectedAudience,
+    expectedEmail: defaultExpectedEmail,
+    jwksClient: mockGoogleJwks,
+  });
+  assert.strictEqual(res.valid, false);
+  assert.match(res.error, /OIDC email is not verified by Google/);
 });
 
 await test("Google Play Authoritative: Correctly maps active, grace period, on hold, paused, pending, canceled, expired", async () => {

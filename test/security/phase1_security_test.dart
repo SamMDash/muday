@@ -59,6 +59,7 @@ void main() {
     late String reconciliationSql;
     late String subscriptionLifecycleSql;
     late String webhookHardeningSql;
+    late String finalizePaymentSecuritySql;
 
     setUpAll(() {
       final file = File('supabase/migrations/20261115000000_phase1_security_hardening.sql');
@@ -84,6 +85,10 @@ void main() {
       final hardFile = File('supabase/migrations/20261115000005_phase1_subscription_webhook_hardening.sql');
       expect(hardFile.existsSync(), isTrue, reason: 'Webhook hardening migration file must exist');
       webhookHardeningSql = hardFile.readAsStringSync();
+
+      final finFile = File('supabase/migrations/20261115000006_phase1_finalize_payment_security.sql');
+      expect(finFile.existsSync(), isTrue, reason: 'Finalize payment security migration file must exist');
+      finalizePaymentSecuritySql = finFile.readAsStringSync();
     });
 
     test('Migration enforces is_privileged_caller instead of flawed auth.uid() IS NULL', () {
@@ -203,6 +208,15 @@ void main() {
       expect(webhookHardeningSql.contains('stale_ignored'), isTrue);
       expect(webhookHardeningSql.contains('p_current_period_ends_at < v_existing.current_period_ends_at'), isTrue);
     });
+
+    test('Migration 20261115000006 enforces revocation consistency check constraint and terminal state protection', () {
+      expect(finalizePaymentSecuritySql.contains('chk_sub_revocation_consistency'), isTrue);
+      expect(finalizePaymentSecuritySql.contains("((status = 'revoked' AND revoked_at IS NOT NULL) OR (status <> 'revoked' AND revoked_at IS NULL))"), isTrue);
+      expect(finalizePaymentSecuritySql.contains("v_existing.status = 'revoked'"), isTrue);
+      expect(finalizePaymentSecuritySql.contains('COALESCE(EXCLUDED.revoked_at, NOW())'), isTrue);
+      expect(finalizePaymentSecuritySql.contains('ELSE NULL'), isTrue);
+      expect(finalizePaymentSecuritySql.contains('stale_ignored'), isTrue);
+    });
   });
 
   group('Phase 1 Security: Edge Function Hardening Verification', () {
@@ -314,6 +328,11 @@ void main() {
       expect(appleContent.contains('parseAppStoreNotificationV2'), isTrue);
       expect(appleContent.contains('ALLOWED_APPLE_BUNDLE_IDS'), isTrue);
       expect(appleContent.contains('process_apple_subscription_notification'), isTrue);
+      // Finding 2: Apple webhook fail-closed, no default active, mandatory expiresDate
+      expect(appleContent.contains('Unsupported Apple notification type'), isTrue);
+      expect(appleContent.contains('Missing mandatory expiresDate'), isTrue);
+      expect(appleContent.contains('notificationType === "TEST"'), isTrue);
+      expect(appleContent.contains('CONSUMPTION_REQUEST'), isTrue);
 
       final googleWebhook = File('supabase/functions/google-play-webhook/index.ts');
       expect(googleWebhook.existsSync(), isTrue);
@@ -322,6 +341,11 @@ void main() {
       expect(googleContent.contains('fetchAuthoritativeGoogleSubscription'), isTrue);
       expect(googleContent.contains('parseGoogleRtdnMessage'), isTrue);
       expect(googleContent.contains('process_google_subscription_notification'), isTrue);
+      // Finding 1: Google Pub/Sub authentication fail-closed configuration checks
+      expect(googleContent.contains('GOOGLE_PUBSUB_AUDIENCE'), isTrue);
+      expect(googleContent.contains('GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL'), isTrue);
+      expect(googleContent.contains('requireAudience: true'), isTrue);
+      expect(googleContent.contains('requireEmail: true'), isTrue);
     });
 
     test('delete-account function preserves orders and cleans up user references safely', () {
