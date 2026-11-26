@@ -81,7 +81,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               _buildFilterSection(state),
               Expanded(
                 child: state.isLoading
-                    ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                    ? Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
                     : state.notifications.isEmpty
                     ? const _EmptyNotificationsView()
                     : WebLayout.isDesktopWeb(context)
@@ -99,7 +99,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                           children: [
                                             ...state.notifications.map((item) => _buildNotificationItem(item)),
                                             if (state.isLoadingMore)
-                                              const Padding(
+                                              Padding(
                                                 padding: EdgeInsets.symmetric(vertical: 24),
                                                 child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
                                               ),
@@ -122,7 +122,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               itemCount: state.notifications.length + (state.isLoadingMore ? 1 : 0),
                               itemBuilder: (context, index) {
                                 if (index == state.notifications.length) {
-                                  return const Padding(
+                                  return Padding(
                                     padding: EdgeInsets.symmetric(vertical: 24),
                                     child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
                                   );
@@ -167,13 +167,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
             ),
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
               onPressed: () => Navigator.of(context).pop(),
             ),
             actions: [
               if (state.unreadCount > 0)
                 IconButton(
-                  icon: const Icon(Icons.done_all_rounded, color: AppDesignSystem.warmBrown),
+                  icon: Icon(Icons.done_all_rounded, color: AppDesignSystem.warmBrown),
                   tooltip: 'Mark all as read',
                   onPressed: () async {
                     final messenger = ScaffoldMessenger.of(context);
@@ -352,7 +352,7 @@ class _EmptyNotificationsView extends StatelessWidget {
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                 border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 2),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.notifications_paused_rounded,
                 color: AppDesignSystem.warmGold,
                 size: 48,

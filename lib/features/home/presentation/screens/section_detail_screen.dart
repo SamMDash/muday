@@ -336,7 +336,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                                                       .warmBrown
                                                       .withValues(alpha: 0.6),
                                                 ),
-                                            prefixIcon: const Icon(
+                                            prefixIcon: Icon(
                                               Icons.search,
                                               color:
                                                   AppDesignSystem
@@ -375,10 +375,10 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                                         horizontal: AppDesignSystem.spaceMD,
                                       ),
                                       decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
+                                        gradient: LinearGradient(
                                           colors: [
                                             AppDesignSystem.warmGold,
-                                            Color(0xFFE5C158),
+                                            AppDesignSystem.primaryVariant,
                                           ],
                                         ),
 

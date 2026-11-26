@@ -250,7 +250,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 80),
+            Icon(Icons.error_outline, color: AppDesignSystem.error, size: 80),
             const SizedBox(height: 24),
             const Text(
               'Something went wrong',

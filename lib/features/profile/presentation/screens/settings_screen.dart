@@ -410,7 +410,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     )
                   : Icon(
                       Icons.arrow_forward_ios_rounded,
-                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                      color: AppDesignSystem.heading.withValues(alpha: 0.3),
                       size: 16,
                     ),
             ),
@@ -489,14 +489,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
               onPressed: () => context.pop(),
             ),
             centerTitle: true,
             title: Text(
               'SETTINGS',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
@@ -526,9 +526,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.security_outlined, color: AppDesignSystem.warmGold),
+                Icon(Icons.security_outlined, color: AppDesignSystem.warmGold),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -537,7 +537,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                       ),
                       SizedBox(height: 2),
@@ -545,7 +545,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         'Control analytics and crash reporting',
                         style: TextStyle(
                           fontSize: 13,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                       ),
                     ],
@@ -573,7 +573,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Text(
         title.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+          color: AppDesignSystem.heading.withValues(alpha: 0.6),
           fontWeight: FontWeight.w900,
           letterSpacing: 1.2,
         ),
@@ -593,7 +593,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }) {
     final effectiveIconColor = iconColor ?? AppDesignSystem.warmGold;
     final effectiveIconBgColor = iconBgColor ?? AppDesignSystem.warmGold.withValues(alpha: 0.05);
-    final effectiveTitleColor = titleColor ?? AppDesignSystem.warmBrown;
+    final effectiveTitleColor = titleColor ?? AppDesignSystem.heading;
 
     return InkWell(
       onTap: onTap,
@@ -635,7 +635,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                      color: AppDesignSystem.heading.withValues(alpha: 0.6),
                     ),
                   ),
                 ],
@@ -644,7 +644,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             trailing ??
                 Icon(
                   Icons.arrow_forward_ios_rounded,
-                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                  color: AppDesignSystem.heading.withValues(alpha: 0.3),
                   size: 16,
                 ),
           ],

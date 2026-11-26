@@ -199,12 +199,12 @@ class AdminToolsScreen extends ConsumerWidget {
             elevation: 0,
             leading: IconButton(
               onPressed: () => context.pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
             ),
             title: Text(
               isAdmin ? 'Admin Tools' : 'Seller Tools',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -256,7 +256,7 @@ class AdminToolsScreen extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -267,7 +267,7 @@ class AdminToolsScreen extends ConsumerWidget {
                           : 'Manage your store and inventory',
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                        color: AppDesignSystem.heading.withValues(alpha: 0.6),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -289,7 +289,7 @@ class AdminToolsScreen extends ConsumerWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w900,
-          color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+          color: AppDesignSystem.heading.withValues(alpha: 0.5),
           letterSpacing: 1.2,
         ),
       ),
@@ -343,7 +343,7 @@ class AdminToolsScreen extends ConsumerWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -351,7 +351,7 @@ class AdminToolsScreen extends ConsumerWidget {
                           description,
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                            color: AppDesignSystem.heading.withValues(alpha: 0.6),
                             fontWeight: FontWeight.w500,
                             height: 1.3,
                           ),
@@ -364,7 +364,7 @@ class AdminToolsScreen extends ConsumerWidget {
                   Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 14,
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                    color: AppDesignSystem.heading.withValues(alpha: 0.3),
                   ),
                 ],
               ),
@@ -436,7 +436,7 @@ class AdminToolsScreen extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                 ),
               ),
               const SizedBox(height: 4),
@@ -444,7 +444,7 @@ class AdminToolsScreen extends ConsumerWidget {
                 label,
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                  color: AppDesignSystem.heading.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w700,
                 ),
               ),

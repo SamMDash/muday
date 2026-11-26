@@ -126,7 +126,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                           ? 'CURATED BAG'
                           : 'CURATED BAG (${cartState.items.length})',
                       style: AppDesignSystem.titleMedium.copyWith(
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.5,
                         fontSize: 18,
@@ -160,14 +160,14 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                     child: Text(
                                       'Keep',
                                       style: TextStyle(
-                                        color: AppDesignSystem.warmBrown,
+                                        color: AppDesignSystem.heading,
                                       ),
                                     ),
                                   ),
                                   TextButton(
                                     onPressed:
                                         () => Navigator.of(context).pop(true),
-                                    child: const Text(
+                                    child: Text(
                                       'Clear',
                                       style: TextStyle(
                                         color: AppDesignSystem.error,
@@ -181,9 +181,9 @@ class _CartScreenState extends ConsumerState<CartScreen>
                               await cartNotifier.clearCart();
                             }
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_sweep_rounded,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                           tooltip: 'Clear Cart',
                         ),
@@ -314,7 +314,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                             ? 'CURATED BAG'
                             : 'CURATED BAG (${cartState.items.length})',
                         style: AppDesignSystem.titleMedium.copyWith(
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 1.5,
                           fontSize: 20,
@@ -344,12 +344,12 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                     onPressed: () => Navigator.of(context).pop(false),
                                     child: Text(
                                       'Keep',
-                                      style: TextStyle(color: AppDesignSystem.warmBrown),
+                                      style: TextStyle(color: AppDesignSystem.heading),
                                     ),
                                   ),
                                   TextButton(
                                     onPressed: () => Navigator.of(context).pop(true),
-                                    child: const Text(
+                                    child: Text(
                                       'Clear',
                                       style: TextStyle(color: AppDesignSystem.error),
                                     ),
@@ -361,21 +361,21 @@ class _CartScreenState extends ConsumerState<CartScreen>
                               await cartNotifier.clearCart();
                             }
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_sweep_outlined,
                             size: 18,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                           label: Text(
                             'Clear Bag',
-                            style: TextStyle(color: AppDesignSystem.warmBrown),
+                            style: TextStyle(color: AppDesignSystem.heading),
                           ),
                         ),
                     ],
                   ),
                 ),
                 Divider(
-                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+                  color: AppDesignSystem.primary.withValues(alpha: 0.15),
                   height: 1,
                 ),
 
@@ -429,7 +429,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                           !authState.pendingRegistrationFee) ...[
                                         TabBar(
                                           controller: _tabController,
-                                          labelColor: AppDesignSystem.warmBrown,
+                                          labelColor: AppDesignSystem.heading,
                                           unselectedLabelColor: AppDesignSystem
                                               .warmBrown
                                               .withValues(alpha: 0.5),
@@ -472,12 +472,12 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                     color: Colors.white.withValues(alpha: 0.9),
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: AppDesignSystem.warmBrown
+                                      color: AppDesignSystem.heading
                                           .withValues(alpha: 0.15),
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppDesignSystem.warmBrown
+                                        color: AppDesignSystem.heading
                                             .withValues(alpha: 0.08),
                                         blurRadius: 16,
                                         offset: const Offset(0, 4),
@@ -492,7 +492,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                         'Order Summary',
                                         style: AppDesignSystem.titleMedium.copyWith(
                                           fontWeight: FontWeight.w800,
-                                          color: AppDesignSystem.warmBrown,
+                                          color: AppDesignSystem.heading,
                                         ),
                                       ),
                                       const SizedBox(height: 16),
@@ -510,7 +510,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                             'ETB ${cartState.subtotal.toStringAsFixed(2)}',
                                             style: AppDesignSystem.bodyMedium.copyWith(
                                               fontWeight: FontWeight.w700,
-                                              color: AppDesignSystem.warmBrown,
+                                              color: AppDesignSystem.heading,
                                             ),
                                           ),
                                         ],
@@ -539,7 +539,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                       ],
                                       const SizedBox(height: 16),
                                       Divider(
-                                        color: AppDesignSystem.warmBrown
+                                        color: AppDesignSystem.heading
                                             .withValues(alpha: 0.15),
                                       ),
                                       const SizedBox(height: 12),
@@ -551,14 +551,14 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                             'Total',
                                             style: AppDesignSystem.titleMedium.copyWith(
                                               fontWeight: FontWeight.w800,
-                                              color: AppDesignSystem.warmBrown,
+                                              color: AppDesignSystem.heading,
                                             ),
                                           ),
                                           Text(
                                             'ETB ${cartState.total.toStringAsFixed(2)}',
                                             style: AppDesignSystem.titleMedium.copyWith(
                                               fontWeight: FontWeight.w800,
-                                              color: AppDesignSystem.warmBrown,
+                                              color: AppDesignSystem.heading,
                                               fontSize: 20,
                                             ),
                                           ),
@@ -570,7 +570,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                         child: ElevatedButton(
                                           onPressed: () => _handleCheckout(context),
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppDesignSystem.warmBrown,
+                                            backgroundColor: AppDesignSystem.heading,
                                             foregroundColor: Colors.white,
                                             shape: RoundedRectangleBorder(
                                               borderRadius: BorderRadius.circular(12),
@@ -638,7 +638,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
         color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppDesignSystem.warmBrown.withValues(alpha: 0.12),
+          color: AppDesignSystem.heading.withValues(alpha: 0.12),
         ),
       ),
       child: Column(
@@ -649,7 +649,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
               Icon(
                 progress >= 1.0 ? Icons.check_circle : Icons.local_shipping_outlined,
                 size: 18,
-                color: progress >= 1.0 ? Colors.green : AppDesignSystem.warmBrown,
+                color: progress >= 1.0 ? Colors.green : AppDesignSystem.heading,
               ),
               const SizedBox(width: 8),
               Text(
@@ -670,7 +670,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
-              backgroundColor: Colors.grey[200],
+              backgroundColor: AppDesignSystem.surfaceContainer,
               valueColor: AlwaysStoppedAnimation<Color>(
                 progress >= 1.0 ? Colors.green : AppDesignSystem.warmGold,
               ),
@@ -700,17 +700,17 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 width: 1.5,
               ),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.shopping_bag_outlined,
               size: 48,
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.heading,
             ),
           ),
           const SizedBox(height: 20),
           Text(
             'Your Bag is Empty',
             style: AppDesignSystem.titleMedium.copyWith(
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.heading,
               fontWeight: FontWeight.w800,
               fontSize: 22,
             ),
@@ -728,7 +728,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
           ElevatedButton(
             onPressed: () => TabsScreen.navigateToTab(context, 1),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppDesignSystem.warmBrown,
+              backgroundColor: AppDesignSystem.heading,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
               shape: RoundedRectangleBorder(
@@ -806,7 +806,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                               color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.shopping_bag_outlined,
                               size: 64,
                               color: AppDesignSystem.warmGold,
@@ -816,7 +816,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                           Text(
                             'Your bag is feeling lonely',
                             style: AppDesignSystem.titleLarge.copyWith(
-                              color: AppDesignSystem.warmBrown,
+                              color: AppDesignSystem.heading,
                               fontWeight: FontWeight.w800,
                             ),
                             textAlign: TextAlign.center,
@@ -825,7 +825,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                           Text(
                             'Ready to add some cultural elegance to your collection?',
                             style: AppDesignSystem.bodyMedium.copyWith(
-                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                              color: AppDesignSystem.heading.withValues(alpha: 0.7),
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -835,8 +835,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
                             height: 54,
                             child: Container(
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                                gradient: LinearGradient(
+                                  colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
                                 ),
                                 borderRadius: BorderRadius.circular(27),
                                 boxShadow: [
@@ -911,8 +911,8 @@ class _CartScreenState extends ConsumerState<CartScreen>
             margin: const EdgeInsets.symmetric(horizontal: 16),
             child: TabBar(
               controller: _tabController,
-              labelColor: AppDesignSystem.warmBrown,
-              unselectedLabelColor: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+              labelColor: AppDesignSystem.heading,
+              unselectedLabelColor: AppDesignSystem.heading.withValues(alpha: 0.5),
               indicatorColor: AppDesignSystem.warmGold,
               indicatorWeight: 3,
               labelStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w800),

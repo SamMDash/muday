@@ -142,7 +142,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               _buildAppBar(title),
               Expanded(
                 child: _isLoading
-                    ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                    ? Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
                     : _errorMessage != null
                     ? _buildErrorView()
                     : _order != null
@@ -184,25 +184,25 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             title: Text(
               title,
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w800,
               ),
             ),
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
               onPressed: () => Navigator.pop(context),
             ),
             actions: [
               if (_order != null)
                 IconButton(
-                  icon: const Icon(Icons.share_rounded, color: AppDesignSystem.warmBrown),
+                  icon: Icon(Icons.share_rounded, color: AppDesignSystem.heading),
                   tooltip: 'Share Order',
                   onPressed: _shareOrderDetails,
                 ),
               if (_order != null && !_order!.isDelivered)
                 IconButton(
                   icon: _isRefreshing
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -210,7 +210,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                             valueColor: AlwaysStoppedAnimation<Color>(AppDesignSystem.warmGold),
                           ),
                         )
-                      : const Icon(Icons.refresh_rounded, color: AppDesignSystem.warmBrown),
+                      : Icon(Icons.refresh_rounded, color: AppDesignSystem.heading),
                   tooltip: 'Refresh',
                   onPressed: _isRefreshing ? null : _fetchOrderDetails,
                 ),
@@ -226,7 +226,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 60),
+          Icon(Icons.error_outline, color: AppDesignSystem.error, size: 60),
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32.0),
@@ -420,12 +420,12 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       children: [
                         Text(
                           'Order ID',
-                          style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+                          style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
                         ),
                         const SizedBox(height: 4),
                         SelectableText(
                           widget.orderId,
-                          style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                          style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                         ),
                       ],
                     ),
@@ -433,7 +433,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                   _buildStatusBadge(_order!.status),
                 ],
               ),
-              const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
+              Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
               Row(
                 children: [
                   _buildHeaderInfoItem('Date Placed', formattedDate),
@@ -445,7 +445,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       sourceCurrency: 'ETB',
                       style: AppDesignSystem.labelLarge.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                       ),
                     ),
                   ),
@@ -465,12 +465,12 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         children: [
           Text(
             label,
-            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
           ),
           const SizedBox(height: 4),
           if (value is Widget) value else Text(
             value.toString(),
-            style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+            style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading),
           ),
         ],
       ),
@@ -518,7 +518,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 children: [
                   Text(
                     'Order Fulfillment',
-                    style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                    style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                   ),
                   if (_order!.isPaid || _fulfillments.isNotEmpty)
                     TextButton.icon(
@@ -530,10 +530,10 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.location_on, size: 16, color: AppDesignSystem.warmGold),
-                      label: const Text(
+                      icon: Icon(Icons.location_on, size: 16, color: AppDesignSystem.warmGold),
+                      label: Text(
                         'Live Track',
-                        style: TextStyle(fontWeight: FontWeight.w800, color: AppDesignSystem.warmBrown, fontSize: 13),
+                        style: TextStyle(fontWeight: FontWeight.w800, color: AppDesignSystem.heading, fontSize: 13),
                       ),
                     ),
                 ],
@@ -545,7 +545,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                   style: AppDesignSystem.labelSmall.copyWith(
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.8,
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                    color: AppDesignSystem.heading.withValues(alpha: 0.7),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -576,7 +576,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.inventory_2_outlined, size: 16, color: AppDesignSystem.warmBrown),
+              Icon(Icons.inventory_2_outlined, size: 16, color: AppDesignSystem.heading),
               const SizedBox(width: 8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -585,7 +585,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     'Package $packageNum (${fulfillment.items.length} items)',
                     style: AppDesignSystem.bodySmall.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppDesignSystem.warmBrown,
+                      color: AppDesignSystem.heading,
                     ),
                   ),
                   if (fulfillment.shippingCarrier != null && fulfillment.trackingNumber != null)
@@ -691,7 +691,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     bool isLast = false,
     bool isComplete = false,
   }) {
-    final textColor = isComplete ? AppDesignSystem.warmBrown : AppDesignSystem.warmBrown.withValues(alpha: 0.4);
+    final textColor = isComplete ? AppDesignSystem.heading : AppDesignSystem.heading.withValues(alpha: 0.4);
     final indicatorColor = isComplete ? AppDesignSystem.warmGold : Colors.white.withValues(alpha: 0.2);
 
     return TimelineTile(
@@ -718,7 +718,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           ),
           child: Icon(
             icon,
-            color: isComplete ? Colors.black87 : AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+            color: isComplete ? Colors.black87 : AppDesignSystem.heading.withValues(alpha: 0.3),
             size: 14,
           ),
         ),
@@ -774,14 +774,14 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             children: [
               Text(
                 'Items Summary',
-                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
               ),
               const SizedBox(height: 20),
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: _order!.orderItems.length,
-                separatorBuilder: (context, index) => const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.1),
+                separatorBuilder: (context, index) => Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.1),
                 itemBuilder: (context, index) {
                   final item = _order!.orderItems[index];
                   return Row(
@@ -812,12 +812,12 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                           children: [
                             Text(
                               item.name,
-                              style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+                              style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Quantity: ${item.qty}',
-                              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+                              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
                             ),
                           ],
                         ),
@@ -828,7 +828,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                           PriceDisplay(
                             item.price,
                             sourceCurrency: 'ETB',
-                            style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                            style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -853,7 +853,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       width: 64,
       height: 64,
       color: Colors.white.withValues(alpha: 0.2),
-      child: const Icon(Icons.image_not_supported_rounded, color: AppDesignSystem.warmGold),
+      child: Icon(Icons.image_not_supported_rounded, color: AppDesignSystem.warmGold),
     );
   }
 
@@ -874,7 +874,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             children: [
               Text(
                 'Financials',
-                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
               ),
               const SizedBox(height: 16),
               _buildInfoRow(
@@ -913,18 +913,18 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             children: [
               Text(
                 'Financial Summary',
-                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
               ),
               const SizedBox(height: 16),
               _buildSummaryRow('Net Items', _calculateItemsTotal()),
               _buildSummaryRow('Taxation', _order!.taxPrice),
-              const Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
+              Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Grand Total',
-                    style: AppDesignSystem.titleLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                    style: AppDesignSystem.titleLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                   ),
                   PriceDisplay(
                     _order!.totalPrice,
@@ -949,13 +949,13 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6))),
+          Text(label, style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6))),
           isFree 
             ? Text('Complimentary', style: AppDesignSystem.bodyMedium.copyWith(color: Colors.green, fontWeight: FontWeight.w700))
             : PriceDisplay(
                 amount,
                 sourceCurrency: 'ETB',
-                style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.warmBrown),
+                style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading),
               ),
         ],
       ),
@@ -976,7 +976,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           width: 90,
           child: Text(
             title,
-            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
           ),
         ),
         Expanded(
@@ -992,14 +992,14 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                         value,
                         style: AppDesignSystem.bodyMedium.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: valueColor ?? AppDesignSystem.warmBrown,
+                          color: valueColor ?? AppDesignSystem.heading,
                         ),
                       )
                     : Text(
                         value,
                         style: AppDesignSystem.bodyMedium.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: valueColor ?? AppDesignSystem.warmBrown,
+                          color: valueColor ?? AppDesignSystem.heading,
                         ),
                       ),
               ),
@@ -1072,8 +1072,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                   child: Container(
                     height: 54,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                      gradient: LinearGradient(
+                        colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
                       ),
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
@@ -1109,8 +1109,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                   child: Container(
                     height: 54,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                      gradient: LinearGradient(
+                        colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
                       ),
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
@@ -1152,8 +1152,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     icon: const Icon(Icons.refresh_rounded),
                     label: const Text('Check Progress'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppDesignSystem.warmBrown,
-                      side: const BorderSide(color: AppDesignSystem.warmGold),
+                      foregroundColor: AppDesignSystem.heading,
+                      side: BorderSide(color: AppDesignSystem.warmGold),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),

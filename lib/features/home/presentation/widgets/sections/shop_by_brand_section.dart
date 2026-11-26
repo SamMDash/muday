@@ -566,7 +566,7 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
 
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.star_rounded,
                             color: AppDesignSystem.warning,
                             size: 14,

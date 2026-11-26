@@ -930,7 +930,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                       Expanded(
                                         child: Text(
                                           _getProgressText(completedSteps, totalSteps),
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                             color: AppDesignSystem.onSurfaceVariant,
@@ -949,7 +949,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                   const SizedBox(height: 6),
                                   Text(
                                     _getStepSubtitle(_currentStep),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       height: 1.4,
                                       color: AppDesignSystem.onSurfaceVariant,
@@ -962,7 +962,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                       minHeight: 7,
                                       value: (_currentStep + 1) / totalSteps,
                                       backgroundColor: AppDesignSystem.surfaceContainer,
-                                      valueColor: const AlwaysStoppedAnimation<Color>(
+                                      valueColor: AlwaysStoppedAnimation<Color>(
                                         AppDesignSystem.primary,
                                       ),
                                     ),
@@ -1208,7 +1208,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                           : null,
                   icon:
                       _isPublishing
-                          ? const SizedBox(
+                          ? SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(
@@ -1302,7 +1302,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       color: AppDesignSystem.primary,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.attach_money,
@@ -1499,7 +1499,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       color: AppDesignSystem.primary,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.info_outline,
@@ -1702,7 +1702,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       color: AppDesignSystem.primary,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.photo_library_outlined,
@@ -1823,7 +1823,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(
                               Icons.preview_outlined,
@@ -1857,7 +1857,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               ),
                               child: Text(
                                 '${_selectedImages.length} photo${_selectedImages.length != 1 ? 's' : ''}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: AppDesignSystem.onPrimary,
@@ -1865,7 +1865,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            const Text(
+                            Text(
                               'Step 4',
                               style: TextStyle(
                                 fontSize: 14,
@@ -1985,7 +1985,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     color: AppDesignSystem.primary,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
+                  child: Text(
                     'How customers will see it',
                     style: TextStyle(
                       fontSize: 11,
@@ -2078,7 +2078,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       isValid
                           ? 'Everything is complete. You can publish now.'
                           : 'Tap any item below to jump to the missing step.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppDesignSystem.onSurfaceVariant,
                       ),
@@ -2159,7 +2159,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 if (!isValid)
                   Text(
                     requirement,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppDesignSystem.onSurfaceVariant,
                     ),
@@ -2168,7 +2168,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             ),
           ),
           if (step != null && !isValid)
-            const Icon(
+            Icon(
               Icons.arrow_forward_ios,
               size: 12,
               color: AppDesignSystem.onSurfaceVariant,
@@ -2410,7 +2410,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           barrierDismissible: false,
           builder:
               (dialogContext) => AlertDialog(
-                title: const Row(
+                title: Row(
                   children: [
                     Icon(Icons.info_outline, color: AppDesignSystem.primary),
                     SizedBox(width: 8),

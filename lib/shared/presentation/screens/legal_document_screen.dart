@@ -50,7 +50,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
         title: Text(widget.title, style: AppDesignSystem.titleSmall.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.white.withValues(alpha: 0.7),
         elevation: 1,
-        iconTheme: const IconThemeData(color: AppDesignSystem.warmBrown),
+        iconTheme: IconThemeData(color: AppDesignSystem.warmBrown),
         actions: [
           IconButton(
             icon: const Icon(Icons.arrow_upward_rounded),
@@ -61,7 +61,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
       ),
       body: SafeArea(
         child: _content.isEmpty
-            ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+            ? Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
             : SingleChildScrollView(
                 controller: _scrollController,
                 child: Column(

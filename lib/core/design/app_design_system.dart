@@ -9,45 +9,62 @@ class AppDesignSystem {
   // COLOR PALETTE
   // ===========================================================================
 
-  /// Primary color palette - Ethiopian Cultural Theme
-  static const Color primary = Color(0xFFD4AF37); // Warm Gold (Ethiopian)
-  static const Color primaryVariant = Color(0xFFE5C158);
+  /// Whether the app is currently rendering the dark theme. The root widget
+  /// sets this from the theme-mode provider so the token getters below
+  /// resolve to the right palette everywhere they are referenced.
+  static bool _darkMode = false;
+  static bool get isDark => _darkMode;
+  static set darkMode(bool value) => _darkMode = value;
+
+  // Light-palette constants (referenced by the getters below).
+  static const Color _primaryLight = Color(0xFF0F7B4D);
+  static const Color _primaryVariantLight = Color(0xFF178A5E);
+  static const Color _primaryPressedLight = Color(0xFF0C6340);
+  static const Color _headingLight = Color(0xFF141310);
+
+  /// Primary color palette - Clean Marketplace (green accent on warm canvas)
+  static Color get primary => _darkMode ? darkPrimary : _primaryLight;
+  static Color get primaryVariant => _darkMode ? darkPrimaryVariant : _primaryVariantLight;
+  static Color get primaryPressed => _darkMode ? darkPrimaryVariant : _primaryPressedLight;
   static const Color secondary = Color(0xFF078930); // Green
   static const Color tertiary = Color(0xFFDA121A); // Red (Accent)
   static const Color calm = Color(0xFF0F47AF); // Blue (Optional)
 
+  /// Heading color (stronger than body ink)
+  static Color get heading => _darkMode ? darkOnSurface : _headingLight;
+
   /// Surface colors
-  static const Color surface = Colors.white;
-  static const Color surfaceVariant = Color(0xFFFAFAFA);
-  static const Color surfaceContainer = Color(0xFFF5F5F5);
-  static const Color surfaceContainerHigh = Color(0xFFEEEEEE);
+  static Color get surface => _darkMode ? darkSurface : Colors.white;
+  static Color get surfaceVariant => _darkMode ? darkSurfaceVariant : const Color(0xFFF3F1EA);
+  static Color get surfaceContainer => _darkMode ? darkSurfaceContainer : const Color(0xFFEFEDE5);
+  static Color get surfaceContainerHigh => _darkMode ? darkSurfaceContainerHigh : const Color(0xFFE7E4DB);
 
   /// Background colors
-  static const Color background = Colors.white;
-  static const Color backgroundVariant = Color(0xFFFCFCFC);
+  static Color get background => _darkMode ? darkBackground : const Color(0xFFFAF9F6);
+  static Color get backgroundVariant => _darkMode ? darkBackgroundVariant : const Color(0xFFF5F3ED);
 
   /// Border and outline colors
-  static const Color outline = Color(0xFFE0E0E0);
-  static const Color outlineVariant = Color(0xFFF0F0F0);
-  static const Color border = Color(0xFFDDDDDD);
-  static const Color borderLight = Color(0xFFF0F0F0);
+  static Color get outline => _darkMode ? darkOutline : const Color(0xFFE4E1D8);
+  static Color get outlineVariant => _darkMode ? darkOutlineVariant : const Color(0xFFF0EEE7);
+  static Color get border => _darkMode ? darkBorder : const Color(0xFFDDDACF);
+  static Color get borderLight => _darkMode ? darkBorderLight : const Color(0xFFECEAE2);
 
   /// Text colors
-  static const Color onPrimary = Colors.white;
-  static const Color onSurface = Colors.black;
-  static const Color onSurfaceVariant = Color(0xFF666666);
-  static const Color onSurfaceSecondary = Color(0xFF888888);
-  static const Color onBackground = Colors.black;
+  static Color get onPrimary => _darkMode ? darkOnPrimary : Colors.white;
+  static Color get onSurface => _darkMode ? darkOnSurface : const Color(0xFF1C1B18);
+  static Color get onSurfaceVariant => _darkMode ? darkOnSurfaceVariant : const Color(0xFF6B675F);
+  static Color get onSurfaceSecondary => _darkMode ? darkOnSurfaceSecondary : const Color(0xFF8A857B);
+  static Color get onBackground => _darkMode ? darkOnBackground : const Color(0xFF1C1B18);
 
   /// Semantic colors
-  static const Color success = Color(0xFF2E7D32);
-  static const Color successContainer = Color(0xFFE8F5E8);
-  static const Color warning = Color(0xFFED6C02);
-  static const Color warningContainer = Color(0xFFFFF3E0);
-  static const Color error = Color(0xFFD32F2F);
-  static const Color errorContainer = Color(0xFFFFEBEE);
-  static const Color info = Color(0xFF1976D2);
-  static const Color infoContainer = Color(0xFFE3F2FD);
+  static Color get success => _darkMode ? darkSuccess : const Color(0xFF2E7D32);
+  static Color get successContainer => _darkMode ? darkSuccessContainer : const Color(0xFFE8F5E8);
+  static Color get warning => _darkMode ? darkWarning : const Color(0xFFED6C02);
+  static Color get warningContainer => _darkMode ? darkWarningContainer : const Color(0xFFFFF3E0);
+  static Color get error => _darkMode ? darkError : const Color(0xFFD32F2F);
+  static Color get errorContainer => _darkMode ? darkErrorContainer : const Color(0xFFFFEBEE);
+  static Color get info => _darkMode ? darkInfo : const Color(0xFF1976D2);
+  static Color get infoContainer => _darkMode ? darkInfoContainer : const Color(0xFFE3F2FD);
 
   /// On semantic colors
   static const Color onSuccess = Colors.white;
@@ -56,25 +73,25 @@ class AppDesignSystem {
   static const Color onInfo = Colors.white;
 
   /// Interactive states
-  static const Color hover = Color(0xFFF5F5F5);
-  static const Color pressed = Color(0xFFEEEEEE);
-  static const Color focused = Color(0xFFE0E0E0);
-  static const Color selected = Color(0xFFE8F4FD);
-  static const Color disabled = Color(0xFFBDBDBD);
+  static Color get hover => _darkMode ? darkHover : const Color(0xFFF5F5F5);
+  static Color get pressed => _darkMode ? darkPressed : const Color(0xFFEEEEEE);
+  static Color get focused => _darkMode ? darkFocused : const Color(0xFFE0E0E0);
+  static Color get selected => _darkMode ? darkSelected : const Color(0xFFE8F4FD);
+  static Color get disabled => _darkMode ? darkDisabled : const Color(0xFFBDBDBD);
 
   /// Overlay colors
   static Color get scrim => Colors.black.withValues(alpha: 0.6);
-  static Color get overlay => Colors.black.withValues(alpha: 0.05);
-  static Color get overlayLight => Colors.white.withValues(alpha: 0.8);
+  static Color get overlay => _darkMode ? darkOverlay : Colors.black.withValues(alpha: 0.05);
+  static Color get overlayLight => _darkMode ? darkOverlayLight : Colors.white.withValues(alpha: 0.8);
   static Color get shadow => Colors.black.withValues(alpha: 0.2);
 
   // ===========================================================================
   // DARK THEME COLORS
   // ===========================================================================
 
-  /// Dark theme color palette (Adapted for Ethiopian theme)
-  static const Color darkPrimary = Color(0xFFE8C547); // Warm Gold (dark)
-  static const Color darkPrimaryVariant = Color(0xFFB8941F);
+  /// Dark theme color palette (Adapted for marketplace theme)
+  static const Color darkPrimary = Color(0xFF5BC89A); // Soft green (dark)
+  static const Color darkPrimaryVariant = Color(0xFF3AA97C);
   static const Color darkSecondary = Color(0xFF078930);
   static const Color darkTertiary = Color(0xFFDA121A);
 
@@ -128,13 +145,13 @@ class AppDesignSystem {
   // ===========================================================================
 
   /// Cultural Gradients
-  static const LinearGradient ethiopianGradient = LinearGradient(
+  static final LinearGradient ethiopianGradient = LinearGradient(
     colors: [secondary, primary, tertiary], // Green -> Yellow -> Red
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  static const LinearGradient ethiopianGradientHorizontal = LinearGradient(
+  static final LinearGradient ethiopianGradientHorizontal = LinearGradient(
     colors: [secondary, primary, tertiary],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
@@ -145,20 +162,22 @@ class AppDesignSystem {
   static const Color warmBeigeLight = Color(0xFFE8D5C4);
   static const Color warmBeigeDark = Color(0xFF9F7A55);
 
-  static const Color warmGold = Color(0xFFD4AF37);
-  static const Color warmGoldLight = Color(0xFFE5C158);
-  static const Color warmGoldDark = Color(0xFFB8941F);
+  // Legacy gold aliases remapped onto the marketplace accent scale so
+  // existing usages inherit the current palette (theme-aware).
+  static Color get warmGold => primary;
+  static Color get warmGoldLight => primaryVariant;
+  static Color get warmGoldDark => primaryPressed;
 
-  static const Color warmBrown = Color(0xFF8B6F47);
-  static const Color warmBrownLight = Color(0xFFA0885F);
-  static const Color warmBrownDark = Color(0xFF6B5635);
+  static Color get warmBrown => _darkMode ? darkWarmBrown : const Color(0xFF8B6F47);
+  static Color get warmBrownLight => _darkMode ? darkWarmBrown : const Color(0xFFA0885F);
+  static Color get warmBrownDark => _darkMode ? darkWarmBrown : const Color(0xFF6B5635);
 
-  static const Color warmCream = Color(0xFFFAF0E6);
+  static Color get warmCream => background;
   static const Color warmOcher = Color(0xFFCD853F);
 
   /// Dark theme warm colors
   static const Color darkWarmBeige = Color(0xFFD4B5A0);
-  static const Color darkWarmGold = Color(0xFFE8C547);
+  static const Color darkWarmGold = darkPrimary;
   static const Color darkWarmBrown = Color(0xFFA08860);
   static const Color darkWarmCream = Color(0xFFEBDDCE);
 
@@ -183,7 +202,7 @@ class AppDesignSystem {
   ];
 
   /// Display text styles (for large headers and hero content)
-  static const TextStyle displayLarge = TextStyle(
+  static final TextStyle displayLarge = TextStyle(
     fontFamily: fontFamily,
     fontFamilyFallback: fontFamilyFallbacks,
     fontSize: 57,
@@ -193,7 +212,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle displayMedium = TextStyle(
+  static final TextStyle displayMedium = TextStyle(
     fontFamily: fontFamily,
     fontFamilyFallback: fontFamilyFallbacks,
     fontSize: 45,
@@ -203,7 +222,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle displaySmall = TextStyle(
+  static final TextStyle displaySmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 36,
     fontWeight: FontWeight.w600,
@@ -213,7 +232,7 @@ class AppDesignSystem {
   );
 
   /// Headline text styles (for section headers)
-  static const TextStyle headlineLarge = TextStyle(
+  static final TextStyle headlineLarge = TextStyle(
     fontFamily: fontFamily,
     fontSize: 32,
     fontWeight: FontWeight.w600,
@@ -222,7 +241,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle headlineMedium = TextStyle(
+  static final TextStyle headlineMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 28,
     fontWeight: FontWeight.w600,
@@ -231,7 +250,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle headlineSmall = TextStyle(
+  static final TextStyle headlineSmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w600,
@@ -241,7 +260,7 @@ class AppDesignSystem {
   );
 
   /// Title text styles (for component headers)
-  static const TextStyle titleLarge = TextStyle(
+  static final TextStyle titleLarge = TextStyle(
     fontFamily: fontFamily,
     fontSize: 22,
     fontWeight: FontWeight.w500,
@@ -250,7 +269,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle titleMedium = TextStyle(
+  static final TextStyle titleMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w500,
@@ -259,7 +278,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle titleSmall = TextStyle(
+  static final TextStyle titleSmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w500,
@@ -269,7 +288,7 @@ class AppDesignSystem {
   );
 
   /// Body text styles (for main content)
-  static const TextStyle bodyLarge = TextStyle(
+  static final TextStyle bodyLarge = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w400,
@@ -278,7 +297,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle bodyMedium = TextStyle(
+  static final TextStyle bodyMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w400,
@@ -287,7 +306,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle bodySmall = TextStyle(
+  static final TextStyle bodySmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w400,
@@ -297,7 +316,7 @@ class AppDesignSystem {
   );
 
   /// Label text styles (for UI elements, buttons, etc.)
-  static const TextStyle labelLarge = TextStyle(
+  static final TextStyle labelLarge = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w500,
@@ -306,7 +325,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle labelMedium = TextStyle(
+  static final TextStyle labelMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w500,
@@ -315,7 +334,7 @@ class AppDesignSystem {
     color: onSurface,
   );
 
-  static const TextStyle labelSmall = TextStyle(
+  static final TextStyle labelSmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 11,
     fontWeight: FontWeight.w500,
@@ -359,8 +378,8 @@ class AppDesignSystem {
 
   static const double radiusNone = 0.0;
   static const double radiusXS = 2.0;
-  static const double radiusSM = 4.0;
-  static const double radiusMD = 8.0;
+  static const double radiusSM = 8.0;
+  static const double radiusMD = 12.0;
   static const double radiusLG = 12.0;
   static const double radiusXL = 16.0;
   static const double radius2XL = 20.0;
@@ -375,7 +394,7 @@ class AppDesignSystem {
 
   static List<BoxShadow> get shadowXS => [
     BoxShadow(
-      color: primary.withValues(alpha: 0.03),
+      color: Color(0xFF141310).withValues(alpha: 0.04),
       blurRadius: 1,
       offset: const Offset(0, 1),
     ),
@@ -383,7 +402,7 @@ class AppDesignSystem {
 
   static List<BoxShadow> get shadowSM => [
     BoxShadow(
-      color: primary.withValues(alpha: 0.05),
+      color: Color(0xFF141310).withValues(alpha: 0.06),
       blurRadius: 4,
       offset: const Offset(0, 1),
     ),
@@ -391,7 +410,7 @@ class AppDesignSystem {
 
   static List<BoxShadow> get shadowMD => [
     BoxShadow(
-      color: primary.withValues(alpha: 0.08),
+      color: Color(0xFF141310).withValues(alpha: 0.08),
       blurRadius: 8,
       offset: const Offset(0, 2),
     ),
@@ -399,7 +418,7 @@ class AppDesignSystem {
 
   static List<BoxShadow> get shadowLG => [
     BoxShadow(
-      color: primary.withValues(alpha: 0.1),
+      color: Color(0xFF141310).withValues(alpha: 0.12),
       blurRadius: 16,
       offset: const Offset(0, 4),
     ),
@@ -407,7 +426,7 @@ class AppDesignSystem {
 
   static List<BoxShadow> get shadowXL => [
     BoxShadow(
-      color: primary.withValues(alpha: 0.12),
+      color: Color(0xFF141310).withValues(alpha: 0.16),
       blurRadius: 24,
       offset: const Offset(0, 8),
     ),
@@ -628,9 +647,9 @@ class AppDesignSystem {
     'sans-serif',
   ];
 
-  static ColorScheme get _lightColorScheme => const ColorScheme.light(
+  static ColorScheme get _lightColorScheme => ColorScheme.light(
     primary: primary,
-    onPrimary: Colors.black, // Dark text on Gold primary
+    onPrimary: Colors.white, // White text on green primary
     secondary: secondary,
     onSecondary: Colors.white, // White text on Green secondary
     tertiary: tertiary,
@@ -644,7 +663,7 @@ class AppDesignSystem {
     onSurfaceVariant: onSurfaceVariant,
   );
 
-  static AppBarTheme get _lightAppBarTheme => const AppBarTheme(
+  static AppBarTheme get _lightAppBarTheme => AppBarTheme(
     backgroundColor: surface,
     foregroundColor: onSurface,
     elevation: 0,
@@ -673,15 +692,15 @@ class AppDesignSystem {
       InputDecorationTheme(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMD),
-          borderSide: const BorderSide(color: outline),
+          borderSide: BorderSide(color: outline),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMD),
-          borderSide: const BorderSide(color: outline),
+          borderSide: BorderSide(color: outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMD),
-          borderSide: const BorderSide(color: primary, width: 2),
+          borderSide: BorderSide(color: primary, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: spaceMD,
@@ -690,10 +709,10 @@ class AppDesignSystem {
       );
 
   static IconThemeData get _lightIconTheme =>
-      const IconThemeData(color: onSurface, size: iconSizeMD);
+      IconThemeData(color: onSurface, size: iconSizeMD);
 
   static IconThemeData get _lightPrimaryIconTheme =>
-      const IconThemeData(color: onPrimary, size: iconSizeMD);
+      IconThemeData(color: onPrimary, size: iconSizeMD);
 
   static CardThemeData get _lightCardTheme => CardThemeData(
     color: surface,
@@ -736,7 +755,7 @@ class AppDesignSystem {
 
   /// Get TextTheme with proper font fallbacks using local Roboto fonts
   static TextTheme getTextTheme() {
-    return const TextTheme(
+    return TextTheme(
       displayLarge: displayLarge,
       displayMedium: displayMedium,
       displaySmall: displaySmall,
@@ -798,7 +817,7 @@ class AppDesignSystem {
   }
 
   // Dark theme helper methods
-  static ColorScheme get _darkColorScheme => const ColorScheme.dark(
+  static ColorScheme get _darkColorScheme => ColorScheme.dark(
     primary: darkPrimary,
     onPrimary: Colors.black, // Dark text on gold primary
     secondary: darkSecondary,

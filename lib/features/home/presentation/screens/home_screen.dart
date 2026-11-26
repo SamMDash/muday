@@ -99,6 +99,84 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     await showRegistrationFeeModalSheet(context);
   }
 
+  /// Storefront hero: eyebrow, headline, supporting line and primary CTA.
+  Widget _buildStorefrontHero({required bool isLimitedAccess}) {
+    final isDesktop = WebLayout.isDesktopWeb(context);
+    final horizontalPadding = isDesktop
+        ? ((MediaQuery.of(context).size.width - WebLayout.contentMaxWidth) / 2)
+              .clamp(24.0, 600.0)
+        : AppDesignSystem.spaceMD;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        horizontalPadding,
+        AppDesignSystem.spaceLG,
+        horizontalPadding,
+        AppDesignSystem.spaceMD,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'ZEMEN MARKETPLACE',
+            style: AppDesignSystem.labelLarge.copyWith(
+              color: AppDesignSystem.primary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2.0,
+            ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          Text(
+            'Everything Ethiopian,\none checkout away',
+            style: (isDesktop
+                    ? AppDesignSystem.headlineLarge
+                    : AppDesignSystem.headlineMedium)
+                .copyWith(
+                  color: AppDesignSystem.heading,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                  letterSpacing: -0.5,
+                ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceSM),
+          Text(
+            'Browse fresh goods, fashion and home items from verified '
+            'local sellers with honest stock and fast delivery.',
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+          SizedBox(height: AppDesignSystem.spaceLG),
+          FilledButton(
+            onPressed:
+                isLimitedAccess ? _openRegistrationFeeGate : _scrollToShop,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppDesignSystem.primary,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(
+                horizontal: AppDesignSystem.spaceXL,
+                vertical: AppDesignSystem.spaceMD,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+              ),
+            ),
+            child: const Text('Start shopping'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _scrollToShop() {
+    // Scrolling is handled by the tab content; opening the first category
+    // tab is the fastest path to products for a new visitor.
+    if (_tabController.length > 0) {
+      _tabController.animateTo(0);
+    }
+  }
+
   Widget _buildTeaserLockOverlay({required String title}) {
     return Positioned.fill(
       child: IgnorePointer(
@@ -767,6 +845,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SubscriptionBanner(),
+                            _buildStorefrontHero(isLimitedAccess: isLimitedAccess),
                             _buildTeaserSection(
                               title: 'Trending',
                               isLimitedAccess: isLimitedAccess,
@@ -818,6 +897,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SubscriptionBanner(),
+                          _buildStorefrontHero(isLimitedAccess: isLimitedAccess),
                           _buildTeaserSection(
                             title: 'Trending',
                             isLimitedAccess: isLimitedAccess,

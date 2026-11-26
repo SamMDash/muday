@@ -269,7 +269,7 @@ class ProductSection extends ConsumerWidget {
                       color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.inventory_2_outlined,
                       size: 48,
                       color: AppDesignSystem.warmGold,

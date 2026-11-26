@@ -117,7 +117,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                           fontSize: 20,
                                           fontWeight: FontWeight.w900,
                                           letterSpacing: 1.5,
-                                          color: AppDesignSystem.warmBrown,
+                                          color: AppDesignSystem.heading,
                                         ),
                                       ),
                                       const SizedBox(height: 8),
@@ -125,7 +125,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                         'Enter your delivery details for seamless artisan order fulfillment.',
                                         style: TextStyle(
                                           fontSize: 13,
-                                          color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                          color: AppDesignSystem.heading.withValues(alpha: 0.6),
                                         ),
                                       ),
                                       const SizedBox(height: 24),
@@ -227,7 +227,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                                   },
                                                   activeThumbColor: AppDesignSystem.warmGold,
                                                   activeTrackColor: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                                  inactiveThumbColor: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
+                                                  inactiveThumbColor: AppDesignSystem.heading.withValues(alpha: 0.2),
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
@@ -235,7 +235,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                                 'Set as default address',
                                                 style: TextStyle(
                                                   fontSize: 15,
-                                                  color: AppDesignSystem.warmBrown,
+                                                  color: AppDesignSystem.heading,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
@@ -252,7 +252,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                       child: ElevatedButton(
                                         onPressed: _saveAddress,
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppDesignSystem.warmBrown,
+                                          backgroundColor: AppDesignSystem.heading,
                                           foregroundColor: Colors.white,
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
@@ -309,10 +309,10 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
           child: TextFormField(
             controller: controller,
             keyboardType: keyboardType,
-            style: TextStyle(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
+            style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w600),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.4), fontSize: 15),
+              hintStyle: TextStyle(color: AppDesignSystem.heading.withValues(alpha: 0.4), fontSize: 15),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 20,
@@ -350,7 +350,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                 Text(
                   value,
                   style: TextStyle(
-                    color: isHint ? AppDesignSystem.warmBrown.withValues(alpha: 0.4) : AppDesignSystem.warmBrown,
+                    color: isHint ? AppDesignSystem.heading.withValues(alpha: 0.4) : AppDesignSystem.heading,
                     fontSize: 15,
                     fontWeight: isHint ? FontWeight.w400 : FontWeight.w600,
                   ),
@@ -466,12 +466,12 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
             elevation: 0,
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
             ),
             title: Text(
               'Add New Address',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w800,
               ),
             ),

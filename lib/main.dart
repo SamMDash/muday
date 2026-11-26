@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'core/design/app_design_system.dart';
@@ -131,6 +132,12 @@ void _configureSilentLogging() {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Web: expose the accessibility tree (semantics) so screen readers and
+  // assistive tech can read the app; Flutter web keeps it off by default.
+  if (kIsWeb) {
+    SemanticsBinding.instance.ensureSemantics();
+  }
 
   // Make status bar transparent with dark icons for light background
   SystemChrome.setSystemUIOverlayStyle(
@@ -1044,6 +1051,16 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Seed and track the OS/browser brightness so ThemeMode.system and the
+    // token mirror follow the real system setting (prefers-color-scheme).
+    _syncSystemBrightness();
+    WidgetsBinding.instance.platformDispatcher.onPlatformBrightnessChanged =
+        _syncSystemBrightness;
+  }
+
+  void _syncSystemBrightness() {
+    ref.read(systemBrightnessProvider.notifier).state =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness;
   }
 
   @override
@@ -1065,6 +1082,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     try {
       final isDarkMode = ref.watch(isDarkModeProvider);
       final router = ref.watch(routerProvider);
+      // Keep the token mirror in sync so AppDesignSystem getters resolve
+      // to the dark palette wherever a BuildContext is not available.
+      AppDesignSystem.darkMode = isDarkMode;
 
       return MaterialApp.router(
         title: AppConstants.appName,

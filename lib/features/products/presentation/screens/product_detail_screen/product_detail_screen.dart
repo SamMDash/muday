@@ -1033,7 +1033,7 @@ class _ProductInfo extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.star_rounded,
                   color: AppDesignSystem.primary,
                   size: 17,

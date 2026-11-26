@@ -28,16 +28,17 @@ final themeDataProvider = Provider<ThemeData>((ref) {
 /// Is dark mode active provider (considers system mode)
 final isDarkModeProvider = Provider<bool>((ref) {
   final themeMode = ref.watch(themeModeProvider);
+  final systemBrightness = ref.watch(systemBrightnessProvider);
 
-  // For system mode, we need access to BuildContext to get system brightness
-  // This provider should be used within a widget context
-  if (themeMode == ThemeMode.system) {
-    // Default to false if system brightness can't be determined
-    // The actual system brightness will be handled at the MaterialApp level
-    return false;
+  switch (themeMode) {
+    case ThemeMode.dark:
+      return true;
+    case ThemeMode.light:
+      return false;
+    case ThemeMode.system:
+      // Follow the OS/browser setting (prefers-color-scheme on web).
+      return systemBrightness == Brightness.dark;
   }
-
-  return themeMode == ThemeMode.dark;
 });
 
 /// System brightness provider for detecting system theme changes

@@ -62,7 +62,7 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
                     Text(
                       hasAppliedCoupon ? 'CULTURAL REWARD' : 'CURATED OFFER?',
                       style: AppDesignSystem.labelMedium.copyWith(
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.0,
                       ),
@@ -169,13 +169,13 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
           child: TextField(
             controller: _couponController,
             style: AppDesignSystem.labelMedium.copyWith(
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.heading,
               fontWeight: FontWeight.w700,
             ),
             decoration: InputDecoration(
               hintText: 'ENTER CODE',
               hintStyle: AppDesignSystem.labelMedium.copyWith(
-                color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                color: AppDesignSystem.heading.withValues(alpha: 0.3),
                 fontWeight: FontWeight.w700,
               ),
               filled: true,
@@ -190,7 +190,7 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppDesignSystem.warmGold, width: 1.5),
+                borderSide: BorderSide(color: AppDesignSystem.warmGold, width: 1.5),
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
@@ -206,8 +206,8 @@ class _CouponInputWidgetState extends ConsumerState<CouponInputWidget> {
           height: 48,
           child: Container(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+              gradient: LinearGradient(
+                colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
               ),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [

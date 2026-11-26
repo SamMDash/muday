@@ -117,7 +117,7 @@ class ProductMessageCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppDesignSystem.outlineVariant),
+            Divider(height: 1, color: AppDesignSystem.outlineVariant),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -130,7 +130,7 @@ class ProductMessageCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.chevron_right,
                   size: 16,
                   color: AppDesignSystem.primary,

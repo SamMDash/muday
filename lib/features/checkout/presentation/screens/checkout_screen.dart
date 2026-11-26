@@ -7,6 +7,7 @@ import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/checkout/presentation/screens/payment_method_screen.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class CheckoutScreen extends ConsumerWidget {
   static const routeName = '/checkout';
@@ -29,7 +30,7 @@ class CheckoutScreen extends ConsumerWidget {
 
     if (isDesktop) {
       return Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: AppDesignSystem.background,
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 1,
@@ -37,14 +38,14 @@ class CheckoutScreen extends ConsumerWidget {
             children: [
               TextButton(
                 onPressed: () => context.go('/'),
-                child: const Text(
+                child: Text(
                   'MUDAY',
                   style: TextStyle(
                     fontFamily: 'serif',
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 3,
-                    color: Color(0xFF7A4A2E),
+                    color: AppDesignSystem.heading,
                   ),
                 ),
               ),
@@ -242,13 +243,13 @@ class CheckoutScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF9F6F0),
+                                color: AppDesignSystem.surfaceVariant,
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFFC8956C).withValues(alpha: 0.3)),
+                                border: Border.all(color: AppDesignSystem.border.withValues(alpha: 0.3)),
                               ),
                               child: Row(
-                                children: const [
-                                  Icon(Icons.verified_outlined, color: Color(0xFF7A4A2E), size: 28),
+                                children: [
+                                  Icon(Icons.verified_outlined, color: AppDesignSystem.heading, size: 28),
                                   SizedBox(width: 16),
                                   Expanded(
                                     child: Column(
@@ -258,7 +259,7 @@ class CheckoutScreen extends ConsumerWidget {
                                           'Direct Artisan Craftsmanship',
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: Color(0xFF7A4A2E),
+                                            color: AppDesignSystem.heading,
                                             fontSize: 14,
                                           ),
                                         ),

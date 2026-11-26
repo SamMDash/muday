@@ -131,24 +131,24 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
             title: Text(
               'MY ORDERS',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
             ),
             leading: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 size: 20,
               ),
               onPressed: () => Navigator.pop(context),
             ),
             actions: [
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.refresh_rounded,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                 ),
                 onPressed:
                     isLoading
@@ -219,21 +219,21 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               'No orders yet',
               style: AppDesignSystem.titleLarge.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Your order history will appear here',
               style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                color: AppDesignSystem.heading.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 32),
             Container(
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                gradient: LinearGradient(
+                  colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
                 ),
                 borderRadius: BorderRadius.circular(27),
                 boxShadow: [
@@ -321,9 +321,9 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                         child: const Text('My Account', style: TextStyle(fontSize: 12, color: Colors.grey)),
                       ),
                       const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                      const Text(
+                      Text(
                         'Order History',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppDesignSystem.warmBrown),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppDesignSystem.heading),
                       ),
                     ],
                   ),
@@ -336,7 +336,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                         style: AppDesignSystem.headlineSmall.copyWith(
                           fontWeight: FontWeight.w900,
                           letterSpacing: 2,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                       ),
                       OutlinedButton.icon(
@@ -344,8 +344,8 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                         icon: const Icon(Icons.refresh, size: 16),
                         label: const Text('Refresh'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppDesignSystem.warmBrown,
-                          side: const BorderSide(color: AppDesignSystem.warmGold),
+                          foregroundColor: AppDesignSystem.heading,
+                          side: BorderSide(color: AppDesignSystem.warmGold),
                         ),
                       ),
                     ],
@@ -413,7 +413,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
             child: Text(
               'No internet connection. Showing saved orders only.',
               style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
               ),
             ),
           ),
@@ -470,14 +470,14 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                           'Order #${order.id.substring(0, 6).toUpperCase()}',
                           style: AppDesignSystem.titleMedium.copyWith(
                             fontWeight: FontWeight.w900,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                             letterSpacing: 0.5,
                           ),
                         ),
                         _buildStatusBadge(statusName, statusColor),
                       ],
                     ),
-                    const Divider(
+                    Divider(
                       height: 24,
                       color: AppDesignSystem.warmGold,
                       thickness: 0.2,
@@ -505,7 +505,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                             sourceCurrency: 'ETB',
                             style: AppDesignSystem.labelLarge.copyWith(
                               fontWeight: FontWeight.w900,
-                              color: AppDesignSystem.warmBrown,
+                              color: AppDesignSystem.heading,
                             ),
                           ),
                           isHighlighted: true,
@@ -562,7 +562,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                                     order.items[0]['name'] ?? 'Product',
                                     style: AppDesignSystem.bodyMedium.copyWith(
                                       fontWeight: FontWeight.w700,
-                                      color: AppDesignSystem.warmBrown,
+                                      color: AppDesignSystem.heading,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -571,7 +571,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                                     Text(
                                       '+ ${order.items.length - 1} more items in this order',
                                       style: AppDesignSystem.bodySmall.copyWith(
-                                        color: AppDesignSystem.warmBrown
+                                        color: AppDesignSystem.heading
                                             .withValues(alpha: 0.6),
                                         fontSize: 11,
                                       ),
@@ -597,8 +597,8 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                           ),
                           label: const Text('View Details'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppDesignSystem.warmBrown,
-                            side: const BorderSide(
+                            foregroundColor: AppDesignSystem.heading,
+                            side: BorderSide(
                               color: AppDesignSystem.warmGold,
                             ),
                             padding: const EdgeInsets.symmetric(
@@ -651,7 +651,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               value as String,
               style: AppDesignSystem.bodyMedium.copyWith(
                 fontWeight: isHighlighted ? FontWeight.w900 : FontWeight.w600,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
               ),
             ),
         ],

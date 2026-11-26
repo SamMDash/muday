@@ -353,7 +353,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                                   _loadProducts();
                                 },
                               )
-                            : const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)))
+                            : Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)))
                         : TabBarView(
                             controller: _tabController!,
                             children: _brandNames.map((brand) => _buildBrandTab(brand, searchState)).toList(),
@@ -391,7 +391,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                         child: TextField(
                           controller: _searchController,
                           focusNode: _searchFocusNode,
-                          style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown),
+                          style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.heading),
                           decoration: InputDecoration(
                             hintText: 'Search Designs...',
                             hintStyle: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.7)),
@@ -420,7 +420,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
                         'Cancel',
-                        style: AppDesignSystem.labelLarge.copyWith(color: AppDesignSystem.warmBrown),
+                        style: AppDesignSystem.labelLarge.copyWith(color: AppDesignSystem.heading),
                       ),
                     ),
                   ],
@@ -438,8 +438,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     tabs: _brandNames.map((brand) => Tab(text: brand.toUpperCase())).toList(),
-                    labelColor: AppDesignSystem.warmBrown,
-                    unselectedLabelColor: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+                    labelColor: AppDesignSystem.heading,
+                    unselectedLabelColor: AppDesignSystem.heading.withValues(alpha: 0.5),
                     indicatorColor: AppDesignSystem.warmGold,
                     indicatorWeight: 3,
                     dividerColor: Colors.transparent,
@@ -469,7 +469,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         .toList();
 
     if (_isLoadingSuggestions && previewProducts.isEmpty) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppDesignSystem.warmGold),
       );
     }
@@ -525,13 +525,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                             color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(Icons.history_rounded, color: AppDesignSystem.warmGold, size: 20),
+                          child: Icon(Icons.history_rounded, color: AppDesignSystem.warmGold, size: 20),
                         ),
                         title: Text(
                           suggestion,
-                          style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.bold, color: AppDesignSystem.warmBrown),
+                          style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.bold, color: AppDesignSystem.heading),
                         ),
-                        trailing: const Icon(Icons.arrow_outward_rounded, color: AppDesignSystem.warmGold, size: 18),
+                        trailing: Icon(Icons.arrow_outward_rounded, color: AppDesignSystem.warmGold, size: 18),
                         onTap: () => _onSuggestionTapped(suggestion),
                       ),
                     ),
@@ -572,7 +572,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     width: 76,
                     height: 76,
                     child: imageUrl.isEmpty
-                        ? const ColoredBox(
+                        ? ColoredBox(
                             color: AppDesignSystem.surfaceVariant,
                             child: Icon(Icons.shopping_bag_outlined),
                           )
@@ -580,7 +580,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                             imageUrl: normalizeImageUrlForDisplay(imageUrl),
                             fit: BoxFit.cover,
                             errorWidget: (context, url, error) =>
-                                const ColoredBox(
+                                ColoredBox(
                                   color: AppDesignSystem.surfaceVariant,
                                   child: Icon(Icons.broken_image_outlined),
                                 ),
@@ -598,7 +598,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                         overflow: TextOverflow.ellipsis,
                         style: AppDesignSystem.titleSmall.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -624,14 +624,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       Text(
                         '${AppDesignSystem.getCurrencySymbol(context)}${product.price.toStringAsFixed(2)}',
                         style: AppDesignSystem.labelLarge.copyWith(
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 14,
                   color: AppDesignSystem.warmGold,
@@ -733,7 +733,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
               child: Text(
                 'POPULAR CURATIONS',
-                style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown, letterSpacing: 1.5),
+                style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading, letterSpacing: 1.5),
               ),
             ),
           ),
@@ -752,7 +752,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               children: [
                 Text(
                   'COLLECTION HIGHLIGHTS',
-                  style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown, letterSpacing: 1.5),
+                  style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading, letterSpacing: 1.5),
                 ),
                 const Spacer(),
                 Text(
@@ -830,9 +830,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                             ? CachedNetworkImage(
                                 imageUrl: normalizeImageUrlForDisplay(imageUrl),
                                 fit: BoxFit.cover,
-                                errorWidget: (context, url, error) => const Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold),
+                                errorWidget: (context, url, error) => Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold),
                               )
-                            : const Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold),
+                            : Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -845,7 +845,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                             product.name.toUpperCase(),
                             style: AppDesignSystem.labelMedium.copyWith(
                               fontWeight: FontWeight.w900,
-                              color: AppDesignSystem.warmBrown,
+                              color: AppDesignSystem.heading,
                               fontSize: 13,
                               letterSpacing: 0.5,
                             ),
@@ -871,7 +871,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.trending_up,
                                     size: 10,
                                     color: AppDesignSystem.warning,
@@ -895,7 +895,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                               Text(
                                 '${AppDesignSystem.getCurrencySymbol(context)}${product.price.toStringAsFixed(2)}',
                                 style: AppDesignSystem.titleSmall.copyWith(
-                                  color: AppDesignSystem.warmBrown,
+                                  color: AppDesignSystem.heading,
                                   fontWeight: FontWeight.w900,
                                 ),
                               ),
@@ -922,7 +922,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
+                    Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
                   ],
                 ),
               ),

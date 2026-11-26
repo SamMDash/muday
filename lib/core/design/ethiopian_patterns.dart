@@ -87,7 +87,7 @@ class EthiopianGradientDivider extends StatelessWidget {
     return Container(
       width: width ?? double.infinity,
       height: height,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppDesignSystem.ethiopianGradientHorizontal,
       ),
     );

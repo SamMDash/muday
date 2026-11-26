@@ -63,7 +63,7 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                 _buildAppBar(),
                 Expanded(
                   child: addressState.isLoading && addressState.addresses.isEmpty
-                      ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                      ? Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
                       : addressState.error != null && addressState.addresses.isEmpty
                       ? _buildErrorView(addressState.error!)
                       : addressState.addresses.isEmpty
@@ -78,8 +78,8 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddEditAddressDialog(context, null),
         backgroundColor: AppDesignSystem.primary,
-        icon: const Icon(Icons.add, color: AppDesignSystem.onPrimary),
-        label: const Text(
+        icon: Icon(Icons.add, color: AppDesignSystem.onPrimary),
+        label: Text(
           'Add Address',
           style: TextStyle(
             color: AppDesignSystem.onPrimary,
@@ -102,14 +102,14 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
               onPressed: () => context.pop(),
             ),
             centerTitle: true,
             title: Text(
               'SAVED ADDRESSES',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
@@ -127,7 +127,7 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline,
               size: 64,
               color: AppDesignSystem.error,
@@ -179,7 +179,7 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                 border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 2),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.location_on_outlined,
                 size: 60,
                 color: AppDesignSystem.warmGold,
@@ -232,7 +232,7 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                               style: AppDesignSystem.titleMedium.copyWith(
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.5,
-                                color: AppDesignSystem.warmBrown,
+                                color: AppDesignSystem.heading,
                               ),
                             ),
                             ElevatedButton.icon(
@@ -408,7 +408,7 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                 const Spacer(),
                 IconButton(
                   onPressed: () => _deleteAddress(address),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
                     color: AppDesignSystem.error,
                   ),
@@ -561,7 +561,7 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

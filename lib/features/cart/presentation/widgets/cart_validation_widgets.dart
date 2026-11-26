@@ -115,7 +115,7 @@ class CartValidationBanner extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
+              Icon(
                 Icons.warning_amber_rounded,
                 color: AppDesignSystem.warning,
                 size: 24,
@@ -138,7 +138,7 @@ class CartValidationBanner extends StatelessWidget {
               alignment: Alignment.bottomRight,
               child: TextButton.icon(
                 onPressed: onFixQuantities,
-                icon: const Icon(
+                icon: Icon(
                   Icons.auto_fix_high_rounded,
                   size: 16,
                   color: AppDesignSystem.warning,

@@ -303,13 +303,20 @@ class ProductCardState extends ConsumerState<ProductCard>
             child: ScaleTransition(
               scale: _scaleAnimation,
               child: Card(
-              elevation: _isHovered ? 6 : 2,
-              shadowColor: Colors.black.withValues(alpha: 0.08),
+              elevation: _isHovered ? 4 : 0,
+              surfaceTintColor: Colors.transparent,
+              shadowColor: const Color(0xFF141310).withValues(alpha: 0.12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                side: BorderSide(
+                  color: _isHovered
+                      ? AppDesignSystem.outline
+                      : AppDesignSystem.borderLight,
+                  width: 1,
+                ),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -327,9 +334,9 @@ class ProductCardState extends ConsumerState<ProductCard>
                           Text(
                             businessName,
                             style: AppDesignSystem.titleSmall.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
-                              color: AppDesignSystem.warmBrown,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.3,
+                              color: AppDesignSystem.onSurfaceSecondary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

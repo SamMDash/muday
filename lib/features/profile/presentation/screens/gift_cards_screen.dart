@@ -106,7 +106,7 @@ class GiftCardsScreen extends ConsumerWidget {
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                 border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 2),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.card_giftcard_rounded,
                 color: AppDesignSystem.warmGold,
                 size: 48,
@@ -118,7 +118,7 @@ class GiftCardsScreen extends ConsumerWidget {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 letterSpacing: -0.5,
               ),
             ),
@@ -128,7 +128,7 @@ class GiftCardsScreen extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15,
-                color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                color: AppDesignSystem.heading.withValues(alpha: 0.7),
                 fontWeight: FontWeight.w500,
                 height: 1.5,
               ),
@@ -178,7 +178,7 @@ class GiftCardsScreen extends ConsumerWidget {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(Icons.card_giftcard, color: AppDesignSystem.warmGold, size: 40),
             ),
           ),
@@ -200,13 +200,13 @@ class GiftCardsScreen extends ConsumerWidget {
             elevation: 0,
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
             ),
             centerTitle: true,
             title: Text(
               'GIFT CARDS',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),

@@ -154,7 +154,7 @@ class ShopScreen extends ConsumerWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [
                       AppDesignSystem.warmBrown,
                       Color(0xFF2C1810),
@@ -510,7 +510,7 @@ class _CategoryCard extends StatelessWidget {
             ),
 
             // ── Chevron ─────────────────────────────────────────────────
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: AppDesignSystem.warmGold,
               size: 26,
@@ -745,7 +745,7 @@ class _SubCategoryCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: AppDesignSystem.warmGold,
               size: 24,
@@ -870,7 +870,7 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline,
+          Icon(Icons.error_outline,
               size: 56, color: AppDesignSystem.error),
           const SizedBox(height: 16),
           Text(title, style: AppDesignSystem.titleMedium),

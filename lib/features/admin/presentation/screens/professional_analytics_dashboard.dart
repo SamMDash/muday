@@ -311,7 +311,7 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildLoadingState() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -635,7 +635,7 @@ class _ProfessionalAnalyticsDashboardState
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
+                child: Text(
                   'Sales Curve',
                   style: TextStyle(
                     fontSize: 11,
@@ -1613,7 +1613,7 @@ class _ProfessionalAnalyticsDashboardState
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.account_balance_wallet_outlined, color: AppDesignSystem.warmGold, size: 20),
+                      Icon(Icons.account_balance_wallet_outlined, color: AppDesignSystem.warmGold, size: 20),
                       const SizedBox(width: 8),
                       const Text(
                         'Total Catalog Valuation',
@@ -1622,7 +1622,7 @@ class _ProfessionalAnalyticsDashboardState
                       const Spacer(),
                       Text(
                         '${inv.totalProducts} Total SKUs',
-                        style: const TextStyle(color: AppDesignSystem.warmGold, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: AppDesignSystem.warmGold, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),

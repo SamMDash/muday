@@ -453,7 +453,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
               filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
               child: Container(
                 color: Colors.black.withValues(alpha: 0.3),
-                child: const Center(
+                child: Center(
                   child: Card(
                     elevation: 4,
                     child: Padding(
@@ -625,7 +625,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
   Widget _buildBody() {
     if (_isLoading && _products.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold));
+      return Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold));
     }
     if (_error != null) {
       return Center(
@@ -634,7 +634,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           children: [
             Icon(Icons.error_outline, size: 64, color: AppDesignSystem.error),
             const SizedBox(height: 16),
-            Text('Error: $_error', style: const TextStyle(color: AppDesignSystem.error, fontSize: 16)),
+            Text('Error: $_error', style: TextStyle(color: AppDesignSystem.error, fontSize: 16)),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _loadProducts,
@@ -882,26 +882,26 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          icon: const Icon(Icons.edit, color: AppDesignSystem.warmBrown, size: 24),
+          icon: Icon(Icons.edit, color: AppDesignSystem.warmBrown, size: 24),
           tooltip: 'Edit',
           onPressed: () {
             context.pushNamed('editProduct', pathParameters: {'id': product.id});
           },
         ),
         IconButton(
-          icon: const Icon(Icons.delete, color: AppDesignSystem.error, size: 24),
+          icon: Icon(Icons.delete, color: AppDesignSystem.error, size: 24),
           tooltip: 'Delete',
           onPressed: () => _showDeleteConfirmation(product),
         ),
         if (isAdmin && mappedStatus == 'pending')
           IconButton(
-            icon: const Icon(Icons.check_circle, color: AppDesignSystem.success, size: 24),
+            icon: Icon(Icons.check_circle, color: AppDesignSystem.success, size: 24),
             tooltip: 'Approve',
             onPressed: () => _approveProduct(product.id),
           ),
         if (isAdmin && mappedStatus == 'pending')
           IconButton(
-            icon: const Icon(Icons.cancel, color: AppDesignSystem.error, size: 24),
+            icon: Icon(Icons.cancel, color: AppDesignSystem.error, size: 24),
             tooltip: 'Reject',
             onPressed: () => _showRejectDialog(product.id),
           ),

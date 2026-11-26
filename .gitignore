@@ -70,3 +70,13 @@ supabase/node_modules/
 /ET_DEMO_PYTHON
 # Widget Preview related
 .widget_preview/
+
+# Flutter web build artifacts served by the local preview (generated)
+/web/assets/
+/web/canvaskit/
+/web/flutter.js
+/web/flutter.js.map
+/web/flutter_bootstrap.js
+/web/flutter_service_worker.js
+/web/main.dart.js
+/web/version.json

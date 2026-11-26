@@ -64,7 +64,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                 _buildAppBar(),
                 Expanded(
                   child: paymentState.isLoading && paymentState.paymentMethods.isEmpty
-                      ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                      ? Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
                       : paymentState.error != null &&
                           paymentState.paymentMethods.isEmpty
                       ? _buildErrorView(paymentState.error!)
@@ -80,8 +80,8 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddEditPaymentMethodDialog(context, null),
         backgroundColor: AppDesignSystem.primary,
-        icon: const Icon(Icons.add, color: AppDesignSystem.onPrimary),
-        label: const Text(
+        icon: Icon(Icons.add, color: AppDesignSystem.onPrimary),
+        label: Text(
           'Add Payment Method',
           style: TextStyle(
             color: AppDesignSystem.onPrimary,
@@ -104,14 +104,14 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
               onPressed: () => context.pop(),
             ),
             centerTitle: true,
             title: Text(
               'PAYMENT METHODS',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
@@ -129,7 +129,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline,
               size: 64,
               color: AppDesignSystem.error,
@@ -184,7 +184,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                 border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 2),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.credit_card_outlined,
                 size: 60,
                 color: AppDesignSystem.warmGold,
@@ -237,7 +237,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                               style: AppDesignSystem.titleMedium.copyWith(
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.5,
-                                color: AppDesignSystem.warmBrown,
+                                color: AppDesignSystem.heading,
                               ),
                             ),
                             ElevatedButton.icon(
@@ -404,7 +404,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                 const Spacer(),
                 IconButton(
                   onPressed: () => _deletePaymentMethod(method),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
                     color: AppDesignSystem.error,
                   ),
@@ -575,7 +575,7 @@ class _AddEditPaymentMethodSheetState
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

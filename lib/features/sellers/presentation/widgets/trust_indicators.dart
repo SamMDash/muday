@@ -258,7 +258,7 @@ class TrustIndicators extends StatelessWidget {
   Color _getRatingColor(double rating) {
     if (rating >= 4.5) return AppDesignSystem.success;
     if (rating >= 4.0) return AppDesignSystem.warning;
-    if (rating >= 3.0) return Color(0xFFFF9800); // Orange
+    if (rating >= 3.0) return AppDesignSystem.warning; // Orange
     return AppDesignSystem.error;
   }
 

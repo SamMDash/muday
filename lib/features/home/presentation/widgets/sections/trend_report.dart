@@ -276,53 +276,57 @@ class _TrendReportState extends ConsumerState<TrendReport> {
           );
         }
       },
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Product image keeps its natural aspect ratio.
-              Stack(
-                children: [
-                  if (imageUrl != null && imageUrl.toString().isNotEmpty)
-                    SizedBox(
-                      width: double.infinity,
-                      child:
-                          imageUrl.toString().startsWith('assets/')
-                              ? Image.asset(
-                                imageUrl.toString(),
-                                fit: BoxFit.contain,
-                                errorBuilder:
-                                    (_, __, ___) => _buildImagePlaceholder(),
-                              )
-                              : ErrorBoundaryImage(
-                                imageUrl: normalizeImageUrlForDisplay(
+      child: Semantics(
+        label: '$title, Price: \$${(product.price ?? 0).toStringAsFixed(2)}',
+        button: true,
+        hint: 'Double tap to open product details',
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Product image keeps its natural aspect ratio.
+                Stack(
+                  children: [
+                    if (imageUrl != null && imageUrl.toString().isNotEmpty)
+                      SizedBox(
+                        width: double.infinity,
+                        child:
+                            imageUrl.toString().startsWith('assets/')
+                                ? Image.asset(
                                   imageUrl.toString(),
+                                  fit: BoxFit.contain,
+                                  errorBuilder:
+                                      (_, __, ___) => _buildImagePlaceholder(),
+                                )
+                                : ErrorBoundaryImage(
+                                  imageUrl: normalizeImageUrlForDisplay(
+                                    imageUrl.toString(),
+                                  ),
+                                  fit: BoxFit.contain,
                                 ),
-                                fit: BoxFit.contain,
-                              ),
-                    )
-                  else
-                    _buildImagePlaceholder(),
+                      )
+                    else
+                      _buildImagePlaceholder(),
 
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          stops: const [0.0, 0.7, 1.0],
-                          colors: [
-                            Colors.transparent,
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.4),
-                          ],
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.7, 1.0],
+                            colors: [
+                              Colors.transparent,
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.4),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
 
                     // Rank badge (#1 - #6)
                     if (rank != null)
@@ -441,60 +445,61 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                   ],
                 ),
 
-              // Product info
-              Container(
-                padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  border: Border(
-                    top: BorderSide(
-                      color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                      width: 1,
-                    ),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppDesignSystem.labelMedium.copyWith(
-                        fontWeight: FontWeight.w600,
+                // Product info
+                Container(
+                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    border: Border(
+                      top: BorderSide(
+                        color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                        width: 1,
                       ),
                     ),
-                    SizedBox(height: 4),
-                    // Rating and reviews
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.star,
-                          size: 12,
-                          color: AppDesignSystem.warning,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignSystem.labelMedium.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
-                        SizedBox(width: 2),
-                        Text(
-                          rating,
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            fontWeight: FontWeight.w600,
+                      ),
+                      SizedBox(height: 4),
+                      // Rating and reviews
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.star,
+                            size: 12,
+                            color: AppDesignSystem.warning,
                           ),
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          '($reviewCount)',
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
-                            fontSize: 10,
+                          SizedBox(width: 2),
+                          Text(
+                            rating,
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          SizedBox(width: 4),
+                          Text(
+                            '($reviewCount)',
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              color: AppDesignSystem.onSurfaceVariant,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

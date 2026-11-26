@@ -432,7 +432,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                                         label: Text(s, style: const TextStyle(fontSize: 12)),
                                         backgroundColor: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                                         side: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-                                        deleteIcon: const Icon(Icons.close, size: 14, color: AppDesignSystem.warmBrown),
+                                        deleteIcon: Icon(Icons.close, size: 14, color: AppDesignSystem.heading),
                                         onDeleted:
                                             () => setState(() => _specialties.remove(s)),
                                       ),
@@ -461,7 +461,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
             Positioned.fill(
               child: Container(
                 color: Colors.black.withValues(alpha: 0.2),
-                child: const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
+                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
               ),
             ),
         ],
@@ -482,13 +482,13 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
             elevation: 0,
             leading: IconButton(
               onPressed: () => context.pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
             ),
             centerTitle: true,
             title: Text(
               isSeller ? 'EDIT SELLER PROFILE' : 'MY INFO',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
@@ -565,7 +565,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
           fontWeight: FontWeight.w900,
           fontSize: 12,
           letterSpacing: 1.2,
-          color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+          color: AppDesignSystem.heading.withValues(alpha: 0.6),
         ),
       ),
     );
@@ -574,7 +574,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+      labelStyle: TextStyle(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
@@ -585,7 +585,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppDesignSystem.warmGold),
+        borderSide: BorderSide(color: AppDesignSystem.warmGold),
       ),
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.4),

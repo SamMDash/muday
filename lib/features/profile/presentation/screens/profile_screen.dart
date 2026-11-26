@@ -135,7 +135,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: AppDesignSystem.warmBrown.withValues(alpha: 0.12),
+              color: AppDesignSystem.heading.withValues(alpha: 0.12),
             ),
             boxShadow: [
               BoxShadow(
@@ -282,8 +282,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppDesignSystem.warmBrown, Color(0xFF2C1810)],
+                  gradient: LinearGradient(
+                    colors: [AppDesignSystem.primary, AppDesignSystem.primaryPressed],
                   ),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
@@ -453,7 +453,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppDesignSystem.warmBrown.withValues(alpha: 0.1),
+          color: AppDesignSystem.heading.withValues(alpha: 0.1),
         ),
         boxShadow: [
           BoxShadow(
@@ -474,7 +474,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: AppDesignSystem.warmBrown, size: 22),
+                child: Icon(icon, color: AppDesignSystem.heading, size: 22),
               ),
               const Spacer(),
               TextButton(
@@ -531,7 +531,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+            color: AppDesignSystem.heading.withValues(alpha: 0.15),
           ),
           boxShadow: [
             BoxShadow(
@@ -553,10 +553,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   shape: BoxShape.circle,
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.person_outline,
                   size: 44,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                 ),
               ),
             ),
@@ -605,9 +605,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             OutlinedButton(
               onPressed: () => context.push('/register'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppDesignSystem.warmBrown,
+                foregroundColor: AppDesignSystem.heading,
                 side: BorderSide(
-                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.4),
+                  color: AppDesignSystem.heading.withValues(alpha: 0.4),
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -645,7 +645,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             title: Text(
               authState.isAuthenticated ? 'MUDAY' : 'JOIN MUDAY',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.5,
               ),
@@ -664,9 +664,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
                         ),
                         isLabelVisible: unreadCount > 0,
-                        child: const Icon(
+                        child: Icon(
                           Icons.chat_bubble_outline_rounded,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                       );
                     },
@@ -684,9 +684,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
                         ),
                         isLabelVisible: unreadCount > 0,
-                        child: const Icon(
+                        child: Icon(
                           Icons.notifications_none_rounded,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                       );
                     },
@@ -749,7 +749,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         textAlign: TextAlign.center,
                         style: AppDesignSystem.titleLarge.copyWith(
                           fontWeight: FontWeight.w900,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                           letterSpacing: 1.5,
                         ),
                       ),
@@ -758,7 +758,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         'Join Ethiopia\'s premier cultural marketplace to curate your legacy collection.',
                         textAlign: TextAlign.center,
                         style: AppDesignSystem.bodyMedium.copyWith(
-                          color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                          color: AppDesignSystem.heading.withValues(alpha: 0.7),
                           height: 1.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -771,8 +771,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         height: 56,
                         child: Container(
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                            gradient: LinearGradient(
+                              colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
                             ),
                             borderRadius: BorderRadius.circular(28),
                             boxShadow: [
@@ -810,7 +810,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           text: TextSpan(
                             text: 'New to our collective? ',
                             style: AppDesignSystem.labelMedium.copyWith(
-                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                              color: AppDesignSystem.heading.withValues(alpha: 0.6),
                               fontWeight: FontWeight.w600,
                             ),
                             children: [
@@ -854,7 +854,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           'Benefits of joining',
           style: AppDesignSystem.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppDesignSystem.warmBrown,
+            color: AppDesignSystem.heading,
           ),
         ),
         const SizedBox(height: 16),
@@ -1031,7 +1031,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 authState.user?.name.toUpperCase() ?? "USER",
                                 style: AppDesignSystem.titleMedium.copyWith(
                                   fontWeight: FontWeight.w900,
-                                  color: AppDesignSystem.warmBrown,
+                                  color: AppDesignSystem.heading,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -1039,7 +1039,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               Text(
                                 authState.user?.email ?? 'No email provided',
                                 style: AppDesignSystem.labelSmall.copyWith(
-                                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                  color: AppDesignSystem.heading.withValues(alpha: 0.6),
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -1111,7 +1111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               trailing: Consumer(
                 builder: (context, ref, _) {
                   final unreadCount = ref.watch(chatProvider).unreadCount;
-                  if (unreadCount == 0) return const Icon(Icons.chevron_right_rounded, color: AppDesignSystem.warmBrown, size: 20);
+                  if (unreadCount == 0) return Icon(Icons.chevron_right_rounded, color: AppDesignSystem.heading, size: 20);
                   return _buildBadgeTrailing(unreadCount);
                 },
               ),
@@ -1206,7 +1206,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
               ),
-              icon: const Icon(Icons.logout_rounded, color: AppDesignSystem.error, size: 20),
+              icon: Icon(Icons.logout_rounded, color: AppDesignSystem.error, size: 20),
               label: Text(
                 'SIGN OUT OF MUDAY',
                 style: AppDesignSystem.labelLarge.copyWith(
@@ -1267,14 +1267,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   'Limited access active',
                   style: AppDesignSystem.labelLarge.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Purchase-related profile actions are locked until you complete payment.',
                   style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                    color: AppDesignSystem.heading.withValues(alpha: 0.75),
                   ),
                 ),
               ],
@@ -1295,7 +1295,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
-        child: const Icon(Icons.edit_note_rounded, color: AppDesignSystem.warmGold, size: 20),
+        child: Icon(Icons.edit_note_rounded, color: AppDesignSystem.warmGold, size: 20),
       ),
     );
   }
@@ -1333,7 +1333,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        const Icon(Icons.chevron_right_rounded, color: AppDesignSystem.warmBrown, size: 20),
+        Icon(Icons.chevron_right_rounded, color: AppDesignSystem.heading, size: 20),
       ],
     );
   }
@@ -1370,7 +1370,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     Text(
                       title,
                       style: AppDesignSystem.labelMedium.copyWith(
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1395,7 +1395,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
-              trailing ?? const Icon(Icons.chevron_right_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              trailing ?? Icon(Icons.chevron_right_rounded, color: AppDesignSystem.heading, size: 20),
             ],
           ),
         ),
@@ -1416,7 +1416,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           content: Text(
             'Are you sure you want to pause your cultural journey?',
-            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
+            style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.heading, fontWeight: FontWeight.w600),
           ),
           actions: [
             TextButton(

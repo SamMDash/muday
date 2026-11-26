@@ -178,7 +178,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                           onChanged: (val) => setState(() => _searchQuery = val.toLowerCase()),
                                           decoration: InputDecoration(
                                             hintText: 'Search for questions, delivery, sizes, artisan inquiries...',
-                                            prefixIcon: const Icon(Icons.search, color: AppDesignSystem.warmBrown),
+                                            prefixIcon: Icon(Icons.search, color: AppDesignSystem.warmBrown),
                                             filled: true,
                                             fillColor: Colors.white.withValues(alpha: 0.75),
                                             border: OutlineInputBorder(
@@ -195,7 +195,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                             ),
                                             focusedBorder: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(16),
-                                              borderSide: const BorderSide(
+                                              borderSide: BorderSide(
                                                 color: AppDesignSystem.warmBrown,
                                                 width: 1.5,
                                               ),
@@ -317,7 +317,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                           color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.headset_mic_outlined,
                                           color: AppDesignSystem.warmGold,
                                           size: 32,
@@ -477,7 +477,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
           item['description'] as String,
           style: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.7), fontSize: 12),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
+        trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
         onTap: item['route'] != null ? () => context.push(item['route'] as String) : null,
       ),
     );
@@ -502,7 +502,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             elevation: 0,
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
             ),
             title: Text(
               'Help & Customer Care',

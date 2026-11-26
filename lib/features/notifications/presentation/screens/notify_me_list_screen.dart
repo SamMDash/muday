@@ -63,13 +63,13 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                 _buildAppBar(context),
                 Expanded(
                   child: notifyMeState.isLoading
-                      ? const Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                      ? Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
                       : notifyMeList.isEmpty
                       ? RefreshIndicator(
                           onRefresh: () => ref.read(notifyMeProvider.notifier).fetchNotifyMeList(),
                           child: ListView(
                             padding: const EdgeInsets.all(24.0),
-                            children: const [
+                            children: [
                               SizedBox(height: 40),
                               Center(
                                 child: Text(
@@ -176,7 +176,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                             width: 100,
                             height: 100,
                             color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                            child: const Icon(Icons.image_outlined, color: AppDesignSystem.warmBrown, size: 40),
+                            child: Icon(Icons.image_outlined, color: AppDesignSystem.warmBrown, size: 40),
                           );
                         },
                       )
@@ -184,7 +184,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                         width: 100,
                         height: 100,
                         color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                        child: const Icon(Icons.image_outlined, color: AppDesignSystem.warmBrown, size: 40),
+                        child: Icon(Icons.image_outlined, color: AppDesignSystem.warmBrown, size: 40),
                       ),
               ),
               Expanded(
@@ -195,7 +195,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                     children: [
                       Text(
                         item.productName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
                           color: AppDesignSystem.warmBrown,
@@ -205,7 +205,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                       if (item.price != null)
                         Text(
                           '\$${item.price!.toStringAsFixed(2)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppDesignSystem.warmGold,
                             fontWeight: FontWeight.w700,
                           ),
@@ -231,7 +231,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: AppDesignSystem.error, size: 20),
+                icon: Icon(Icons.delete_outline, color: AppDesignSystem.error, size: 20),
                 onPressed: () {
                   ref.read(notifyMeProvider.notifier).removeFromNotifyMeList(
                     item.productId,
@@ -265,7 +265,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
             elevation: 0,
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
             ),
             centerTitle: true,
             title: Text(

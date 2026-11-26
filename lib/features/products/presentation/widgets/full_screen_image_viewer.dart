@@ -392,7 +392,7 @@ class _ZoomableImagePageState extends State<_ZoomableImagePage>
               : CachedNetworkImage(
                   imageUrl: url,
                   fit: BoxFit.contain,
-                  placeholder: (context, url) => const Center(
+                  placeholder: (context, url) => Center(
                     child: CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
                         AppDesignSystem.warmGold,

@@ -165,7 +165,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               _buildAppBar(),
               Expanded(
                 child: _isLoading
-                    ? const Center(
+                    ? Center(
                         child: CircularProgressIndicator(
                           color: AppDesignSystem.warmGold,
                         ),
@@ -203,14 +203,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             title: Text(
               'Live Tracking',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w800,
               ),
             ),
             leading: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 size: 20,
               ),
               onPressed: () => Navigator.pop(context),
@@ -226,7 +226,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline,
             color: AppDesignSystem.error,
             size: 60,
@@ -354,7 +354,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       'Live Status',
                       style: AppDesignSystem.titleMedium.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                       ),
                     ),
                     _buildStatusBadge(order.status, isDelivered),
@@ -364,7 +364,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 Text(
                   summaryText,
                   style: AppDesignSystem.bodyMedium.copyWith(
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.8),
+                    color: AppDesignSystem.heading.withValues(alpha: 0.8),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -439,7 +439,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.all_inbox_rounded,
                 color: AppDesignSystem.warmGold,
                 size: 20,
@@ -450,7 +450,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 style: AppDesignSystem.labelLarge.copyWith(
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.8,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                 ),
               ),
             ],
@@ -499,10 +499,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                             color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.inventory_2_outlined,
                             size: 18,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -513,13 +513,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                               'Package $index of $totalPackages',
                               style: AppDesignSystem.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w900,
-                                color: AppDesignSystem.warmBrown,
+                                color: AppDesignSystem.heading,
                               ),
                             ),
                             Text(
                               '${fulfillment.items.length} item${fulfillment.items.length == 1 ? '' : 's'}',
                               style: AppDesignSystem.labelSmall.copyWith(
-                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                color: AppDesignSystem.heading.withValues(alpha: 0.6),
                               ),
                             ),
                           ],
@@ -548,10 +548,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.local_shipping_outlined,
                           size: 18,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -562,7 +562,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                                 fulfillment.shippingCarrier ?? 'Standard Carrier',
                                 style: AppDesignSystem.labelSmall.copyWith(
                                   fontWeight: FontWeight.w800,
-                                  color: AppDesignSystem.warmBrown,
+                                  color: AppDesignSystem.heading,
                                 ),
                               ),
                               if (fulfillment.trackingNumber != null)
@@ -579,7 +579,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                         if (fulfillment.trackingNumber != null)
                           IconButton(
                             icon: const Icon(Icons.copy, size: 16),
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                             tooltip: 'Copy Tracking Number',
                             onPressed: () => _copyToClipboard(
                               fulfillment.trackingNumber!,
@@ -631,7 +631,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: AppDesignSystem.bodySmall.copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: AppDesignSystem.warmBrown,
+                                color: AppDesignSystem.heading,
                               ),
                             ),
                           ),
@@ -680,14 +680,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       'Tracking Ledger',
                       style: AppDesignSystem.titleMedium.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                       ),
                     ),
                     if (fulfillment?.trackingNumber != null ||
                         _order?.trackingNumber != null)
                       IconButton(
                         icon: const Icon(Icons.copy, size: 18),
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                         tooltip: 'Copy Tracking Number',
                         onPressed: () {
                           final tracking = fulfillment?.trackingNumber ??
@@ -710,17 +710,17 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.local_shipping_outlined,
                           size: 16,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                         const SizedBox(width: 8),
                         Text(
                           '${fulfillment?.shippingCarrier ?? 'Carrier'}: ${fulfillment?.trackingNumber ?? 'Tracking pending'}',
                           style: AppDesignSystem.labelSmall.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                       ],
@@ -779,7 +779,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 status.icon,
                 color: status.isCompleted
                     ? Colors.black87
-                    : AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                    : AppDesignSystem.heading.withValues(alpha: 0.3),
                 size: 14,
               ),
             ),
@@ -812,8 +812,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                             ? FontWeight.w900
                             : FontWeight.w600,
                         color: status.isCompleted
-                            ? AppDesignSystem.warmBrown
-                            : AppDesignSystem.warmBrown.withValues(alpha: 0.4),
+                            ? AppDesignSystem.heading
+                            : AppDesignSystem.heading.withValues(alpha: 0.4),
                       ),
                     ),
                     if (status.time != null)
@@ -831,8 +831,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   status.description,
                   style: AppDesignSystem.bodySmall.copyWith(
                     color: status.isCompleted
-                        ? AppDesignSystem.warmBrown.withValues(alpha: 0.75)
-                        : AppDesignSystem.warmBrown.withValues(alpha: 0.35),
+                        ? AppDesignSystem.heading.withValues(alpha: 0.75)
+                        : AppDesignSystem.heading.withValues(alpha: 0.35),
                   ),
                 ),
               ],
@@ -951,7 +951,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   'Order Recap',
                   style: AppDesignSystem.titleMedium.copyWith(
                     fontWeight: FontWeight.w900,
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -978,7 +978,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                     ),
                   ],
                 ),
-                const Divider(
+                Divider(
                   height: 32,
                   color: AppDesignSystem.warmGold,
                   thickness: 0.2,
@@ -1008,15 +1008,15 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                         Text(
                           'Inspect Manifest',
                           style: AppDesignSystem.labelLarge.copyWith(
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(
+                        Icon(
                           Icons.receipt_long_rounded,
                           size: 16,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                       ],
                     ),
@@ -1038,7 +1038,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           Text(
             label,
             style: AppDesignSystem.labelSmall.copyWith(
-              color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+              color: AppDesignSystem.heading.withValues(alpha: 0.6),
             ),
           ),
           const SizedBox(height: 4),
@@ -1049,7 +1049,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               value.toString(),
               style: AppDesignSystem.bodyMedium.copyWith(
                 fontWeight: FontWeight.w700,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
               ),
             ),
         ],
@@ -1078,9 +1078,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.support_agent_rounded,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1088,7 +1088,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   'Assistance required?',
                   style: AppDesignSystem.bodyMedium.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
               ),

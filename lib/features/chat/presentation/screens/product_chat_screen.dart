@@ -547,7 +547,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                         Expanded(
                           child:
                               _isLoading
-                                  ? const Center(
+                                  ? Center(
                                     child: CircularProgressIndicator(
                                       color: AppDesignSystem.warmGold,
                                     ),
@@ -574,7 +574,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                             onPressed:
                                                 () => _loadMessages(initial: true),
                                             style: OutlinedButton.styleFrom(
-                                              side: const BorderSide(
+                                              side: BorderSide(
                                                 color: AppDesignSystem.warmGold,
                                               ),
                                             ),
@@ -593,7 +593,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                     children: [
                                       _buildMessageList(currentUserId),
                                       if (_isRefreshing)
-                                        const Positioned(
+                                        Positioned(
                                           right: 12,
                                           top: 8,
                                           child: SizedBox(
@@ -662,14 +662,14 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
             actions: [
               IconButton(
                 onPressed: () => context.push('/chats'),
-                icon: const Icon(
+                icon: Icon(
                   Icons.forum_outlined,
                   color: AppDesignSystem.warmBrown,
                 ),
                 tooltip: 'All chats',
               ),
               PopupMenuButton<String>(
-                icon: const Icon(
+                icon: Icon(
                   Icons.more_vert,
                   color: AppDesignSystem.warmBrown,
                 ),
@@ -785,8 +785,8 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                   const SizedBox(width: 8),
                   Container(
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                      gradient: LinearGradient(
+                        colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
                       ),
                       shape: BoxShape.circle,
                       boxShadow: [

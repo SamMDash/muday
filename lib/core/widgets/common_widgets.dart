@@ -88,7 +88,7 @@ class AppButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
         side:
             variant == AppButtonVariant.outline
-                ? const BorderSide(color: AppDesignSystem.outline)
+                ? BorderSide(color: AppDesignSystem.outline)
                 : BorderSide.none,
       ),
       padding: EdgeInsets.symmetric(
@@ -216,7 +216,7 @@ class _AppTextFieldState extends State<AppTextField> {
               children:
                   widget.isRequired
                       ? [
-                        const TextSpan(
+                        TextSpan(
                           text: ' *',
                           style: TextStyle(color: AppDesignSystem.error),
                         ),
@@ -255,22 +255,22 @@ class _AppTextFieldState extends State<AppTextField> {
             fillColor: AppDesignSystem.surface,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              borderSide: const BorderSide(color: AppDesignSystem.outline),
+              borderSide: BorderSide(color: AppDesignSystem.outline),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              borderSide: const BorderSide(color: AppDesignSystem.outline),
+              borderSide: BorderSide(color: AppDesignSystem.outline),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              borderSide: const BorderSide(
+              borderSide: BorderSide(
                 color: AppDesignSystem.primary,
                 width: 2,
               ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-              borderSide: const BorderSide(color: AppDesignSystem.error),
+              borderSide: BorderSide(color: AppDesignSystem.error),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppDesignSystem.spaceMD,

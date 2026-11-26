@@ -84,13 +84,13 @@ class SellerListScreen extends ConsumerWidget {
             title: Text(
               categoryDisplayName.toUpperCase(),
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.5,
               ),
             ),
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
               onPressed: () => context.pop(),
             ),
           ),
@@ -104,9 +104,9 @@ class SellerListScreen extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(color: AppDesignSystem.warmGold, strokeWidth: 3),
+          CircularProgressIndicator(color: AppDesignSystem.warmGold, strokeWidth: 3),
           const SizedBox(height: 16),
-          Text('Summoning Artisans...', style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.warmBrown)),
+          Text('Summoning Artisans...', style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.heading)),
         ],
       ),
     );
@@ -125,7 +125,7 @@ class SellerListScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 64, color: AppDesignSystem.error),
+            Icon(Icons.error_outline_rounded, size: 64, color: AppDesignSystem.error),
             const SizedBox(height: 16),
             Text('Connectivity Interrupted', style: AppDesignSystem.titleMedium.copyWith(color: AppDesignSystem.error)),
             const SizedBox(height: 8),
@@ -151,9 +151,9 @@ class SellerListScreen extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.storefront_rounded, size: 80, color: AppDesignSystem.warmBrown.withValues(alpha: 0.3)),
+            Icon(Icons.storefront_rounded, size: 80, color: AppDesignSystem.heading.withValues(alpha: 0.3)),
             const SizedBox(height: 16),
-            Text('No Artisans Found', style: AppDesignSystem.titleMedium.copyWith(color: AppDesignSystem.warmBrown)),
+            Text('No Artisans Found', style: AppDesignSystem.titleMedium.copyWith(color: AppDesignSystem.heading)),
           ],
         ),
       );
@@ -170,12 +170,12 @@ class SellerListScreen extends ConsumerWidget {
               color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 14, color: AppDesignSystem.warmGold),
+                  Icon(Icons.info_outline_rounded, size: 14, color: AppDesignSystem.warmGold),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Curated alternatives for you',
-                      style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown),
+                      style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading),
                     ),
                   ),
                 ],
@@ -200,12 +200,12 @@ class SellerListScreen extends ConsumerWidget {
                 children: [
                   Text(
                     '${sellers.length} Elite Brands',
-                    style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                    style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Hand-picked specialists in $categoryDisplayName',
-                    style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6)),
+                    style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
                   ),
                 ],
               ),
@@ -291,7 +291,7 @@ class SellerListScreen extends ConsumerWidget {
                               imageUrl: seller.primaryImageUrl!,
                               fit: BoxFit.cover,
                             )
-                          : const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmBrown, size: 40),
+                          : Icon(Icons.storefront_rounded, color: AppDesignSystem.heading, size: 40),
                     ),
                   ),
                   // Info Section
@@ -307,7 +307,7 @@ class SellerListScreen extends ConsumerWidget {
                               Expanded(
                                 child: Text(
                                   seller.businessName,
-                                  style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                                  style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -335,7 +335,7 @@ class SellerListScreen extends ConsumerWidget {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const Icon(Icons.star_rounded, size: 14, color: AppDesignSystem.warmGold),
+                              Icon(Icons.star_rounded, size: 14, color: AppDesignSystem.warmGold),
                               const SizedBox(width: 2),
                               Text(
                                 seller.rating.toStringAsFixed(1),
@@ -344,7 +344,7 @@ class SellerListScreen extends ConsumerWidget {
                               const Spacer(),
                               Text(
                                 '${seller.totalSales} items sold',
-                                style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.5)),
+                                style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.5)),
                               ),
                             ],
                           ),

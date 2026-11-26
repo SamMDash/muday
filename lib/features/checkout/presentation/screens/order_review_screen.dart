@@ -155,7 +155,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
 
     if (WebLayout.isDesktopWeb(context)) {
       return Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: AppDesignSystem.background,
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 1,

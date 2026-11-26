@@ -134,7 +134,7 @@ class _ReportContentDialogState extends ConsumerState<ReportContentDialog> {
               ),
               const SizedBox(height: 12),
             ],
-            const Text(
+            Text(
               'Why are you reporting this content?',
               style: TextStyle(
                 fontSize: 13,

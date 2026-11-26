@@ -72,7 +72,7 @@ class CartItemWidget extends ConsumerWidget {
                         child: Text(
                           item.color.first.toUpperCase(),
                           style: AppDesignSystem.labelSmall.copyWith(
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                             fontWeight: FontWeight.w700,
                             fontSize: 10,
                             letterSpacing: 0.5,
@@ -127,7 +127,7 @@ class CartItemWidget extends ConsumerWidget {
                   cacheWidth: 200,
                   cacheHeight: 250,
                   errorBuilder: (context, error, stackTrace) {
-                    return const Center(
+                    return Center(
                       child: Icon(
                         Icons.shopping_bag_rounded,
                         color: AppDesignSystem.warmGold,
@@ -137,7 +137,7 @@ class CartItemWidget extends ConsumerWidget {
                   },
                 ),
               )
-            : const Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold, size: 32),
+            : Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold, size: 32),
       ),
     );
   }
@@ -150,7 +150,7 @@ class CartItemWidget extends ConsumerWidget {
           item.name.toUpperCase(),
           style: AppDesignSystem.labelMedium.copyWith(
             fontWeight: FontWeight.w900,
-            color: AppDesignSystem.warmBrown,
+            color: AppDesignSystem.heading,
             fontSize: 13,
             letterSpacing: 0.5,
           ),
@@ -173,7 +173,7 @@ class CartItemWidget extends ConsumerWidget {
               item.price,
               sourceCurrency: item.currency,
               style: AppDesignSystem.titleSmall.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -184,7 +184,7 @@ class CartItemWidget extends ConsumerWidget {
                 sourceCurrency: item.currency,
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.45),
+                  color: AppDesignSystem.heading.withValues(alpha: 0.45),
                   fontWeight: FontWeight.w500,
                   decoration: TextDecoration.lineThrough,
                   decorationThickness: 1.5,
@@ -222,7 +222,7 @@ class CartItemWidget extends ConsumerWidget {
                 child: Text(
                   '${item.quantity}',
                   style: AppDesignSystem.labelLarge.copyWith(
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -275,7 +275,7 @@ class CartItemWidget extends ConsumerWidget {
         child: Icon(
           icon,
           size: 16,
-          color: isPrimary ? Colors.black87 : AppDesignSystem.warmBrown,
+          color: isPrimary ? Colors.black87 : AppDesignSystem.heading,
         ),
       ),
     );
@@ -330,7 +330,7 @@ class CartItemWidget extends ConsumerWidget {
     AppSnackBar.show(
       context,
       message: 'Moved to Wishlist',
-      backgroundColor: AppDesignSystem.warmBrown,
+      backgroundColor: AppDesignSystem.heading,
       duration: const Duration(seconds: 2),
     );
   }
@@ -361,7 +361,7 @@ class CartItemWidget extends ConsumerWidget {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: Colors.grey[100],
+                        color: AppDesignSystem.surfaceVariant,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -417,7 +417,7 @@ class CartItemWidget extends ConsumerWidget {
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey[200],
+                    backgroundColor: AppDesignSystem.surfaceContainer,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -562,7 +562,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
               height: 120,
               child: Center(
                 child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.grey[400]!),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppDesignSystem.border),
                 ),
               ),
             )
@@ -585,7 +585,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                     height: 120,
                     margin: const EdgeInsets.only(right: 12),
                     decoration: BoxDecoration(
-                      color: Colors.grey[200],
+                      color: AppDesignSystem.surfaceContainer,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child:
@@ -599,7 +599,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                                 cacheHeight: 240,
                                 errorBuilder: (context, error, stackTrace) {
                                   return Container(
-                                    color: Colors.grey[200],
+                                    color: AppDesignSystem.surfaceContainer,
                                     child: const Icon(
                                       Icons.image,
                                       color: Colors.grey,
@@ -648,7 +648,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                   sourceCurrency: widget.item.currency,
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[600],
+                    color: AppDesignSystem.onSurfaceSecondary,
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
@@ -688,7 +688,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color:
-                                  isSelected ? Colors.black : Colors.grey[300]!,
+                                  isSelected ? Colors.black : AppDesignSystem.border,
                               width: isSelected ? 3 : 1,
                             ),
                           ),
@@ -720,7 +720,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey[300]!),
+              border: Border.all(color: AppDesignSystem.border),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -797,7 +797,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                       backgroundColor:
                           selectedQuantity > 0
                               ? Colors.black
-                              : Colors.grey[300],
+                              : AppDesignSystem.border,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
                       ),
@@ -808,7 +808,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                         color:
                             selectedQuantity > 0
                                 ? Colors.white
-                                : Colors.grey[600],
+                                : AppDesignSystem.onSurfaceSecondary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),

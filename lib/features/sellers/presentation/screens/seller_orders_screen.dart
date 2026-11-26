@@ -122,7 +122,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                         }
                         return _buildFulfillmentList(fulfillments);
                       },
-                      loading: () => const Center(
+                      loading: () => Center(
                         child: CircularProgressIndicator(color: AppDesignSystem.warmGold),
                       ),
                       error: (err, _) => _buildErrorState(err.toString()),
@@ -154,7 +154,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
           child: Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+                icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
                 onPressed: () => Navigator.pop(context),
               ),
               const SizedBox(width: 4),
@@ -163,12 +163,12 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                   'Order Fulfillment Portal',
                   style: AppDesignSystem.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.refresh_rounded, color: AppDesignSystem.warmBrown),
+                icon: Icon(Icons.refresh_rounded, color: AppDesignSystem.heading),
                 tooltip: 'Refresh Orders',
                 onPressed: () {
                   ref.invalidate(sellerFulfillmentsProvider);
@@ -200,7 +200,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.black87 : AppDesignSystem.warmBrown,
+                color: isSelected ? Colors.black87 : AppDesignSystem.heading,
               ),
             ),
             selected: isSelected,
@@ -262,14 +262,14 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                       'Order #${f.shortOrderId}',
                       style: AppDesignSystem.titleMedium.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       f.formattedCreatedAt,
                       style: AppDesignSystem.labelSmall.copyWith(
-                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                        color: AppDesignSystem.heading.withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -297,13 +297,13 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
             // Customer info
             Row(
               children: [
-                const Icon(Icons.person_outline_rounded, size: 16, color: AppDesignSystem.warmGold),
+                Icon(Icons.person_outline_rounded, size: 16, color: AppDesignSystem.warmGold),
                 const SizedBox(width: 6),
                 Text(
                   'Customer: $customerName',
                   style: AppDesignSystem.bodySmall.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
               ],
@@ -341,7 +341,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                         Text(
                           'Qty: ${item.qty} × ETB ${item.price.toStringAsFixed(2)}',
                           style: AppDesignSystem.labelSmall.copyWith(
-                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                            color: AppDesignSystem.heading.withValues(alpha: 0.6),
                           ),
                         ),
                       ],
@@ -351,7 +351,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                     'ETB ${(item.price * item.qty).toStringAsFixed(2)}',
                     style: AppDesignSystem.labelMedium.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: AppDesignSystem.warmBrown,
+                      color: AppDesignSystem.heading,
                     ),
                   ),
                 ],
@@ -460,13 +460,13 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.inventory_2_outlined, size: 64, color: AppDesignSystem.warmGold),
+            Icon(Icons.inventory_2_outlined, size: 64, color: AppDesignSystem.warmGold),
             const SizedBox(height: 16),
             Text(
               'No ${filter != 'all' ? filter.toUpperCase() : ''} Orders Found',
               style: AppDesignSystem.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
               ),
             ),
             const SizedBox(height: 8),
@@ -474,7 +474,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
               'Customer orders for your products will appear here for fulfillment.',
               textAlign: TextAlign.center,
               style: AppDesignSystem.bodySmall.copyWith(
-                color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                color: AppDesignSystem.heading.withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -490,12 +490,12 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 60, color: AppDesignSystem.error),
+            Icon(Icons.error_outline_rounded, size: 60, color: AppDesignSystem.error),
             const SizedBox(height: 16),
             Text(
               'Failed to load orders: $error',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppDesignSystem.error),
+              style: TextStyle(color: AppDesignSystem.error),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -618,7 +618,7 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
               'Update Shipment Fulfillment',
               style: AppDesignSystem.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
               ),
             ),
             Text(
@@ -637,12 +637,12 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline, color: AppDesignSystem.error, size: 20),
+                    Icon(Icons.error_outline, color: AppDesignSystem.error, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _errorMessage!,
-                        style: const TextStyle(color: AppDesignSystem.error, fontSize: 13),
+                        style: TextStyle(color: AppDesignSystem.error, fontSize: 13),
                       ),
                     ),
                   ],

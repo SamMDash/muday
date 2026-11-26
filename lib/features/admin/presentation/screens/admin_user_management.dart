@@ -170,7 +170,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       return Scaffold(
         backgroundColor: AppDesignSystem.backgroundVariant,
         appBar: AppBar(
-          title: const Text(
+          title: Text(
             'User Management',
             style: AppDesignSystem.headlineMedium,
           ),
@@ -373,7 +373,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.groups_rounded,
               color: AppDesignSystem.warmBrown,
               size: 24,
@@ -529,7 +529,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.tune_rounded,
                 color: AppDesignSystem.primary,
                 size: AppDesignSystem.iconSizeMD,
@@ -585,7 +585,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                borderSide: const BorderSide(color: AppDesignSystem.primary),
+                borderSide: BorderSide(color: AppDesignSystem.primary),
               ),
             ),
           ),
@@ -820,13 +820,13 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       elevation: AppDesignSystem.cardElevation,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        side: const BorderSide(color: AppDesignSystem.outline),
+        side: BorderSide(color: AppDesignSystem.outline),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.manage_accounts_outlined,
               size: AppDesignSystem.iconSize2XL * 2,
               color: AppDesignSystem.onSurfaceSecondary,
@@ -869,14 +869,14 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
           elevation: AppDesignSystem.cardElevation,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-            side: const BorderSide(color: AppDesignSystem.outline),
+            side: BorderSide(color: AppDesignSystem.outline),
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.error_outline,
                   size: AppDesignSystem.iconSize2XL * 2,
                   color: AppDesignSystem.error,
@@ -939,7 +939,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       elevation: AppDesignSystem.cardElevation,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        side: const BorderSide(color: AppDesignSystem.outline),
+        side: BorderSide(color: AppDesignSystem.outline),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
@@ -1081,7 +1081,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
                                 : () => _showDeleteConfirmation(user),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppDesignSystem.error,
-                          side: const BorderSide(color: AppDesignSystem.error),
+                          side: BorderSide(color: AppDesignSystem.error),
                         ),
                       ),
                     ],
@@ -1100,7 +1100,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       elevation: AppDesignSystem.cardElevation,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        side: const BorderSide(color: AppDesignSystem.outline),
+        side: BorderSide(color: AppDesignSystem.outline),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),

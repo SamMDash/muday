@@ -148,7 +148,7 @@ class ProductCardShimmer extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(color: AppDesignSystem.surfaceContainer),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +157,7 @@ class ProductCardShimmer extends StatelessWidget {
           Container(
             height: 150,
             decoration: BoxDecoration(
-              color: Colors.grey[200],
+              color: AppDesignSystem.surfaceContainer,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(12),
               ),
@@ -174,7 +174,7 @@ class ProductCardShimmer extends StatelessWidget {
                   height: 14,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: Colors.grey[200],
+                    color: AppDesignSystem.surfaceContainer,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -185,7 +185,7 @@ class ProductCardShimmer extends StatelessWidget {
                   height: 16,
                   width: 80,
                   decoration: BoxDecoration(
-                    color: Colors.grey[200],
+                    color: AppDesignSystem.surfaceContainer,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -196,7 +196,7 @@ class ProductCardShimmer extends StatelessWidget {
                   height: 12,
                   width: 60,
                   decoration: BoxDecoration(
-                    color: Colors.grey[200],
+                    color: AppDesignSystem.surfaceContainer,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -240,7 +240,7 @@ class CartErrorWidget extends StatelessWidget {
                     color: AppDesignSystem.error.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.error_outline_rounded, size: 40, color: AppDesignSystem.error),
+                  child: Icon(Icons.error_outline_rounded, size: 40, color: AppDesignSystem.error),
                 ),
                 const SizedBox(height: 20),
                 Text(
@@ -268,7 +268,7 @@ class CartErrorWidget extends StatelessWidget {
                     height: 48,
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [AppDesignSystem.error, Color(0xFFE57373)],
                         ),
                         borderRadius: BorderRadius.circular(24),
@@ -325,13 +325,13 @@ class EmptyRecommendationsWidget extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 48, color: Colors.grey[400]),
+          Icon(icon, size: 48, color: AppDesignSystem.border),
           const SizedBox(height: 16),
           Text(
             message,
             style: TextStyle(
               fontSize: 16,
-              color: Colors.grey[600],
+              color: AppDesignSystem.onSurfaceSecondary,
               fontWeight: FontWeight.w500,
             ),
             textAlign: TextAlign.center,

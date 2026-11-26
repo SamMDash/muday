@@ -237,7 +237,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                       color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.chat_bubble_outline,
                       size: 56,
                       color: AppDesignSystem.warmGold,
@@ -258,8 +258,8 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                     height: 54,
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppDesignSystem.warmGold, Color(0xFFE5C158)],
+                        gradient: LinearGradient(
+                          colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
                         ),
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
@@ -302,7 +302,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
 
   Widget _buildInboxContent() {
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppDesignSystem.warmGold),
       );
     }
@@ -322,7 +322,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
             OutlinedButton(
               onPressed: () => _loadConversations(initial: true),
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppDesignSystem.warmGold),
+                side: BorderSide(color: AppDesignSystem.warmGold),
               ),
               child: Text(
                 'Retry',
@@ -370,7 +370,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         if (_isLoadingMore && index == _conversations.length) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.all(16),
             child: Center(
               child: CircularProgressIndicator(
@@ -561,10 +561,10 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: [
                                 AppDesignSystem.warmGold,
-                                Color(0xFFE5C158),
+                                AppDesignSystem.primaryVariant,
                               ],
                             ),
                             borderRadius: BorderRadius.circular(10),

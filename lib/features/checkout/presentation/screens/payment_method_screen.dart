@@ -12,6 +12,7 @@ import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {
   static const routeName = '/payment-method';
@@ -229,7 +230,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
 
     if (isDesktop) {
       return Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: AppDesignSystem.background,
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 1,

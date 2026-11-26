@@ -81,7 +81,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(
+          CircularProgressIndicator(
             color: AppDesignSystem.warmGold,
             strokeWidth: 3,
           ),
@@ -89,7 +89,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           Text(
             'Discovering Artisan Details...',
             style: AppDesignSystem.bodyMedium.copyWith(
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.heading,
             ),
           ),
         ],
@@ -237,7 +237,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                     child: Icon(
                       Icons.storefront_outlined,
                       size: 80,
-                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+                      color: AppDesignSystem.heading.withValues(alpha: 0.5),
                     ),
                   ),
                   SizedBox(height: AppDesignSystem.spaceXL),
@@ -246,7 +246,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                     style: AppDesignSystem.headlineSmall.copyWith(
                       fontWeight: FontWeight.w900,
                       letterSpacing: 2.5,
-                      color: AppDesignSystem.warmBrown,
+                      color: AppDesignSystem.heading,
                     ),
                   ),
                   SizedBox(height: AppDesignSystem.spaceMD),
@@ -266,7 +266,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                       icon: const Icon(Icons.auto_awesome, size: 18),
                       label: const Text('DISCOVER OTHER BRANDS'),
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppDesignSystem.warmBrown,
+                        backgroundColor: AppDesignSystem.heading,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 20),
                         shape: RoundedRectangleBorder(
@@ -376,9 +376,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
             child: Container(
               padding: const EdgeInsets.all(8),
               color: Colors.white.withValues(alpha: 0.3),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 size: 18,
               ),
             ),
@@ -395,9 +395,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 color: Colors.white.withValues(alpha: 0.3),
-                child: const Icon(
+                child: Icon(
                   Icons.share_rounded,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                   size: 18,
                 ),
               ),
@@ -425,9 +425,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 color: Colors.white.withValues(alpha: 0.3),
-                child: const Icon(
+                child: Icon(
                   Icons.more_vert_rounded,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                   size: 18,
                 ),
               ),
@@ -496,7 +496,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 )
                 : Container(
                   color: AppDesignSystem.warmCream,
-                  child: const Icon(
+                  child: Icon(
                     Icons.store_rounded,
                     size: 80,
                     color: AppDesignSystem.warmGold,
@@ -579,7 +579,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                               seller.businessName,
                               style: AppDesignSystem.headlineSmall.copyWith(
                                 fontWeight: FontWeight.w900,
-                                color: AppDesignSystem.warmBrown,
+                                color: AppDesignSystem.heading,
                               ),
                             ),
                             if (seller.isVerified) ...[
@@ -597,7 +597,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.star_rounded,
                               size: 16,
                               color: AppDesignSystem.warmGold,
@@ -606,7 +606,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                               '4.8',
                               style: AppDesignSystem.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: AppDesignSystem.warmBrown,
+                                color: AppDesignSystem.heading,
                               ),
                             ),
                             Text(
@@ -677,7 +677,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 Text(
                   seller.businessDescription!,
                   style: AppDesignSystem.bodyMedium.copyWith(
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                    color: AppDesignSystem.heading.withValues(alpha: 0.7),
                     height: 1.5,
                   ),
                   maxLines: 4,
@@ -739,17 +739,17 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                   imageUrl: displayImageUrl,
                   fit: BoxFit.cover,
                   placeholder:
-                      (context, url) => const Icon(
+                      (context, url) => Icon(
                         Icons.storefront_rounded,
                         color: AppDesignSystem.warmGold,
                       ),
                   errorWidget:
-                      (context, url, error) => const Icon(
+                      (context, url, error) => Icon(
                         Icons.storefront_rounded,
                         color: AppDesignSystem.warmGold,
                       ),
                 )
-                : const Icon(
+                : Icon(
                   Icons.storefront_rounded,
                   color: AppDesignSystem.warmGold,
                 ),
@@ -769,7 +769,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
         const SizedBox(width: 8),
         _CircleActionButton(
           icon: Icons.favorite_border_rounded,
-          color: AppDesignSystem.warmBrown,
+          color: AppDesignSystem.heading,
           onTap: () => _followSeller(context, seller.id),
         ),
       ],
@@ -797,7 +797,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 'Artisan Profile',
                 style: AppDesignSystem.titleSmall.copyWith(
                   fontWeight: FontWeight.w900,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                 ),
               ),
               const SizedBox(height: 16),
@@ -844,7 +844,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 'Direct Connection',
                 style: AppDesignSystem.titleSmall.copyWith(
                   fontWeight: FontWeight.w900,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                 ),
               ),
               const SizedBox(height: 16),
@@ -887,7 +887,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               'BOUTIQUE COLLECTION',
               style: AppDesignSystem.labelLarge.copyWith(
                 fontWeight: FontWeight.w900,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 letterSpacing: 1,
               ),
             ),

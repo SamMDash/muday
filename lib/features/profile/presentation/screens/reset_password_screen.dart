@@ -145,7 +145,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                     Text(
                                       'Change Password',
                                       style: AppDesignSystem.headlineMedium.copyWith(
-                                        color: AppDesignSystem.warmBrown,
+                                        color: AppDesignSystem.heading,
                                         fontWeight: FontWeight.w900,
                                       ),
                                     ),
@@ -153,7 +153,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                     Text(
                                       'Set a new password for ${user.email}.',
                                       style: AppDesignSystem.bodyLarge.copyWith(
-                                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                                        color: AppDesignSystem.heading.withValues(alpha: 0.75),
                                       ),
                                     ),
                                     const SizedBox(height: 32),
@@ -248,9 +248,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           elevation: 0,
           leading: IconButton(
             onPressed: () => context.pop(),
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.heading,
               size: 20,
             ),
           ),
@@ -258,7 +258,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           title: Text(
             'RESET PASSWORD',
             style: AppDesignSystem.titleMedium.copyWith(
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.heading,
               fontWeight: FontWeight.w900,
               letterSpacing: 2.0,
             ),
@@ -287,7 +287,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppDesignSystem.warmGold),
+          borderSide: BorderSide(color: AppDesignSystem.warmGold),
         ),
       ),
     );

@@ -234,13 +234,13 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
               onPressed: () => context.pop(),
             ),
             title: Text(
               'ELITE ARTISANS',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
@@ -284,8 +284,8 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                   style: AppDesignSystem.bodyMedium,
                   decoration: InputDecoration(
                     hintText: 'Search for heritage brands...',
-                    hintStyle: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.5)),
-                    prefixIcon: const Icon(Icons.search_rounded, color: AppDesignSystem.onSurfaceVariant, size: 20),
+                    hintStyle: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.5)),
+                    prefixIcon: Icon(Icons.search_rounded, color: AppDesignSystem.onSurfaceVariant, size: 20),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   ),
@@ -313,7 +313,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                     ),
                     const SizedBox(width: 8),
                     ActionChip(
-                      avatar: const Icon(Icons.sort_rounded, size: 16, color: AppDesignSystem.warmBrown),
+                      avatar: Icon(Icons.sort_rounded, size: 16, color: AppDesignSystem.heading),
                       label: Text(_getSortLabel()),
                       onPressed: _showSortOptions,
                     ),
@@ -670,7 +670,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                                 imageUrl: normalizeImageUrlForDisplay(sellerImage),
                                 fit: BoxFit.cover,
                               )
-                            : const Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold, size: 40),
+                            : Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold, size: 40),
                       ),
                       // Info Section
                       Expanded(
@@ -684,7 +684,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                                   Expanded(
                                     child: Text(
                                       seller.businessName,
-                                      style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                                      style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -718,7 +718,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   seller.businessDescription!,
-                                  style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.warmBrown.withValues(alpha: 0.6), height: 1.3),
+                                  style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6), height: 1.3),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -729,12 +729,12 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                                 children: [
                                   Text(
                                     '${seller.totalSales}+ Sales',
-                                    style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+                                    style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                                   ),
                                   if (seller.rating > 0)
                                     Row(
                                       children: [
-                                        const Icon(Icons.star_rounded, size: 14, color: AppDesignSystem.warmGold),
+                                        Icon(Icons.star_rounded, size: 14, color: AppDesignSystem.warmGold),
                                         const SizedBox(width: 4),
                                         Text(
                                           seller.rating.toStringAsFixed(1),

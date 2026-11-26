@@ -89,7 +89,7 @@ class LoginSignupScreen extends ConsumerWidget {
                                 color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.lock_outline_rounded,
                                 size: 48,
                                 color: AppDesignSystem.warmBrown,

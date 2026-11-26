@@ -680,7 +680,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 hintStyle: AppDesignSystem.bodyMedium.copyWith(
                   color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.6),
                 ),
-                prefixIcon: const Icon(Icons.search, color: AppDesignSystem.onSurfaceVariant),
+                prefixIcon: Icon(Icons.search, color: AppDesignSystem.onSurfaceVariant),
                 suffixIcon:
                     _searchController.text.isNotEmpty
                         ? IconButton(
@@ -688,7 +688,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                             _searchController.clear();
                             setState(_applyLocalFilters);
                           },
-                          icon: const Icon(Icons.clear, color: AppDesignSystem.onSurfaceVariant),
+                          icon: Icon(Icons.clear, color: AppDesignSystem.onSurfaceVariant),
                         )
                         : null,
                 border: InputBorder.none,

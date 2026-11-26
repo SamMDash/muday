@@ -114,7 +114,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                           style: TextStyle(
                                             fontSize: WebLayout.isDesktopWeb(context) ? 36 : 28,
                                             fontWeight: FontWeight.w900,
-                                            color: AppDesignSystem.warmBrown,
+                                            color: AppDesignSystem.heading,
                                             height: 1.1,
                                             letterSpacing: -0.5,
                                           ),
@@ -149,14 +149,14 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                                           style: TextStyle(
                                                             fontSize: 18,
                                                             fontWeight: FontWeight.w800,
-                                                            color: AppDesignSystem.warmBrown,
+                                                            color: AppDesignSystem.heading,
                                                           ),
                                                         ),
                                                         Text(
                                                           selectedCurrency.displayName,
                                                           style: TextStyle(
                                                             fontSize: 13,
-                                                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                                            color: AppDesignSystem.heading.withValues(alpha: 0.6),
                                                           ),
                                                         ),
                                                       ],
@@ -185,13 +185,13 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                         const SizedBox(height: 12),
                                         Row(
                                           children: [
-                                            const Icon(Icons.info_outline, size: 14, color: AppDesignSystem.warmGold),
+                                            Icon(Icons.info_outline, size: 14, color: AppDesignSystem.warmGold),
                                             const SizedBox(width: 8),
                                             Text(
                                               'Prices will be displayed in ${selectedCurrency.symbol}',
                                               style: TextStyle(
                                                 fontSize: 13, 
-                                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                                                color: AppDesignSystem.heading.withValues(alpha: 0.7),
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
@@ -208,12 +208,12 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                           ),
                                           child: TextField(
                                             controller: _searchController,
-                                            style: const TextStyle(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
+                                            style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w600),
                                             decoration: InputDecoration(
                                               hintText: 'Search currency or country',
-                                              hintStyle: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.4)),
+                                              hintStyle: TextStyle(color: AppDesignSystem.heading.withValues(alpha: 0.4)),
                                               border: InputBorder.none,
-                                              prefixIcon: const Icon(Icons.search_rounded, color: AppDesignSystem.warmGold),
+                                              prefixIcon: Icon(Icons.search_rounded, color: AppDesignSystem.warmGold),
                                               contentPadding: const EdgeInsets.symmetric(vertical: 14),
                                             ),
                                           ),
@@ -286,7 +286,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w900,
-          color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+          color: AppDesignSystem.heading.withValues(alpha: 0.5),
           letterSpacing: 1.2,
         ),
       ),
@@ -306,13 +306,13 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
             elevation: 0,
             leading: IconButton(
               onPressed: () => context.pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
             ),
             centerTitle: true,
             title: Text(
               'REGION & CURRENCY',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
@@ -353,7 +353,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                     currency.countryName,
                     style: TextStyle(
                       fontSize: 16,
-                      color: AppDesignSystem.warmBrown,
+                      color: AppDesignSystem.heading,
                       fontWeight:
                           isSelected ? FontWeight.w800 : FontWeight.w600,
                     ),
@@ -362,7 +362,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                     currency.displayName,
                     style: TextStyle(
                       fontSize: 12, 
-                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+                      color: AppDesignSystem.heading.withValues(alpha: 0.5),
                     ),
                   ),
                 ],
@@ -376,14 +376,14 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
-                    color: isSelected ? AppDesignSystem.warmGold : AppDesignSystem.warmBrown,
+                    color: isSelected ? AppDesignSystem.warmGold : AppDesignSystem.heading,
                   ),
                 ),
                 Text(
                   currency.symbol,
                   style: TextStyle(
                     fontSize: 12, 
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.4),
+                    color: AppDesignSystem.heading.withValues(alpha: 0.4),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -391,7 +391,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
             ),
             if (isSelected) ...[
               const SizedBox(width: 12),
-              const Icon(Icons.check_circle_rounded, color: AppDesignSystem.warmGold, size: 20),
+              Icon(Icons.check_circle_rounded, color: AppDesignSystem.warmGold, size: 20),
             ],
           ],
         ),

@@ -431,21 +431,21 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown),
+        icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading),
         onPressed: () => context.pop(),
       ),
       centerTitle: true,
       title: Text(
         'SIZE GUIDE',
         style: AppDesignSystem.titleMedium.copyWith(
-          color: AppDesignSystem.warmBrown,
+          color: AppDesignSystem.heading,
           fontWeight: FontWeight.w900,
           letterSpacing: 2.0,
         ),
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.delete_outline_rounded, color: AppDesignSystem.warmBrown),
+          icon: Icon(Icons.delete_outline_rounded, color: AppDesignSystem.heading),
           tooltip: 'Clear entered values',
           onPressed: _clearCurrentMeasurements,
         ),
@@ -463,14 +463,14 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
           style: AppDesignSystem.headlineLarge.copyWith(
             fontSize: 24,
             fontWeight: FontWeight.w800,
-            color: AppDesignSystem.warmBrown,
+            color: AppDesignSystem.heading,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           'Select your profile below, check the guide chart, and record your exact body measurements for tailored fitting.',
           style: AppDesignSystem.bodyMedium.copyWith(
-            color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+            color: AppDesignSystem.heading.withValues(alpha: 0.75),
             height: 1.4,
           ),
         ),
@@ -535,7 +535,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: isSelected ? AppDesignSystem.warmBrown : Colors.transparent,
+      color: isSelected ? AppDesignSystem.heading : Colors.transparent,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -549,13 +549,13 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
               Icon(
                 icon,
                 size: 20,
-                color: isSelected ? Colors.white : AppDesignSystem.warmBrown,
+                color: isSelected ? Colors.white : AppDesignSystem.heading,
               ),
               const SizedBox(width: 8),
               Text(
                 title,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : AppDesignSystem.warmBrown,
+                  color: isSelected ? Colors.white : AppDesignSystem.heading,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -588,13 +588,13 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
             child: Row(
               children: [
-                const Icon(Icons.straighten_rounded, size: 18, color: AppDesignSystem.warmBrown),
+                Icon(Icons.straighten_rounded, size: 18, color: AppDesignSystem.heading),
                 const SizedBox(width: 8),
                 Text(
                   title,
                   style: AppDesignSystem.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
                 const Spacer(),
@@ -606,17 +606,17 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                       color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.zoom_in_rounded, size: 14, color: AppDesignSystem.warmBrown),
+                        Icon(Icons.zoom_in_rounded, size: 14, color: AppDesignSystem.heading),
                         SizedBox(width: 4),
                         Text(
                           'Enlarge',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                       ],
@@ -713,7 +713,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                     Text(
                       title,
                       style: AppDesignSystem.titleLarge.copyWith(
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
                       ),
@@ -722,7 +722,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                     Text(
                       subtitle,
                       style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                        color: AppDesignSystem.heading.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -821,7 +821,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: isCm ? AppDesignSystem.warmBrown : Colors.transparent,
+                color: isCm ? AppDesignSystem.heading : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -845,7 +845,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: !isCm ? AppDesignSystem.warmBrown : Colors.transparent,
+                color: !isCm ? AppDesignSystem.heading : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -878,7 +878,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
           labelText: label,
           labelStyle: TextStyle(fontSize: 12, color: Colors.grey[700]),
           suffixText: unit,
-          suffixStyle: const TextStyle(fontWeight: FontWeight.w600, color: AppDesignSystem.warmBrown),
+          suffixStyle: TextStyle(fontWeight: FontWeight.w600, color: AppDesignSystem.heading),
           filled: true,
           fillColor: Colors.grey[50],
           border: OutlineInputBorder(
@@ -891,7 +891,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppDesignSystem.warmBrown, width: 1.5),
+            borderSide: BorderSide(color: AppDesignSystem.heading, width: 1.5),
           ),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         ),
@@ -930,12 +930,12 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.help_outline_rounded, color: AppDesignSystem.warmBrown, size: 18),
+              Icon(Icons.help_outline_rounded, color: AppDesignSystem.heading, size: 18),
               const SizedBox(width: 8),
               Text(
                 'MEASUREMENT INSTRUCTIONS',
                 style: AppDesignSystem.titleMedium.copyWith(
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.2,
                   fontSize: 13,
@@ -955,14 +955,14 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                     height: 22,
                     alignment: Alignment.center,
                     margin: const EdgeInsets.only(top: 2, right: 10),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppDesignSystem.warmGold,
                       shape: BoxShape.circle,
                     ),
                     child: Text(
                       '${index + 1}',
-                      style: const TextStyle(
-                        color: AppDesignSystem.warmBrown,
+                      style: TextStyle(
+                        color: AppDesignSystem.heading,
                         fontWeight: FontWeight.w800,
                         fontSize: 11,
                       ),
@@ -972,7 +972,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                     child: Text(
                       instructions[index],
                       style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.85),
+                        color: AppDesignSystem.heading.withValues(alpha: 0.85),
                         height: 1.4,
                         fontSize: 12,
                       ),
@@ -996,7 +996,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
       child: ElevatedButton.icon(
         onPressed: _shareSize,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppDesignSystem.warmBrown,
+          backgroundColor: AppDesignSystem.heading,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
           elevation: 2,
