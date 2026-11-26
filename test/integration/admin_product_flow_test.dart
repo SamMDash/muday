@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/presentation/screens/add_product_screen.dart';
 import 'package:zemen/features/products/presentation/providers/product_management_provider.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 import '../helpers/mock_supabase.dart';
 
 void main() {
@@ -26,9 +27,19 @@ void main() {
     testWidgets('AddProductScreen renders with correct title', (
       WidgetTester tester,
     ) async {
-      // Build AddProductScreen inside a ProviderScope + MaterialApp
+      // Build AddProductScreen inside a ProviderScope + MaterialApp.
+      // Use AuthService.forTesting: instantiating the real AuthService would
+      // schedule a 7-second pending timer (_initSupabaseListener) that breaks
+      // Flutter's test timer invariant.
       await tester.pumpWidget(
-        ProviderScope(child: MaterialApp(home: const AddProductScreen())),
+        ProviderScope(
+          overrides: [
+            authServiceProvider.overrideWith(
+              (ref) => AuthService.forTesting(const AuthState()),
+            ),
+          ],
+          child: MaterialApp(home: const AddProductScreen()),
+        ),
       );
 
       // Single pump — avoid triggering async initState side-effects
@@ -36,6 +47,12 @@ void main() {
 
       // The AppBar title is 'Create Product' (not 'Add Product')
       expect(find.text('Create Product'), findsOneWidget);
+
+      // Unmount before the test ends: the screen starts a periodic auto-save
+      // timer that is only cancelled in dispose(), and a pending timer at
+      // teardown fails the test's timer invariant.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
     });
 
     testWidgets('ManageProductsScreen class is accessible (compile check)', (

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/cart/presentation/screens/cart_screen.dart';
@@ -13,6 +14,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/profile/data/models/user.dart';
 import 'package:zemen/core/services/api/api_service.dart';
+import 'package:zemen/shared/providers/currency_provider.dart';
 import '../helpers/mock_supabase.dart';
 
 class FakeAuthService extends AuthService {
@@ -47,8 +49,12 @@ class FakeCartNotifier extends CartNotifier {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late SharedPreferences prefs;
+
   setUpAll(() async {
     await initializeTestSupabase();
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
   });
 
   group('Cart Validation Workflow Integration Tests', () {
@@ -114,6 +120,7 @@ void main() {
     }) {
       return ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
           // Pre-populate the cart notifier's state with initial items using FakeCartNotifier
           cartProviderNotifier.overrideWith((ref) {
             return FakeCartNotifier(ref, CartService(), initialItems);
@@ -191,23 +198,26 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Verify the CartScreen renders the items
       expect(find.text('CURATED BAG (3)'), findsOneWidget);
       expect(find.text('CURATED ITEM A'), findsOneWidget);
       expect(find.text('CURATED ITEM B'), findsOneWidget);
+      // The item list is lazy: scroll the last item into the viewport first.
+      await tester.scrollUntilVisible(
+        find.text('CURATED ITEM C'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('CURATED ITEM C'), findsOneWidget);
 
       // Verify validation banner is displayed
       expect(find.byType(CartValidationBanner), findsOneWidget);
       expect(
-        find.textContaining('3 item(s) in your bag are out of stock or have insufficient stock'),
+        find.textContaining('2 item(s) in your bag are out of stock or have insufficient stock'),
         findsOneWidget,
       );
 
       // Verify individual stock warning messages
-      expect(find.byType(CartItemStockWarning), findsNWidgets(3)); // renders for all 3 items (2 invalid, 1 valid resolves to shrink/hidden)
-      
-      // Verify warning text matches
+      expect(find.byType(CartItemStockWarning), findsNWidgets(3));
       expect(find.text('OUT OF STOCK'), findsOneWidget);
       expect(find.text('ONLY 3 LEFT IN STOCK (REQUESTED: 5)'), findsOneWidget);
     });
@@ -250,20 +260,13 @@ void main() {
       // Ensure warn banner exists
       expect(find.byType(CartValidationBanner), findsOneWidget);
 
-      // Find checkout button and click it
-      final checkoutButton = find.text('Proceed to Checkout');
-      expect(checkoutButton, findsOneWidget);
-      await tester.tap(checkoutButton);
-      await tester.pump(); // trigger SnackBar animation
-
-      // Verify SnackBar is displayed with error message
+      // In-app checkout was removed: the sticky bar explains that buyers
+      // contact each seller directly instead of offering a checkout button.
       expect(
-        find.text('Please resolve stock warnings in your bag before checking out.'),
+        find.textContaining('No in-app checkout'),
         findsOneWidget,
       );
-
-      // Verify we are still on the cart page (haven't navigated to payment screen)
-      expect(find.text('Payment Screen'), findsNothing);
+      expect(find.text('Proceed to Checkout'), findsNothing);
     });
 
     testWidgets('Auto-Adjust Quantities fixes stock issues and allows checkout to succeed', (
@@ -326,16 +329,10 @@ void main() {
       // Validation banner should disappear because all stock errors are fixed
       expect(find.byType(CartValidationBanner), findsNothing);
 
-      // Click checkout again
-      final checkoutButton = find.text('Proceed to Checkout');
-      await tester.tap(checkoutButton);
-      
-      // Let GoRouter transition run
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      // Verify we successfully navigated to payment screen!
-      expect(find.text('Payment Screen'), findsOneWidget);
+      // With in-app checkout removed, the sticky contact-sellers bar remains
+      // and no checkout navigation happens.
+      expect(find.textContaining('No in-app checkout'), findsOneWidget);
+      expect(find.text('Payment Screen'), findsNothing);
     });
   });
 }

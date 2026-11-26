@@ -67,6 +67,7 @@ String? resolveSellerImageUrl(
 List<String> resolveSellerImageList(
   Map<String, dynamic>? json, {
   Map<String, dynamic>? profile,
+  Set<String> excludeKeys = const {},
 }) {
   final rawImages = <dynamic>[];
 
@@ -108,13 +109,13 @@ List<String> resolveSellerImageList(
 
   if (json != null) {
     for (final key in imageKeys) {
-      addImageValue(json[key]);
+      if (!excludeKeys.contains(key)) addImageValue(json[key]);
     }
   }
 
   if (profile != null) {
     for (final key in imageKeys) {
-      addImageValue(profile[key]);
+      if (!excludeKeys.contains(key)) addImageValue(profile[key]);
     }
   }
 
@@ -123,5 +124,6 @@ List<String> resolveSellerImageList(
       .whereType<String>()
       .map(normalizeImageUrlForDisplay)
       .where((img) => img.isNotEmpty)
+      .toSet() // Preserve order while dropping duplicate URLs across keys.
       .toList();
 }

@@ -19,8 +19,12 @@ void main() {
 
     setUp(() {
       mockClient = FakeSupabaseClient({
+        'product_categories': [
+          {'category': 'HABESHA DRESS', 'is_active': true, 'display_order': 1},
+          {'category': 'CHIFFON', 'is_active': true, 'display_order': 2},
+        ],
         'products': [
-          {'category': 'HABESHA KEMIS', 'brand': 'Brand1'},
+          {'category': 'CHIFFON', 'brand': 'Brand1'},
           {'category': 'CHIFFON', 'brand': 'Brand2'},
         ]
       });
@@ -33,7 +37,7 @@ void main() {
         final result = await productService.getProductOptions();
 
         expect(result, isA<Map<String, dynamic>>());
-        expect(result['categories'], containsAll(['HABESHA KEMIS', 'CHIFFON']));
+        expect(result['categories'], containsAll(['HABESHA DRESS', 'CHIFFON']));
         expect(result['brands'], containsAll(['Brand1', 'Brand2']));
         expect(result['sizes'], isNotEmpty);
         expect(result['colors'], isNotEmpty);
@@ -51,7 +55,7 @@ void main() {
 
           // Should fallback to default options structure and values instead of crashing
           expect(result, isA<Map<String, dynamic>>());
-          expect(result['categories'], contains('HABESHA KEMIS'));
+          expect(result['categories'], contains('HABESHA DRESS'));
           expect(result['brands'], isNotEmpty);
         } catch (e) {
           fail('ProductService should gracefully return default options when query fails');

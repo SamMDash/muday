@@ -50,8 +50,9 @@ void main() {
       // background auth stream, which intentionally remains active in tests.
       await tester.pump();
 
-      expect(find.text('Reviews'), findsOneWidget);
-      expect(find.text('Write a review'), findsOneWidget);
+      // The section now renders an entry point that opens the full reviews
+      // page instead of an inline header and write button.
+      expect(find.text('View All Reviews'), findsOneWidget);
     },
   );
 }

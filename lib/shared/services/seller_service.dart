@@ -372,10 +372,22 @@ class SellerItem {
     // Resolve the seller's primary image using a standard fallback chain.
     final resolvedImageUrl = resolveSellerImageUrl(json, profile: profile);
 
-    // Extract and normalize business images from the most common payload shapes.
+    // Extract and normalize business images from the most common payload
+    // shapes. Logo / avatar / photo keys are identity images used for the
+    // primary-image fallback chain, not gallery entries, so exclude them.
     final normalizedBusinessImages = resolveSellerImageList(
       json,
       profile: profile,
+      excludeKeys: const {
+        'logo_url',
+        'logoUrl',
+        'photo_url',
+        'photoUrl',
+        'avatar_url',
+        'avatarUrl',
+        'profile_image_url',
+        'profileImageUrl',
+      },
     );
 
     return SellerItem(
