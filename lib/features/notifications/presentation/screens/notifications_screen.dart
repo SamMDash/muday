@@ -497,16 +497,16 @@ class _TypeBadge extends StatelessWidget {
         fg = AppDesignSystem.warmBrown;
         break;
       case 'payment':
-        bg = Colors.green.withValues(alpha: 0.1);
-        fg = Colors.green;
+        bg = AppDesignSystem.successContainer;
+        fg = AppDesignSystem.success;
         break;
       case 'promotion':
-        bg = Colors.orange.withValues(alpha: 0.1);
-        fg = Colors.orange;
+        bg = AppDesignSystem.warningContainer;
+        fg = AppDesignSystem.warning;
         break;
       case 'security':
-        bg = Colors.red.withValues(alpha: 0.1);
-        fg = Colors.red;
+        bg = AppDesignSystem.errorContainer;
+        fg = AppDesignSystem.error;
         break;
       default:
         bg = AppDesignSystem.warmBrown.withValues(alpha: 0.05);

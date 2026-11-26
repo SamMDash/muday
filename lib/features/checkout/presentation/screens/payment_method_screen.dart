@@ -207,11 +207,11 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Payment failed: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppDesignSystem.error,
             duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'DISMISS',
-              textColor: Colors.white,
+              textColor: AppDesignSystem.onPrimary,
               onPressed: () {
                 ScaffoldMessenger.of(context).hideCurrentSnackBar();
               },
@@ -231,26 +231,26 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
       return Scaffold(
         backgroundColor: AppDesignSystem.background,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppDesignSystem.surface,
           elevation: 1,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black87),
+            icon: Icon(Icons.arrow_back, color: AppDesignSystem.heading),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: const Text(
+          title: Text(
             'Select Payment Method',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 18),
+            style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.heading, fontSize: 18),
           ),
-          actions: const [
+          actions: [
             Padding(
               padding: EdgeInsets.only(right: 24),
               child: Row(
                 children: [
-                  Icon(Icons.shield_outlined, size: 16, color: Colors.green),
+                  Icon(Icons.shield_outlined, size: 16, color: AppDesignSystem.success),
                   SizedBox(width: 6),
                   Text(
                     'PCI-DSS Compliant & Secured',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.green),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppDesignSystem.success),
                   ),
                 ],
               ),
@@ -274,12 +274,12 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                             children: [
                               GestureDetector(
                                 onTap: () => Navigator.of(context).pop(),
-                                child: const Text('Checkout', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                child: Text('Checkout', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
                               ),
-                              const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                              const Text(
+                              Text(' / ', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
+                              Text(
                                 'Payment Method',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppDesignSystem.heading),
                               ),
                             ],
                           ),
@@ -290,16 +290,16 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                               margin: const EdgeInsets.only(bottom: 20),
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.red.shade50,
+                                color: AppDesignSystem.errorContainer,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.red),
+                                border: Border.all(color: AppDesignSystem.error),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.error_outline, color: Colors.red),
+                                  Icon(Icons.error_outline, color: AppDesignSystem.error),
                                   const SizedBox(width: 12),
                                   Expanded(
-                                    child: Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
+                                    child: Text(_errorMessage!, style: TextStyle(color: AppDesignSystem.error)),
                                   ),
                                 ],
                               ),
@@ -308,12 +308,12 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                           Container(
                             padding: const EdgeInsets.all(28),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: AppDesignSystem.onPrimary,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                              border: Border.all(color: AppDesignSystem.border),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.04),
+                                  color: AppDesignSystem.border,
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -322,14 +322,14 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const Text(
+                                Text(
                                   'Choose How to Pay',
                                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
                                   'Select your preferred payment channel for authentic handcrafted pieces',
-                                  style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                  style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 13),
                                 ),
                                 const SizedBox(height: 24),
                                 ListView.builder(
@@ -346,7 +346,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
                                         side: BorderSide(
-                                          color: isSelected ? theme.primaryColor : Colors.grey.shade300,
+                                          color: isSelected ? theme.primaryColor : AppDesignSystem.onSurfaceSecondary,
                                           width: isSelected ? 2 : 1,
                                         ),
                                       ),
@@ -365,7 +365,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                               Icon(
                                                 method['icon'] as IconData,
                                                 size: 30,
-                                                color: isSelected ? theme.primaryColor : Colors.grey[700],
+                                                color: isSelected ? theme.primaryColor : AppDesignSystem.onSurfaceSecondary,
                                               ),
                                               const SizedBox(width: 18),
                                               Expanded(
@@ -382,7 +382,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                                     const SizedBox(height: 4),
                                                     Text(
                                                       method['description'],
-                                                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                                      style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 13),
                                                     ),
                                                   ],
                                                 ),
@@ -390,7 +390,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                               if (isSelected)
                                                 Icon(Icons.check_circle, color: theme.primaryColor, size: 24)
                                               else
-                                                Icon(Icons.radio_button_unchecked, color: Colors.grey[400], size: 24),
+                                                Icon(Icons.radio_button_unchecked, color: AppDesignSystem.border, size: 24),
                                             ],
                                           ),
                                         ),
@@ -407,14 +407,14 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                         : (widget.directCheckout ? _processPayment : _continueToReview),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: theme.primaryColor,
-                                      disabledBackgroundColor: Colors.grey[300],
+                                      disabledBackgroundColor: AppDesignSystem.border,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
                                     child: _isLoading
-                                        ? const CircularProgressIndicator(color: Colors.white)
+                                        ? CircularProgressIndicator(color: AppDesignSystem.onPrimary)
                                         : Text(
                                             widget.directCheckout ? 'Pay Now' : 'Continue to Review Order',
-                                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppDesignSystem.onPrimary),
                                           ),
                                   ),
                                 ),
@@ -444,18 +444,18 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
               padding: const EdgeInsets.all(12),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: AppDesignSystem.errorContainer,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.red),
+                border: Border.all(color: AppDesignSystem.error),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline, color: Colors.red),
+                  Icon(Icons.error_outline, color: AppDesignSystem.error),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(color: Colors.red),
+                      style: TextStyle(color: AppDesignSystem.error),
                     ),
                   ),
                 ],
@@ -517,7 +517,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                 Text(
                                   method['description'],
                                   style: TextStyle(
-                                    color: Colors.grey[600],
+                                    color: AppDesignSystem.onSurfaceSecondary,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -537,10 +537,10 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppDesignSystem.onPrimary,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withValues(alpha: 0.3),
+                  color: AppDesignSystem.onSurfaceSecondary.withValues(alpha: 0.3),
                   blurRadius: 4,
                   offset: const Offset(0, -2),
                 ),
@@ -558,18 +558,18 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                             : _continueToReview),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.primaryColor,
-                  disabledBackgroundColor: Colors.grey[300],
+                  disabledBackgroundColor: AppDesignSystem.border,
                 ),
                 child:
                     _isLoading
-                        ? const CircularProgressIndicator(color: Colors.white)
+                        ? CircularProgressIndicator(color: AppDesignSystem.onPrimary)
                         : Text(
                           widget.directCheckout
                               ? 'Pay Now'
                               : 'Continue to Review',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
-                            color: Colors.white,
+                            color: AppDesignSystem.onPrimary,
                           ),
                         ),
               ),
@@ -617,14 +617,14 @@ class PaymentSuccessPage extends ConsumerWidget {
                     ).colorScheme.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_circle_outline,
-                    color: Colors.green,
+                    color: AppDesignSystem.success,
                     size: 80,
                   ),
                 ),
                 const SizedBox(height: 32),
-                const Text(
+                Text(
                   'Payment Successful!',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
@@ -641,13 +641,13 @@ class PaymentSuccessPage extends ConsumerWidget {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                    color: AppDesignSystem.surfaceVariant,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
+                      Text(
                         'Order ID: ',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
@@ -658,13 +658,13 @@ class PaymentSuccessPage extends ConsumerWidget {
                               orderId.length > 8 ? 8 : orderId.length,
                             )
                             .toUpperCase(),
-                        style: TextStyle(color: Colors.grey[700]),
+                        style: TextStyle(color: AppDesignSystem.onSurfaceSecondary),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 40),
-                const Text(
+                Text(
                   'What would you like to do next?',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                 ),

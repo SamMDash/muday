@@ -201,7 +201,7 @@ class _ProfessionalAnalyticsDashboardState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: AppDesignSystem.background,
       appBar: _buildAppBar(),
       body: _isLoading
           ? _buildLoadingState()
@@ -449,7 +449,7 @@ class _ProfessionalAnalyticsDashboardState
                     title: 'Total Revenue',
                     value: '\$${_formatCurrency(totalRev)}',
                     icon: Icons.attach_money_rounded,
-                    accentColor: const Color(0xFF2E7D32),
+                    accentColor: AppDesignSystem.primary,
                     growth: revGrowth,
                   ),
                 ),
@@ -459,7 +459,7 @@ class _ProfessionalAnalyticsDashboardState
                     title: 'Total Orders',
                     value: integerFormatter.format(totalOrd),
                     icon: Icons.shopping_bag_outlined,
-                    accentColor: const Color(0xFF1565C0),
+                    accentColor: AppDesignSystem.info,
                     growth: ordGrowth,
                   ),
                 ),

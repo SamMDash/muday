@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
 class PaymentService {
@@ -65,8 +66,10 @@ class PaymentService {
           paymentIntentClientSecret: clientSecret,
           merchantDisplayName: 'MUDAY Store',
           style: ThemeMode.system,
-          appearance: const PaymentSheetAppearance(
-            colors: PaymentSheetAppearanceColors(primary: Color(0xFF0553B1)),
+          appearance: PaymentSheetAppearance(
+            colors: PaymentSheetAppearanceColors(
+              primary: AppDesignSystem.primary,
+            ),
           ),
         ),
       );

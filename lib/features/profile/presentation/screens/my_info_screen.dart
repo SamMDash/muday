@@ -414,7 +414,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                                 onPressed: _addSpecialty,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppDesignSystem.warmGold,
-                                  foregroundColor: Colors.black87,
+                                  foregroundColor: AppDesignSystem.heading,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
                                 child: const Text('Add'),

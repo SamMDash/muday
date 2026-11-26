@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/app/config/config.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/features/shell/presentation/navigation/shell_navigation.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
@@ -112,7 +113,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 if (isOffline)
                   Container(
                     width: double.infinity,
-                    color: Colors.orange.shade700,
+                    color: AppDesignSystem.warning,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 6,
@@ -149,7 +150,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                 if (isOffline)
                   Container(
                     width: double.infinity,
-                    color: Colors.orange.shade700,
+                    color: AppDesignSystem.warning,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     child: const SafeArea(
                       bottom: false,

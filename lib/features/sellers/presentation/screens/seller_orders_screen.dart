@@ -200,12 +200,12 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.black87 : AppDesignSystem.heading,
+                color: isSelected ? AppDesignSystem.heading : AppDesignSystem.heading,
               ),
             ),
             selected: isSelected,
             selectedColor: AppDesignSystem.warmGold,
-            backgroundColor: Colors.white.withValues(alpha: 0.6),
+            backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.6),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
               side: BorderSide(
@@ -379,7 +379,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                   const Text(''),
                 Row(
                   children: [
-                    const Text('Package Subtotal: ', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                    Text('Package Subtotal: ', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
                     PriceDisplay(
                       f.subtotal,
                       sourceCurrency: f.currency,
@@ -411,7 +411,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppDesignSystem.warmGold,
-                    foregroundColor: Colors.black87,
+                    foregroundColor: AppDesignSystem.heading,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -448,7 +448,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
     return Container(
       width: 44,
       height: 44,
-      color: Colors.grey[200],
+      color: AppDesignSystem.surfaceVariant,
       child: const Icon(Icons.image, size: 20, color: Colors.grey),
     );
   }
@@ -501,7 +501,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
             ElevatedButton(
               onPressed: () => ref.invalidate(sellerFulfillmentsProvider),
               style: ElevatedButton.styleFrom(backgroundColor: AppDesignSystem.warmGold),
-              child: const Text('Retry', style: TextStyle(color: Colors.black87)),
+              child: Text('Retry', style: TextStyle(color: AppDesignSystem.heading)),
             ),
           ],
         ),
@@ -608,7 +608,7 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: AppDesignSystem.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -623,7 +623,7 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
             ),
             Text(
               'Order #${widget.fulfillment.shortOrderId} • ${widget.fulfillment.items.length} items',
-              style: AppDesignSystem.labelSmall.copyWith(color: Colors.grey[600]),
+              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.onSurfaceSecondary),
             ),
             const SizedBox(height: 20),
 
@@ -733,14 +733,14 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
                 onPressed: _isSaving ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppDesignSystem.warmGold,
-                  foregroundColor: Colors.black87,
+                  foregroundColor: AppDesignSystem.heading,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: _isSaving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppDesignSystem.heading),
                       )
                     : Text(
                         'Confirm Fulfillment (${_selectedStatus.toUpperCase()})',

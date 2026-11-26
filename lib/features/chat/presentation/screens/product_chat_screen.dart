@@ -364,9 +364,9 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                 children: [
                                   if (!isMe)
                                     ListTile(
-                                      leading: const Icon(
+                                      leading: Icon(
                                         Icons.flag_outlined,
-                                        color: Colors.orange,
+                                        color: AppDesignSystem.warning,
                                       ),
                                       title: const Text('Report Message'),
                                       onTap: () {
@@ -452,7 +452,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                               style: AppDesignSystem.bodyMedium.copyWith(
                                 color:
                                     isMe
-                                        ? Colors.black87
+                                        ? AppDesignSystem.heading
                                         : AppDesignSystem.warmBrown,
                                 fontWeight:
                                     isMe ? FontWeight.w600 : FontWeight.normal,
@@ -696,13 +696,13 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                 },
                 itemBuilder:
                     (context) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'report',
                         child: Row(
                           children: [
                             Icon(
                               Icons.flag_outlined,
-                              color: Colors.orange,
+                              color: AppDesignSystem.warning,
                               size: 20,
                             ),
                             SizedBox(width: 8),
@@ -710,13 +710,13 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'block',
                         child: Row(
                           children: [
                             Icon(
                               Icons.block_outlined,
-                              color: Colors.red,
+                              color: AppDesignSystem.error,
                               size: 20,
                             ),
                             SizedBox(width: 8),
@@ -808,17 +808,17 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                               : () => LoginPromotionalSheet.show(context),
                       icon:
                           _isSending
-                              ? const SizedBox(
+                              ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.black87,
+                                  color: AppDesignSystem.heading,
                                 ),
                               )
-                              : const Icon(
+                              : Icon(
                                 Icons.send_rounded,
-                                color: Colors.black87,
+                                color: AppDesignSystem.heading,
                               ),
                     ),
                   ),

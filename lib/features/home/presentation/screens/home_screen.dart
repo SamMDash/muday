@@ -994,7 +994,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 : AppDesignSystem.headlineSmall)
                             .copyWith(
                               fontWeight: FontWeight.w700,
-                              color: AppDesignSystem.primary,
+                              color: AppDesignSystem.heading,
+                              letterSpacing: -0.3,
                             ),
                       ),
                       TextButton(
@@ -1027,14 +1028,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               isPreview ? 'Preview' : 'See All',
                               style: AppDesignSystem.labelLarge.copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: AppDesignSystem.warmBrown,
+                                color: AppDesignSystem.primary,
                               ),
                             ),
                             SizedBox(width: AppDesignSystem.spaceXS),
                             Icon(
                               Icons.arrow_forward,
                               size: AppDesignSystem.iconSizeSM,
-                              color: AppDesignSystem.warmBrown,
+                              color: AppDesignSystem.primary,
                             ),
                           ],
                         ),

@@ -121,17 +121,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Your account has been deleted successfully.'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppDesignSystem.success,
           ),
         );
         context.go('/');
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Failed to delete account. Please try again later.'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppDesignSystem.error,
           ),
         );
       }
@@ -140,7 +140,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error deleting account: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppDesignSystem.error,
         ),
       );
     } finally {
@@ -455,7 +455,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         content: const Text('This will remove cached products, cart items, wishlist and search history.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Clear All', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text('Clear All', style: TextStyle(color: AppDesignSystem.error))),
         ],
       ),
     );

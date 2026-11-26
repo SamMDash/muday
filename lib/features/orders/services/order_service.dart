@@ -96,7 +96,8 @@ class OrderService {
           .from('orders')
           .select()
           .eq('user_id', user.id)
-          .order('created_at', ascending: false);
+          .order('created_at', ascending: false)
+          .limit(200);
 
       final List<dynamic> data = response;
       return data.map((orderJson) => OrderModel.fromJson(orderJson)).toList();

@@ -238,7 +238,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
               _saveMeasurements();
               AppSnackBar.show(context, message: 'Measurements cleared');
             },
-            child: const Text('Clear', style: TextStyle(color: Colors.red)),
+            child: Text('Clear', style: TextStyle(color: AppDesignSystem.error)),
           ),
         ],
       ),
@@ -248,7 +248,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
   void _openImageZoomModal(String imagePath, String title) {
     showDialog(
       context: context,
-      barrierColor: Colors.black87,
+      barrierColor: AppDesignSystem.heading,
       builder: (ctx) => Dialog(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.all(12),
@@ -270,15 +270,15 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                         const Spacer(),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded, color: Colors.black),
+                          icon: Icon(Icons.close_rounded, color: AppDesignSystem.heading),
                           onPressed: () => Navigator.pop(ctx),
                         ),
                       ],
@@ -303,7 +303,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Pinch or double tap to zoom chart',
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary),
                   ),
                 ],
               ),
@@ -488,7 +488,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: AppDesignSystem.border,
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -574,7 +574,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppDesignSystem.border,
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -640,14 +640,14 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) => Container(
                       height: 200,
-                      color: Colors.grey[100],
+                      color: AppDesignSystem.surfaceVariant,
                       alignment: Alignment.center,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.image_not_supported_outlined, size: 40, color: Colors.grey[400]),
+                          Icon(Icons.image_not_supported_outlined, size: 40, color: AppDesignSystem.border),
                           const SizedBox(height: 8),
-                          Text('Size guide image', style: TextStyle(color: Colors.grey[600])),
+                          Text('Size guide image', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
                         ],
                       ),
                     ),
@@ -694,7 +694,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: AppDesignSystem.border,
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -803,9 +803,9 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
     final isCm = _unit == MeasurementUnit.cm;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: AppDesignSystem.surfaceVariant,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(color: AppDesignSystem.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -827,7 +827,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
               child: Text(
                 'cm',
                 style: TextStyle(
-                  color: isCm ? Colors.white : Colors.black87,
+                  color: isCm ? Colors.white : AppDesignSystem.heading,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
@@ -851,7 +851,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
               child: Text(
                 'in',
                 style: TextStyle(
-                  color: !isCm ? Colors.white : Colors.black87,
+                  color: !isCm ? Colors.white : AppDesignSystem.heading,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
@@ -887,7 +887,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.grey.shade300),
+            borderSide: BorderSide(color: AppDesignSystem.border),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),

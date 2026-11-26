@@ -1036,15 +1036,15 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'delivered':
-        return Colors.green;
+        return AppDesignSystem.success;
       case 'shipped':
-        return Colors.blue;
+        return AppDesignSystem.info;
       case 'processing':
-        return Colors.orange;
+        return AppDesignSystem.warning;
       case 'cancelled':
-        return Colors.red;
+        return AppDesignSystem.error;
       default:
-        return Colors.grey;
+        return AppDesignSystem.onSurfaceSecondary;
     }
   }
 

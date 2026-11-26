@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/services/navigation_service.dart';
 import '../../../../shared/models/navigation_model.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'product_grid_screen.dart';
@@ -151,7 +152,7 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
         color: Colors.white.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: const Color(0xFFC5A059).withValues(alpha: 0.15),
+          color: AppDesignSystem.border.withValues(alpha: 0.4),
         ),
       ),
       child: InkWell(
@@ -175,17 +176,17 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
               Expanded(
                 child: Text(
                   itemName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF3E2723),
+                    color: AppDesignSystem.heading,
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 14,
-                color: Color(0xFFC5A059),
+                color: AppDesignSystem.primary,
               ),
             ],
           ),

@@ -134,7 +134,7 @@ class SellerListScreen extends ConsumerWidget {
             FilledButton(
               onPressed: () => ref.refresh(sellersByCategoryResultProvider(category)),
               style: FilledButton.styleFrom(backgroundColor: AppDesignSystem. warmGold),
-              child: const Text('Retry Connection', style: TextStyle(color: Colors.black87)),
+              child: Text('Retry Connection', style: TextStyle(color: AppDesignSystem.heading)),
             ),
           ],
         ),

@@ -427,16 +427,16 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
     switch (brand?.toLowerCase()) {
       case 'visa':
         icon = Icons.credit_card;
-        color = Colors.blue;
+        color = AppDesignSystem.info;
         break;
       case 'mastercard':
         icon = Icons.credit_card;
-        color = Colors.orange;
+        color = AppDesignSystem.warning;
         break;
       case 'amex':
       case 'american express':
         icon = Icons.credit_card;
-        color = Colors.teal;
+        color = AppDesignSystem.primaryVariant;
         break;
       default:
         icon = Icons.credit_card;
@@ -458,7 +458,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                 ? 'Default payment method updated'
                 : 'Failed to update default payment method',
           ),
-          backgroundColor: result ? Colors.green : AppDesignSystem.error,
+          backgroundColor: result ? AppDesignSystem.success : AppDesignSystem.error,
         ),
       );
     }
@@ -501,7 +501,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                   ? 'Payment method deleted successfully'
                   : 'Failed to delete payment method',
             ),
-            backgroundColor: result ? Colors.green : AppDesignSystem.error,
+            backgroundColor: result ? AppDesignSystem.success : AppDesignSystem.error,
           ),
         );
       }
@@ -804,7 +804,7 @@ class _AddEditPaymentMethodSheetState
                   ? 'Payment method added successfully'
                   : 'Payment method updated successfully',
             ),
-            backgroundColor: Colors.green,
+            backgroundColor: AppDesignSystem.success,
           ),
         );
       } else {

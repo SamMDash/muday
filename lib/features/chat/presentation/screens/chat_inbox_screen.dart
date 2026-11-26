@@ -285,7 +285,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                           'Sign In',
                           style: AppDesignSystem.labelLarge.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: Colors.black87,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                       ),

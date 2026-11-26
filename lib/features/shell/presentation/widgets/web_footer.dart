@@ -36,8 +36,8 @@ class _WebFooterState extends State<WebFooter> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark
-        ? const Color(0xFF141416)
-        : const Color(0xFF18181B);
+        ? AppDesignSystem.darkSurface
+        : AppDesignSystem.heading;
     const textColor = Colors.white;
     final mutedColor = Colors.white.withValues(alpha: 0.65);
     final dividerColor = Colors.white.withValues(alpha: 0.12);

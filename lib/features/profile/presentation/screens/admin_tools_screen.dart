@@ -77,7 +77,7 @@ class AdminToolsScreen extends ConsumerWidget {
                                       icon: Icons.add_circle_outline,
                                       title: 'Add New Product',
                                       description: 'Create and list a new product to your store',
-                                      color: Colors.green,
+                                      color: AppDesignSystem.success,
                                       onTap: () => context.pushNamed('addProduct'),
                                     ),
                                     const SizedBox(height: 12),
@@ -86,7 +86,7 @@ class AdminToolsScreen extends ConsumerWidget {
                                       icon: Icons.inventory_2_outlined,
                                       title: 'Manage Products',
                                       description: 'Edit, update, or remove existing products',
-                                      color: Colors.blue,
+                                      color: AppDesignSystem.info,
                                       onTap: () {
                                         if (isAdmin) {
                                           context.pushNamed('adminProductManagement');
@@ -134,7 +134,7 @@ class AdminToolsScreen extends ConsumerWidget {
                                       icon: Icons.store_outlined,
                                       title: 'Seller Registration',
                                       description: 'Approve and manage seller accounts',
-                                      color: Colors.teal,
+                                      color: AppDesignSystem.primaryVariant,
                                       onTap: () => context.pushNamed(
                                         'sellerRegistration',
                                         queryParameters: const {'adminCreated': 'true'},
@@ -146,7 +146,7 @@ class AdminToolsScreen extends ConsumerWidget {
                                       icon: Icons.analytics_outlined,
                                       title: 'Analytics & Reports',
                                       description: 'View platform statistics and detailed reports',
-                                      color: Colors.orange,
+                                      color: AppDesignSystem.warning,
                                       onTap: () => Navigator.of(context).push(
                                         MaterialPageRoute(
                                           builder: (context) => const ProfessionalAnalyticsDashboard(),

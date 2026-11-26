@@ -96,7 +96,7 @@ class ShopByBrandSection extends ConsumerWidget {
                 'SHOP BY BRAND',
                 style: AppDesignSystem.labelLarge.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.primary,
                 ),
               ),
             ],
@@ -145,7 +145,7 @@ class ShopByBrandSection extends ConsumerWidget {
             'SHOP BY BRAND',
             style: AppDesignSystem.labelLarge.copyWith(
               fontWeight: FontWeight.w800,
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.primary,
             ),
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
@@ -286,7 +286,7 @@ class ShopByBrandSection extends ConsumerWidget {
               style: AppDesignSystem.labelLarge.copyWith(
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.primary,
                 fontSize: 14,
               ),
             ),
@@ -321,7 +321,7 @@ class ShopByBrandSection extends ConsumerWidget {
                   'DISCOVER ALL',
                   style: AppDesignSystem.labelMedium.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.primary,
                     letterSpacing: 1.0,
                     fontSize: 12,
                   ),
@@ -330,7 +330,7 @@ class ShopByBrandSection extends ConsumerWidget {
                 Icon(
                   Icons.arrow_forward,
                   size: 14,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.primary,
                 ),
               ],
             ),
@@ -366,7 +366,7 @@ class ShopByBrandSection extends ConsumerWidget {
                 ? 'Curating elite brands for you'
                 : 'No $activePrimaryCategory artisans found',
             style: AppDesignSystem.bodyMedium.copyWith(
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.primary,
               fontWeight: FontWeight.w600,
             ),
             textAlign: TextAlign.center,

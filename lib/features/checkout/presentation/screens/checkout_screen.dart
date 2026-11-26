@@ -32,7 +32,7 @@ class CheckoutScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppDesignSystem.background,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppDesignSystem.surface,
           elevation: 1,
           title: Row(
             children: [
@@ -50,12 +50,12 @@ class CheckoutScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 24),
-              const Text(
+              Text(
                 'Checkout',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+                  color: AppDesignSystem.heading,
                 ),
               ),
             ],
@@ -64,15 +64,15 @@ class CheckoutScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(right: 24),
               child: Row(
-                children: const [
-                  Icon(Icons.lock_outline, size: 16, color: Colors.green),
+                children: [
+                  Icon(Icons.lock_outline, size: 16, color: AppDesignSystem.success),
                   SizedBox(width: 6),
                   Text(
                     '256-bit Secure Checkout',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.green,
+                      color: AppDesignSystem.success,
                     ),
                   ),
                 ],
@@ -100,23 +100,23 @@ class CheckoutScreen extends ConsumerWidget {
                               children: [
                                 GestureDetector(
                                   onTap: () => context.go('/'),
-                                  child: const Text(
+                                  child: Text(
                                     'Home',
-                                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                                    style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary),
                                   ),
                                 ),
-                                const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                Text(' / ', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
                                 GestureDetector(
                                   onTap: () => Navigator.of(context).pop(),
-                                  child: const Text(
+                                  child: Text(
                                     'Shopping Bag',
-                                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                                    style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary),
                                   ),
                                 ),
-                                const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                                const Text(
+                                Text(' / ', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
+                                Text(
                                   'Review Order',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppDesignSystem.heading),
                                 ),
                               ],
                             ),
@@ -125,12 +125,12 @@ class CheckoutScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppDesignSystem.onPrimary,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                                border: Border.all(color: AppDesignSystem.border),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.03),
+                                    color: AppDesignSystem.border,
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -177,14 +177,14 @@ class CheckoutScreen extends ConsumerWidget {
                                                     errorBuilder: (_, __, ___) => Container(
                                                       width: 80,
                                                       height: 80,
-                                                      color: Colors.grey[200],
+                                                      color: AppDesignSystem.surfaceVariant,
                                                       child: const Icon(Icons.image, size: 30),
                                                     ),
                                                   )
                                                 : Container(
                                                     width: 80,
                                                     height: 80,
-                                                    color: Colors.grey[200],
+                                                    color: AppDesignSystem.surfaceVariant,
                                                     child: const Icon(Icons.image, size: 30),
                                                   ),
                                           ),
@@ -206,7 +206,7 @@ class CheckoutScreen extends ConsumerWidget {
                                                 Text(
                                                   'Quantity: ${item.quantity}',
                                                   style: TextStyle(
-                                                    color: Colors.grey[600],
+                                                    color: AppDesignSystem.onSurfaceSecondary,
                                                     fontSize: 13,
                                                   ),
                                                 ),
@@ -214,7 +214,7 @@ class CheckoutScreen extends ConsumerWidget {
                                                 Text(
                                                   'Handcrafted & Inspected',
                                                   style: TextStyle(
-                                                    color: Colors.green[700],
+                                                    color: AppDesignSystem.success,
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -266,7 +266,7 @@ class CheckoutScreen extends ConsumerWidget {
                                         SizedBox(height: 4),
                                         Text(
                                           'Your purchase supports traditional Ethiopian weavers, leatherworkers, and jewelry artisans directly.',
-                                          style: TextStyle(fontSize: 12, color: Colors.black87),
+                                          style: TextStyle(fontSize: 12, color: AppDesignSystem.heading),
                                         ),
                                       ],
                                     ),
@@ -286,12 +286,12 @@ class CheckoutScreen extends ConsumerWidget {
                         child: Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppDesignSystem.onPrimary,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                            border: Border.all(color: AppDesignSystem.border),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.04),
+                                color: AppDesignSystem.border,
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -300,7 +300,7 @@ class CheckoutScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const Text(
+                              Text(
                                 'Order Summary',
                                 style: TextStyle(
                                   fontSize: 18,
@@ -313,7 +313,7 @@ class CheckoutScreen extends ConsumerWidget {
                                 children: [
                                   Text(
                                     'Subtotal (${cartItems.length} items)',
-                                    style: TextStyle(color: Colors.grey[700]),
+                                    style: TextStyle(color: AppDesignSystem.onSurfaceSecondary),
                                   ),
                                   Text(
                                     '\$${cartTotal.toStringAsFixed(2)}',
@@ -325,23 +325,23 @@ class CheckoutScreen extends ConsumerWidget {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text('Shipping Estimate', style: TextStyle(color: Colors.grey[700])),
-                                  const Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+                                  Text('Shipping Estimate', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
+                                  Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.success)),
                                 ],
                               ),
                               const SizedBox(height: 12),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text('Estimated Tax', style: TextStyle(color: Colors.grey[700])),
-                                  const Text('\$0.00', style: TextStyle(fontWeight: FontWeight.w600)),
+                                  Text('Estimated Tax', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
+                                  Text('\$0.00', style: TextStyle(fontWeight: FontWeight.w600)),
                                 ],
                               ),
                               const Divider(height: 32),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Total Due',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w900,
@@ -367,12 +367,12 @@ class CheckoutScreen extends ConsumerWidget {
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Theme.of(context).primaryColor,
-                                    foregroundColor: Colors.white,
+                                    foregroundColor: AppDesignSystem.onPrimary,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     'Continue to Payment',
                                     style: TextStyle(
                                       fontSize: 16,
@@ -385,11 +385,11 @@ class CheckoutScreen extends ConsumerWidget {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.shield_outlined, size: 16, color: Colors.grey[600]),
+                                  Icon(Icons.shield_outlined, size: 16, color: AppDesignSystem.onSurfaceSecondary),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Safe & encrypted checkout guaranteed',
-                                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                                    style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary),
                                   ),
                                 ],
                               ),
@@ -419,7 +419,7 @@ class CheckoutScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Your Cart',
                     style: TextStyle(
                       fontSize: 20,
@@ -497,7 +497,7 @@ class CheckoutScreen extends ConsumerWidget {
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Order Summary',
                     style: TextStyle(
                       fontSize: 18,
@@ -516,7 +516,7 @@ class CheckoutScreen extends ConsumerWidget {
                               Text(
                                 'Subtotal (${cartItems.length} items)',
                                 style: TextStyle(
-                                  color: Colors.grey[600],
+                                  color: AppDesignSystem.onSurfaceSecondary,
                                 ),
                               ),
                               Text(
@@ -531,7 +531,7 @@ class CheckoutScreen extends ConsumerWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
+                              Text(
                                 'Estimated Total',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
@@ -559,10 +559,10 @@ class CheckoutScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppDesignSystem.onPrimary,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withAlpha((0.3 * 255).toInt()),
+                  color: AppDesignSystem.onSurfaceSecondary.withAlpha((0.3 * 255).toInt()),
                   blurRadius: 4,
                   offset: const Offset(0, -2),
                 ),
@@ -581,12 +581,12 @@ class CheckoutScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'Continue to Payment',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppDesignSystem.onPrimary,
                   ),
                 ),
               ),
@@ -607,10 +607,10 @@ class CheckoutScreen extends ConsumerWidget {
             Icon(
               Icons.shopping_cart_outlined,
               size: 80,
-              color: Colors.grey[400],
+              color: AppDesignSystem.border,
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Your cart is empty',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
@@ -618,7 +618,7 @@ class CheckoutScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(
               'Browse our products and add items to your cart to continue checkout.',
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 16, color: AppDesignSystem.onSurfaceSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 32),
@@ -633,9 +633,9 @@ class CheckoutScreen extends ConsumerWidget {
                   vertical: 16,
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Start Shopping',
-                style: TextStyle(fontSize: 16, color: Colors.white),
+                style: TextStyle(fontSize: 16, color: AppDesignSystem.onPrimary),
               ),
             ),
           ],

@@ -377,7 +377,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       Text(
                         'Completed: ${DateFormat('EEE, MMM d, h:mm a').format(order.deliveredAt!)}',
                         style: AppDesignSystem.labelMedium.copyWith(
-                          color: Colors.green.shade800,
+                          color: AppDesignSystem.success,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -396,19 +396,19 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     Color color;
     switch (status.toLowerCase()) {
       case 'delivered':
-        color = Colors.green;
+        color = AppDesignSystem.success;
         break;
       case 'shipped':
-        color = Colors.blue;
+        color = AppDesignSystem.info;
         break;
       case 'processing':
         color = AppDesignSystem.warmGold;
         break;
       case 'cancelled':
-        color = Colors.redAccent;
+        color = AppDesignSystem.error;
         break;
       default:
-        color = Colors.orange;
+        color = AppDesignSystem.warning;
     }
 
     return Container(

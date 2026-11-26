@@ -97,7 +97,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                         borderRadius: BorderRadius.circular(24),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.black.withValues(alpha: 0.05),
+                                            color: AppDesignSystem.border,
                                             blurRadius: 24,
                                             offset: const Offset(0, 10),
                                           ),
@@ -367,7 +367,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   void _showCountryBottomSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignSystem.surface,
       constraints: const BoxConstraints(maxWidth: 540),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -389,7 +389,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   void _showStateBottomSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignSystem.surface,
       constraints: const BoxConstraints(maxWidth: 540),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -438,9 +438,9 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       // Here you would typically save the address to your backend
       // For now, we'll just show a success message and go back
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Address saved successfully!'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppDesignSystem.success,
         ),
       );
       Navigator.pop(context);

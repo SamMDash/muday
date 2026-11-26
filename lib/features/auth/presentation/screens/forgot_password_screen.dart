@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 
 final logger = Logger();
@@ -24,9 +25,9 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   String? _successMessage;
 
   // Warm palette derived from the Ethiopian illustration background
-  static const Color _warmCream = Color(0xFFF5EDE6);
-  static const Color _warmGold = Color(0xFFC8956C);
-  static const Color _warmBrown = Color(0xFF7A4A2E);
+  static Color get _warmCream => AppDesignSystem.surfaceVariant;
+  static Color get _warmGold => AppDesignSystem.primary;
+  static Color get _warmBrown => AppDesignSystem.heading;
 
   Future<void> _handleResetPassword() async {
     setState(() {
@@ -74,16 +75,16 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final inputDecoration = InputDecoration(
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.50),
-      labelStyle: const TextStyle(color: _warmBrown),
+      labelStyle: TextStyle(color: _warmBrown),
       hintStyle: TextStyle(color: _warmBrown.withValues(alpha: 0.50)),
-      prefixIcon: const Icon(Icons.email_outlined, color: _warmBrown),
+      prefixIcon: Icon(Icons.email_outlined, color: _warmBrown),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: _warmGold.withValues(alpha: 0.50)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _warmBrown, width: 1.5),
+        borderSide: BorderSide(color: _warmBrown, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -239,7 +240,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                         color: _warmGold.withValues(alpha: 0.15),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.lock_reset_rounded,
                                         size: 34,
                                         color: _warmBrown,
@@ -304,7 +305,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                                          Icon(Icons.error_outline, color: Colors.red, size: 20),
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Text(
@@ -329,7 +330,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
+                                          Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Text(

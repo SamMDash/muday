@@ -129,12 +129,12 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
       padding: EdgeInsets.all(isDesktop ? 40.0 : 24.0),
       decoration: isDesktop
           ? BoxDecoration(
-              color: Colors.white,
+              color: AppDesignSystem.onPrimary,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+              border: Border.all(color: AppDesignSystem.border),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
+                  color: AppDesignSystem.border,
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -158,7 +158,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
             },
           ),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Thank you for your order!',
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
@@ -170,9 +170,9 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'A confirmation has been sent to your email. Handcrafted with pride.',
-            style: TextStyle(fontSize: 14, color: Colors.grey),
+            style: TextStyle(fontSize: 14, color: AppDesignSystem.onSurfaceSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 36),
@@ -187,9 +187,9 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
                   backgroundColor: Theme.of(context).primaryColor,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                child: const Text(
+                child: Text(
                   'View Order Details',
-                  style: TextStyle(fontSize: 16, color: Colors.black, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 16, color: AppDesignSystem.heading, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -205,7 +205,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
                 style: OutlinedButton.styleFrom(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                child: const Text(
+                child: Text(
                   'Continue Shopping',
                   style: TextStyle(fontSize: 16),
                 ),
@@ -252,7 +252,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
           children: [
             Icon(Icons.error_outline, color: AppDesignSystem.error, size: 80),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Something went wrong',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
@@ -272,9 +272,9 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).primaryColor,
                 ),
-                child: const Text(
+                child: Text(
                   'Return to Home',
-                  style: TextStyle(fontSize: 16, color: Colors.black), // Dark text on gold
+                  style: TextStyle(fontSize: 16, color: AppDesignSystem.heading), // Dark text on gold
                 ),
               ),
             ),

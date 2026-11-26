@@ -118,7 +118,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
             SnackBar(
               content: Text(
                 errorText,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppDesignSystem.onPrimary),
               ),
               backgroundColor: AppDesignSystem.error,
             ),
@@ -131,7 +131,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
           SnackBar(
             content: Text(
               'Error: ${error.toString()}',
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: AppDesignSystem.onPrimary),
             ),
             backgroundColor: AppDesignSystem.error,
           ),
@@ -171,26 +171,26 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       return Scaffold(
         backgroundColor: AppDesignSystem.background,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppDesignSystem.surface,
           elevation: 1,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black87),
+            icon: Icon(Icons.arrow_back, color: AppDesignSystem.heading),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: const Text(
+          title: Text(
             'Review & Confirm Order',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 18),
+            style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.heading, fontSize: 18),
           ),
-          actions: const [
+          actions: [
             Padding(
               padding: EdgeInsets.only(right: 24),
               child: Row(
                 children: [
-                  Icon(Icons.verified_user_outlined, size: 16, color: Colors.green),
+                  Icon(Icons.verified_user_outlined, size: 16, color: AppDesignSystem.success),
                   SizedBox(width: 6),
                   Text(
                     'Buyer Protection Guarantee',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.green),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppDesignSystem.success),
                   ),
                 ],
               ),
@@ -217,12 +217,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                               children: [
                                 GestureDetector(
                                   onTap: () => Navigator.of(context).pop(),
-                                  child: const Text('Payment', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                  child: Text('Payment', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
                                 ),
-                                const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                                const Text(
+                                Text(' / ', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
+                                Text(
                                   'Review & Confirm',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppDesignSystem.heading),
                                 ),
                               ],
                             ),
@@ -232,12 +232,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppDesignSystem.onPrimary,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                                border: Border.all(color: AppDesignSystem.border),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.04),
+                                    color: AppDesignSystem.border,
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -255,7 +255,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                       ),
                                       Text(
                                         'Authentic Ethiopian Heritage',
-                                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                                        style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12),
                                       ),
                                     ],
                                   ),
@@ -281,14 +281,14 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                                     errorBuilder: (_, __, ___) => Container(
                                                       width: 72,
                                                       height: 72,
-                                                      color: Colors.grey[200],
+                                                      color: AppDesignSystem.surfaceVariant,
                                                       child: const Icon(Icons.image, size: 28),
                                                     ),
                                                   )
                                                 : Container(
                                                     width: 72,
                                                     height: 72,
-                                                    color: Colors.grey[200],
+                                                    color: AppDesignSystem.surfaceVariant,
                                                     child: const Icon(Icons.image, size: 28),
                                                   ),
                                           ),
@@ -308,18 +308,18 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                                   children: [
                                                     Text(
                                                       'Qty: ${item.quantity}',
-                                                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                                      style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 13),
                                                     ),
                                                     const SizedBox(width: 12),
                                                     Text(
                                                       '•',
-                                                      style: TextStyle(color: Colors.grey[400]),
+                                                      style: TextStyle(color: AppDesignSystem.border),
                                                     ),
                                                     const SizedBox(width: 12),
                                                     PriceDisplay(
                                                       item.price,
                                                       sourceCurrency: item.currency,
-                                                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                                      style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 13),
                                                     ),
                                                   ],
                                                 ),
@@ -345,12 +345,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppDesignSystem.onPrimary,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                                border: Border.all(color: AppDesignSystem.border),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.04),
+                                    color: AppDesignSystem.border,
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -383,7 +383,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text('Payment Method', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                        Text('Payment Method', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
                                         const SizedBox(height: 2),
                                         Text(
                                           checkoutState.paymentMethod == 'card'
@@ -419,12 +419,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppDesignSystem.onPrimary,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                            border: Border.all(color: AppDesignSystem.border),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.04),
+                                color: AppDesignSystem.border,
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -433,12 +433,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const Text('Payment Summary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                              Text('Payment Summary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                               const SizedBox(height: 20),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text('Subtotal', style: TextStyle(color: Colors.grey[700])),
+                                  Text('Subtotal', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
                                   PriceDisplay(subtotal, sourceCurrency: sourceCurrency),
                                 ],
                               ),
@@ -446,15 +446,15 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text('Estimated Shipping', style: TextStyle(color: Colors.grey[700])),
-                                  const Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+                                  Text('Estimated Shipping', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
+                                  Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.success)),
                                 ],
                               ),
                               const SizedBox(height: 12),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text('Estimated Tax', style: TextStyle(color: Colors.grey[700])),
+                                  Text('Estimated Tax', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
                                   PriceDisplay(tax, sourceCurrency: sourceCurrency),
                                 ],
                               ),
@@ -462,7 +462,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('Order Total', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                                  Text('Order Total', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
                                   PriceDisplay(
                                     total,
                                     sourceCurrency: sourceCurrency,
@@ -477,11 +477,11 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                   onPressed: _isPlacingOrder ? null : _placeOrder,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Theme.of(context).primaryColor,
-                                    foregroundColor: Colors.white,
+                                    foregroundColor: AppDesignSystem.onPrimary,
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   ),
                                   child: _isPlacingOrder
-                                      ? const CircularProgressIndicator(color: Colors.white)
+                                      ? CircularProgressIndicator(color: AppDesignSystem.onPrimary)
                                       : Consumer(
                                           builder: (context, ref, child) {
                                             final converter = ref.watch(currencyConverterProvider);
@@ -499,11 +499,11 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.lock_outline, size: 16, color: Colors.grey[600]),
+                                  Icon(Icons.lock_outline, size: 16, color: AppDesignSystem.onSurfaceSecondary),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Encrypted order placement',
-                                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                                    style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary),
                                   ),
                                 ],
                               ),
@@ -536,7 +536,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Order Items
-                          const Text(
+                          Text(
                             'Items',
                             style: TextStyle(
                               fontSize: 18,
@@ -600,14 +600,14 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                                 Text(
                                                   '${item.quantity} × ',
                                                   style: TextStyle(
-                                                    color: Colors.grey[600],
+                                                    color: AppDesignSystem.onSurfaceSecondary,
                                                   ),
                                                 ),
                                                 PriceDisplay(
                                                   item.price,
                                                   sourceCurrency: item.currency,
                                                   style: TextStyle(
-                                                    color: Colors.grey[600],
+                                                    color: AppDesignSystem.onSurfaceSecondary,
                                                   ),
                                                 ),
                                               ],
@@ -632,7 +632,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                           const Divider(height: 32),
 
                           // Payment Method
-                          const Text(
+                          Text(
                             'Payment Method',
                             style: TextStyle(
                               fontSize: 18,
@@ -685,7 +685,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                           const Divider(height: 32),
 
                           // Order Summary
-                          const Text(
+                          Text(
                             'Order Summary',
                             style: TextStyle(
                               fontSize: 18,
@@ -705,7 +705,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                       Text(
                                         'Subtotal',
                                         style: TextStyle(
-                                          color: Colors.grey[600],
+                                          color: AppDesignSystem.onSurfaceSecondary,
                                         ),
                                       ),
                                       PriceDisplay(
@@ -722,7 +722,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                       Text(
                                         'Tax',
                                         style: TextStyle(
-                                          color: Colors.grey[600],
+                                          color: AppDesignSystem.onSurfaceSecondary,
                                         ),
                                       ),
                                       PriceDisplay(
@@ -736,7 +736,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      const Text(
+                                      Text(
                                         'Total',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
@@ -769,10 +769,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppDesignSystem.onPrimary,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withValues(alpha: 0.3),
+                          color: AppDesignSystem.onSurfaceSecondary.withValues(alpha: 0.3),
                           blurRadius: 4,
                           offset: const Offset(0, -2),
                         ),
@@ -788,8 +788,8 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                         ),
                         child:
                             _isPlacingOrder
-                                ? const CircularProgressIndicator(
-                                  color: Colors.white,
+                                ? CircularProgressIndicator(
+                                  color: AppDesignSystem.onPrimary,
                                 )
                                 : Consumer(
                                   builder: (context, ref, child) {
@@ -804,9 +804,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         .formatPrice(convertedTotal);
                                     return Text(
                                       'Place Order - $formattedPrice',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
-                                        color: Colors.white,
+                                        color: AppDesignSystem.onPrimary,
                                       ),
                                     );
                                   },

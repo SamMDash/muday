@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/presentation/screens/legal_document_screen.dart';
 import '../../services/auth_service.dart';
 import '../../../subscription/services/iap_service.dart';
@@ -24,19 +25,19 @@ class RegistrationFeeScreen extends ConsumerStatefulWidget {
 }
 
 class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
-  static const Color _surface = Color(0xFFFEF9E9);
-  static const Color _onSurface = Color(0xFF1D1C12);
-  static const Color _onSurfaceVariant = Color(0xFF59413F);
-  static const Color _surfaceContainerLow = Color(0xFFF8F4E4);
-  static const Color _surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color _surfaceContainerHigh = Color(0xFFECE8D8);
-  static const Color _primary = Color(0xFF7E000F);
-  static const Color _primaryContainer = Color(0xFFA11E22);
-  static const Color _secondary = Color(0xFF3C6934);
-  static const Color _secondaryContainer = Color(0xFFBAEDAB);
-  static const Color _tertiary = Color(0xFF735C00);
-  static const Color _onSecondaryContainer = Color(0xFF406D38);
-  static const Color _outlineVariant = Color(0xFFE1BFBB);
+  Color get _surface => AppDesignSystem.background;
+  Color get _onSurface => AppDesignSystem.onSurface;
+  Color get _onSurfaceVariant => AppDesignSystem.onSurfaceVariant;
+  Color get _surfaceContainerLow => AppDesignSystem.surfaceVariant;
+  Color get _surfaceContainerLowest => AppDesignSystem.surface;
+  Color get _surfaceContainerHigh => AppDesignSystem.surfaceContainerHigh;
+  Color get _primary => AppDesignSystem.primary;
+  Color get _primaryContainer => AppDesignSystem.primaryPressed;
+  Color get _secondary => AppDesignSystem.success;
+  Color get _secondaryContainer => AppDesignSystem.successContainer;
+  Color get _tertiary => AppDesignSystem.onSurfaceSecondary;
+  Color get _onSecondaryContainer => AppDesignSystem.success;
+  Color get _outlineVariant => AppDesignSystem.border;
 
   bool _isProcessing = false;
   String? _errorMessage;
@@ -261,7 +262,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                   decoration: BoxDecoration(
                     color: _surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(12),
-                    border: const Border(
+                    border: Border(
                       top: BorderSide(color: _primaryContainer, width: 2),
                     ),
                     boxShadow: const [
@@ -286,7 +287,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                             color: _secondaryContainer,
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: const Text(
+                          child: Text(
                             'YEARLY',
                             style: TextStyle(
                               fontSize: 8,
@@ -304,14 +305,14 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         children: [
                           Text(
                             displayPrice,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 34,
                               fontWeight: FontWeight.w700,
                               color: _onSurface,
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Text(
+                          Text(
                             '/ year',
                             style: TextStyle(
                               fontSize: 12,
@@ -322,7 +323,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Affordable local pricing',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -353,7 +354,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'JOIN 12,400+ MEMBERS',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -395,23 +396,23 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFDAD6),
+                      color: AppDesignSystem.errorContainer,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFBA1A1A)),
+                      border: Border.all(color: AppDesignSystem.error),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.error_outline,
-                          color: Color(0xFFBA1A1A),
+                          color: AppDesignSystem.error,
                           size: 18,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             _errorMessage!,
-                            style: const TextStyle(
-                              color: Color(0xFF93000A),
+                            style: TextStyle(
+                              color: AppDesignSystem.error,
                               fontSize: 12,
                             ),
                           ),
@@ -434,7 +435,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Text(
+                      Text(
                         'Payment will be charged to your account at purchase. Subscriptions auto-renew unless canceled 24h prior. Manage settings anytime.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -548,7 +549,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                 const SizedBox(height: 2),
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: _onSurfaceVariant,
                     height: 1.2,
@@ -568,7 +569,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
       width: double.infinity,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [_primary, _primaryContainer, _primary],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,

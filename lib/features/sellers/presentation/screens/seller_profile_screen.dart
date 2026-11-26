@@ -455,21 +455,21 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           },
           itemBuilder:
               (context) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'report',
                   child: Row(
                     children: [
-                      Icon(Icons.flag_outlined, color: Colors.orange, size: 20),
+                      Icon(Icons.flag_outlined, color: AppDesignSystem.warning, size: 20),
                       SizedBox(width: 8),
                       Text('Report Seller'),
                     ],
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'block',
                   child: Row(
                     children: [
-                      Icon(Icons.block_outlined, color: Colors.red, size: 20),
+                      Icon(Icons.block_outlined, color: AppDesignSystem.error, size: 20),
                       SizedBox(width: 8),
                       Text('Block Seller'),
                     ],
@@ -629,7 +629,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                                           ? AppDesignSystem.warmGold.withValues(
                                             alpha: 0.15,
                                           )
-                                          : Colors.red.withValues(alpha: 0.15),
+                                          : AppDesignSystem.errorContainer,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Row(
@@ -643,7 +643,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                                       color:
                                           seller.approvalStatus == 'pending'
                                               ? AppDesignSystem.warmGold
-                                              : Colors.red,
+                                              : AppDesignSystem.error,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -656,7 +656,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                                                 seller.approvalStatus ==
                                                         'pending'
                                                     ? AppDesignSystem.warmGold
-                                                    : Colors.red,
+                                                    : AppDesignSystem.error,
                                             fontWeight: FontWeight.w700,
                                           ),
                                     ),

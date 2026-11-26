@@ -436,7 +436,7 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                 ? 'Default address updated'
                 : 'Failed to update default address',
           ),
-          backgroundColor: result ? Colors.green : AppDesignSystem.error,
+          backgroundColor: result ? AppDesignSystem.success : AppDesignSystem.error,
         ),
       );
     }
@@ -479,7 +479,7 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
                   ? 'Address deleted successfully'
                   : 'Failed to delete address',
             ),
-            backgroundColor: result ? Colors.green : AppDesignSystem.error,
+            backgroundColor: result ? AppDesignSystem.success : AppDesignSystem.error,
           ),
         );
       }
@@ -808,7 +808,7 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                   ? 'Address added successfully'
                   : 'Address updated successfully',
             ),
-            backgroundColor: Colors.green,
+            backgroundColor: AppDesignSystem.success,
           ),
         );
       } else {

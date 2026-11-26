@@ -168,12 +168,12 @@ class AppDesignSystem {
   static Color get warmGoldLight => primaryVariant;
   static Color get warmGoldDark => primaryPressed;
 
-  static Color get warmBrown => _darkMode ? darkWarmBrown : const Color(0xFF8B6F47);
-  static Color get warmBrownLight => _darkMode ? darkWarmBrown : const Color(0xFFA0885F);
-  static Color get warmBrownDark => _darkMode ? darkWarmBrown : const Color(0xFF6B5635);
+  static Color get warmBrown => primary;
+  static Color get warmBrownLight => primaryVariant;
+  static Color get warmBrownDark => primaryPressed;
 
   static Color get warmCream => background;
-  static const Color warmOcher = Color(0xFFCD853F);
+  static const Color warmOcher = Color(0xFF178A5E);
 
   /// Dark theme warm colors
   static const Color darkWarmBeige = Color(0xFFD4B5A0);

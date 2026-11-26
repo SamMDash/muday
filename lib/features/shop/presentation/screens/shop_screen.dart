@@ -157,7 +157,7 @@ class ShopScreen extends ConsumerWidget {
                   gradient: LinearGradient(
                     colors: [
                       AppDesignSystem.warmBrown,
-                      Color(0xFF2C1810),
+                      AppDesignSystem.primaryPressed,
                     ],
                   ),
                   borderRadius: BorderRadius.circular(20),
@@ -320,7 +320,7 @@ class ShopScreen extends ConsumerWidget {
                                     imagePath,
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Container(
-                                      color: const Color(0xFFF5EDE0),
+                                      color: AppDesignSystem.surfaceContainerHigh,
                                     ),
                                   ),
                                 ),
@@ -464,7 +464,7 @@ class _CategoryCard extends StatelessWidget {
               height: 72,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFF5EDE0),
+                color: AppDesignSystem.surfaceContainerHigh,
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
@@ -497,10 +497,10 @@ class _CategoryCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF888888),
+                      color: AppDesignSystem.onSurfaceSecondary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -734,9 +734,9 @@ class _SubCategoryCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       description!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF888888),
+                        color: AppDesignSystem.onSurfaceSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

@@ -401,13 +401,13 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: Colors.orange.withValues(alpha: 0.12),
+        color: AppDesignSystem.warningContainer.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.orange.withValues(alpha: 0.25)),
+        border: Border.all(color: AppDesignSystem.warning),
       ),
       child: Row(
         children: [
-          const Icon(Icons.wifi_off, color: Colors.orange),
+          Icon(Icons.wifi_off, color: AppDesignSystem.warning),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -696,15 +696,15 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'delivered':
-        return Colors.green;
+        return AppDesignSystem.success;
       case 'shipped':
-        return Colors.blue;
+        return AppDesignSystem.info;
       case 'processing':
-        return Colors.orange;
+        return AppDesignSystem.warning;
       case 'cancelled':
-        return Colors.red;
+        return AppDesignSystem.error;
       default:
-        return Colors.grey;
+        return AppDesignSystem.onSurfaceSecondary;
     }
   }
 }

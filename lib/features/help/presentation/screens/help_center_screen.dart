@@ -347,10 +347,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                       const SizedBox(width: 16),
                                       ElevatedButton.icon(
                                         onPressed: _launchEmailConcierge,
-                                        icon: const Icon(Icons.mail_outline, size: 18, color: Colors.black87),
-                                        label: const Text(
+                                        icon: Icon(Icons.mail_outline, size: 18, color: AppDesignSystem.heading),
+                                        label: Text(
                                           'Email Concierge',
-                                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                                          style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.heading),
                                         ),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppDesignSystem.warmGold,

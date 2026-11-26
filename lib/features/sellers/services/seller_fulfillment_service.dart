@@ -23,7 +23,9 @@ class SellerFulfillmentService {
         query = query.eq('fulfillment_status', status.toLowerCase());
       }
 
-      final response = await query.order('created_at', ascending: false);
+      final response = await query
+          .order('created_at', ascending: false)
+          .limit(500);
       final List<dynamic> data = response;
       return data
           .whereType<Map<String, dynamic>>()

@@ -134,7 +134,7 @@ class _ModernWebHeaderState extends ConsumerState<ModernWebHeader> {
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.08)
-                              : const Color(0xFFF4F4F5),
+                              : AppDesignSystem.surfaceVariant,
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
                             color: borderSubtle,

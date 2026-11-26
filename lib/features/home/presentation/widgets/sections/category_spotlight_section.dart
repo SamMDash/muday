@@ -187,7 +187,7 @@ class CategorySpotlightSection extends ConsumerWidget {
                     child: Icon(
                       Icons.category,
                       size: 16,
-                      color: AppDesignSystem.warmBrown,
+                      color: AppDesignSystem.primary,
                     ),
                   ),
                   SizedBox(width: AppDesignSystem.spaceXS),
@@ -195,7 +195,7 @@ class CategorySpotlightSection extends ConsumerWidget {
                     'SHOP BY CATEGORY',
                     style: AppDesignSystem.labelLarge.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppDesignSystem.warmBrown,
+                      color: AppDesignSystem.primary,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -241,7 +241,7 @@ class CategorySpotlightSection extends ConsumerWidget {
             'View All',
             style: AppDesignSystem.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppDesignSystem.warmBrown,
+              color: AppDesignSystem.primary,
             ),
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:logger/logger.dart';
 
@@ -64,7 +65,7 @@ class ProductNotificationHelper {
         channelDescription: channelDescription ?? 'Notifications from MUDAY app',
         importance: Importance.high,
         priority: Priority.high,
-        color: color ?? const Color(0xFFD4AF37), // AppDesignSystem.warmGold
+        color: color ?? AppDesignSystem.primary,
       );
 
       final NotificationDetails platformDetails = NotificationDetails(

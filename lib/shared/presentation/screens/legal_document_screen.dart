@@ -45,10 +45,10 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
     final isDesktop = WebLayout.isDesktopWeb(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7F2),
+      backgroundColor: AppDesignSystem.background,
       appBar: AppBar(
         title: Text(widget.title, style: AppDesignSystem.titleSmall.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.white.withValues(alpha: 0.7),
+        backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.7),
         elevation: 1,
         iconTheme: IconThemeData(color: AppDesignSystem.warmBrown),
         actions: [

@@ -107,7 +107,7 @@ class ExploreEthiopianBanner extends ConsumerWidget {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w800,
-            color: AppDesignSystem.warmBrown,
+            color: AppDesignSystem.primary,
             height: 1.3,
           ),
         ),
@@ -155,7 +155,7 @@ class ExploreEthiopianBanner extends ConsumerWidget {
               child: Icon(
                 Icons.person,
                 size: size * 0.5,
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.primary,
               ),
             );
           },

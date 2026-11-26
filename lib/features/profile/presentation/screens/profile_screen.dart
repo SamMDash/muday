@@ -139,7 +139,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
+                color: AppDesignSystem.border,
                 blurRadius: 14,
                 offset: const Offset(0, 4),
               ),
@@ -181,7 +181,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           user?.email ?? '',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.grey[600],
+                            color: AppDesignSystem.onSurfaceSecondary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -417,7 +417,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: color ?? Colors.black87),
+            Icon(icon, size: 18, color: color ?? AppDesignSystem.heading),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -425,14 +425,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: color ?? Colors.black87,
+                  color: color ?? AppDesignSystem.heading,
                 ),
               ),
             ),
             Icon(
               Icons.chevron_right,
               size: 16,
-              color: color ?? Colors.grey[400],
+              color: color ?? AppDesignSystem.border,
             ),
           ],
         ),
@@ -502,10 +502,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 14),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: Colors.black,
+              color: AppDesignSystem.heading,
             ),
           ),
           const SizedBox(height: 4),
@@ -513,7 +513,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             subtitle,
             style: TextStyle(
               fontSize: 12,
-              color: Colors.grey[600],
+              color: AppDesignSystem.onSurfaceSecondary,
               height: 1.3,
             ),
           ),
@@ -535,7 +535,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
+              color: AppDesignSystem.border,
               blurRadius: 20,
               offset: const Offset(0, 6),
             ),
@@ -561,14 +561,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'SIGN IN TO YOUR ACCOUNT',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.2,
-                color: Colors.black,
+                color: AppDesignSystem.heading,
               ),
             ),
             const SizedBox(height: 8),
@@ -577,7 +577,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: Colors.grey[600],
+                color: AppDesignSystem.onSurfaceSecondary,
                 height: 1.4,
               ),
             ),
@@ -661,7 +661,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         backgroundColor: AppDesignSystem.warmGold,
                         label: Text(
                           unreadCount > 99 ? '99+' : '$unreadCount',
-                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
+                          style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w900),
                         ),
                         isLabelVisible: unreadCount > 0,
                         child: Icon(
@@ -681,7 +681,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         backgroundColor: AppDesignSystem.warmGold,
                         label: Text(
                           unreadCount > 99 ? '99+' : '$unreadCount',
-                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
+                          style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w900),
                         ),
                         isLabelVisible: unreadCount > 0,
                         child: Icon(
@@ -794,7 +794,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               'SIGN IN TO MUDAY',
                               style: AppDesignSystem.labelLarge.copyWith(
                                 fontWeight: FontWeight.w900,
-                                color: Colors.black87,
+                                color: AppDesignSystem.heading,
                                 letterSpacing: 1.0,
                               ),
                             ),
@@ -1244,9 +1244,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.05),
+        color: AppDesignSystem.border,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: AppDesignSystem.border),
       ),
       child: Row(
         children: [
@@ -1329,7 +1329,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           child: Text(
             count > 99 ? '99+' : '$count',
-            style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900),
+            style: TextStyle(color: AppDesignSystem.heading, fontSize: 10, fontWeight: FontWeight.w900),
           ),
         ),
         const SizedBox(width: 8),
