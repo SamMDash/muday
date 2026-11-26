@@ -74,8 +74,8 @@
 	<string>MUDAY requires permission to save photos and receipts to your photo library.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>MUDAY requires microphone access for recording audio when capturing videos for product listings or customer support.</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>MUDAY uses tracking data to improve app performance, identify bugs, and personalize your marketplace experience.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

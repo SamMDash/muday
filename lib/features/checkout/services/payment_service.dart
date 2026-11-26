@@ -12,9 +12,7 @@ class PaymentService {
   Future<List<Map<String, dynamic>>> getPaymentMethods() async {
     return [
       {'id': 'card', 'name': 'Credit Card', 'icon': 'credit_card'},
-      {'id': 'paypal', 'name': 'PayPal', 'icon': 'paypal'},
-      {'id': 'apple_pay', 'name': 'Apple Pay', 'icon': 'apple'},
-      {'id': 'google_pay', 'name': 'Google Pay', 'icon': 'g_mobiledata'},
+      {'id': 'cash', 'name': 'Cash on Delivery', 'icon': 'money'},
     ];
   }
 

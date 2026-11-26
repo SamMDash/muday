@@ -4,6 +4,7 @@ import 'package:zemen/features/checkout/presentation/providers/checkout_provider
 import 'package:zemen/features/checkout/presentation/screens/order_review_screen.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
+import 'package:zemen/features/orders/presentation/providers/payment_provider.dart';
 import 'package:zemen/features/orders/presentation/screens/order_details_screen.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
@@ -42,24 +43,6 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
       'name': 'Credit/Debit Card',
       'icon': Icons.credit_card,
       'description': 'Pay using your credit or debit card',
-    },
-    {
-      'id': 'paypal',
-      'name': 'PayPal',
-      'icon': Icons.paypal,
-      'description': 'Pay using your PayPal account',
-    },
-    {
-      'id': 'apple_pay',
-      'name': 'Apple Pay',
-      'icon': Icons.apple,
-      'description': 'Pay using Apple Pay',
-    },
-    {
-      'id': 'google_pay',
-      'name': 'Google Pay',
-      'icon': Icons.g_mobiledata,
-      'description': 'Pay using Google Pay',
     },
     {
       'id': 'cash',
@@ -145,8 +128,24 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
       final taxPrice = amount * AppConstants.taxRate;
       final totalPrice = amount;
 
-      final Map<String, dynamic>? paymentResult =
-          null;
+      // Charge before creating the order: a paid order must never be recorded
+      // without a successful payment (Apple 2.1 / Play payments policy).
+      final paymentService = ref.read(paymentServiceProvider);
+      final Map<String, dynamic> paymentResult;
+      if (_selectedMethod == 'card') {
+        paymentResult = await paymentService.processCardPayment(
+          totalPrice,
+          orderId: 'checkout-${DateTime.now().millisecondsSinceEpoch}',
+        );
+      } else if (_selectedMethod == 'cash') {
+        // Cash on delivery is settled on the doorstep; record as unpaid order.
+        paymentResult = {'method': 'cash', 'status': 'pending'};
+      } else {
+        // Fail closed: rails without a live gateway are not offered as payable.
+        throw UnsupportedError(
+          '$_selectedMethod is not configured for payments yet. Please pay by card or cash.',
+        );
+      }
 
       final orderResult = await ref
           .read(orderProvider.notifier)

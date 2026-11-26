@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/checkout/presentation/providers/checkout_provider.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
+import 'package:zemen/features/orders/presentation/providers/payment_provider.dart';
 import 'package:zemen/features/checkout/presentation/screens/order_success_screen.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -70,12 +71,25 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
               )
               .toList();
 
+      // Charge before creating the order: a paid order must never be recorded
+      // without a successful payment (Apple 2.1 / Play payments policy).
+      final totalPrice = cartNotifier.cartTotal + checkoutState.taxPrice;
+      Map<String, dynamic>? paymentResult;
+      if (checkoutState.paymentMethod == 'card') {
+        final paymentService = ref.read(paymentServiceProvider);
+        paymentResult = await paymentService.processCardPayment(
+          totalPrice,
+          orderId: 'checkout-${DateTime.now().millisecondsSinceEpoch}',
+        );
+      }
+
       // Place the order
       final order = await orderNotifier.createOrder(
         orderItems: orderItems,
         paymentMethod: checkoutState.paymentMethod!,
         taxPrice: checkoutState.taxPrice,
-        totalPrice: cartNotifier.cartTotal + checkoutState.taxPrice,
+        totalPrice: totalPrice,
+        paymentResult: paymentResult,
       );
 
       // Handle success
