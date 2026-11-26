@@ -23,7 +23,11 @@ class ReviewsSummary extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header section with ratings
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +47,6 @@ class ReviewsSummary extends StatelessWidget {
                 ),
               ],
             ),
-            const Spacer(),
             // Write a review button
             OutlinedButton(
               onPressed: onWriteReviewPressed,
@@ -55,8 +58,8 @@ class ReviewsSummary extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                side: BorderSide(color: Colors.black.withValues(alpha: 0.2)),
-                foregroundColor: Colors.black,
+                side: BorderSide(color: AppDesignSystem.border),
+                foregroundColor: AppDesignSystem.heading,
               ),
               child: Text(
                 'Write a review',

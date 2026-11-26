@@ -10,6 +10,7 @@ import 'package:zemen/features/products/presentation/screens/product_detail_scre
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/shared/constants/catalog_taxonomy.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/shared/widgets/network_retry.dart';
@@ -378,7 +379,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(
+                  horizontal: WebLayout.isDesktopWeb(context)
+                      ? ((MediaQuery.sizeOf(context).width -
+                                WebLayout.contentMaxWidth) /
+                            2)
+                          .clamp(24.0, 600.0)
+                          .toDouble()
+                      : 16,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -686,12 +695,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
     // When searching, show only products without popular/pages sections
     if (isSearching) {
+      final isDesktop = WebLayout.isDesktopWeb(context);
+      final contentWidth = MediaQuery.sizeOf(context).width;
+      final sidePadding = isDesktop
+          ? ((contentWidth - WebLayout.contentMaxWidth) / 2)
+                .clamp(24.0, 600.0)
+              .toDouble()
+          : 16.0;
+
       return CustomScrollView(
         slivers: [
           // Products section header
           SliverToBoxAdapter(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: sidePadding, vertical: 8),
               color: Colors.white,
               child: Row(
                 children: [
@@ -712,13 +729,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               ),
             ),
           ),
-          // Product list
-          SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              final product = filteredProducts[index];
-              return _buildProductCard(product);
-            }, childCount: filteredProducts.length),
-          ),
+          // Product grid (list rows on mobile, multi-column on desktop)
+          if (isDesktop)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: sidePadding),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount:
+                      (contentWidth ~/ 320).clamp(3, WebLayout.gridColumnCount(context)),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.72,
+                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final product = filteredProducts[index];
+                  return _buildProductCard(product);
+                }, childCount: filteredProducts.length),
+              ),
+            )
+          else
+            SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final product = filteredProducts[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _buildProductCard(product),
+                );
+              }, childCount: filteredProducts.length),
+            ),
         ],
       );
     }

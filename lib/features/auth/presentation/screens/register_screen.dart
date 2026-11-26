@@ -669,16 +669,12 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                               // Login Link
                               Center(
-                                child: TextButton(
-                                  onPressed:
-                                      () =>
-                                          GoRouter.of(context).goNamed('login'),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: _warmBrown,
-                                  ),
-                                  child: RichText(
-                                    text: TextSpan(
-                                      text: "Already have an account? ",
+                                child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Already have an account?',
                                       style: TextStyle(
                                         color: _warmBrown.withValues(
                                           alpha: 0.70,
@@ -686,17 +682,29 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,
                                       ),
-                                      children: [
-                                        TextSpan(
-                                          text: "Sign In",
-                                          style: TextStyle(
-                                            color: _warmBrown,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
                                     ),
-                                  ),
+                                    TextButton(
+                                      onPressed:
+                                          () => GoRouter.of(
+                                            context,
+                                          ).goNamed('login'),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: _warmBrown,
+                                        minimumSize: const Size(44, 44),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'Sign In',
+                                        style: TextStyle(
+                                          color: _warmBrown,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
