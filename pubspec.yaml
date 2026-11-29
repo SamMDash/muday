@@ -222,6 +222,7 @@ flutter_launcher_icons:
   # Square, full-bleed master derived from the supplied brand artwork.
   image_path: "assets/images/app_icon.png"
   adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/images/app_icon.png"
   web:
     generate: true
     image_path: "assets/images/app_icon.png"
