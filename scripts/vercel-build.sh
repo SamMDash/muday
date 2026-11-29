@@ -16,6 +16,7 @@ flutter pub get
 
 : "${SUPABASE_URL:?Set SUPABASE_URL in Vercel Project Environment Variables}"
 : "${SUPABASE_ANON_KEY:?Set SUPABASE_ANON_KEY in Vercel Project Environment Variables}"
+: "${GOOGLE_WEB_CLIENT_ID:?Set GOOGLE_WEB_CLIENT_ID in Vercel Project Environment Variables}"
 
 # Use the explicit configured origin when supplied. Otherwise use Vercel's
 # production URL or deployment URL so OAuth redirect configuration is clear.
@@ -33,7 +34,7 @@ flutter build web --release --base-href="/" \
   --dart-define="ENVIRONMENT=production" \
   --dart-define="SUPABASE_URL=$SUPABASE_URL" \
   --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" \
-  --dart-define="GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID:-}" \
+  --dart-define="GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID" \
   --dart-define="GOOGLE_WEB_ORIGIN=$GOOGLE_WEB_ORIGIN" \
   --dart-define="CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-djqujq4oj}" \
   --dart-define="CLOUDINARY_UPLOAD_PRESET=${CLOUDINARY_UPLOAD_PRESET:-zemen_products}" \
