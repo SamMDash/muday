@@ -13,6 +13,7 @@ export PATH="$FLUTTER_DIR/bin:$PATH"
 flutter config --no-analytics
 flutter precache --web
 flutter pub get
+bash tool/refresh_brand_assets.sh
 
 : "${SUPABASE_URL:?Set SUPABASE_URL in Vercel Project Environment Variables}"
 : "${SUPABASE_ANON_KEY:?Set SUPABASE_ANON_KEY in Vercel Project Environment Variables}"
