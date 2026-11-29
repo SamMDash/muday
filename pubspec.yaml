@@ -221,9 +221,12 @@ flutter_launcher_icons:
   ios: true
   # Square, full-bleed master derived from the supplied brand artwork.
   image_path: "assets/images/app_icon.png"
+  adaptive_icon_background: "#000000"
   web:
     generate: true
     image_path: "assets/images/app_icon.png"
+    background_color: "#000000"
+    theme_color: "#000000"
   macos:
     generate: true
     image_path: "assets/images/app_icon.png"
@@ -234,5 +237,7 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   color: "#000000"
+  image: assets/images/app_icon.png
   android_12:
     color: "#000000"
+    image: assets/images/app_icon.png
