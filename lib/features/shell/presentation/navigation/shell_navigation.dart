@@ -14,7 +14,17 @@ class ShellNavigation extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navigationState = ref.watch(navigationStateProvider);
-    final selectedIndex = navigationState.selectedTabIndex;
+    final routePath = GoRouterState.of(context).uri.path;
+    final routeTabIndex = switch (routePath) {
+      '/shop' => 1,
+      '/cart' => 2,
+      '/wishlist' => 3,
+      '/profile' => 4,
+      _ => null,
+    };
+    final selectedIndex = kIsWeb
+        ? (routeTabIndex ?? navigationState.selectedTabIndex)
+        : navigationState.selectedTabIndex;
 
     final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
     final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
