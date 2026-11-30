@@ -137,6 +137,8 @@ void main() async {
   if (kIsWeb) {
     // Use clean website URLs (e.g. /cart) instead of Flutter's #/ route URLs.
     usePathUrlStrategy();
+    // Keep browser URLs in sync with website page pushes as well as go() calls.
+    GoRouter.optionURLReflectsImperativeAPIs = true;
   }
 
   // Web: expose the accessibility tree (semantics) so screen readers and
