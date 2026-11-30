@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 
 /// Web-specific layout constants and helpers.
@@ -18,15 +18,20 @@ class WebLayout {
   /// Breakpoint for tablet (3-column grid, no sidebar).
   static const double tabletBreakpoint = 768.0;
 
-  /// Returns true when running on web AND screen is wider than [desktopBreakpoint].
+  /// Uses the browser's platform identity rather than viewport width. This
+  /// keeps desktop-site mode on mobile browsers in the desktop layout family.
   static bool isDesktopWeb(BuildContext context) =>
-      kIsWeb && MediaQuery.sizeOf(context).width >= desktopBreakpoint;
+      kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.linux);
 
-  /// Returns true when running on web AND screen is in tablet range.
+  /// Tablet classification is based on a mobile platform plus available width.
   static bool isTabletWeb(BuildContext context) =>
       kIsWeb &&
-      MediaQuery.sizeOf(context).width >= tabletBreakpoint &&
-      MediaQuery.sizeOf(context).width < desktopBreakpoint;
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS) &&
+      MediaQuery.sizeOf(context).width >= tabletBreakpoint;
 
   /// Returns the number of product grid columns appropriate for the current width.
   static int gridColumnCount(BuildContext context) {
