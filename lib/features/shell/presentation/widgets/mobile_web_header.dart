@@ -122,7 +122,7 @@ class MobileWebHeader extends ConsumerWidget {
                 _HeaderAction(
                   icon: Icons.person_outline,
                   label: 'Account',
-                  onTap: () => context.push(user == null ? '/login' : '/profile'),
+                  onTap: () => context.go(user == null ? '/login' : '/profile'),
                 ),
                 _HeaderAction(
                   icon: Icons.favorite_border,
@@ -142,7 +142,7 @@ class MobileWebHeader extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
             child: InkWell(
-              onTap: () => context.push('/search'),
+              onTap: () => context.go('/search'),
               borderRadius: BorderRadius.circular(5),
               child: Container(
                 height: 42,
@@ -180,7 +180,7 @@ class MobileWebHeader extends ConsumerWidget {
                 final category = _categories[index];
                 return Center(
                   child: InkWell(
-                    onTap: () => context.push(category.$2),
+                    onTap: () => context.go(category.$2),
                     child: Text(
                       category.$1.toUpperCase(),
                       style: const TextStyle(
@@ -241,8 +241,9 @@ class _MobileWebMenu extends ConsumerWidget {
     final user = auth.user;
 
     void navigate(String path) {
+      final router = GoRouter.of(context);
       Navigator.of(context).pop();
-      context.push(path);
+      router.go(path);
     }
 
     return Column(
