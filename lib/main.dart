@@ -10,6 +10,7 @@ import 'core/localization/app_localizations.dart';
 import 'features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import path
+import 'features/shell/presentation/widgets/website_frame.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
 import 'features/auth/presentation/screens/email_confirmation_screen.dart';
@@ -1196,7 +1197,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
             );
           };
 
-          return child ?? const ManualSplashScreen();
+          final routedChild = child ?? const SizedBox.shrink();
+          return kIsWeb ? WebsiteFrame(child: routedChild) : (child ?? const ManualSplashScreen());
         },
       );
     } catch (e) {
