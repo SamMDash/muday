@@ -504,9 +504,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               // Update scroll state directly - don't schedule it for later
               _isScrolled = innerBoxIsScrolled;
 
-              // On desktop web, the persistent ModernWebHeader handles top navigation
-              if (WebLayout.isDesktopWeb(context)) {
-                return const <Widget>[];
+              // The application-level website frame provides the logo,
+              // search, account and shopping navigation on every web viewport.
+              // Keep only this page's category selector beneath that header.
+              if (ResponsiveLayout.isWebPlatform()) {
+                return [
+                  SliverPersistentHeader(
+                    delegate: StickyNavigationDelegate(
+                      child: NavigationSection(
+                        tabController: _tabController,
+                        onTabChanged: (index) {
+                          ref
+                              .read(selectedSecondaryCategoryProvider.notifier)
+                              .clearSelection();
+                          ref
+                              .read(selectedTertiaryCategoryProvider.notifier)
+                              .clearSelection();
+                        },
+                      ),
+                    ),
+                    pinned: true,
+                  ),
+                ];
               }
 
               final screenWidth = MediaQuery.of(context).size.width;
