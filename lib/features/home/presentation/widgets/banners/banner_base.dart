@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import 'package:zemen/features/products/services/product_service.dart';
@@ -35,8 +36,8 @@ class BannerBase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 768;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+    final isMobile = AppDesignSystem.isMobile(context);
+    final isTablet = AppDesignSystem.isTablet(context);
 
     // Calculate responsive height to ensure visibility (increased by 30%)
     double bannerHeight;
@@ -206,7 +207,7 @@ class _BannerContentState extends State<_BannerContent> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 768;
+    final isMobile = AppDesignSystem.isMobile(context);
 
     return AnimatedScale(
       scale: _pressed ? 0.995 : 1.0,
