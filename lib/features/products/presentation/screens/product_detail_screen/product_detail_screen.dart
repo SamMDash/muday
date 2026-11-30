@@ -9,6 +9,7 @@ import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
@@ -218,8 +219,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final isWide = width >= 1024;
-    final isDesktopWeb = kIsWeb && isWide;
+    final isDesktopWeb = WebLayout.isDesktopWeb(context);
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
