@@ -18,13 +18,22 @@ class WebLayout {
   /// Breakpoint for tablet (3-column grid, no sidebar).
   static const double tabletBreakpoint = 768.0;
 
-  /// Uses the browser's platform identity rather than viewport width. This
-  /// keeps desktop-site mode on mobile browsers in the desktop layout family.
-  static bool isDesktopWeb(BuildContext context) =>
-      kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.windows ||
-          defaultTargetPlatform == TargetPlatform.macOS ||
-          defaultTargetPlatform == TargetPlatform.linux);
+  /// Selects the desktop *website layout*.
+  ///
+  /// Web-vs-native is decided exclusively by [kIsWeb] in the application
+  /// shell. This helper only chooses between desktop and mobile website
+  /// presentations. Desktop-site mode in mobile browsers commonly exposes a
+  /// desktop-sized CSS viewport, so the viewport is intentionally considered
+  /// alongside the browser platform identity.
+  static bool isDesktopWeb(BuildContext context) {
+    if (!kIsWeb) return false;
+    final platform = defaultTargetPlatform;
+    final isDesktopPlatform = platform == TargetPlatform.windows ||
+        platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.linux;
+    return isDesktopPlatform ||
+        MediaQuery.sizeOf(context).width >= desktopBreakpoint;
+  }
 
   /// Tablet classification is based on a mobile platform plus available width.
   static bool isTabletWeb(BuildContext context) =>
