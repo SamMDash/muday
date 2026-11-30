@@ -20,6 +20,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/providers/offline_providers.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/modern_web_header.dart';
+import 'package:zemen/features/shell/presentation/widgets/mobile_web_header.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -111,80 +112,52 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     });
 
     final isDesktop = WebLayout.isDesktopWeb(context);
+    final isWebsite = kIsWeb;
 
+    // Web always uses website navigation, including mobile browsers.
+    // Viewport width only selects the responsive website header variant;
+    // it never switches a browser into the native app's bottom-tab shell.
     return Scaffold(
-      body: isDesktop
-          ? Column(
-              children: [
-                ModernWebHeader(
-                  selectedIndex: selectedIndex,
-                  onTabSelected: (index) => navigateToTab(context, index),
-                ),
-                if (isOffline)
-                  Container(
-                    width: double.infinity,
-                    color: AppDesignSystem.warning,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    child: const SafeArea(
-                      bottom: false,
-                      child: Row(
-                        children: [
-                          Icon(Icons.cloud_off, color: Colors.white, size: 16),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Offline mode: showing cached data',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
+      body: Column(
+        children: [
+          if (isWebsite)
+            if (isDesktop)
+              ModernWebHeader(
+                selectedIndex: selectedIndex,
+                onTabSelected: (index) => navigateToTab(context, index),
+              )
+            else
+              const MobileWebHeader(),
+          if (isOffline)
+            Container(
+              width: double.infinity,
+              color: AppDesignSystem.warning,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: const SafeArea(
+                bottom: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.cloud_off, color: Colors.white, size: 16),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Offline mode: showing cached data',
+                        style: TextStyle(color: Colors.white, fontSize: 12),
                       ),
                     ),
-                  ),
-                Expanded(
-                  child: IndexedStack(
-                    index: selectedIndex,
-                    children: _screens,
-                  ),
+                  ],
                 ),
-              ],
-            )
-          : Column(
-              children: [
-                if (isOffline)
-                  Container(
-                    width: double.infinity,
-                    color: AppDesignSystem.warning,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: const SafeArea(
-                      bottom: false,
-                      child: Row(
-                        children: [
-                          Icon(Icons.cloud_off, color: Colors.white, size: 16),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Offline mode: showing cached data',
-                              style: TextStyle(color: Colors.white, fontSize: 12),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: IndexedStack(index: selectedIndex, children: _screens),
-                ),
-              ],
+              ),
             ),
-      bottomNavigationBar: isDesktop ? null : const ShellNavigation(),
-      floatingActionButton: isDesktop ? null : _buildFloatingActionButton(),
+          Expanded(
+            child: IndexedStack(index: selectedIndex, children: _screens),
+          ),
+        ],
+      ),
+      // Bottom tabs and app-style floating actions are native-only.
+      bottomNavigationBar: isWebsite ? null : const ShellNavigation(),
+      floatingActionButton:
+          isWebsite || isDesktop ? null : _buildFloatingActionButton(),
     );
   }
 
