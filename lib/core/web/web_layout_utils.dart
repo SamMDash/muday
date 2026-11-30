@@ -28,11 +28,10 @@ class WebLayout {
       kIsWeb && MediaQuery.sizeOf(context).width >= desktopBreakpoint;
 
   /// Tablet classification is based on a mobile platform plus available width.
-  static bool isTabletWeb(BuildContext context) =>
-      kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS) &&
-      MediaQuery.sizeOf(context).width >= tabletBreakpoint;
+  static bool isTabletWeb(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return kIsWeb && width >= tabletBreakpoint && width < desktopBreakpoint;
+  }
 
   /// Returns the number of product grid columns appropriate for the current width.
   static int gridColumnCount(BuildContext context) {
