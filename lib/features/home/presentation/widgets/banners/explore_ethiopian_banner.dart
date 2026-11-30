@@ -23,7 +23,7 @@ class ExploreEthiopianBanner extends ConsumerWidget {
     }
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
+    final isMobile = AppDesignSystem.isMobile(context);
 
     return Container(
       margin: EdgeInsets.all(AppDesignSystem.spaceMD),
