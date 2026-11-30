@@ -131,8 +131,8 @@ class ProductSection extends ConsumerWidget {
     bool loading = false,
   }) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 768;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+    final isMobile = AppDesignSystem.isMobile(context);
+    final isTablet = AppDesignSystem.isTablet(context);
     // Mirror ProductGrid's responsive column logic exactly
     final crossAxisCount = isMobile ? 2 : (isTablet ? 3 : 4);
 
