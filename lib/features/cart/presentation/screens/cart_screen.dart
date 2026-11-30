@@ -1,5 +1,4 @@
 import 'dart:ui';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -61,8 +60,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
         authState.pendingRegistrationFee ||
         authState.hasLimitedAccess;
 
-    final isDesktopWeb =
-        kIsWeb && MediaQuery.sizeOf(context).width >= 1024;
+    final isDesktopWeb = WebLayout.isDesktopWeb(context);
 
     if (isDesktopWeb) {
       return _buildDesktopLayout(context, cartState, cartNotifier, isPreview);
