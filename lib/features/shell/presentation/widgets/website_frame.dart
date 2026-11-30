@@ -28,41 +28,46 @@ class WebsiteFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!kIsWeb) return child;
 
-    final location = router.routeInformationProvider.value.uri.path;
-    final selectedIndex = switch (location) {
-      '/shop' || '/products' || '/search' => 1,
-      '/cart' => 2,
-      '/wishlist' => 3,
-      '/profile' || '/orders' || '/settings' => 4,
-      _ => 0,
-    };
-    final isDesktop = WebLayout.isDesktopWeb(context);
+    return ValueListenableBuilder<RouteInformation>(
+      valueListenable: router.routeInformationProvider,
+      builder: (context, routeInformation, _) {
+        final location = routeInformation.uri.path;
+        final selectedIndex = switch (location) {
+          '/shop' || '/products' || '/search' => 1,
+          '/cart' => 2,
+          '/wishlist' => 3,
+          '/profile' || '/orders' || '/settings' => 4,
+          _ => 0,
+        };
+        final isDesktop = WebLayout.isDesktopWeb(context);
 
-    // Back-office workflows retain their dedicated workspace rather than
-    // being wrapped in consumer storefront navigation.
-    final isBackOffice = location.startsWith('/admin') ||
-        location.startsWith('/manage') ||
-        location.startsWith('/seller/dashboard') ||
-        location == '/add-product' ||
-        location.startsWith('/edit-product');
+        // Back-office workflows retain their dedicated workspace rather than
+        // being wrapped in consumer storefront navigation.
+        final isBackOffice = location.startsWith('/admin') ||
+            location.startsWith('/manage') ||
+            location.startsWith('/seller/dashboard') ||
+            location == '/add-product' ||
+            location.startsWith('/edit-product');
 
-    if (isBackOffice) return child;
+        if (isBackOffice) return child;
 
-    return Column(
-      children: [
-        if (isDesktop)
-          ModernWebHeader(
-            selectedIndex: selectedIndex,
-            onTabSelected: (index) {
-              if (index >= 0 && index < _sectionPaths.length) {
-                context.go(_sectionPaths[index]);
-              }
-            },
-          )
-        else
-          const MobileWebHeader(),
-        Expanded(child: child),
-      ],
+        return Column(
+          children: [
+            if (isDesktop)
+              ModernWebHeader(
+                selectedIndex: selectedIndex,
+                onTabSelected: (index) {
+                  if (index >= 0 && index < _sectionPaths.length) {
+                    context.go(_sectionPaths[index]);
+                  }
+                },
+              )
+            else
+              const MobileWebHeader(),
+            Expanded(child: child),
+          ],
+        );
+      },
     );
   }
 }
