@@ -25,9 +25,14 @@ class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
 
   /// Static method to navigate to a specific tab
+  static const _tabPaths = <String>['/', '/shop', '/cart', '/wishlist', '/profile'];
+
   static void navigateToTab(BuildContext context, int tabIndex) {
     final ref = ProviderScope.containerOf(context);
     ref.read(navigationStateProvider.notifier).setSelectedTab(tabIndex);
+    if (tabIndex >= 0 && tabIndex < _tabPaths.length) {
+      context.go(_tabPaths[tabIndex]);
+    }
   }
 
   @override
@@ -66,7 +71,15 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   @override
   Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationStateProvider);
-    final selectedIndex = navigationState.selectedTabIndex;
+    final routePath = GoRouterState.of(context).uri.path;
+    final routeTabIndex = switch (routePath) {
+      '/shop' => 1,
+      '/cart' => 2,
+      '/wishlist' => 3,
+      '/profile' => 4,
+      _ => null,
+    };
+    final selectedIndex = routeTabIndex ?? navigationState.selectedTabIndex;
     final isOffline = ref.watch(isOfflineProvider);
 
     // Listen for auth state changes and sync wishlist when user signs in
@@ -104,11 +117,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               children: [
                 ModernWebHeader(
                   selectedIndex: selectedIndex,
-                  onTabSelected: (index) {
-                    ref
-                        .read(navigationStateProvider.notifier)
-                        .setSelectedTab(index);
-                  },
+                  onTabSelected: (index) => navigateToTab(context, index),
                 ),
                 if (isOffline)
                   Container(
