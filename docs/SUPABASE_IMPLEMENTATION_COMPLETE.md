@@ -1,6 +1,6 @@
 # Supabase Integration Implementation Summary
 
-**Project**: Zemen Flutter E-commerce  
+**Project**: MUDAY Flutter Marketplace  
 **Date**: May 9, 2026  
 **Status**: ✅ PHASE 1-6 COMPLETE - Ready for Testing
 
@@ -70,7 +70,7 @@ All major services already integrated with Supabase and RLS-aware:
 ### Supabase
 - **Project URL**: `https://rqyudnsguyrelbgznaot.supabase.co`
 - **Anon Key**: `sb_publishable_LzzWqLkrEHdcKyMg0OHbTg_DdNELAmT`
-- **Service Role Key**: `sb_secret_LzMSmXCGtPnSnEQ_Zc1Qrg_AqXCqm_5`
+- **Service Role Key**: `[REMOVED — use a newly rotated key in backend secret storage]`
 
 ### Google OAuth
 - **Web Client ID**: `22249591320-emkoltn6jo8ivusiqrg0q2dkmv53h1at.apps.googleusercontent.com`
@@ -178,7 +178,7 @@ All major services already integrated with Supabase and RLS-aware:
 
 ## 🔒 Security Checklist
 
-- ✅ Service role key never exposed to client
+- ✅ Service role key is stored only in backend secret storage and never committed
 - ✅ RLS policies on all tables
 - ✅ Auth state properly managed with token refresh
 - ✅ Platform-specific auth redirects configured
