@@ -1198,7 +1198,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           };
 
           final routedChild = child ?? const SizedBox.shrink();
-          return kIsWeb ? WebsiteFrame(child: routedChild) : (child ?? const ManualSplashScreen());
+          return kIsWeb ? WebsiteFrame(router: router, child: routedChild) : (child ?? const ManualSplashScreen());
         },
       );
     } catch (e) {
