@@ -263,9 +263,12 @@ Ensure `TestWidgetsFlutterBinding.ensureInitialized()` is called in test setup.
 3. Apple Sign-In capability enabled in Xcode ✅
 4. Signing certificate and provisioning profile set up ✅
 
-### Web
-1. Redirect URI: `https://app.mudayshop.com` (or localhost for dev)
-2. CORS configured in Supabase project ✅
+### Web (Vercel production)
+1. Google Cloud **Authorized JavaScript origin**: `https://app.mudayshop.com`.
+2. Google Cloud **Authorized redirect URI**: `https://rqyudnsguyrelbgznaot.supabase.co/auth/v1/callback`.
+3. Supabase Auth **Site URL**: `https://app.mudayshop.com`.
+4. Supabase Auth **Redirect URLs**: add `https://app.mudayshop.com` and `https://app.mudayshop.com/**`.
+5. The marketing website `https://mudayshop.com` is not the OAuth return destination.
 3. Google Sign-In SDK loaded in index.html ✅
 
 ## 🚨 Troubleshooting
