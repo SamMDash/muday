@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
@@ -82,7 +83,9 @@ class ShellNavigation extends ConsumerWidget {
   }
 
   void _selectTab(BuildContext context, WidgetRef ref, int index) {
+    const paths = ['/', '/shop', '/cart', '/wishlist', '/profile'];
     ref.read(navigationStateProvider.notifier).setSelectedTab(index);
+    context.go(paths[index]);
   }
 }
 
