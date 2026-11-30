@@ -220,6 +220,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final isDesktopWeb = WebLayout.isDesktopWeb(context);
+    final isWide = isDesktopWeb;
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
