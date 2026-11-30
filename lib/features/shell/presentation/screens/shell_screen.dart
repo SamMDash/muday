@@ -18,9 +18,6 @@ import 'package:zemen/features/notifications/presentation/providers/notification
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/providers/offline_providers.dart';
-import 'package:zemen/core/web/web_layout_utils.dart';
-import 'package:zemen/features/shell/presentation/widgets/modern_web_header.dart';
-import 'package:zemen/features/shell/presentation/widgets/mobile_web_header.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -111,23 +108,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       }
     });
 
-    final isDesktop = WebLayout.isDesktopWeb(context);
-    final isWebsite = kIsWeb;
-
-    // Web always uses website navigation, including mobile browsers.
-    // Viewport width only selects the responsive website header variant;
-    // it never switches a browser into the native app's bottom-tab shell.
     return Scaffold(
       body: Column(
         children: [
-          if (isWebsite)
-            if (isDesktop)
-              ModernWebHeader(
-                selectedIndex: selectedIndex,
-                onTabSelected: (index) => navigateToTab(context, index),
-              )
-            else
-              const MobileWebHeader(),
           if (isOffline)
             Container(
               width: double.infinity,
@@ -154,10 +137,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           ),
         ],
       ),
-      // Bottom tabs and app-style floating actions are native-only.
-      bottomNavigationBar: isWebsite ? null : const ShellNavigation(),
-      floatingActionButton:
-          isWebsite || isDesktop ? null : _buildFloatingActionButton(),
+      // The application-level WebsiteFrame supplies web navigation. The
+      // native app retains its own bottom tabs and contextual floating action.
+      bottomNavigationBar: kIsWeb ? null : const ShellNavigation(),
+      floatingActionButton: kIsWeb ? null : _buildFloatingActionButton(),
     );
   }
 
