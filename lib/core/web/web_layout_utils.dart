@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 /// Web-specific layout constants and helpers.
@@ -18,22 +18,14 @@ class WebLayout {
   /// Breakpoint for tablet (3-column grid, no sidebar).
   static const double tabletBreakpoint = 768.0;
 
-  /// Selects the desktop *website layout*.
+  /// Selects the desktop *website layout* using the browser's CSS viewport.
   ///
-  /// Web-vs-native is decided exclusively by [kIsWeb] in the application
-  /// shell. This helper only chooses between desktop and mobile website
-  /// presentations. Desktop-site mode in mobile browsers commonly exposes a
-  /// desktop-sized CSS viewport, so the viewport is intentionally considered
-  /// alongside the browser platform identity.
-  static bool isDesktopWeb(BuildContext context) {
-    if (!kIsWeb) return false;
-    final platform = defaultTargetPlatform;
-    final isDesktopPlatform = platform == TargetPlatform.windows ||
-        platform == TargetPlatform.macOS ||
-        platform == TargetPlatform.linux;
-    return isDesktopPlatform ||
-        MediaQuery.sizeOf(context).width >= desktopBreakpoint;
-  }
+  /// The app-vs-website decision is made separately with [kIsWeb]. Once in
+  /// the website, responsive breakpoints are viewport-based, as on normal
+  /// ecommerce sites. Chrome's "Desktop site" mode expands the CSS viewport,
+  /// allowing a phone browser to request the desktop website presentation.
+  static bool isDesktopWeb(BuildContext context) =>
+      kIsWeb && MediaQuery.sizeOf(context).width >= desktopBreakpoint;
 
   /// Tablet classification is based on a mobile platform plus available width.
   static bool isTabletWeb(BuildContext context) =>
