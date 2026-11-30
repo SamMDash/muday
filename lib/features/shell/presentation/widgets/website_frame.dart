@@ -49,7 +49,7 @@ class WebsiteFrame extends StatelessWidget {
             location == '/add-product' ||
             location.startsWith('/edit-product');
 
-        if (isBackOffice) return child;
+        if (isBackOffice || location == '/loading') return child;
 
         return Column(
           children: [
