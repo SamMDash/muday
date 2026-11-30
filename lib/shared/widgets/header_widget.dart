@@ -12,6 +12,7 @@ import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart'; // Added import for TabsScreen navigation
 import 'package:zemen/shared/widgets/app_logo.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/utils/responsive_layout.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 
 class HeaderWidget extends ConsumerWidget {
@@ -30,7 +31,8 @@ class HeaderWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDarkMode = ref.watch(themeModeProvider) == ThemeMode.dark;
-    final isSmallScreen = MediaQuery.of(context).size.width < 768;
+    final isSmallScreen =
+        ResponsiveLayout.getDeviceType(context) == DeviceType.mobile;
 
     return Material(
       color: Colors.transparent,
