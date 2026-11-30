@@ -13,7 +13,7 @@ class WebLayout {
   static const double contentMaxWidth = 1440.0;
 
   /// Breakpoint above which we show the desktop sidebar + top header.
-  static const double desktopBreakpoint = 1024.0;
+  static const double desktopBreakpoint = 900.0;
 
   /// Breakpoint for tablet (3-column grid, no sidebar).
   static const double tabletBreakpoint = 768.0;
