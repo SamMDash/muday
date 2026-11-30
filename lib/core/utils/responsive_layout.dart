@@ -7,10 +7,20 @@ class ResponsiveLayout {
   static const double tabletBreakpoint = 900;
   static const double desktopBreakpoint = 1200;
 
-  // Choose the interaction/layout family from platform identity, not viewport
-  // width. Desktop-site mode on a phone can therefore receive desktop navigation.
-  // Width remains useful for sizing grids and content within that layout family.
+  // Web is always treated as a website, regardless of the operating
+  // system hosting the browser. Width selects the responsive website layout:
+  // mobile browser, tablet-sized site, or desktop-site viewport. This also
+  // handles Chrome's "Desktop site" mode on Android/iOS.
+  //
+  // Native Android/iOS apps retain their platform-specific layout family.
   static DeviceType getDeviceType(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (kIsWeb) {
+      if (width < mobileBreakpoint) return DeviceType.mobile;
+      if (width < tabletBreakpoint) return DeviceType.tablet;
+      return DeviceType.desktop;
+    }
+
     final platform = defaultTargetPlatform;
     if (platform == TargetPlatform.windows ||
         platform == TargetPlatform.macOS ||
@@ -20,10 +30,8 @@ class ResponsiveLayout {
     if (platform == TargetPlatform.android ||
         platform == TargetPlatform.iOS ||
         platform == TargetPlatform.fuchsia) {
-      final width = MediaQuery.sizeOf(context).width;
       return width >= tabletBreakpoint ? DeviceType.tablet : DeviceType.mobile;
     }
-    final width = MediaQuery.sizeOf(context).width;
     if (width < mobileBreakpoint) return DeviceType.mobile;
     if (width < tabletBreakpoint) return DeviceType.tablet;
     return DeviceType.desktop;
