@@ -51,21 +51,24 @@ class WebsiteFrame extends StatelessWidget {
 
         if (isBackOffice || location == '/loading') return child;
 
-        return Column(
-          children: [
-            if (isDesktop)
-              ModernWebHeader(
-                selectedIndex: selectedIndex,
-                onTabSelected: (index) {
-                  if (index >= 0 && index < _sectionPaths.length) {
-                    context.go(_sectionPaths[index]);
-                  }
-                },
-              )
-            else
-              const MobileWebHeader(),
-            Expanded(child: child),
-          ],
+        return InheritedGoRouter(
+          goRouter: router,
+          child: Column(
+            children: [
+              if (isDesktop)
+                ModernWebHeader(
+                  selectedIndex: selectedIndex,
+                  onTabSelected: (index) {
+                    if (index >= 0 && index < _sectionPaths.length) {
+                      router.go(_sectionPaths[index]);
+                    }
+                  },
+                )
+              else
+                const MobileWebHeader(),
+              Expanded(child: child),
+            ],
+          ),
         );
       },
     );
