@@ -11,8 +11,9 @@ import 'package:zemen/features/shell/presentation/widgets/modern_web_header.dart
 /// (home, collections, products, cart, account, etc.) receives the same
 /// website navigation. Native Android/iOS routes never use this frame.
 class WebsiteFrame extends StatelessWidget {
-  const WebsiteFrame({super.key, required this.child});
+  const WebsiteFrame({super.key, required this.router, required this.child});
 
+  final GoRouter router;
   final Widget child;
 
   static const _sectionPaths = <String>[
@@ -27,7 +28,7 @@ class WebsiteFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!kIsWeb) return child;
 
-    final location = GoRouter.of(context).routeInformationProvider.value.uri.path;
+    final location = router.routeInformationProvider.value.uri.path;
     final selectedIndex = switch (location) {
       '/shop' || '/products' || '/search' => 1,
       '/cart' => 2,
