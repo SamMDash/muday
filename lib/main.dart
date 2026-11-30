@@ -39,6 +39,7 @@ import 'features/profile/presentation/screens/saved_addresses_screen.dart'; // A
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
+import 'package:flutter_web_plugins/url_strategy.dart' show usePathUrlStrategy;
 import 'package:path_provider/path_provider.dart' as path_provider;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'features/notifications/presentation/screens/notifications_screen.dart';
@@ -132,6 +133,10 @@ void _configureSilentLogging() {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    // Use clean website URLs (e.g. /cart) instead of Flutter's #/ route URLs.
+    usePathUrlStrategy();
+  }
 
   // Web: expose the accessibility tree (semantics) so screen readers and
   // assistive tech can read the app; Flutter web keeps it off by default.
@@ -180,8 +185,11 @@ class _StartupAppState extends State<StartupApp> {
 
   Future<void> _bootstrapApp() async {
     try {
-      // Add a minimum delay so the full-screen manual splash is visible
-      final minimumDelay = Future.delayed(const Duration(seconds: 2));
+      // Native apps retain their branded launch transition. The web app uses
+      // a lightweight loading state and should not impose an artificial delay.
+      final minimumDelay = kIsWeb
+          ? Future<void>.value()
+          : Future<void>.delayed(const Duration(seconds: 2));
 
       await _initializeApp();
 
@@ -268,13 +276,45 @@ class _StartupAppState extends State<StartupApp> {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppDesignSystem.lightTheme,
-        home: const ManualSplashScreen(),
+        home: kIsWeb ? const _WebBootScreen() : const ManualSplashScreen(),
       );
     }
 
     return UncontrolledProviderScope(
       container: _providerContainer!,
       child: const MyApp(),
+    );
+  }
+}
+
+class _WebBootScreen extends StatelessWidget {
+  const _WebBootScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAF9F6),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'MUDAY',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 4,
+                    color: const Color(0xFF0F7B4D),
+                  ),
+            ),
+            const SizedBox(height: 20),
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.4),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -346,7 +386,11 @@ Future<void> _initializeApp() async {
   await _initializeAuth();
   final hasSeenOnboarding =
       _globalSharedPreferences.getBool('seenOnboarding') ?? false;
-  appInitialLocation = hasSeenOnboarding ? '/' : '/onboarding';
+  // A website opens directly into the storefront/login flow. Onboarding is
+  // retained only for native app installations.
+  appInitialLocation = kIsWeb
+      ? '/'
+      : (hasSeenOnboarding ? '/' : '/onboarding');
   await _initializeDataPreloading();
 }
 
@@ -589,13 +633,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
+      // On the website, onboarding is intentionally skipped: visitors go
+      // straight to the storefront or sign-in screen.
+      if (kIsWeb && path == '/onboarding') {
+        return authState.isAuthenticated ? '/' : '/login';
+      }
+
       // If we are at root and not authenticated, decide where to go
       if (path == '/') {
         if (authState.pendingRegistrationFee) {
           return null; // Allow browsing root (TabsScreen)
         }
         if (!authState.isAuthenticated) {
-          return hasSeenOnboarding ? '/login' : '/onboarding';
+          return kIsWeb || hasSeenOnboarding ? '/login' : '/onboarding';
         }
         return null; // Stay at root (TabsScreen)
       }
@@ -611,7 +661,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         return authState.isAuthenticated ? '/' : '/login';
       }
 
-      if (!authState.isAuthenticated && !hasSeenOnboarding) {
+      if (!kIsWeb && !authState.isAuthenticated && !hasSeenOnboarding) {
         return path == '/onboarding' ? null : '/onboarding';
       }
 
@@ -646,6 +696,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'home',
         builder: (context, state) => TabsScreen(),
       ),
+      // Website-friendly URLs for the primary storefront sections. These
+      // routes render the shared shell while keeping browser history, refresh,
+      // and direct links aligned with the selected section.
+      GoRoute(path: '/shop', name: 'shop', builder: (context, state) => const TabsScreen()),
+      GoRoute(path: '/cart', name: 'cart', builder: (context, state) => const TabsScreen()),
+      GoRoute(path: '/wishlist', name: 'wishlist', builder: (context, state) => const TabsScreen()),
+      GoRoute(path: '/profile', name: 'profile', builder: (context, state) => const TabsScreen()),
       GoRoute(
         path: '/onboarding',
         name: 'onboarding',
