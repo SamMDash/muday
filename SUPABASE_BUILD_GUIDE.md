@@ -345,8 +345,10 @@ flutter drive --target=integration_test/user_flow_test.dart
   ```
 
 #### 4. Web: "OAuth redirect URL mismatch"
-- **Cause:** Web origin not in Supabase dashboard or redirect URL not registered
-- **Fix:** Add `https://app.mudayshop.com` and callback URLs in Supabase project settings
+- **Google JavaScript origin:** `https://app.mudayshop.com`
+- **Google authorized redirect URI:** `https://rqyudnsguyrelbgznaot.supabase.co/auth/v1/callback`
+- **Supabase Site URL:** `https://app.mudayshop.com`
+- **Supabase Redirect URLs:** `https://app.mudayshop.com` and `https://app.mudayshop.com/**`
 
 #### 5. Android: "Keystore not found" or signing error
 - **Fix:** Ensure `android/app/key.properties` has correct paths or regenerate key
