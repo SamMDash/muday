@@ -1,19 +1,6 @@
 {
   "buildCommand": "bash scripts/vercel-build.sh",
   "outputDirectory": "build/web",
-  "redirects": [
-    {
-      "source": "/:path*",
-      "destination": "https://app.mudayshop.com/:path*",
-      "permanent": true,
-      "has": [
-        {
-          "type": "host",
-          "value": "www.app.mudayshop.com"
-        }
-      ]
-    }
-  ],
   "rewrites": [
     {
       "source": "/(.*)",
