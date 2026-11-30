@@ -50,7 +50,7 @@ All Supabase values are baked into the app defaults in [lib/app/config/config.da
 
 - **Project URL:** `https://rqyudnsguyrelbgznaot.supabase.co`
 - **Anon Key:** `sb_publishable_LzzWqLkrEHdcKyMg0OHbTg_DdNELAmT`
-- **Service Role Key:** `sb_secret_LzMSmXCGtPnSnEQ_Zc1Qrg_AqXCqm_5` (backend only)
+- **Service Role Key:** Set this only in backend secret storage; never commit it.
 
 ### 3. Google OAuth Client IDs
 
@@ -243,7 +243,7 @@ Add to `ios/Runner/Info.plist`:
 ```
 
 #### Universal Links (Optional)
-For Apple app site association, host `.well-known/apple-app-site-association` at https://zemen.com
+For Apple app site association, host `.well-known/apple-app-site-association` at https://app.mudayshop.com
 
 ### Web
 
@@ -346,7 +346,7 @@ flutter drive --target=integration_test/user_flow_test.dart
 
 #### 4. Web: "OAuth redirect URL mismatch"
 - **Cause:** Web origin not in Supabase dashboard or redirect URL not registered
-- **Fix:** Add `https://zemen.com` and callback URLs in Supabase project settings
+- **Fix:** Add `https://app.mudayshop.com` and callback URLs in Supabase project settings
 
 #### 5. Android: "Keystore not found" or signing error
 - **Fix:** Ensure `android/app/key.properties` has correct paths or regenerate key
