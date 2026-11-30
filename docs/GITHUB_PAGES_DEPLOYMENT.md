@@ -1,31 +1,30 @@
 # GitHub Pages deployment
 
-The **Build and Release App** workflow builds and deploys the Flutter web app
-when a `v*.*.*` tag is pushed, or when it is run manually with **Build and
-Deploy Web Application** selected. It uses GitHub Pages' artifact deployment
-flow, so it does not create or overwrite a `gh-pages` branch.
+The Flutter web app is deployed to Vercel. The production app domain is
+`https://app.mudayshop.com`; the public marketing website is
+`https://mudayshop.com`. Keep OAuth redirects on the app subdomain.
 
 Before the first deployment, open the repository's **Settings → Pages** and
 select **GitHub Actions** as the build and deployment source. The deployed URL
 is shown in the `deploy-web` job and on the workflow summary.
 
-## Repository Pages (default)
+## Legacy GitHub Pages configuration
 
 For this repository, the default base path is `/zemen-flutter/`, so the app is
 published at:
 
-`https://sammdash.github.io/zemen-flutter/`
+`https://app.mudayshop.com/`
 
 No manual input is needed when creating a release tag. For manual runs, leave
 the default base path unchanged unless the site is hosted elsewhere.
 
-## Custom domain
+## Canonical custom domain
 
-When the Pages site uses a custom domain such as `https://zemen.com`, run the
+When the Pages site uses a custom domain such as `https://app.mudayshop.com`, run the
 workflow manually with:
 
 - **Base path:** `/`
-- **Public web-app URL:** `https://zemen.com/`
+- **Public web-app URL:** `https://app.mudayshop.com/`
 
 Also configure the custom domain in GitHub Pages and add the deployed app URL
 to Supabase Auth's allowed redirect URLs. Configure the Google OAuth client
