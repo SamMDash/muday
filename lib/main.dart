@@ -623,6 +623,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isPublicRoute = !_isProtectedRoute(path);
       final isPendingFeeRoute = routesForPendingFee.contains(path);
 
+      // Keep the web surface neutral while Supabase restores the session.
+      // Once auth settles, the loading route resolves to the storefront or login.
+      if (path == '/loading') {
+        if (authState.isLoading) return null;
+        return authState.isAuthenticated ? '/' : '/login';
+      }
+
       // Signup confirmation must remain visible while AuthState settles back
       // to unauthenticated after Supabase creates the account.
       if (path == '/email-confirmation') {
@@ -630,7 +637,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (authState.isLoading) {
-        return null;
+        return kIsWeb ? '/loading' : null;
       }
 
       // On the website, onboarding is intentionally skipped: visitors go
@@ -691,6 +698,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/loading',
+        name: 'loading',
+        builder: (context, state) => const _WebBootScreen(),
+      ),
       GoRoute(
         path: '/',
         name: 'home',
