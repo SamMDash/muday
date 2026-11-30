@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/app/config/config.dart';
@@ -30,7 +31,7 @@ class ShellScreen extends ConsumerStatefulWidget {
   static void navigateToTab(BuildContext context, int tabIndex) {
     final ref = ProviderScope.containerOf(context);
     ref.read(navigationStateProvider.notifier).setSelectedTab(tabIndex);
-    if (tabIndex >= 0 && tabIndex < _tabPaths.length) {
+    if (kIsWeb && tabIndex >= 0 && tabIndex < _tabPaths.length) {
       context.go(_tabPaths[tabIndex]);
     }
   }
