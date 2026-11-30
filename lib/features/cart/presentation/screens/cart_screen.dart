@@ -764,7 +764,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
   double _getRecommendationPanelHeight(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 768;
+    final isMobile = AppDesignSystem.isMobile(context);
 
     if (isMobile) {
       return screenHeight * 0.62;
