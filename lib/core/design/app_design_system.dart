@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zemen/core/utils/responsive_layout.dart';
 
 /// Central design system and theme configuration for the entire application.
 /// This is the single source of truth for all design tokens, colors, typography,
@@ -543,17 +544,16 @@ class AppDesignSystem {
     return MediaQuery.of(context).size.width >= breakpointXL;
   }
 
-  /// Legacy methods for compatibility
+  /// Layout family follows the device/browser platform identity. Viewport
+  /// width is reserved for sizing content, not deciding mobile vs desktop.
   static bool isMobile(BuildContext context) =>
-      MediaQuery.of(context).size.width <= breakpointMobile;
+      ResponsiveLayout.getDeviceType(context) == DeviceType.mobile;
 
-  static bool isTablet(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    return width > breakpointMobile && width <= breakpointTablet;
-  }
+  static bool isTablet(BuildContext context) =>
+      ResponsiveLayout.getDeviceType(context) == DeviceType.tablet;
 
   static bool isDesktop(BuildContext context) =>
-      MediaQuery.of(context).size.width > breakpointTablet;
+      ResponsiveLayout.getDeviceType(context) == DeviceType.desktop;
 
   /// Get responsive value based on screen size
   static T getResponsiveValue<T>(
