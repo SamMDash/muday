@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/home/presentation/widgets/buttons/load_more_button.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
@@ -114,7 +115,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
   Widget build(BuildContext context) {
     final productState = ref.watch(productProvider);
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 768;
+    final isMobile = AppDesignSystem.isMobile(context);
 
     return FutureBuilder<List<dynamic>?>(
       future: DataPreloader.getPreloadedTopProducts(),
