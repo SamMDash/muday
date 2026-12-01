@@ -1,0 +1,111 @@
+# Privacy Policy — MUDAY
+
+**Effective Date**: August 30, 2026  
+**Last Updated**: August 30, 2026
+
+---
+
+## 1. Introduction
+
+Welcome to **MUDAY** ("we," "our," or "us"), a cultural marketplace platform connecting Ethiopian creators, artisans, designers, and sellers with buyers globally who value culture, authenticity, and handcrafted goods.
+
+This Privacy Policy explains how we collect, use, disclose, and protect your personal information when you use our mobile application and associated services.
+
+---
+
+## 2. Information We Collect
+
+### 2.1 Personal Information
+When you create an account, register as a seller or buyer, or update your profile, we collect:
+- Full name and display name
+- Email address
+- Phone number (optional)
+- Profile picture / avatar (optional)
+- Shipping and delivery addresses (for product orders)
+
+### 2.2 Account & Usage Data
+We automatically collect certain technical and usage information:
+- Device identifiers and operating system details
+- App interaction data and performance metrics
+- IP address and general location data (country/region)
+- Log data and crash reports (when enabled)
+
+### 2.3 Seller Information
+If you register as a seller, we collect:
+- Business / shop name and description
+- Product catalog listings (photos, descriptions, categories, prices)
+- Verification documentation (for seller badge validation)
+- Contact details provided for buyer inquiries
+
+### 2.4 Payment & Transaction Information
+- **Memberships & Digital Subscriptions**: Processed directly and securely through Apple In-App Purchases (iOS) or Google Play Billing (Android). We receive receipt verification data but never store your credit card or banking details.
+- **Physical Marketplace Orders**: Processed securely via PCI-compliant payment gateways (e.g., Stripe). Payment card credentials are tokenized directly with the payment processor.
+
+---
+
+## 3. How We Use Your Information
+
+We use the information we collect to:
+- Create, authenticate, and maintain your account
+- Facilitate communication and transactions between buyers and sellers
+- Process orders and calculate shipping/delivery estimates
+- Manage membership benefits and access controls
+- Maintain platform security, prevent fraud, and enforce our Terms of Service
+- Provide customer support and respond to user requests
+- Deliver relevant service notifications and updates
+
+---
+
+## 4. How We Share Information
+
+We **never sell** your personal information. We only share information in the following limited circumstances:
+- **Between Buyers and Sellers**: Relevant order and delivery information is shared between the parties to fulfill transactions and communicate via in-app chat.
+- **Service Providers**: Trusted third-party vendors who provide infrastructure, cloud hosting, analytics, customer support, and payment processing services.
+- **Legal Compliance**: When required by law, regulation, subpoena, or lawful government request, or to protect the safety and property of our users.
+
+---
+
+## 5. Data Security & Storage
+
+We implement industry-standard administrative, technical, and physical safeguards to protect your personal data, including:
+- Encrypted data transmission (TLS/HTTPS)
+- Encrypted database storage and secure access tokens
+- Role-based access control and principle of least privilege
+
+---
+
+## 6. Your Rights & Account Deletion
+
+You have complete control over your personal data. Depending on your jurisdiction (including GDPR, CCPA/CPRA), your rights include:
+- **Access & Portability**: View and export your personal information.
+- **Correction**: Update or correct inaccurate account details at any time via your profile.
+- **Account Deletion**: You can permanently delete your account and all associated data directly in the app at any time by navigating to **Settings → Account → Delete Account**. You may also email us at [support@muday.com](mailto:support@muday.com) with the subject "Account Deletion Request".
+- **Opt-Out**: Disable optional analytics tracking directly in **Settings → Your Privacy Choices**.
+
+---
+
+## 7. Data Retention
+
+We retain your personal data only as long as your account remains active or as needed to provide you with services, resolve disputes, and comply with applicable legal obligations. Upon account deletion, all personal profile records, addresses, and chat history are permanently deleted or anonymized.
+
+---
+
+## 8. Children's Privacy
+
+Our services are not intended for individuals under the age of 13. We do not knowingly collect personal information from children under 13. If we discover that a child under 13 has provided us with personal information, we will delete it immediately.
+
+---
+
+## 9. International Data Transfers
+
+Your data may be transferred to, and maintained on, servers located outside your country of residence. By using our application, you consent to the transfer and storage of your information in accordance with this Privacy Policy.
+
+---
+
+## 10. Contact Us
+
+If you have questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us at:
+
+- **Email**: [support@muday.com](mailto:support@muday.com)
+- **Legal Inquiries**: [legal@muday.com](mailto:legal@muday.com)
+- **App**: MUDAY

@@ -6,8 +6,9 @@ import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { ProductTile } from '@/components/product-tile';
+import { CatalogueToolbar } from '@/components/catalogue-toolbar';
 
-type Search = Promise<{ page?: string; q?: string }>;
+type Search = Promise<{ page?: string; q?: string; sort?: string; inStock?: string }>;
 
 export const metadata: Metadata = {
   title: 'All products',
@@ -22,16 +23,32 @@ export default async function AllProductsPage({
 }: {
   searchParams: Search;
 }) {
-  const { page: pageParam, q } = await searchParams;
+  const { page: pageParam, q, sort: sortParam, inStock } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
+  const sort =
+    sortParam === 'price-asc' || sortParam === 'price-desc' || sortParam === 'rating'
+      ? sortParam
+      : 'newest';
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { items, total } = await getProducts({ page, query: q });
+  const { items, total } = await getProducts({
+    page,
+    query: q,
+    sort,
+    inStock: inStock === '1',
+  });
   const pages = Math.max(1, Math.ceil(total / 24));
+  const pageQuery = (number: number) => {
+    const params = new URLSearchParams({ page: String(number) });
+    if (q) params.set('q', q);
+    if (sort !== 'newest') params.set('sort', sort);
+    if (inStock === '1') params.set('inStock', '1');
+    return `/products?${params.toString()}`;
+  };
 
   return (
     <>
@@ -66,6 +83,9 @@ export default async function AllProductsPage({
         </div>
 
         <div className="container-page py-10 lg:py-14">
+          <div className="mb-6 border-b border-line-light pb-4">
+            <CatalogueToolbar />
+          </div>
           {items.length > 0 ? (
             <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
               {items.map((product) => (
@@ -101,7 +121,7 @@ export default async function AllProductsPage({
                 return (
                   <Link
                     key={number}
-                    href={`/products?page=${number}`}
+                    href={pageQuery(number)}
                     aria-current={active ? 'page' : undefined}
                     className={`tnum grid size-11 place-items-center rounded-full border text-sm transition-colors ${
                       active

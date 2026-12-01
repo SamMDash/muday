@@ -129,7 +129,7 @@ export function CartView() {
               Continue to checkout <ArrowIcon className="size-4" />
             </Link>
             <p className="mt-3 text-center text-xs text-muted-2">
-              Secure payment by Stripe. Your card never touches our servers.
+              Pay cash on delivery or by bank transfer — no card details needed.
             </p>
           </div>
         </aside>

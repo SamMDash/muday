@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { CATEGORIES } from '@/lib/catalogue';
 import { SearchIcon, UserIcon } from '@/components/icons';
 import { CartLink } from '@/components/cart-link';
+import { WishlistLink } from '@/components/wishlist-link';
 
 type Props = { userEmail?: string | null };
 
@@ -10,8 +11,9 @@ export function SiteHeader({ userEmail }: Props) {
     <header className="sticky top-0 z-40 border-b border-line-light bg-bg/85 backdrop-blur-md">
       <div className="border-b border-line-light bg-surface-variant/60">
         <div className="container-page flex h-9 items-center justify-between text-[11px] tracking-wide text-muted">
-          <p>Free delivery in Addis Ababa on orders over 3,000 ETB</p>
+          <p>Free delivery in Addis Ababa on orders over 5,000 ETB</p>
           <div className="hidden items-center gap-5 sm:flex">
+            <Link href="/orders" className="hover:text-accent">Track order</Link>
             <Link href="/seller" className="hover:text-accent">Sell on MUDAY</Link>
             <Link href="/help" className="hover:text-accent">Help</Link>
           </div>
@@ -55,6 +57,7 @@ export function SiteHeader({ userEmail }: Props) {
             <UserIcon />
             <span className="hidden lg:inline">{userEmail ? 'Account' : 'Sign in'}</span>
           </Link>
+          <WishlistLink />
           <CartLink />
         </nav>
       </div>

@@ -1,0 +1,282 @@
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { SiteHeader } from '@/components/site-header';
+import { SiteFooter } from '@/components/site-footer';
+import { ClearCartOnMount } from '@/components/clear-cart';
+import { money } from '@/lib/catalogue';
+import {
+  STATUS_STEPS,
+  formatDateTime,
+  parseOrderItems,
+  statusIndex,
+  statusTone,
+} from '@/lib/orders';
+import { ORDER_STATUS_LABELS } from '@/lib/shop';
+import { cancelOrder } from '../actions';
+import { CheckIcon, ShieldIcon, TruckIcon } from '@/components/icons';
+
+export const metadata: Metadata = {
+  title: 'Order details',
+  robots: { index: false, follow: false },
+};
+
+const STEP_LABELS = ['Order placed', 'Preparing', 'On the way', 'Delivered'];
+
+export default async function OrderDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ placed?: string; cancelled?: string; error?: string }>;
+}) {
+  const { id } = await params;
+  const { placed, cancelled, error } = await searchParams;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/login?next=/orders/${id}`);
+
+  const { data: order } = await supabase
+    .from('orders')
+    .select(
+      'id, order_items, total_price, tax_price, status, is_paid, payment_method, tracking_number, created_at',
+    )
+    .eq('id', id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (!order) notFound();
+
+  const { data: address } = await supabase
+    .from('addresses')
+    .select('full_name, phone_number, address_line1, city')
+    .eq('user_id', user.id)
+    .eq('is_default', true)
+    .maybeSingle();
+
+  const items = parseOrderItems(order.order_items);
+  const subtotal = items.reduce((total, item) => total + item.price * item.qty, 0);
+  const delivery = Math.max(0, Number(order.total_price) - subtotal);
+  const currentStep = statusIndex(order.status);
+  const cancelledOrder = order.status === 'cancelled';
+
+  return (
+    <>
+      <ClearCartOnMount enabled={Boolean(placed)} />
+      <SiteHeader userEmail={user.email ?? null} />
+      <main id="main" className="container-page py-10 lg:py-14">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+          <Link href="/orders" className="hover:text-accent">
+            Orders
+          </Link>
+          <span aria-hidden="true"> / </span>
+          <span className="text-ink">#{order.id.slice(0, 8).toUpperCase()}</span>
+        </nav>
+
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-[32px] tracking-tight text-heading sm:text-[38px]">
+              {placed ? 'Thank you — order placed' : 'Order details'}
+            </h1>
+            <p className="mt-1 text-sm text-muted">
+              Placed {formatDateTime(order.created_at)} ·{' '}
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${statusTone(order.status)}`}>
+                {ORDER_STATUS_LABELS[order.status ?? 'pending'] ?? 'Placed'}
+              </span>
+            </p>
+          </div>
+          <Link
+            href="/orders"
+            className="text-sm font-medium text-muted hover:text-accent"
+          >
+            All orders
+          </Link>
+        </div>
+
+        {placed && (
+          <p
+            role="status"
+            className="mt-6 flex items-start gap-3 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success"
+          >
+            <CheckIcon className="mt-0.5 size-4 shrink-0" />
+            Your order is in. {order.payment_method === 'cod'
+              ? 'Pay the courier on delivery.'
+              : 'We emailed the bank details — send the transfer and reply to confirm.'}
+          </p>
+        )}
+
+        {cancelled && (
+          <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-surface-variant px-4 py-3 text-sm text-ink">
+            This order was cancelled. Nothing will be charged.
+          </p>
+        )}
+
+        {error && (
+          <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
+          <div className="space-y-6">
+            {!cancelledOrder && (
+              <section className="rounded-[var(--radius)] border border-line bg-surface p-6">
+                <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
+                  Progress
+                </h2>
+                <ol className="mt-5 grid grid-cols-4 gap-2">
+                  {STATUS_STEPS.map((step, index) => {
+                    const done = index <= currentStep;
+                    return (
+                      <li key={step} className="flex flex-col items-center gap-2 text-center">
+                        <span
+                          className={`grid size-8 place-items-center rounded-full text-xs font-bold ${
+                            done ? 'bg-accent text-on-accent' : 'bg-surface-variant text-muted'
+                          }`}
+                        >
+                          {done ? <CheckIcon className="size-4" /> : index + 1}
+                        </span>
+                        <span
+                          className={`text-[11px] leading-tight ${done ? 'font-medium text-ink' : 'text-muted'}`}
+                        >
+                          {STEP_LABELS[index]}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+                {order.tracking_number && (
+                  <p className="mt-5 flex items-center gap-2 text-sm text-muted">
+                    <TruckIcon className="size-4 text-accent" />
+                    Tracking: <strong className="tnum text-ink">{order.tracking_number}</strong>
+                  </p>
+                )}
+              </section>
+            )}
+
+            <section className="rounded-[var(--radius)] border border-line bg-surface">
+              <h2 className="border-b border-line-light px-6 py-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
+                {items.length} {items.length === 1 ? 'piece' : 'pieces'}
+              </h2>
+              <ul className="divide-y divide-line-light">
+                {items.map((item) => (
+                  <li key={item.id} className="flex gap-4 px-6 py-4">
+                    <div className="relative size-20 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface-variant">
+                      {item.image ? (
+                        <Image src={item.image} alt={item.name} fill sizes="80px" className="object-cover" />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      {item.product ? (
+                        <Link href={item.product} className="text-sm font-medium text-ink hover:text-accent">
+                          {item.name}
+                        </Link>
+                      ) : (
+                        <p className="text-sm font-medium text-ink">{item.name}</p>
+                      )}
+                      <p className="tnum mt-1 text-xs text-muted">
+                        Qty {item.qty} · {money(item.price, 'ETB')} each
+                      </p>
+                    </div>
+                    <p className="tnum shrink-0 text-sm font-semibold text-heading">
+                      {money(item.price * item.qty, 'ETB')}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <aside className="space-y-4">
+            <section className="rounded-[var(--radius)] border border-line bg-surface p-6">
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
+                Summary
+              </h2>
+              <dl className="mt-4 space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted">Subtotal</dt>
+                  <dd className="tnum font-medium text-ink">{money(subtotal, 'ETB')}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted">Delivery</dt>
+                  <dd className="tnum font-medium text-ink">
+                    {delivery === 0 ? 'Free' : money(delivery, 'ETB')}
+                  </dd>
+                </div>
+                <div className="flex justify-between border-t border-line-light pt-3">
+                  <dt className="font-semibold text-heading">Total</dt>
+                  <dd className="tnum font-semibold text-heading">
+                    {money(Number(order.total_price), 'ETB')}
+                  </dd>
+                </div>
+                <div className="flex justify-between text-xs text-muted">
+                  <dt>Payment</dt>
+                  <dd>
+                    {order.payment_method === 'cod'
+                      ? 'Cash on delivery'
+                      : order.payment_method === 'bank_transfer'
+                        ? 'Bank transfer'
+                        : 'Card'}
+                    {order.is_paid ? ' · paid' : ' · unpaid'}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="rounded-[var(--radius)] border border-line bg-surface p-6">
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
+                Delivering to
+              </h2>
+              {address ? (
+                <address className="mt-3 space-y-0.5 text-sm not-italic text-ink">
+                  <p className="font-medium">{address.full_name}</p>
+                  <p className="text-muted">{address.address_line1}</p>
+                  <p className="text-muted">{address.city}, Ethiopia</p>
+                  <p className="tnum mt-1 text-muted">{address.phone_number}</p>
+                </address>
+              ) : (
+                <p className="mt-3 text-sm text-muted">
+                  Delivery details are with the seller.
+                </p>
+              )}
+            </section>
+
+            <div className="rounded-[var(--radius)] border border-line bg-surface p-6 text-sm">
+              <p className="flex items-center gap-2 text-ink">
+                <ShieldIcon className="size-4 text-accent" /> Protected order
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                Problems with this order? Open a request within 7 days of delivery and
+                a seller responds in under 24 hours.
+              </p>
+              <Link
+                href={`/help?order=${order.id}`}
+                className="mt-3 inline-flex h-10 items-center rounded-full border border-line px-4 text-xs font-semibold text-ink hover:border-ink"
+              >
+                Get help with this order
+              </Link>
+            </div>
+
+            {order.status === 'pending' && (
+              <form action={cancelOrder}>
+                <input type="hidden" name="orderId" value={order.id} />
+                <button
+                  type="submit"
+                  className="h-11 w-full rounded-full border border-line text-sm font-semibold text-danger transition-colors hover:border-danger/40 hover:bg-danger-soft"
+                >
+                  Cancel this order
+                </button>
+              </form>
+            )}
+          </aside>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

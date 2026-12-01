@@ -78,11 +78,22 @@ export default async function LoginPage({
             >
               Sign in
             </button>
+            <div className="flex items-center justify-between text-[13px]">
+              <Link href="/forgot-password" className="text-muted hover:text-accent">
+                Forgot password?
+              </Link>
+              <Link href="/register" className="font-semibold text-accent hover:underline">
+                Create account
+              </Link>
+            </div>
           </form>
 
           <p className="mt-6 text-sm text-muted">
-            New to MUDAY? Create your account in the mobile app, then sign in
-            here with the same details.
+            New to MUDAY?{' '}
+            <Link href="/register" className="font-semibold text-accent hover:underline">
+              Create your account
+            </Link>{' '}
+            — it takes a minute and your bag carries over.
           </p>
           <p className="mt-4 text-xs text-muted-2">
             <Link href="/" className="underline underline-offset-4 hover:text-accent">

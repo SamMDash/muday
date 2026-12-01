@@ -87,10 +87,14 @@ const DETAIL_FIELDS =
 
 const PAGE_SIZE = 24;
 
+export type ProductSort = 'newest' | 'price-asc' | 'price-desc' | 'rating';
+
 export async function getProducts(options: {
   categoryCode?: string | null;
   query?: string | null;
   page?: number;
+  sort?: ProductSort;
+  inStock?: boolean;
 }): Promise<{ items: ProductCard[]; total: number }> {
   const supabase = await createClient();
   const page = Math.max(1, options.page ?? 1);
@@ -100,10 +104,24 @@ export async function getProducts(options: {
     .from('products')
     .select(CARD_FIELDS, { count: 'exact' })
     .eq('status', 'approved')
-    .order('created_at', { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
 
+  switch (options.sort) {
+    case 'price-asc':
+      builder = builder.order('price', { ascending: true });
+      break;
+    case 'price-desc':
+      builder = builder.order('price', { ascending: false });
+      break;
+    case 'rating':
+      builder = builder.order('rating', { ascending: false, nullsFirst: false });
+      break;
+    default:
+      builder = builder.order('created_at', { ascending: false });
+  }
+
   if (options.categoryCode) builder = builder.eq('brand', options.categoryCode);
+  if (options.inStock) builder = builder.gt('count_in_stock', 0);
   if (options.query) {
     const term = options.query.replace(/[%,]/g, ' ').trim();
     if (term) builder = builder.or(`name.ilike.%${term}%,description.ilike.%${term}%`);

@@ -84,3 +84,6 @@ supabase/node_modules/
 # OAuth credential exports (must never be committed)
 web.json
 client_secret*.json
+
+# Supabase CLI scratch state
+supabase/.temp/

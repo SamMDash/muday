@@ -15,9 +15,14 @@ import { SiteFooter } from '@/components/site-footer';
 import { ProductGallery } from '@/components/product-gallery';
 import { AddToCart } from '@/components/add-to-cart';
 import { ProductTile } from '@/components/product-tile';
-import { ArrowIcon, StarIcon } from '@/components/icons';
+import { WishlistButton } from '@/components/wishlist-button';
+import { ReviewsSection } from '@/components/reviews-section';
+import { getProductReviews } from '@/lib/data/reviews';
+import { getSeller } from '@/lib/data/sellers';
+import { ArrowIcon, ShieldIcon, StarIcon, TruckIcon } from '@/components/icons';
 
 type Params = Promise<{ id: string }>;
+type Search = Promise<{ reviewed?: string; reviewError?: string }>;
 
 export const revalidate = 120;
 
@@ -32,8 +37,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function ProductPage({ params }: { params: Params }) {
+export default async function ProductPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Search;
+}) {
   const { id } = await params;
+  const { reviewed, reviewError } = await searchParams;
   const product = await getProduct(id);
   if (!product) notFound();
 
@@ -43,6 +55,8 @@ export default async function ProductPage({ params }: { params: Params }) {
   } = await supabase.auth.getUser();
 
   const related = await getRelatedProducts(product, 4);
+  const reviews = await getProductReviews(product.id);
+  const seller = product.seller_id ? await getSeller(product.seller_id) : null;
   const images = (product.images ?? []).filter(Boolean);
   const cover = productImage(product);
   const gallery = cover && !images.includes(cover) ? [cover, ...images] : images;
@@ -121,16 +135,29 @@ export default async function ProductPage({ params }: { params: Params }) {
             </p>
 
             <div className="mt-7 border-t border-line-light pt-7">
-              <AddToCart
-                id={product.id}
-                name={product.name}
-                href={productHref(product)}
-                price={Number(product.price)}
-                currency={product.currency ?? 'ETB'}
-                image={cover}
-                inStock={inStock}
-                stockCount={product.count_in_stock}
-              />
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="min-w-[200px] flex-1">
+                  <AddToCart
+                    id={product.id}
+                    name={product.name}
+                    href={productHref(product)}
+                    price={Number(product.price)}
+                    currency={product.currency ?? 'ETB'}
+                    image={cover}
+                    inStock={inStock}
+                    stockCount={product.count_in_stock}
+                  />
+                </div>
+                <WishlistButton
+                  variant="inline"
+                  id={product.id}
+                  name={product.name}
+                  href={productHref(product)}
+                  price={Number(product.price)}
+                  currency={product.currency ?? 'ETB'}
+                  image={cover}
+                />
+              </div>
             </div>
 
             {product.description && (
@@ -176,10 +203,59 @@ export default async function ProductPage({ params }: { params: Params }) {
               </section>
             )}
 
-            <div className="mt-8 rounded-[var(--radius)] bg-surface-variant p-4 text-xs leading-relaxed text-muted">
-              Free delivery in Addis Ababa on orders over 3,000 ETB · 14-day
-              returns · secure Stripe checkout.
+            {seller && (
+              <Link
+                href={`/sellers/${seller.id}`}
+                className="mt-8 flex items-center gap-4 rounded-[var(--radius)] border border-line bg-surface p-4 transition-colors hover:border-ink/30"
+              >
+                <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-accent-soft">
+                  {seller.logo_url ? (
+                    <Image src={seller.logo_url} alt={seller.shop_name} fill sizes="48px" className="object-cover" />
+                  ) : (
+                    <span className="grid h-full place-items-center font-display text-lg text-accent">
+                      {seller.shop_name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-heading">
+                    {seller.shop_name}
+                    {seller.is_verified && (
+                      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+                        Verified
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted">
+                    {seller.rating ? `${Number(seller.rating).toFixed(1)} rating · ` : ''}
+                    {seller.total_sales ?? 0} sales · View shop
+                  </span>
+                </span>
+                <ArrowIcon className="size-4 text-muted" />
+              </Link>
+            )}
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              {[
+                { icon: TruckIcon, title: '2–4 day delivery', hint: 'Free over 5,000 ETB' },
+                { icon: ShieldIcon, title: 'Verified sellers', hint: 'Every maker checked' },
+                { icon: StarIcon, title: '7-day returns', hint: 'Unworn, tags on' },
+              ].map((entry) => (
+                <div key={entry.title} className="rounded-[var(--radius-sm)] bg-surface-variant p-3.5">
+                  <entry.icon className="size-4 text-accent" />
+                  <p className="mt-2 text-xs font-semibold text-heading">{entry.title}</p>
+                  <p className="text-[11px] text-muted">{entry.hint}</p>
+                </div>
+              ))}
             </div>
+
+            <p className="mt-4 text-xs text-muted">
+              Not sure of your size?{' '}
+              <Link href="/size-guide" className="font-semibold text-accent hover:underline">
+                Read the size guide
+              </Link>
+              .
+            </p>
           </div>
         </div>
 
@@ -207,6 +283,15 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
           </section>
         )}
+
+        <ReviewsSection
+          reviews={reviews}
+          productId={product.id}
+          slug={product.slug ?? product.id}
+          viewerEmail={user?.email ?? null}
+          reviewed={Boolean(reviewed)}
+          error={reviewError}
+        />
       </main>
       <SiteFooter />
     </>

@@ -44,44 +44,45 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm text-muted">
             <li><Link href="/orders" className="transition-colors hover:text-accent">Track an order</Link></li>
             <li><Link href="/help" className="transition-colors hover:text-accent">Delivery &amp; returns</Link></li>
-            <li><Link href="/help" className="transition-colors hover:text-accent">Size guide</Link></li>
-            <li><Link href="/help" className="transition-colors hover:text-accent">Contact us</Link></li>
+            <li><Link href="/size-guide" className="transition-colors hover:text-accent">Size guide</Link></li>
+            <li><Link href="/help#contact" className="transition-colors hover:text-accent">Contact us</Link></li>
+            <li><Link href="/sellers" className="transition-colors hover:text-accent">Our makers</Link></li>
           </ul>
         </nav>
 
         <div>
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-heading">
-            Get new drops first
+            Save what you love
           </h2>
           <p className="mt-4 text-sm text-muted">
-            One email a week with what just landed from our makers.
+            An account keeps your bag, wishlist and order history across the website
+            and the MUDAY app.
           </p>
-          <form className="mt-4 flex gap-2">
-            <label htmlFor="newsletter" className="sr-only">Email address</label>
-            <input
-              id="newsletter"
-              type="email"
-              required
-              placeholder="you@example.com"
-              className="h-11 min-w-0 flex-1 rounded-full border border-line bg-bg px-4 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="h-11 shrink-0 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed"
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href="/register"
+              className="h-11 rounded-full bg-accent px-5 text-sm font-semibold leading-[44px] text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed"
             >
-              Join
-            </button>
-          </form>
+              Create account
+            </Link>
+            <Link
+              href="/login"
+              className="h-11 rounded-full border border-line px-5 text-sm font-semibold leading-[44px] text-ink transition-colors hover:border-ink"
+            >
+              Sign in
+            </Link>
+          </div>
         </div>
       </div>
 
       <div className="border-t border-line-light">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-muted-2 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} MUDAY · Zemen Marketplace</p>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap gap-5">
+            <Link href="/about" className="transition-colors hover:text-accent">About</Link>
             <Link href="/privacy" className="transition-colors hover:text-accent">Privacy</Link>
             <Link href="/terms" className="transition-colors hover:text-accent">Terms</Link>
-            <span>Payments secured by Stripe</span>
+            <span>Cash on delivery &amp; bank transfer</span>
           </div>
         </div>
       </div>

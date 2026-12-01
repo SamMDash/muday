@@ -76,24 +76,19 @@ export function AddToCart(props: Props) {
         <button
           type="button"
           onClick={handleAdd}
+          aria-label="Add to bag"
           disabled={!props.inStock}
-          className="h-12 min-w-[200px] flex-1 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed disabled:cursor-not-allowed disabled:bg-surface-container disabled:text-muted"
+          className="h-12 min-w-[200px] flex-1 rounded-full bg-ink px-6 text-sm font-semibold text-bg transition-colors hover:bg-ink/90 active:bg-ink disabled:cursor-not-allowed disabled:bg-surface-container disabled:text-muted"
         >
-          {!props.inStock
-            ? 'Out of stock'
-            : justAdded
-              ? 'Added to bag'
-              : `Add to bag · ${money(props.price * quantity, props.currency)}`}
+          {!props.inStock ? 'Out of stock' : `Add to bag · ${money(props.price * quantity, props.currency)}`}
         </button>
       </div>
 
       <p className="mt-3 text-xs text-muted-2" aria-live="polite">
-        {justAdded && inCart > 0
-          ? `${inCart} in your bag. `
-          : null}
+        {justAdded && inCart > 0 ? `Added to bag — ${inCart} in your bag. ` : null}
         {props.stockCount != null && props.stockCount > 0 && props.stockCount <= 5
           ? `Only ${props.stockCount} left from this maker.`
-          : 'Free returns within 14 days.'}
+          : 'Free returns within 7 days.'}
       </p>
     </div>
   );

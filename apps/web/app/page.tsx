@@ -80,7 +80,7 @@ export default async function HomePage() {
                 {[
                   ['Verified', 'makers'],
                   ['Free', 'returns'],
-                  ['Stripe', 'checkout'],
+                  ['Cash on', 'delivery'],
                 ].map(([strong, rest]) => (
                   <div key={rest}>
                     <dt className="text-sm font-semibold text-heading">{strong}</dt>
@@ -256,7 +256,7 @@ export default async function HomePage() {
                 {[
                   'Fair, agreed prices — makers set their own floor',
                   'Full refunds within 14 days, return label included',
-                  'Card details never touch our servers (Stripe)',
+                  'Pay on delivery, or by bank transfer',
                 ].map((item) => (
                   <li key={item} className="flex gap-3 text-sm text-ink">
                     <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
