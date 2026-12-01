@@ -95,6 +95,8 @@ export async function getProducts(options: {
   page?: number;
   sort?: ProductSort;
   inStock?: boolean;
+  minPrice?: number | null;
+  maxPrice?: number | null;
 }): Promise<{ items: ProductCard[]; total: number }> {
   const supabase = await createClient();
   const page = Math.max(1, options.page ?? 1);
@@ -122,6 +124,8 @@ export async function getProducts(options: {
 
   if (options.categoryCode) builder = builder.eq('brand', options.categoryCode);
   if (options.inStock) builder = builder.gt('count_in_stock', 0);
+  if (options.minPrice != null) builder = builder.gte('price', options.minPrice);
+  if (options.maxPrice != null) builder = builder.lt('price', options.maxPrice);
   if (options.query) {
     const term = options.query.replace(/[%,]/g, ' ').trim();
     if (term) builder = builder.or(`name.ilike.%${term}%,description.ilike.%${term}%`);

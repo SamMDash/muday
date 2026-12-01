@@ -3,6 +3,8 @@ import { CATEGORIES } from '@/lib/catalogue';
 import { SearchIcon, UserIcon } from '@/components/icons';
 import { CartLink } from '@/components/cart-link';
 import { WishlistLink } from '@/components/wishlist-link';
+import { SearchBar } from '@/components/search-bar';
+import { MobileMenu } from '@/components/mobile-menu';
 
 type Props = { userEmail?: string | null };
 
@@ -30,17 +32,7 @@ export function SiteHeader({ userEmail }: Props) {
           </span>
         </Link>
 
-        <form action="/search" className="relative hidden flex-1 md:block">
-          <label htmlFor="site-search" className="sr-only">Search products</label>
-          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-2" />
-          <input
-            id="site-search"
-            name="q"
-            type="search"
-            placeholder="Search habesha dresses, chiffon, leather…"
-            className="h-11 w-full rounded-full border border-line bg-surface pl-11 pr-4 text-sm text-ink placeholder:text-muted-2 transition-colors hover:border-muted-2/60 focus:border-accent focus:outline-none focus-visible:outline-none"
-          />
-        </form>
+        <SearchBar />
 
         <nav className="ml-auto flex items-center gap-1" aria-label="Account">
           <Link
@@ -59,6 +51,7 @@ export function SiteHeader({ userEmail }: Props) {
           </Link>
           <WishlistLink />
           <CartLink />
+          <MobileMenu signedIn={Boolean(userEmail)} />
         </nav>
       </div>
 

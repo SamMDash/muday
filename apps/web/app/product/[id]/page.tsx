@@ -16,6 +16,8 @@ import { ProductGallery } from '@/components/product-gallery';
 import { AddToCart } from '@/components/add-to-cart';
 import { ProductTile } from '@/components/product-tile';
 import { WishlistButton } from '@/components/wishlist-button';
+import { ShareButton } from '@/components/share-button';
+import { RecentlyViewed } from '@/components/recently-viewed';
 import { ReviewsSection } from '@/components/reviews-section';
 import { getProductReviews } from '@/lib/data/reviews';
 import { getSeller } from '@/lib/data/sellers';
@@ -71,8 +73,41 @@ export default async function ProductPage({
     ['Reference', product.sku ?? ''],
   ].filter(([, value]) => Boolean(value)) as Array<[string, string]>;
 
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description ?? undefined,
+    image: gallery.slice(0, 4),
+    sku: product.sku ?? product.id,
+    brand: { '@type': 'Brand', name: product.manufacturer ?? prettify(product.brand) },
+    ...(product.rating && product.num_reviews
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: Number(product.rating.toFixed(1)),
+            reviewCount: product.num_reviews,
+          },
+        }
+      : {}),
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: product.currency ?? 'ETB',
+      price: Number(product.price),
+      availability: inStock
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+      url: `/product/${product.slug ?? product.id}`,
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Structured data mirrors the visible page content.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <SiteHeader userEmail={user?.email} />
       <main id="main">
         <div className="container-page py-5">
@@ -148,6 +183,7 @@ export default async function ProductPage({
                     stockCount={product.count_in_stock}
                   />
                 </div>
+                <ShareButton title={product.name} />
                 <WishlistButton
                   variant="inline"
                   id={product.id}
@@ -283,6 +319,17 @@ export default async function ProductPage({
             </div>
           </section>
         )}
+
+        <RecentlyViewed
+          current={{
+            id: product.id,
+            name: product.name,
+            href: productHref(product),
+            price: Number(product.price),
+            currency: product.currency ?? 'ETB',
+            image: cover,
+          }}
+        />
 
         <ReviewsSection
           reviews={reviews}

@@ -6,9 +6,16 @@ import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { ProductTile } from '@/components/product-tile';
-import { CatalogueToolbar } from '@/components/catalogue-toolbar';
+import { CatalogueFilters } from '@/components/catalogue-toolbar';
 
-type Search = Promise<{ page?: string; q?: string; sort?: string; inStock?: string }>;
+type Search = Promise<{
+  page?: string;
+  q?: string;
+  sort?: string;
+  inStock?: string;
+  minPrice?: string;
+  maxPrice?: string;
+}>;
 
 export const metadata: Metadata = {
   title: 'All products',
@@ -23,12 +30,21 @@ export default async function AllProductsPage({
 }: {
   searchParams: Search;
 }) {
-  const { page: pageParam, q, sort: sortParam, inStock } = await searchParams;
+  const {
+    page: pageParam,
+    q,
+    sort: sortParam,
+    inStock,
+    minPrice: minParam,
+    maxPrice: maxParam,
+  } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
   const sort =
     sortParam === 'price-asc' || sortParam === 'price-desc' || sortParam === 'rating'
       ? sortParam
       : 'newest';
+  const minPrice = Number(minParam) > 0 ? Number(minParam) : null;
+  const maxPrice = Number(maxParam) > 0 ? Number(maxParam) : null;
 
   const supabase = await createClient();
   const {
@@ -40,6 +56,8 @@ export default async function AllProductsPage({
     query: q,
     sort,
     inStock: inStock === '1',
+    minPrice,
+    maxPrice,
   });
   const pages = Math.max(1, Math.ceil(total / 24));
   const pageQuery = (number: number) => {
@@ -47,6 +65,8 @@ export default async function AllProductsPage({
     if (q) params.set('q', q);
     if (sort !== 'newest') params.set('sort', sort);
     if (inStock === '1') params.set('inStock', '1');
+    if (minPrice) params.set('minPrice', String(minPrice));
+    if (maxPrice) params.set('maxPrice', String(maxPrice));
     return `/products?${params.toString()}`;
   };
 
@@ -84,7 +104,7 @@ export default async function AllProductsPage({
 
         <div className="container-page py-10 lg:py-14">
           <div className="mb-6 border-b border-line-light pb-4">
-            <CatalogueToolbar />
+            <CatalogueFilters />
           </div>
           {items.length > 0 ? (
             <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">

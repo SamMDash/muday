@@ -84,7 +84,7 @@ export default async function AccountPage({
             { href: '/orders', label: 'Orders', hint: 'Track and manage deliveries', icon: TruckIcon },
             { href: '/wishlist', label: 'Saved pieces', hint: 'Your wishlist', icon: HeartIcon },
             { href: '/account/addresses', label: 'Addresses', hint: 'Where we deliver', icon: UserIcon },
-            { href: '/reset-password', label: 'Password', hint: 'Change your password', icon: UserIcon },
+            { href: '/account/settings', label: 'Settings', hint: 'Your details and password', icon: UserIcon },
           ].map((entry) => (
             <Link
               key={entry.href}
