@@ -1,8 +1,8 @@
-# Zemen Flutter App
+# MUDAY — Flutter Marketplace
 
-A centered logo for GitHub markdown: use an image and a short caption.
+A modern Flutter marketplace for Ethiopian fashion, lifestyle, and local commerce.
 
-![Zemen Nova logo](assets/images/zemen_nova_logo.svg)
+![MUDAY logo](assets/images/zemen_nova_logo.svg)
 
 A modern Flutter e-commerce application built with clean architecture and feature-first organization.
 

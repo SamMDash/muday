@@ -131,7 +131,7 @@ class SupabaseConfig {
       _dotenvValue('GOOGLE_WEB_ORIGIN') ??
       const String.fromEnvironment(
         'GOOGLE_WEB_ORIGIN',
-        defaultValue: 'https://zemen.com',
+        defaultValue: 'https://app.mudayshop.com',
       );
 
   // Auth callback URL scheme

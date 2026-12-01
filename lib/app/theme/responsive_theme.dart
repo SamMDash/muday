@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../core/design/app_design_system.dart';
+import '../../core/utils/responsive_layout.dart';
 
 /// Responsive breakpoints and helpers
 class ResponsiveTheme {
   static bool isMobile(BuildContext context) =>
-      MediaQuery.of(context).size.width < AppDesignSystem.breakpointSM;
+      ResponsiveLayout.getDeviceType(context) == DeviceType.mobile;
 
   static bool isTablet(BuildContext context) =>
-      MediaQuery.of(context).size.width >= AppDesignSystem.breakpointSM &&
-      MediaQuery.of(context).size.width < AppDesignSystem.breakpointLG;
+      ResponsiveLayout.getDeviceType(context) == DeviceType.tablet;
 
   static bool isDesktop(BuildContext context) =>
-      MediaQuery.of(context).size.width >= AppDesignSystem.breakpointLG;
+      ResponsiveLayout.getDeviceType(context) == DeviceType.desktop;
 
   static double responsivePadding(BuildContext context) {
     if (isMobile(context)) return AppDesignSystem.spaceSM;

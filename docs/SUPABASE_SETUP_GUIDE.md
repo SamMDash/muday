@@ -40,7 +40,7 @@ GOOGLE_WEB_CLIENT_ID=22249591320-emkoltn6jo8ivusiqrg0q2dkmv53h1at.apps.googleuse
 GOOGLE_ANDROID_DEBUG_CLIENT_ID=22249591320-cuoovv6jh9nbp6kcjueeoj0lslnao93n.apps.googleusercontent.com
 GOOGLE_ANDROID_RELEASE_CLIENT_ID=22249591320-capv7ni4ki6om0sj8diijs3pt7ilddd5.apps.googleusercontent.com
 GOOGLE_IOS_CLIENT_ID=22249591320-df06btbk9lu74t7ens46kj2qtoca4r0c.apps.googleusercontent.com
-GOOGLE_WEB_ORIGIN=https://zemen.com
+GOOGLE_WEB_ORIGIN=https://app.mudayshop.com
 
 # iOS
 IOS_BUNDLE_ID=com.hibir.zemen
@@ -263,9 +263,12 @@ Ensure `TestWidgetsFlutterBinding.ensureInitialized()` is called in test setup.
 3. Apple Sign-In capability enabled in Xcode ✅
 4. Signing certificate and provisioning profile set up ✅
 
-### Web
-1. Redirect URI: `https://zemen.com` (or localhost for dev)
-2. CORS configured in Supabase project ✅
+### Web (Vercel production)
+1. Google Cloud **Authorized JavaScript origin**: `https://app.mudayshop.com`.
+2. Google Cloud **Authorized redirect URI**: `https://rqyudnsguyrelbgznaot.supabase.co/auth/v1/callback`.
+3. Supabase Auth **Site URL**: `https://app.mudayshop.com`.
+4. Supabase Auth **Redirect URLs**: add `https://app.mudayshop.com` and `https://app.mudayshop.com/**`.
+5. The marketing website `https://mudayshop.com` is not the OAuth return destination.
 3. Google Sign-In SDK loaded in index.html ✅
 
 ## 🚨 Troubleshooting

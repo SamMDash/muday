@@ -211,6 +211,7 @@ class SupabaseAuthProvider implements IdentityProvider {
       // complete the flow and write the session back to the app.
       final oAuthResponse = await supabase.auth.getOAuthSignInUrl(
         provider: OAuthProvider.apple,
+        redirectTo: SupabaseConfig.webOrigin,
       );
 
       await launchUrl(
@@ -230,6 +231,7 @@ class SupabaseAuthProvider implements IdentityProvider {
       // Android/other platforms should use the Supabase OAuth web flow.
       final oAuthResponse = await supabase.auth.getOAuthSignInUrl(
         provider: OAuthProvider.apple,
+        redirectTo: SupabaseConfig.webOrigin,
       );
       await launchUrl(
         Uri.parse(oAuthResponse.url),

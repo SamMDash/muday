@@ -13,20 +13,25 @@ class WebLayout {
   static const double contentMaxWidth = 1440.0;
 
   /// Breakpoint above which we show the desktop sidebar + top header.
-  static const double desktopBreakpoint = 1024.0;
+  static const double desktopBreakpoint = 900.0;
 
   /// Breakpoint for tablet (3-column grid, no sidebar).
   static const double tabletBreakpoint = 768.0;
 
-  /// Returns true when running on web AND screen is wider than [desktopBreakpoint].
+  /// Selects the desktop *website layout* using the browser's CSS viewport.
+  ///
+  /// The app-vs-website decision is made separately with [kIsWeb]. Once in
+  /// the website, responsive breakpoints are viewport-based, as on normal
+  /// ecommerce sites. Chrome's "Desktop site" mode expands the CSS viewport,
+  /// allowing a phone browser to request the desktop website presentation.
   static bool isDesktopWeb(BuildContext context) =>
       kIsWeb && MediaQuery.sizeOf(context).width >= desktopBreakpoint;
 
-  /// Returns true when running on web AND screen is in tablet range.
-  static bool isTabletWeb(BuildContext context) =>
-      kIsWeb &&
-      MediaQuery.sizeOf(context).width >= tabletBreakpoint &&
-      MediaQuery.sizeOf(context).width < desktopBreakpoint;
+  /// Tablet classification is based on a mobile platform plus available width.
+  static bool isTabletWeb(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return kIsWeb && width >= tabletBreakpoint && width < desktopBreakpoint;
+  }
 
   /// Returns the number of product grid columns appropriate for the current width.
   static int gridColumnCount(BuildContext context) {

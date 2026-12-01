@@ -74,6 +74,9 @@ jobs:
 
             - name: Get Flutter dependencies
               run: flutter pub get
+            - name: Generate platform logo assets
+              run: bash tool/refresh_brand_assets.sh
+
 
             - name: Create .env from secrets
               run: |
@@ -182,6 +185,9 @@ jobs:
 
             - name: Get Flutter dependencies
               run: flutter pub get
+            - name: Generate platform logo assets
+              run: bash tool/refresh_brand_assets.sh
+
 
             - name: Create .env from secrets
               run: |
@@ -277,6 +283,9 @@ jobs:
 
             - name: Get Flutter dependencies
               run: flutter pub get
+            - name: Generate platform logo assets
+              run: bash tool/refresh_brand_assets.sh
+
 
             - name: Build Web Application
               run: |

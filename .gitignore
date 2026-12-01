@@ -80,3 +80,7 @@ supabase/node_modules/
 /web/flutter_service_worker.js
 /web/main.dart.js
 /web/version.json
+
+# OAuth credential exports (must never be committed)
+web.json
+client_secret*.json

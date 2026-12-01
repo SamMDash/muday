@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/web/web_layout_utils.dart';
 import '../../services/search_service.dart';
 import '../../models/search_filters.dart';
 import '../../../products/services/product_service.dart';
@@ -323,7 +323,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ),
           SafeArea(
-            child: kIsWeb && MediaQuery.sizeOf(context).width >= 1024
+            child: WebLayout.isDesktopWeb(context)
                 ? Column(
                     children: [
                       // Top centered search bar

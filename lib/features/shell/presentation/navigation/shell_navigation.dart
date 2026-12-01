@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
@@ -12,7 +14,17 @@ class ShellNavigation extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navigationState = ref.watch(navigationStateProvider);
-    final selectedIndex = navigationState.selectedTabIndex;
+    final routePath = GoRouterState.of(context).uri.path;
+    final routeTabIndex = switch (routePath) {
+      '/shop' => 1,
+      '/cart' => 2,
+      '/wishlist' => 3,
+      '/profile' => 4,
+      _ => null,
+    };
+    final selectedIndex = kIsWeb
+        ? (routeTabIndex ?? navigationState.selectedTabIndex)
+        : navigationState.selectedTabIndex;
 
     final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
     final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
@@ -82,7 +94,9 @@ class ShellNavigation extends ConsumerWidget {
   }
 
   void _selectTab(BuildContext context, WidgetRef ref, int index) {
+    const paths = ['/', '/shop', '/cart', '/wishlist', '/profile'];
     ref.read(navigationStateProvider.notifier).setSelectedTab(index);
+    if (kIsWeb) context.go(paths[index]);
   }
 }
 

@@ -18,6 +18,7 @@ import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/utils/responsive_layout.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
 import 'package:zemen/shared/services/logger_service.dart';
 import 'package:zemen/core/services/data_preloader.dart';
@@ -326,8 +327,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= HomeScreenConstants.mobileBreakpoint;
+    final isMobile =
+        ResponsiveLayout.getDeviceType(context) == DeviceType.mobile;
     final brandsAsync = ref.watch(primaryCategoryProvider);
     final authState = ref.watch(authServiceProvider);
     final isLimitedAccess = authState.hasLimitedAccess;
@@ -503,9 +504,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               // Update scroll state directly - don't schedule it for later
               _isScrolled = innerBoxIsScrolled;
 
-              // On desktop web, the persistent ModernWebHeader handles top navigation
-              if (WebLayout.isDesktopWeb(context)) {
-                return const <Widget>[];
+              // The application-level website frame provides the logo,
+              // search, account and shopping navigation on every web viewport.
+              // Keep only this page's category selector beneath that header.
+              if (ResponsiveLayout.isWebPlatform()) {
+                return [
+                  SliverPersistentHeader(
+                    delegate: StickyNavigationDelegate(
+                      child: NavigationSection(
+                        tabController: _tabController,
+                        onTabChanged: (index) {
+                          ref
+                              .read(selectedSecondaryCategoryProvider.notifier)
+                              .clearSelection();
+                          ref
+                              .read(selectedTertiaryCategoryProvider.notifier)
+                              .clearSelection();
+                        },
+                      ),
+                    ),
+                    pinned: true,
+                  ),
+                ];
               }
 
               final screenWidth = MediaQuery.of(context).size.width;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import '../../../../../core/design/app_design_system.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'banner_base.dart';
@@ -77,8 +78,8 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       final screenWidth = MediaQuery.of(context).size.width;
-      final isMobile = screenWidth <= 768;
-      final isTablet = screenWidth > 768 && screenWidth <= 1024;
+      final isMobile = AppDesignSystem.isMobile(context);
+      final isTablet = AppDesignSystem.isTablet(context);
 
       double height;
       if (isMobile) {

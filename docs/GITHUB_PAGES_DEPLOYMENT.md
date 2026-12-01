@@ -1,48 +1,62 @@
-# GitHub Pages deployment
+# MUDAY web deployment
 
-The **Build and Release App** workflow builds and deploys the Flutter web app
-when a `v*.*.*` tag is pushed, or when it is run manually with **Build and
-Deploy Web Application** selected. It uses GitHub Pages' artifact deployment
-flow, so it does not create or overwrite a `gh-pages` branch.
+The Flutter application is deployed on Vercel.
 
-Before the first deployment, open the repository's **Settings → Pages** and
-select **GitHub Actions** as the build and deployment source. The deployed URL
-is shown in the `deploy-web` job and on the workflow summary.
+## Production domains
 
-## Repository Pages (default)
+- **Flutter application and authentication return URL:** `https://app.mudayshop.com`
+- **Public marketing website:** `https://mudayshop.com`
 
-For this repository, the default base path is `/zemen-flutter/`, so the app is
-published at:
+The marketing website is not the OAuth callback destination. Social sign-in must return users to the Flutter application domain.
 
-`https://sammdash.github.io/zemen-flutter/`
+## Vercel project configuration
 
-No manual input is needed when creating a release tag. For manual runs, leave
-the default base path unchanged unless the site is hosted elsewhere.
+Configure the Vercel project connected to `SamMDash/muday`:
 
-## Custom domain
+- **Framework preset:** Other
+- **Build command:** `bash scripts/vercel-build.sh`
+- **Output directory:** `build/web`
+- **Production domain:** `app.mudayshop.com`
 
-When the Pages site uses a custom domain such as `https://zemen.com`, run the
-workflow manually with:
+Set these environment variables for the Production environment:
 
-- **Base path:** `/`
-- **Public web-app URL:** `https://zemen.com/`
-
-Also configure the custom domain in GitHub Pages and add the deployed app URL
-to Supabase Auth's allowed redirect URLs. Configure the Google OAuth client
-with the URLs required by its Supabase provider setup. OAuth providers reject
-unregistered URLs by design.
-
-## Required GitHub Actions secrets
-
-The web build expects the same client-safe configuration already used for the
-mobile builds:
-
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `GOOGLE_WEB_CLIENT_ID`
+- `SUPABASE_URL` — `https://rqyudnsguyrelbgznaot.supabase.co`
+- `SUPABASE_ANON_KEY` — the project's publishable/anon key
+- `GOOGLE_WEB_CLIENT_ID` — the Google OAuth web client ID
+- `GOOGLE_WEB_ORIGIN` — exactly `https://app.mudayshop.com` (no trailing slash)
 - `CLOUDINARY_CLOUD_NAME`
 - `CLOUDINARY_UPLOAD_PRESET`
 - `CLOUDINARY_AVATAR_PRESET`
 
-`SUPABASE_ANON_KEY` and the OAuth client ID are public client identifiers; do
-not place service-role credentials or OAuth client secrets in the web build.
+Never add a Google OAuth client secret, Supabase secret/service-role key, database password, or other backend secret to Vercel's client-side build variables.
+
+The build script pins the OAuth return origin to `https://app.mudayshop.com` and rejects a different value. It deliberately does not use temporary Vercel preview URLs for production OAuth.
+
+## Google OAuth configuration
+
+In Google Cloud Console, configure the Web OAuth client:
+
+- **Authorized JavaScript origin:** `https://app.mudayshop.com`
+- **Authorized redirect URI:** `https://rqyudnsguyrelbgznaot.supabase.co/auth/v1/callback`
+
+In Supabase Dashboard → Authentication:
+
+- **Site URL:** `https://app.mudayshop.com`
+- **Additional Redirect URLs:** `https://app.mudayshop.com` and `https://app.mudayshop.com/**`
+- Enable the Google provider and use the matching Google Web client ID and client secret.
+
+The Google redirect URI is the Supabase callback URL, not either MUDAY domain.
+
+## Apple Sign In
+
+For web Apple OAuth, configure the Apple Services ID and Supabase Apple provider. The Apple return URL is:
+
+`https://rqyudnsguyrelbgznaot.supabase.co/auth/v1/callback`
+
+The app then returns to `https://app.mudayshop.com`.
+
+## Notes
+
+- Android and iOS package/bundle identifiers and the existing `zemen://auth` native callback scheme are retained for compatibility with existing native installations. These are platform identifiers, not public website domains.
+- Cloudinary upload preset names are retained because they identify existing Cloudinary resources; rename them only after creating matching new presets in Cloudinary.
+- The marketing website repository is separate: `SamMDash/muday-website`.

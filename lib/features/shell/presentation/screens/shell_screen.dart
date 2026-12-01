@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/app/config/config.dart';
@@ -17,17 +18,20 @@ import 'package:zemen/features/notifications/presentation/providers/notification
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/providers/offline_providers.dart';
-import 'package:zemen/core/web/web_layout_utils.dart';
-import 'package:zemen/features/shell/presentation/widgets/modern_web_header.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
 
   /// Static method to navigate to a specific tab
+  static const _tabPaths = <String>['/', '/shop', '/cart', '/wishlist', '/profile'];
+
   static void navigateToTab(BuildContext context, int tabIndex) {
     final ref = ProviderScope.containerOf(context);
     ref.read(navigationStateProvider.notifier).setSelectedTab(tabIndex);
+    if (kIsWeb && tabIndex >= 0 && tabIndex < _tabPaths.length) {
+      context.go(_tabPaths[tabIndex]);
+    }
   }
 
   @override
@@ -66,7 +70,15 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   @override
   Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationStateProvider);
-    final selectedIndex = navigationState.selectedTabIndex;
+    final routePath = GoRouterState.of(context).uri.path;
+    final routeTabIndex = switch (routePath) {
+      '/shop' => 1,
+      '/cart' => 2,
+      '/wishlist' => 3,
+      '/profile' => 4,
+      _ => null,
+    };
+    final selectedIndex = routeTabIndex ?? navigationState.selectedTabIndex;
     final isOffline = ref.watch(isOfflineProvider);
 
     // Listen for auth state changes and sync wishlist when user signs in
@@ -96,85 +108,39 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       }
     });
 
-    final isDesktop = WebLayout.isDesktopWeb(context);
-
     return Scaffold(
-      body: isDesktop
-          ? Column(
-              children: [
-                ModernWebHeader(
-                  selectedIndex: selectedIndex,
-                  onTabSelected: (index) {
-                    ref
-                        .read(navigationStateProvider.notifier)
-                        .setSelectedTab(index);
-                  },
-                ),
-                if (isOffline)
-                  Container(
-                    width: double.infinity,
-                    color: AppDesignSystem.warning,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    child: const SafeArea(
-                      bottom: false,
-                      child: Row(
-                        children: [
-                          Icon(Icons.cloud_off, color: Colors.white, size: 16),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Offline mode: showing cached data',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
+      body: Column(
+        children: [
+          if (isOffline)
+            Container(
+              width: double.infinity,
+              color: AppDesignSystem.warning,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: const SafeArea(
+                bottom: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.cloud_off, color: Colors.white, size: 16),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Offline mode: showing cached data',
+                        style: TextStyle(color: Colors.white, fontSize: 12),
                       ),
                     ),
-                  ),
-                Expanded(
-                  child: IndexedStack(
-                    index: selectedIndex,
-                    children: _screens,
-                  ),
+                  ],
                 ),
-              ],
-            )
-          : Column(
-              children: [
-                if (isOffline)
-                  Container(
-                    width: double.infinity,
-                    color: AppDesignSystem.warning,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: const SafeArea(
-                      bottom: false,
-                      child: Row(
-                        children: [
-                          Icon(Icons.cloud_off, color: Colors.white, size: 16),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Offline mode: showing cached data',
-                              style: TextStyle(color: Colors.white, fontSize: 12),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: IndexedStack(index: selectedIndex, children: _screens),
-                ),
-              ],
+              ),
             ),
-      bottomNavigationBar: isDesktop ? null : const ShellNavigation(),
-      floatingActionButton: isDesktop ? null : _buildFloatingActionButton(),
+          Expanded(
+            child: IndexedStack(index: selectedIndex, children: _screens),
+          ),
+        ],
+      ),
+      // The application-level WebsiteFrame supplies web navigation. The
+      // native app retains its own bottom tabs and contextual floating action.
+      bottomNavigationBar: kIsWeb ? null : const ShellNavigation(),
+      floatingActionButton: kIsWeb ? null : _buildFloatingActionButton(),
     );
   }
 

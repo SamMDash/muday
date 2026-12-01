@@ -77,8 +77,8 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     final isSubscribed =
         authState.user != null && !authState.pendingRegistrationFee;
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
-    final isTablet = screenWidth > 600 && screenWidth <= 1024;
+    final isMobile = AppDesignSystem.isMobile(context);
+    final isTablet = AppDesignSystem.isTablet(context);
 
     double height;
     if (isMobile) {

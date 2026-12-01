@@ -584,7 +584,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
 
   Widget _buildSellersGrid() {
     final isDesktop = WebLayout.isDesktopWeb(context);
-    final isTablet = MediaQuery.of(context).size.width > 768 && !isDesktop;
+    final isTablet = AppDesignSystem.isTablet(context) && !isDesktop;
 
     if (isDesktop || isTablet) {
       return SliverPadding(

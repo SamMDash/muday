@@ -5,7 +5,7 @@ class ApiConstants {
   /// Base URL for API requests
   static String get baseUrl => ApiConfig.apiUrl;
   static const String baseUrlFallback =
-      'https://api.zemen.com'; // Fallback URL if config is missing
+      'https://rqyudnsguyrelbgznaot.supabase.co/rest/v1'; // Supabase REST fallback
 
   // Timeout durations
   static const int connectionTimeout = 30000; // milliseconds

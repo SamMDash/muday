@@ -40,7 +40,7 @@ class _ModernWebHeaderState extends ConsumerState<ModernWebHeader> {
   void _submitSearch(String query) {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return;
-    context.push('/search?q=${Uri.encodeComponent(trimmed)}');
+    context.go('/search?q=${Uri.encodeComponent(trimmed)}');
   }
 
   @override
@@ -344,17 +344,17 @@ class _TopAnnouncementBar extends StatelessWidget {
                 children: [
                   _TopLink(
                     label: 'Size Guide',
-                    onTap: () => context.push('/size-guide'),
+                    onTap: () => context.go('/size-guide'),
                   ),
                   const _TopLinkDivider(),
                   _TopLink(
                     label: 'Help & FAQ',
-                    onTap: () => context.push('/help'),
+                    onTap: () => context.go('/help'),
                   ),
                   const _TopLinkDivider(),
                   _TopLink(
                     label: 'Track Order',
-                    onTap: () => context.push('/orders'),
+                    onTap: () => context.go('/orders'),
                   ),
                   const _TopLinkDivider(),
                   const Text(
@@ -433,7 +433,7 @@ class _UserAccountMenu extends ConsumerWidget {
 
     if (user == null) {
       return InkWell(
-        onTap: () => context.push('/login'),
+        onTap: () => context.go('/login'),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -483,16 +483,16 @@ class _UserAccountMenu extends ConsumerWidget {
             ref.read(navigationStateProvider.notifier).setSelectedTab(4);
             break;
           case 'orders':
-            context.push('/orders');
+            context.go('/orders');
             break;
           case 'settings':
-            context.push('/settings');
+            context.go('/settings');
             break;
           case 'admin_products':
-            context.push('/admin/product-management');
+            context.go('/admin/product-management');
             break;
           case 'admin_users':
-            context.push('/admin/user-management');
+            context.go('/admin/user-management');
             break;
           case 'logout':
             await ref.read(authServiceProvider.notifier).logout();
@@ -787,43 +787,43 @@ class _CategoryNavigationStrip extends ConsumerWidget {
               ),
               _CategoryTabItem(
                 title: 'HABESHA KEMIS',
-                onTap: () => context.push('/products/habesha-kemis'),
+                onTap: () => context.go('/products/habesha-kemis'),
               ),
               _CategoryTabItem(
                 title: 'CHIFFON DRESSES',
-                onTap: () => context.push('/products/chiffon'),
+                onTap: () => context.go('/products/chiffon'),
               ),
               _CategoryTabItem(
                 title: 'HANDCRAFTED LEATHER',
-                onTap: () => context.push('/products/leather'),
+                onTap: () => context.go('/products/leather'),
               ),
               _CategoryTabItem(
                 title: 'TRADITIONAL JEWELRY',
-                onTap: () => context.push('/products/jewelry'),
+                onTap: () => context.go('/products/jewelry'),
               ),
               _CategoryTabItem(
                 title: 'NEW ARRIVALS',
                 badgeText: 'NEW',
                 badgeColor: AppDesignSystem.primary,
-                onTap: () => context.push('/products/new-arrivals'),
+                onTap: () => context.go('/products/new-arrivals'),
               ),
               _CategoryTabItem(
                 title: 'SALE',
                 isHighlighted: true,
                 badgeText: 'HOT',
                 badgeColor: Colors.redAccent,
-                onTap: () => context.push('/products/flash-sales'),
+                onTap: () => context.go('/products/flash-sales'),
               ),
               _CategoryTabItem(
                 title: 'TRENDING',
-                onTap: () => context.push('/products/trending'),
+                onTap: () => context.go('/products/trending'),
               ),
 
               const Spacer(),
 
               // Quick customer link
               InkWell(
-                onTap: () => context.push('/help'),
+                onTap: () => context.go('/help'),
                 borderRadius: BorderRadius.circular(4),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(

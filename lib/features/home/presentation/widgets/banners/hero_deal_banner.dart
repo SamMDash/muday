@@ -61,8 +61,8 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 768;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+    final isMobile = AppDesignSystem.isMobile(context);
+    final isTablet = AppDesignSystem.isTablet(context);
 
     double height;
     if (isMobile) {

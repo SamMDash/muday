@@ -13,6 +13,7 @@ import '../../services/auth_service.dart';
 import 'package:zemen/shared/widgets/social_sign_in_buttons.dart';
 import 'package:zemen/core/services/security/security_service.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/web/web_layout_utils.dart';
 
 final logger = Logger();
 
@@ -293,7 +294,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
                       // Glassmorphic Card
                       ClipRRect(
-                        borderRadius: kIsWeb && MediaQuery.sizeOf(context).width >= 1024
+                        borderRadius: WebLayout.isDesktopWeb(context)
                             ? BorderRadius.circular(28)
                             : const BorderRadius.only(
                                 topLeft: Radius.circular(36),
@@ -309,7 +310,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.72),
-                              borderRadius: kIsWeb && MediaQuery.sizeOf(context).width >= 1024
+                              borderRadius: WebLayout.isDesktopWeb(context)
                                   ? BorderRadius.circular(28)
                                   : const BorderRadius.only(
                                       topLeft: Radius.circular(36),

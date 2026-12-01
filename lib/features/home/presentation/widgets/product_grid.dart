@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
@@ -118,8 +119,8 @@ class ProductGrid extends ConsumerWidget {
     final wishlistState = ref.watch(wishlistProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final isMobile = screenWidth <= 768;
-    final isTablet = screenWidth > 768 && screenWidth <= 1024;
+    final isMobile = AppDesignSystem.isMobile(context);
+    final isTablet = AppDesignSystem.isTablet(context);
 
     // Calculate available space accounting for padding
     final isLargeDesktop = screenWidth > 1400; // Large desktop/PC

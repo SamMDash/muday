@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 
 class ResponsiveLayout {
   // Screen size breakpoints (following common breakpoints)
@@ -7,17 +7,34 @@ class ResponsiveLayout {
   static const double tabletBreakpoint = 900;
   static const double desktopBreakpoint = 1200;
 
-  // Get current device type based on screen width
+  // Web is always treated as a website, regardless of the operating
+  // system hosting the browser. Width selects the responsive website layout:
+  // mobile browser, tablet-sized site, or desktop-site viewport. This also
+  // handles Chrome's "Desktop site" mode on Android/iOS.
+  //
+  // Native Android/iOS apps retain their platform-specific layout family.
   static DeviceType getDeviceType(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-
-    if (width < mobileBreakpoint) {
-      return DeviceType.mobile;
-    } else if (width < tabletBreakpoint) {
-      return DeviceType.tablet;
-    } else {
+    final width = MediaQuery.sizeOf(context).width;
+    if (kIsWeb) {
+      if (width < mobileBreakpoint) return DeviceType.mobile;
+      if (width < tabletBreakpoint) return DeviceType.tablet;
       return DeviceType.desktop;
     }
+
+    final platform = defaultTargetPlatform;
+    if (platform == TargetPlatform.windows ||
+        platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.linux) {
+      return DeviceType.desktop;
+    }
+    if (platform == TargetPlatform.android ||
+        platform == TargetPlatform.iOS ||
+        platform == TargetPlatform.fuchsia) {
+      return width >= tabletBreakpoint ? DeviceType.tablet : DeviceType.mobile;
+    }
+    if (width < mobileBreakpoint) return DeviceType.mobile;
+    if (width < tabletBreakpoint) return DeviceType.tablet;
+    return DeviceType.desktop;
   }
 
   // Get appropriate grid count based on screen width

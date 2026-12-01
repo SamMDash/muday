@@ -68,7 +68,7 @@ android {
             
             // Environment specific strings for Debug
             resValue("string", "app_name", "MUDAY (Debug)")
-            resValue("string", "api_base_url", "https://api.zemen.com")
+            resValue("string", "api_base_url", "https://rqyudnsguyrelbgznaot.supabase.co/rest/v1")
         }
 
         release {
@@ -88,7 +88,7 @@ android {
             
             // Environment specific strings for Production
             resValue("string", "app_name", "MUDAY")
-            resValue("string", "api_base_url", "https://api.zemen.com")
+            resValue("string", "api_base_url", "https://rqyudnsguyrelbgznaot.supabase.co/rest/v1")
         }
     }
 }
