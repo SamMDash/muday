@@ -768,7 +768,14 @@ class _CategoryNavigationStrip extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             children: [
-              // All items
+              // The tab strip scrolls when the tabs do not fit, so a narrow
+              // desktop window never overflows.
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      // All items
               _CategoryTabItem(
                 title: 'HOME',
                 isSelected: selectedIndex == 0,
@@ -819,7 +826,11 @@ class _CategoryNavigationStrip extends ConsumerWidget {
                 onTap: () => context.go('/products/trending'),
               ),
 
-              const Spacer(),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
 
               // Quick customer link
               InkWell(

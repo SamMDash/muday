@@ -1,0 +1,45 @@
+import type { Metadata } from 'next';
+import { Fraunces, Inter } from 'next/font/google';
+import { CartProvider } from '@/components/cart-provider';
+import './globals.css';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  display: 'swap',
+  axes: ['SOFT', 'WONK'],
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL('https://muday.et'),
+  title: {
+    default: 'MUDAY — Authentic Ethiopian marketplace',
+    template: '%s · MUDAY',
+  },
+  description:
+    'Hand-picked habesha dresses, chiffon, leather and jewellery from verified Ethiopian makers. Honest stock, fair prices, fast delivery.',
+  openGraph: {
+    type: 'website',
+    siteName: 'MUDAY',
+    locale: 'en_ET',
+  },
+  robots: { index: true, follow: true },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+      <body className="min-h-dvh antialiased">
+        <CartProvider>{children}</CartProvider>
+      </body>
+    </html>
+  );
+}

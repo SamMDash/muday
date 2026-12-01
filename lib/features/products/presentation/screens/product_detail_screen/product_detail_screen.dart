@@ -195,7 +195,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final isDesktopWeb = WebLayout.isDesktopWeb(context);
+    // The site composition is width-driven, so a wide window (browser or a
+    // native tablet) gets the same two-column product page.
+    final isDesktopWeb =
+        WebLayout.isDesktopWeb(context) || width >= WebLayout.desktopBreakpoint;
     final isWide = isDesktopWeb;
 
     return Scaffold(
