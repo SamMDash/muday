@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -130,13 +132,16 @@ void _configureSilentLogging() {
   log('🔇 Verbose logging filtered - only important messages will show');
 }
 
+SemanticsHandle? _webSemanticsHandle;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Web: expose the accessibility tree (semantics) so screen readers and
   // assistive tech can read the app; Flutter web keeps it off by default.
   if (kIsWeb) {
-    SemanticsBinding.instance.ensureSemantics();
+    // The handle must outlive main(): dropping it turns the tree back off.
+    _webSemanticsHandle = SemanticsBinding.instance.ensureSemantics();
   }
 
   // Make status bar transparent with dark icons for light background
@@ -183,7 +188,7 @@ class _StartupAppState extends State<StartupApp> {
       // Add a minimum delay so the full-screen manual splash is visible
       final minimumDelay = Future.delayed(const Duration(seconds: 2));
 
-      await _initializeApp();
+      await _initializeApp().timeout(const Duration(seconds: 25));
 
       final providerContainer = ProviderContainer(
         overrides: [
@@ -203,6 +208,7 @@ class _StartupAppState extends State<StartupApp> {
         _providerContainer = providerContainer;
         _isBootstrapping = false;
       });
+      unawaited(_warmUpBackgroundServices());
     } catch (e, stack) {
       log('Critical initialization error: $e');
       log('$stack');
@@ -340,13 +346,18 @@ Future<void> _initializeApp() async {
   await _migrateLegacyProductCaches();
 
   await _initializePathProvider();
+  final hasSeenOnboarding =
+      _globalSharedPreferences.getBool('seenOnboarding') ?? false;
+  appInitialLocation = hasSeenOnboarding ? '/' : '/onboarding';
+}
+
+/// Services the first frame does not need. They warm up after the app is on
+/// screen so a slow push or analytics SDK never holds the splash.
+Future<void> _warmUpBackgroundServices() async {
   await _initializeNotifications();
   await _initializeOfflineFirst();
   await _initializeAnalytics();
   await _initializeAuth();
-  final hasSeenOnboarding =
-      _globalSharedPreferences.getBool('seenOnboarding') ?? false;
-  appInitialLocation = hasSeenOnboarding ? '/' : '/onboarding';
   await _initializeDataPreloading();
 }
 
@@ -438,7 +449,10 @@ Future<void> _initializePathProvider() async {
 /// Initialize notification services
 Future<void> _initializeNotifications() async {
   try {
-    await ProductNotificationHelper.init();
+    // Bounded so a slow or blocked push SDK never holds the splash screen.
+    await ProductNotificationHelper.init().timeout(
+      const Duration(seconds: 6),
+    );
     log('Product notifications initialized successfully');
   } catch (e) {
     log('Notifications failed - continuing without push notifications: $e');
@@ -448,8 +462,14 @@ Future<void> _initializeNotifications() async {
 /// Initialize analytics and App Tracking Transparency (ATT)
 Future<void> _initializeAnalytics() async {
   try {
-    await TrackingTransparencyService.requestTrackingPermission();
-    await AnalyticsService.getInstance();
+    await TrackingTransparencyService.requestTrackingPermission().timeout(
+      const Duration(seconds: 5),
+    );
+    // Bounded: the analytics SDK loads over the network on web, and a stalled
+    // request must not keep the splash screen up.
+    await AnalyticsService.getInstance().timeout(
+      const Duration(seconds: 6),
+    );
     log('AnalyticsService initialized successfully');
   } catch (e) {
     log(

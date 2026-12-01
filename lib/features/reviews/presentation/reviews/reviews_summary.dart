@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
+/// Rating overview for a product: big score, stars, review count and the
+/// size-fit meter. Built on the Clean Marketplace tokens so it follows
+/// light and dark themes.
 class ReviewsSummary extends StatelessWidget {
   final double rating;
   final int reviewCount;
@@ -17,37 +20,44 @@ class ReviewsSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header section with ratings
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 12,
           runSpacing: 8,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  'REVIEWS',
-                  style: AppDesignSystem.labelLarge.copyWith(
+                  rating.toStringAsFixed(1),
+                  style: AppDesignSystem.displaySmall.copyWith(
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
-                Text(
-                  '(${reviewCount.toString()} reviews)',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
+                const SizedBox(width: 10),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildStarRating(rating),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Based on $reviewCount review${reviewCount == 1 ? '' : 's'}',
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            // Write a review button
             OutlinedButton(
               onPressed: onWriteReviewPressed,
               style: OutlinedButton.styleFrom(
@@ -56,7 +66,7 @@ class ReviewsSummary extends StatelessWidget {
                   vertical: 10,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
                 ),
                 side: BorderSide(color: AppDesignSystem.border),
                 foregroundColor: AppDesignSystem.heading,
@@ -70,25 +80,8 @@ class ReviewsSummary extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-
-        // Star rating
-        Row(
-          children: [
-            Text(
-              rating.toStringAsFixed(1),
-              style: AppDesignSystem.headlineSmall.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(width: 8),
-            _buildStarRating(rating),
-          ],
-        ),
         const SizedBox(height: 20),
-
-        // Size fit indicator
-        _buildSizeFitIndicator(theme, fitValue),
+        _buildSizeFitIndicator(fitValue),
       ],
     );
   }
@@ -98,21 +91,23 @@ class ReviewsSummary extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (index) {
         if (index < rating.floor()) {
-          return const Icon(Icons.star, color: Colors.amber, size: 24);
+          return Icon(Icons.star, color: const Color(0xFFF5A623), size: 18);
         } else if (index == rating.floor() && rating % 1 > 0) {
-          return const Icon(Icons.star_half, color: Colors.amber, size: 24);
+          return Icon(Icons.star_half, color: const Color(0xFFF5A623), size: 18);
         } else {
-          return const Icon(Icons.star_outline, color: Colors.amber, size: 24);
+          return Icon(
+            Icons.star_outline,
+            color: AppDesignSystem.onSurfaceVariant,
+            size: 18,
+          );
         }
       }),
     );
   }
 
-  Widget _buildSizeFitIndicator(ThemeData theme, double fitValue) {
-    // Convert the fitValue (0 to 1.0) to a segment index (0 to 4)
-    // For this example, we're highlighting the second segment (index 1) as shown in the image
-    int highlightedSegment =
-        1; // This makes the second segment bold/highlighted
+  Widget _buildSizeFitIndicator(double fitValue) {
+    // Map the 0–1 fit value onto the five segments (0–4).
+    final highlightedSegment = (fitValue * 4).round().clamp(0, 4);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -122,26 +117,53 @@ class ReviewsSummary extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Small', style: theme.textTheme.bodySmall),
-                Text('True To Size', style: theme.textTheme.bodySmall),
-                Text('Large', style: theme.textTheme.bodySmall),
+                Text(
+                  'Small',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: highlightedSegment <= 1
+                        ? AppDesignSystem.heading
+                        : AppDesignSystem.onSurfaceVariant,
+                    fontWeight: highlightedSegment <= 1
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                  ),
+                ),
+                Text(
+                  'True to size',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: highlightedSegment == 2
+                        ? AppDesignSystem.heading
+                        : AppDesignSystem.onSurfaceVariant,
+                    fontWeight: highlightedSegment == 2
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                  ),
+                ),
+                Text(
+                  'Large',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: highlightedSegment >= 3
+                        ? AppDesignSystem.heading
+                        : AppDesignSystem.onSurfaceVariant,
+                    fontWeight: highlightedSegment >= 3
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            // Five discrete segments instead of a gradient
             Row(
               children: List.generate(5, (index) {
                 return Expanded(
                   child: Container(
-                    height: 8,
-                    margin: EdgeInsets.symmetric(horizontal: 2),
+                    height: 6,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
-                      color:
-                          index == highlightedSegment
-                              ? Colors
-                                  .black // Highlighted segment is black
-                              : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(4),
+                      color: index == highlightedSegment
+                          ? AppDesignSystem.primary
+                          : AppDesignSystem.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(3),
                     ),
                   ),
                 );

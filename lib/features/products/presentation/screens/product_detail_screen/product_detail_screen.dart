@@ -1,5 +1,3 @@
-import 'dart:io' show SocketException;
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -11,14 +9,14 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/moderation/data/models/report_model.dart';
 import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
 import 'package:zemen/features/products/data/models/product.dart';
-import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/products/presentation/providers/recently_viewed_provider.dart';
 import 'package:zemen/features/products/presentation/widgets/full_screen_image_viewer.dart';
+import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/reviews/presentation/reviews/reviews_section.dart';
 import 'package:zemen/features/shell/presentation/widgets/modern_web_header.dart';
@@ -32,6 +30,8 @@ import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/widgets/skeleton_loading.dart';
 
+/// Product detail — rebuilt for phone, tablet and desktop on the Clean
+/// Marketplace system. One job: judge and buy this product with confidence.
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
   final String? heroTag;
@@ -54,9 +54,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   ProductService get _productService => ref.read(productServiceProvider);
 
-  int _currentImageIndex = 0;
-  bool _showBarTitle = false;
-
   late Future<Product> _productFuture;
   late Future<List<Product>> _relatedProductsFuture = Future.value([]);
 
@@ -65,7 +62,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     super.initState();
     _productFuture = _fetchProductDetails();
     _initRelatedProducts();
-    _scrollController.addListener(_handleScroll);
     _productFuture.then((product) {
       ref.read(recentlyViewedProvider.notifier).addProduct(product);
     }).ignore();
@@ -73,17 +69,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   @override
   void dispose() {
-    _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _handleScroll() {
-    final shouldShow =
-        _scrollController.hasClients && _scrollController.offset > 320;
-    if (shouldShow != _showBarTitle && mounted) {
-      setState(() => _showBarTitle = shouldShow);
-    }
   }
 
   Future<Product> _fetchProductDetails() async {
@@ -108,13 +95,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return products.where((p) => p.id != widget.productId).toList();
   }
 
-  bool _isAllowedInLimitedAccess() {
-    final products = ref.watch(productProvider).products;
-    final allowedIds =
-        products.take(8).map((product) => product.id.toString()).toSet();
-    return widget.allowInLimitedAccess ||
-        allowedIds.contains(widget.productId);
-  }
+  // ---------------------------------------------------------------- actions
 
   Future<void> _openRegistrationFeeGate() async {
     await showRegistrationFeeModalSheet(context);
@@ -202,17 +183,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     context.push('/seller/$sellerId');
   }
 
-  List<String> _galleryImages(Product product) {
-    final urls = <String>[];
-    for (final image in product.images) {
-      final resolved = normalizeImageUrlForDisplay(image);
-      if (resolved.isNotEmpty) urls.add(resolved);
-    }
-    if (urls.isEmpty && product.thumbnailUrl != null) {
-      final resolved = normalizeImageUrlForDisplay(product.thumbnailUrl!);
-      if (resolved.isNotEmpty) urls.add(resolved);
-    }
-    return urls;
+  // ------------------------------------------------------------------ build
+
+  bool _isAllowedInLimitedAccess() {
+    if (widget.allowInLimitedAccess) return true;
+    final authState = ref.read(authServiceProvider);
+    return authState.isAuthenticated;
   }
 
   @override
@@ -226,520 +202,66 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       body: FutureBuilder<Product>(
         future: _productFuture,
         builder: (context, snapshot) {
+          Widget child;
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return _buildShell(
-              isDesktopWeb: isDesktopWeb,
-              child: SkeletonLoading.productDetail(context),
+            child = SkeletonLoading.productDetail(context);
+          } else if (snapshot.hasError || !snapshot.hasData) {
+            child = _buildErrorDisplay(snapshot.error ?? 'Product not found');
+          } else if (!_isAllowedInLimitedAccess()) {
+            child = _buildLimitedAccessBlocked(snapshot.data!);
+          } else if (isWide) {
+            child = _DesktopDetail(
+              product: snapshot.data!,
+              relatedFuture: _relatedProductsFuture,
+              onBack: _goBack,
+              onShare: _shareProduct,
+              onToggleWishlist: _toggleWishlist,
+              onReport: _reportProduct,
+              onAddToCart: _addToCart,
+              onOpenShop: _openShop,
+              onChat: _showChatChannelChooser,
+              onCall: _showCallChannelChooser,
+            );
+          } else {
+            child = _MobileDetail(
+              product: snapshot.data!,
+              relatedFuture: _relatedProductsFuture,
+              onBack: _goBack,
+              onShare: _shareProduct,
+              onToggleWishlist: _toggleWishlist,
+              onReport: _reportProduct,
+              onAddToCart: _addToCart,
+              onOpenShop: _openShop,
+              onChat: _showChatChannelChooser,
+              onCall: _showCallChannelChooser,
             );
           }
-          if (snapshot.hasError) {
-            return _buildShell(
-              isDesktopWeb: isDesktopWeb,
-              child: _buildErrorDisplay(snapshot.error!),
-            );
-          }
-          final product = snapshot.data;
-          if (product == null) {
-            return _buildShell(
-              isDesktopWeb: isDesktopWeb,
-              child: const Center(child: Text('Product not found')),
-            );
-          }
-          if (!_isAllowedInLimitedAccess()) {
-            return _buildShell(
-              isDesktopWeb: isDesktopWeb,
-              child: _buildLimitedAccessBlocked(product),
-            );
-          }
-          return isWide
-              ? _buildDesktopProductDetail(context, product)
-              : _buildMobileProductDetail(context, product);
-        },
-      ),
-      bottomNavigationBar: FutureBuilder<Product>(
-        future: _productFuture,
-        builder: (context, snapshot) {
-          final product = snapshot.data;
-          if (product == null || isWide) {
-            return const SizedBox.shrink();
-          }
-          if (!_isAllowedInLimitedAccess()) {
-            return const SizedBox.shrink();
-          }
-          return _MobileBuyBar(
-            product: product,
-            onAddToCart: () => _addToCart(product, isLimitedAccess: false),
-            onChat: () => _showChatChannelChooser(
-              product,
-              isLimitedAccess: false,
-            ),
+
+          if (!isDesktopWeb) return SafeArea(child: child);
+          return Column(
+            children: [
+              const ModernWebHeader(selectedIndex: 0),
+              Divider(height: 1, color: AppDesignSystem.border),
+              Expanded(child: child),
+            ],
           );
         },
       ),
     );
   }
 
-  Widget _buildShell({
-    required bool isDesktopWeb,
-    required Widget child,
-  }) {
-    if (!isDesktopWeb) {
-      return SafeArea(child: child);
-    }
-    return Column(
-      children: [
-        const ModernWebHeader(selectedIndex: 0),
-        Expanded(child: child),
-      ],
-    );
-  }
-
-  Widget _buildMobileProductDetail(BuildContext context, Product product) {
-    final images = _galleryImages(product);
-    final isInWishlist = ref.watch(wishlistProvider).isInWishlist(product.id);
-    final specRows = _specRows(product);
-
-    return Stack(
-      children: [
-        const Positioned.fill(child: _PatternBackdrop()),
-        CustomScrollView(
-          controller: _scrollController,
-          slivers: [
-            _buildMobileAppBar(product, isInWishlist),
-            SliverToBoxAdapter(
-              child: _ProductGallery(
-                product: product,
-                images: images,
-                heroTag: widget.heroTag,
-                currentIndex: _currentImageIndex,
-                onPageChanged: (index) =>
-                    setState(() => _currentImageIndex = index),
-                onOpenViewer: (index) => FullScreenImageViewer.open(
-                  context,
-                  images: images,
-                  initialIndex: index,
-                  title: product.name,
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  _ProductHeadline(product: product),
-                  const SizedBox(height: 16),
-                  _PriceRow(product: product),
-                  const SizedBox(height: 12),
-                  _StockLine(product: product),
-                  const SizedBox(height: 20),
-                  _SellerCard(
-                    product: product,
-                    onOpenShop: () => _openShop(product, isLimitedAccess: false),
-                  ),
-                  const SizedBox(height: 12),
-                  _ContactRow(
-                    onChat: () =>
-                        _showChatChannelChooser(product, isLimitedAccess: false),
-                    onCall: () =>
-                        _showCallChannelChooser(product, isLimitedAccess: false),
-                  ),
-                  if (product.features.isNotEmpty) ...[
-                    const SizedBox(height: 28),
-                    _HighlightList(items: product.features),
-                  ],
-                  if (product.description.trim().isNotEmpty) ...[
-                    const SizedBox(height: 28),
-                    const _SectionHeading(
-                      eyebrow: 'Overview',
-                      title: 'About this product',
-                    ),
-                    _ExpandableText(text: product.description),
-                  ],
-                  if (specRows.isNotEmpty) ...[
-                    const SizedBox(height: 28),
-                    const _SectionHeading(
-                      eyebrow: 'Specifications',
-                      title: 'Product details',
-                    ),
-                    _SpecTable(rows: specRows),
-                  ],
-                  if (product.careInstructions.isNotEmpty) ...[
-                    const SizedBox(height: 28),
-                    const _SectionHeading(
-                      eyebrow: 'Care',
-                      title: 'Looking after it',
-                    ),
-                    _HighlightList(
-                      items: product.careInstructions,
-                      icon: Icons.spa_outlined,
-                    ),
-                  ],
-                  const SizedBox(height: 28),
-                  const _SectionHeading(
-                    eyebrow: 'Delivery',
-                    title: 'Getting it to you',
-                  ),
-                  const _DeliveryCard(),
-                  const SizedBox(height: 32),
-                ]),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: ReviewSection(product: product),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: _RecommendationList(
-                productsFuture: _relatedProductsFuture,
-                onOpenProduct: (product) => context.push(
-                  '/product/${product.id}',
-                  extra: {'heroTag': 'recommended-${product.id}'},
-                ),
-              ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
-          ],
-        ),
-      ],
-    );
-  }
-
-  SliverAppBar _buildMobileAppBar(Product product, bool isInWishlist) {
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    return SliverAppBar(
-      pinned: true,
-      backgroundColor: AppDesignSystem.surface,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0.5,
-      shadowColor: AppDesignSystem.border,
-      toolbarHeight: 60,
-      leadingWidth: 64,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: Center(
-          child: _RoundIconButton(
-            icon: Icons.arrow_back,
-            tooltip: 'Back',
-            onPressed: _goBack,
-          ),
-        ),
-      ),
-      titleSpacing: 4,
-      title: AnimatedOpacity(
-        opacity: _showBarTitle ? 1 : 0,
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 180),
-        child: Text(
-          product.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppDesignSystem.titleSmall.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppDesignSystem.heading,
-          ),
-        ),
-      ),
-      actions: [
-        _RoundIconButton(
-          icon: Icons.ios_share,
-          tooltip: 'Share product',
-          onPressed: () => _shareProduct(product),
-        ),
-        const SizedBox(width: 4),
-        _RoundIconButton(
-          icon: isInWishlist ? Icons.favorite : Icons.favorite_border,
-          tooltip: isInWishlist ? 'Remove from wishlist' : 'Save to wishlist',
-          color: isInWishlist ? AppDesignSystem.primary : null,
-          onPressed: () => _toggleWishlist(product, isLimitedAccess: false),
-        ),
-        PopupMenuButton<String>(
-          tooltip: 'More options',
-          icon: const Icon(Icons.more_horiz, size: 22),
-          color: AppDesignSystem.surface,
-          onSelected: (value) {
-            if (value == 'report') {
-              _reportProduct(product, isLimitedAccess: false);
-            }
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: 'report',
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.flag_outlined,
-                    size: 18,
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 10),
-                  const Text('Report this product'),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(width: 8),
-      ],
-    );
-  }
-
-  Widget _buildDesktopProductDetail(BuildContext context, Product product) {
-    final images = _galleryImages(product);
-    final isInWishlist = ref.watch(wishlistProvider).isInWishlist(product.id);
-    final specRows = _specRows(product);
-
-    return Stack(
-      children: [
-        const Positioned.fill(child: _PatternBackdrop()),
-        Column(
-          children: [
-            if (kIsWeb) const ModernWebHeader(selectedIndex: 0),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                child: Column(
-                  children: [
-                    _DesktopToolbar(
-                      product: product,
-                      isInWishlist: isInWishlist,
-                      onHome: () => context.go('/'),
-                      onCategory: () => context.push('/products/all'),
-                      onShare: () => _shareProduct(product),
-                      onToggleWishlist: () =>
-                          _toggleWishlist(product, isLimitedAccess: false),
-                      onReport: () =>
-                          _reportProduct(product, isLimitedAccess: false),
-                    ),
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1400),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(40, 8, 40, 56),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                flex: 55,
-                                child: _ProductGallery(
-                                  product: product,
-                                  images: images,
-                                  heroTag: widget.heroTag,
-                                  currentIndex: _currentImageIndex,
-                                  onPageChanged: (index) => setState(
-                                    () => _currentImageIndex = index,
-                                  ),
-                                  onOpenViewer: (index) =>
-                                      FullScreenImageViewer.open(
-                                        context,
-                                        images: images,
-                                        initialIndex: index,
-                                        title: product.name,
-                                      ),
-                                  desktop: true,
-                                ),
-                              ),
-                              const SizedBox(width: 56),
-                              Expanded(
-                                flex: 45,
-                                child: _DesktopBuyPanel(
-                                  product: product,
-                                  onAddToCart: () => _addToCart(
-                                    product,
-                                    isLimitedAccess: false,
-                                  ),
-                                  onChat: () => _showChatChannelChooser(
-                                    product,
-                                    isLimitedAccess: false,
-                                  ),
-                                  onCall: () => _showCallChannelChooser(
-                                    product,
-                                    isLimitedAccess: false,
-                                  ),
-                                  onOpenShop: () => _openShop(
-                                    product,
-                                    isLimitedAccess: false,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    _buildDetailBand(product, specRows),
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 960),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(40, 56, 40, 8),
-                          child: ReviewSection(product: product),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(40, 40, 40, 48),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1400),
-                          child: _RecommendationList(
-                            productsFuture: _relatedProductsFuture,
-                            horizontalPadding: 0,
-                            onOpenProduct: (related) => context.push(
-                              '/product/${related.id}',
-                              extra: {'heroTag': 'recommended-${related.id}'},
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (kIsWeb) const WebFooter(),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDetailBand(Product product, List<MapEntry<String, String>> specs) {
-    return Container(
-      width: double.infinity,
-      color: AppDesignSystem.surface,
-      padding: const EdgeInsets.symmetric(vertical: 56),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1400),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 55,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const _SectionHeading(
-                        eyebrow: 'Overview',
-                        title: 'About this product',
-                      ),
-                      _ExpandableText(
-                        text: product.description.trim().isEmpty
-                            ? 'The seller has not added a description yet.'
-                            : product.description,
-                        collapsedLines: 6,
-                      ),
-                      if (product.features.isNotEmpty) ...[
-                        const SizedBox(height: 28),
-                        _HighlightList(items: product.features),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 56),
-                Expanded(
-                  flex: 45,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (specs.isNotEmpty) ...[
-                        const _SectionHeading(
-                          eyebrow: 'Specifications',
-                          title: 'Product details',
-                        ),
-                        _SpecTable(rows: specs),
-                        const SizedBox(height: 28),
-                      ],
-                      if (product.careInstructions.isNotEmpty) ...[
-                        const _SectionHeading(
-                          eyebrow: 'Care',
-                          title: 'Looking after it',
-                        ),
-                        _HighlightList(
-                          items: product.careInstructions,
-                          icon: Icons.spa_outlined,
-                        ),
-                        const SizedBox(height: 28),
-                      ],
-                      const _SectionHeading(
-                        eyebrow: 'Delivery',
-                        title: 'Getting it to you',
-                      ),
-                      const _DeliveryCard(),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<MapEntry<String, String>> _specRows(Product product) {
-    final rows = <MapEntry<String, String>>[];
-    for (final raw in product.specifications) {
-      final text = raw.trim();
-      if (text.isEmpty) continue;
-      final separator = text.indexOf(':');
-      if (separator > 0) {
-        rows.add(
-          MapEntry(
-            text.substring(0, separator).trim(),
-            text.substring(separator + 1).trim(),
-          ),
-        );
-      } else {
-        rows.add(MapEntry('Detail', text));
-      }
-    }
-    final sku = product.sku?.trim();
-    if (sku != null && sku.isNotEmpty) {
-      rows.add(MapEntry('SKU', sku));
-    }
-    if (product.occasion.isNotEmpty) {
-      rows.add(MapEntry('Occasion', product.occasion.join(', ')));
-    }
-    return rows;
-  }
-
   Widget _buildErrorDisplay(Object error) {
-    Logger().e(
-      'Product detail error',
-      error: error,
-      stackTrace: StackTrace.current,
-    );
-
-    final isNoInternet = _isNetworkError(error);
-    final message =
-        isNoInternet
-            ? 'You appear to be offline. Reconnect and try again.'
-            : 'We could not load this product right now. Please try again.';
-
     return CustomErrorWidget(
-      message: message,
-      icon: isNoInternet ? Icons.wifi_off : Icons.error_outline,
-      onRetry:
-          () => setState(() {
-            _productFuture = _fetchProductDetails();
-          }),
+      message: 'We could not load this product. Check your connection and '
+          'try again.',
+      icon: Icons.cloud_off_outlined,
+      onRetry: () {
+        setState(() {
+          _productFuture = _fetchProductDetails();
+        });
+        _initRelatedProducts();
+      },
     );
-  }
-
-  bool _isNetworkError(Object? error) {
-    if (error == null) return false;
-    final text = error.toString().toLowerCase();
-    return error is SocketException ||
-        text.contains('socketexception') ||
-        text.contains('failed host lookup') ||
-        text.contains('network') ||
-        text.contains('offline');
   }
 
   Widget _buildLimitedAccessBlocked(Product product) {
@@ -781,7 +303,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Complete your seller registration to browse every product on MUDAY.',
+                  'Complete your seller registration to browse every product '
+                  'on MUDAY.',
                   textAlign: TextAlign.center,
                   style: AppDesignSystem.bodyMedium.copyWith(
                     color: AppDesignSystem.onSurfaceVariant,
@@ -820,6 +343,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
+  // ------------------------------------------------------- chat & call
+
   Future<void> _showCallChannelChooser(
     Product product, {
     required bool isLimitedAccess,
@@ -854,7 +379,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               background: const Color(0xFF25D366),
               title: 'WhatsApp Call',
               subtitle: 'Open the seller in WhatsApp, then tap call',
-              onTap: () => Navigator.pop(sheetContext, _CallChannel.whatsapp),
+              onTap: () =>
+                  Navigator.pop(sheetContext, _CallChannel.whatsapp),
             ),
           ],
         );
@@ -928,7 +454,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               background: const Color(0xFF25D366),
               title: 'WhatsApp Chat',
               subtitle: 'Start the conversation on WhatsApp',
-              onTap: () => Navigator.pop(sheetContext, _ChatChannel.whatsapp),
+              onTap: () =>
+                  Navigator.pop(sheetContext, _ChatChannel.whatsapp),
             ),
           ],
         );
@@ -966,7 +493,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           name: product.name,
           imageUrl: product.images.isNotEmpty ? product.images.first : null,
           price: product.finalPrice,
-          originalPrice: product.discountPercentage > 0 ? product.price : null,
+          originalPrice:
+              product.discountPercentage > 0 ? product.price : null,
           currency: product.currency,
           category: product.category,
           description: product.description,
@@ -1021,7 +549,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
-
   String _formatPhoneNumber(String phone) {
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
 
@@ -1036,683 +563,562 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 }
 
-/// Soft Ethiopian pattern texture. Used as a backdrop only, never as chrome.
-class _PatternBackdrop extends StatelessWidget {
-  const _PatternBackdrop();
+enum _CallChannel { phone, whatsapp }
+
+enum _ChatChannel { inApp, whatsapp }
+
+List<String> galleryImages(Product product) {
+  final urls = <String>[];
+  for (final image in product.images) {
+    final resolved = normalizeImageUrlForDisplay(image);
+    if (resolved.isNotEmpty) urls.add(resolved);
+  }
+  if (urls.isEmpty && product.thumbnailUrl != null) {
+    final resolved = normalizeImageUrlForDisplay(product.thumbnailUrl!);
+    if (resolved.isNotEmpty) urls.add(resolved);
+  }
+  return urls;
+}
+
+/// "key: value" rows from the raw specification strings.
+List<MapEntry<String, String>> _specRows(Product product) {
+  final rows = <MapEntry<String, String>>[];
+  for (final raw in product.specifications) {
+    final text = raw.trim();
+    if (text.isEmpty) continue;
+    final separator = text.indexOf(':');
+    if (separator > 0) {
+      rows.add(
+        MapEntry(
+          text.substring(0, separator).trim(),
+          text.substring(separator + 1).trim(),
+        ),
+      );
+    } else {
+      rows.add(MapEntry('Detail', text));
+    }
+  }
+  return rows;
+}
+
+// ======================================================================
+//  Mobile composition
+// ======================================================================
+
+class _MobileDetail extends ConsumerWidget {
+  final Product product;
+  final Future<List<Product>> relatedFuture;
+  final VoidCallback onBack;
+  final void Function(Product) onShare;
+  final void Function(Product, {required bool isLimitedAccess})
+      onToggleWishlist;
+  final void Function(Product, {required bool isLimitedAccess}) onReport;
+  final void Function(Product, {required bool isLimitedAccess}) onAddToCart;
+  final void Function(Product, {required bool isLimitedAccess}) onOpenShop;
+  final void Function(Product, {required bool isLimitedAccess}) onChat;
+  final void Function(Product, {required bool isLimitedAccess}) onCall;
+
+  const _MobileDetail({
+    required this.product,
+    required this.relatedFuture,
+    required this.onBack,
+    required this.onShare,
+    required this.onToggleWishlist,
+    required this.onReport,
+    required this.onAddToCart,
+    required this.onOpenShop,
+    required this.onChat,
+    required this.onCall,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    if (Theme.of(context).brightness == Brightness.dark) {
-      return const SizedBox.shrink();
-    }
-    return IgnorePointer(
-      child: Opacity(
-        opacity: 0.03,
-        child: Image.asset(
-          'assets/images/ethiopian_pattern_bg.jpg',
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
-        ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final inWishlist = ref.watch(
+      wishlistProvider.select((s) => s.isInWishlist(product.id)),
+    );
+    final images = galleryImages(product);
+
+    return Scaffold(
+      backgroundColor: AppDesignSystem.background,
+      extendBody: true,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 12, top: 6),
+              child: _GlassChip(
+                icon: Icons.arrow_back,
+                tooltip: 'Back',
+                onTap: onBack,
+                iconColor: AppDesignSystem.heading,
+              ),
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 4, top: 6),
+                child: _GlassChip(
+                  icon: inWishlist
+                      ? Icons.favorite
+                      : Icons.favorite_border,
+                  tooltip: 'Save',
+                  onTap: () => onToggleWishlist(product, isLimitedAccess: false),
+                  iconColor: inWishlist
+                      ? AppDesignSystem.error
+                      : AppDesignSystem.heading,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 4, top: 6),
+                child: _GlassChip(
+                  icon: Icons.ios_share,
+                  tooltip: 'Share',
+                  onTap: () => onShare(product),
+                  iconColor: AppDesignSystem.heading,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 12, top: 6),
+                child: _GlassChip(
+                  icon: Icons.more_vert,
+                  tooltip: 'Report',
+                  onTap: () => onReport(product, isLimitedAccess: false),
+                  iconColor: AppDesignSystem.heading,
+                ),
+              ),
+            ],
+          ),
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Gallery(images: images, product: product),
+                Transform.translate(
+                  offset: const Offset(0, -24),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.background,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(24),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _HeadlineBlock(product: product),
+                        _TrustStrip(product: product),
+                        _ContactRow(
+                          onChat: () => onChat(product, isLimitedAccess: false),
+                          onCall: () => onCall(product, isLimitedAccess: false),
+                        ),
+                        _SellerCard(
+                          product: product,
+                          onOpenShop: () =>
+                              onOpenShop(product, isLimitedAccess: false),
+                        ),
+                        _AboutBlock(product: product),
+                        _SpecsBlock(product: product),
+                        _CareBlock(product: product),
+                        _DeliveryBlock(),
+                        ReviewSection(product: product),
+                        _RecommendationList(
+                          productsFuture: relatedFuture,
+                          onOpenProduct: (p) =>
+                              context.push('/product/${p.id}'),
+                          horizontalPadding: 20,
+                        ),
+                        const SizedBox(height: 132),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: _BuyBar(
+        product: product,
+        onAddToCart: () => onAddToCart(product, isLimitedAccess: false),
+        onChat: () => onChat(product, isLimitedAccess: false),
       ),
     );
   }
 }
 
-class _RoundIconButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final Color? color;
+// ======================================================================
+//  Gallery
+// ======================================================================
 
-  const _RoundIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.color,
-  });
+class _Gallery extends StatefulWidget {
+  final List<String> images;
+  final Product product;
+
+  const _Gallery({required this.images, required this.product});
+
+  @override
+  State<_Gallery> createState() => _GalleryState();
+}
+
+class _GalleryState extends State<_Gallery> {
+  int _index = 0;
+  PageController? _controller;
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
+    final images = widget.images;
+    final size = MediaQuery.sizeOf(context);
+    final height = (size.width * 0.92).clamp(320.0, 520.0);
+    final discount = widget.product.discountPercentage.round();
+
+    if (images.isEmpty) {
+      return Container(
+        height: height,
         color: AppDesignSystem.surfaceVariant,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(
-              icon,
-              size: 20,
-              color: color ?? AppDesignSystem.onSurface,
+        child: Icon(
+          Icons.image_outlined,
+          size: 56,
+          color: AppDesignSystem.onSurfaceVariant,
+        ),
+      );
+    }
+
+    _controller ??= PageController();
+
+    return Stack(
+      children: [
+        SizedBox(
+          height: height,
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: images.length,
+            onPageChanged: (i) => setState(() => _index = i),
+            itemBuilder: (context, i) {
+              return GestureDetector(
+                onTap: () => FullScreenImageViewer.open(
+                  context,
+                  images: images,
+                  initialIndex: i,
+                  title: widget.product.name,
+                ),
+                child: CachedNetworkImage(
+                  imageUrl: images[i],
+                  fit: BoxFit.cover,
+                  placeholder: (_, _) => Container(
+                    color: AppDesignSystem.surfaceVariant,
+                  ),
+                  errorWidget: (_, _, _) => Container(
+                    color: AppDesignSystem.surfaceVariant,
+                    child: Icon(
+                      Icons.image_not_supported_outlined,
+                      color: AppDesignSystem.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        if (discount > 0)
+          Positioned(
+            top: 72,
+            left: 16,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppDesignSystem.error,
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+              ),
+              child: Text(
+                '-$discount%',
+                style: AppDesignSystem.labelLarge.copyWith(
+                  color: AppDesignSystem.onError,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        if (images.length > 1)
+          Positioned(
+            bottom: 34,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(images.length, (i) {
+                final active = i == _index;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: active ? 18 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? AppDesignSystem.primary
+                        : AppDesignSystem.primary.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                );
+              }),
+            ),
+          ),
+        Positioned(
+          bottom: 30,
+          right: 16,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.heading.withValues(alpha: 0.72),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+            ),
+            child: Text(
+              '${_index + 1}/${images.length}',
+              style: AppDesignSystem.labelMedium.copyWith(
+                color: Colors.white,
+              ),
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+// ======================================================================
+//  Content blocks
+// ======================================================================
+
+class _HeadlineBlock extends StatelessWidget {
+  final Product product;
+
+  const _HeadlineBlock({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasDiscount = product.discountPercentage > 0;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  product.category.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppDesignSystem.labelMedium.copyWith(
+                    color: AppDesignSystem.primary,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+              ),
+              if (product.isNewArrival) ...[
+                const SizedBox(width: 8),
+                _Pill(label: 'New', color: AppDesignSystem.primary),
+              ],
+              if (product.isBestseller) ...[
+                const SizedBox(width: 6),
+                _Pill(label: 'Bestseller', color: AppDesignSystem.warning),
+              ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            product.name,
+            style: AppDesignSystem.headlineLarge.copyWith(
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              color: AppDesignSystem.heading,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(Icons.star_rounded, size: 18, color: const Color(0xFFF5A623)),
+              const SizedBox(width: 4),
+              Text(
+                product.rating.toStringAsFixed(1),
+                style: AppDesignSystem.titleSmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppDesignSystem.heading,
+                ),
+              ),
+              Text(
+                ' (${product.numReviews} reviews)',
+                style: AppDesignSystem.bodySmall.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Flexible(
+                child: PriceDisplay(
+                  product.finalPrice,
+                  sourceCurrency: product.currency,
+                  style: AppDesignSystem.headlineLarge.copyWith(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    color: AppDesignSystem.heading,
+                  ),
+                ),
+              ),
+              if (hasDiscount) ...[
+                const SizedBox(width: 10),
+                Flexible(
+                  child: PriceDisplay(
+                    product.price,
+                    sourceCurrency: product.currency,
+                    style: AppDesignSystem.bodyMedium.copyWith(
+                      color: AppDesignSystem.onSurfaceVariant,
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: AppDesignSystem.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (product.pricingStrategy == 'negotiable' ||
+              product.pricingStrategy == 'dynamic') ...[
+            const SizedBox(height: 8),
+            Text(
+              product.pricingStrategy == 'negotiable'
+                  ? 'Price is negotiable — chat with the seller.'
+                  : 'Live price — moves with the market.',
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
 class _Pill extends StatelessWidget {
-  final IconData icon;
   final String label;
+  final Color color;
 
-  const _Pill({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final tone = AppDesignSystem.primary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: tone.withValues(alpha: 0.18)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: tone),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: AppDesignSystem.labelSmall.copyWith(
-              fontWeight: FontWeight.w700,
-              color: tone,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DiscountBadge extends StatelessWidget {
-  final int percent;
-
-  const _DiscountBadge(this.percent);
+  const _Pill({required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: AppDesignSystem.primary,
-        borderRadius: BorderRadius.circular(6),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
       ),
       child: Text(
-        '-$percent%',
+        label,
         style: AppDesignSystem.labelSmall.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.2,
+          color: color,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
   }
 }
 
-class _ProductGallery extends StatelessWidget {
-  final Product product;
-  final List<String> images;
-  final String? heroTag;
-  final int currentIndex;
-  final ValueChanged<int> onPageChanged;
-  final void Function(int index) onOpenViewer;
-  final bool desktop;
-
-  const _ProductGallery({
-    required this.product,
-    required this.images,
-    required this.currentIndex,
-    required this.onPageChanged,
-    required this.onOpenViewer,
-    this.heroTag,
-    this.desktop = false,
-  });
-
-  int get _discountPercent => product.price > product.finalPrice
-      ? (((product.price - product.finalPrice) / product.price) * 100).round()
-      : 0;
-
-  Widget _fallbackImage() {
-    return Container(
-      color: AppDesignSystem.surfaceVariant,
-      alignment: Alignment.center,
-      child: Icon(
-        Icons.image_outlined,
-        size: 48,
-        color: AppDesignSystem.onSurfaceVariant,
-      ),
-    );
-  }
-
-  Widget _imageAt(int index) {
-    if (index < 0 || index >= images.length) return _fallbackImage();
-    final Widget image = CachedNetworkImage(
-      imageUrl: images[index],
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      placeholder: (context, url) =>
-          Container(color: AppDesignSystem.surfaceVariant),
-      errorWidget: (context, url, error) => _fallbackImage(),
-    );
-    if (heroTag != null && index == 0) {
-      return Hero(tag: heroTag!, child: image);
-    }
-    return image;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return desktop ? _buildDesktop(context) : _buildMobile(context);
-  }
-
-  Widget _buildMobile(BuildContext context) {
-    return Semantics(
-      label: 'Product photos',
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(
-              color: AppDesignSystem.surfaceVariant,
-              child: images.isEmpty
-                  ? _fallbackImage()
-                  : GestureDetector(
-                      onTap: () => onOpenViewer(currentIndex),
-                      child: PageView.builder(
-                        itemCount: images.length,
-                        onPageChanged: onPageChanged,
-                        itemBuilder: (context, index) => _imageAt(index),
-                      ),
-                    ),
-            ),
-            if (_discountPercent > 0)
-              Positioned(
-                left: 16,
-                top: 16,
-                child: _DiscountBadge(_discountPercent),
-              ),
-            if (images.length > 1)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 16,
-                child: _GalleryDots(
-                  count: images.length,
-                  index: currentIndex,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDesktop(BuildContext context) {
-    final galleryHeight = (MediaQuery.sizeOf(context).height * 0.6).clamp(
-      400.0,
-      640.0,
-    );
-
-    final mainImage = ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        height: galleryHeight,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(
-              color: AppDesignSystem.surfaceVariant,
-              child: images.isEmpty
-                  ? _fallbackImage()
-                  : GestureDetector(
-                      onTap: () => onOpenViewer(currentIndex),
-                      child: PageView.builder(
-                        itemCount: images.length,
-                        onPageChanged: onPageChanged,
-                        itemBuilder: (context, index) => _imageAt(index),
-                      ),
-                    ),
-            ),
-            if (_discountPercent > 0)
-              Positioned(
-                left: 16,
-                top: 16,
-                child: _DiscountBadge(_discountPercent),
-              ),
-            if (images.length > 1)
-              Positioned(
-                right: 16,
-                bottom: 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '${currentIndex + 1} / ${images.length}',
-                    style: AppDesignSystem.labelSmall.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (images.length > 1) ...[
-          SizedBox(
-            width: 76,
-            child: Column(
-              children: [
-                for (var i = 0; i < images.length && i < 6; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _GalleryThumbnail(
-                      selected: i == currentIndex,
-                      onTap: () => onPageChanged(i),
-                      child: _imageAt(i),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-        ],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              mainImage,
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(
-                    Icons.zoom_in,
-                    size: 16,
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Tap the photo to zoom',
-                    style: AppDesignSystem.bodySmall.copyWith(
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
-                  ),
-                  const Spacer(),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _GalleryThumbnail extends StatelessWidget {
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-
-  const _GalleryThumbnail({
-    required this.selected,
-    required this.onTap,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        width: 72,
-        height: 72,
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected
-                ? AppDesignSystem.heading
-                : AppDesignSystem.border,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(7),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _GalleryDots extends StatelessWidget {
-  final int count;
-  final int index;
-
-  const _GalleryDots({required this.count, required this.index});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.28),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < count && i < 8; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                width: i == index ? 16 : 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: i == index ? 1 : 0.55),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ProductHeadline extends StatelessWidget {
-  final Product product;
-  final bool large;
-
-  const _ProductHeadline({required this.product, this.large = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final category = product.category.trim();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (category.isNotEmpty)
-          Text(
-            category.toUpperCase(),
-            style: AppDesignSystem.labelSmall.copyWith(
-              color: AppDesignSystem.primary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
-            ),
-          ),
-        if (category.isNotEmpty) const SizedBox(height: 8),
-        Text(
-          product.name,
-          style: (large
-                  ? AppDesignSystem.headlineMedium
-                  : AppDesignSystem.titleLarge)
-              .copyWith(
-                fontSize: large ? 38 : 25,
-                height: 1.2,
-                letterSpacing: -0.6,
-                fontWeight: FontWeight.w700,
-                color: AppDesignSystem.heading,
-              ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _RatingSummary(product: product),
-            if (product.isVerifiedSeller)
-              const _Pill(icon: Icons.verified, label: 'Verified seller')
-            else
-              _Pill(icon: Icons.storefront, label: 'Local seller'),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _RatingSummary extends StatelessWidget {
+class _TrustStrip extends StatelessWidget {
   final Product product;
 
-  const _RatingSummary({required this.product});
-
-  @override
-  Widget build(BuildContext context) {
-    if (product.numReviews == 0) {
-      return Text(
-        'No reviews yet',
-        style: AppDesignSystem.bodySmall.copyWith(
-          color: AppDesignSystem.onSurfaceVariant,
-        ),
-      );
-    }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.star_rounded, size: 18, color: Color(0xFFE0A200)),
-        const SizedBox(width: 4),
-        Text(
-          product.rating.toStringAsFixed(1),
-          style: AppDesignSystem.labelLarge.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppDesignSystem.heading,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          '(${product.numReviews})',
-          style: AppDesignSystem.bodySmall.copyWith(
-            color: AppDesignSystem.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PriceRow extends StatelessWidget {
-  final Product product;
-  final bool large;
-
-  const _PriceRow({required this.product, this.large = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final hasDiscount = product.price > product.finalPrice;
-    final percent = product.discountPercentage > 0
-        ? product.discountPercentage.round()
-        : 0;
-
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 10,
-      runSpacing: 8,
-      children: [
-        PriceDisplay(
-          product.finalPrice,
-          sourceCurrency: product.currency,
-          style: AppDesignSystem.headlineMedium.copyWith(
-            fontSize: large ? 36 : 30,
-            fontWeight: FontWeight.w800,
-            color: AppDesignSystem.heading,
-            letterSpacing: -0.9,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-        if (hasDiscount)
-          PriceDisplay(
-            product.price,
-            sourceCurrency: product.currency,
-            style: AppDesignSystem.bodyMedium.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
-              decoration: TextDecoration.lineThrough,
-              decorationColor: AppDesignSystem.onSurfaceVariant,
-            ),
-          ),
-        if (percent > 0) _DiscountBadge(percent),
-      ],
-    );
-  }
-}
-
-class _StockLine extends StatelessWidget {
-  final Product product;
-
-  const _StockLine({required this.product});
+  const _TrustStrip({required this.product});
 
   @override
   Widget build(BuildContext context) {
     final inStock = product.countInStock > 0;
-    final lowStock = inStock && product.countInStock <= 8;
-    final tone = !inStock
-        ? AppDesignSystem.error
-        : lowStock
-        ? AppDesignSystem.warning
-        : AppDesignSystem.success;
-    final label = !inStock
-        ? 'Out of stock'
-        : lowStock
-        ? 'Only ${product.countInStock} left'
-        : 'In stock';
 
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppDesignSystem.surface,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          border: Border.all(color: AppDesignSystem.border),
         ),
-        const SizedBox(width: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: _TrustItem(
+                icon: Icons.verified_user_outlined,
+                label: product.isVerifiedSeller ? 'Verified' : 'Seller',
+              ),
+            ),
+            Container(width: 1, height: 24, color: AppDesignSystem.border),
+            Expanded(
+              child: _TrustItem(
+                icon: Icons.inventory_2_outlined,
+                label: inStock
+                    ? '${product.countInStock} in stock'
+                    : 'Out of stock',
+                highlight: inStock ? null : AppDesignSystem.error,
+              ),
+            ),
+            Container(width: 1, height: 24, color: AppDesignSystem.border),
+            Expanded(
+              child: _TrustItem(
+                icon: Icons.local_shipping_outlined,
+                label: '2–5 days',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TrustItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color? highlight;
+
+  const _TrustItem({
+    required this.icon,
+    required this.label,
+    this.highlight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, size: 16, color: highlight ?? AppDesignSystem.primary),
+        const SizedBox(width: 6),
         Flexible(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppDesignSystem.bodySmall.copyWith(
-              color: tone,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+            style: AppDesignSystem.labelMedium.copyWith(
+              color: highlight ?? AppDesignSystem.heading,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
-        if (inStock && product.numReviews > 0) ...[
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              '· ${product.numReviews} reviews',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppDesignSystem.bodySmall.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
       ],
-    );
-  }
-}
-
-class _SellerCard extends StatelessWidget {
-  final Product product;
-  final VoidCallback onOpenShop;
-
-  const _SellerCard({required this.product, required this.onOpenShop});
-
-  @override
-  Widget build(BuildContext context) {
-    final sellerName = product.sellerName?.trim();
-    final display = (sellerName == null || sellerName.isEmpty)
-        ? 'MUDAY seller'
-        : sellerName;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppDesignSystem.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppDesignSystem.primary.withValues(alpha: 0.08),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.storefront_rounded,
-              size: 22,
-              color: AppDesignSystem.primary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  display,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppDesignSystem.titleSmall.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.heading,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  product.isVerifiedSeller
-                      ? 'Verified seller · Ethiopian marketplace'
-                      : 'Local seller · Ethiopian marketplace',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: onOpenShop,
-            style: TextButton.styleFrom(
-              foregroundColor: AppDesignSystem.primary,
-              minimumSize: const Size(44, 44),
-            ),
-            child: const Text('Visit shop'),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -1725,33 +1131,1056 @@ class _ContactRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = OutlinedButton.styleFrom(
-      minimumSize: const Size(0, 48),
-      foregroundColor: AppDesignSystem.heading,
-      side: BorderSide(color: AppDesignSystem.border),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      textStyle: AppDesignSystem.labelLarge.copyWith(
-        fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: onChat,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                side: BorderSide(color: AppDesignSystem.border),
+                foregroundColor: AppDesignSystem.heading,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                ),
+                textStyle: AppDesignSystem.labelLarge
+                    .copyWith(fontWeight: FontWeight.w700),
+              ),
+              icon: const Icon(Icons.chat_bubble_outline, size: 18),
+              label: const Text('Chat seller'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: onCall,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                side: BorderSide(color: AppDesignSystem.border),
+                foregroundColor: AppDesignSystem.heading,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                ),
+                textStyle: AppDesignSystem.labelLarge
+                    .copyWith(fontWeight: FontWeight.w700),
+              ),
+              icon: const Icon(Icons.call_outlined, size: 18),
+              label: const Text('Call seller'),
+            ),
+          ),
+        ],
       ),
     );
+  }
+}
 
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: onChat,
-            style: style,
-            icon: const Icon(Icons.chat_bubble_outline, size: 18),
-            label: const Text('Chat seller'),
+class _SellerCard extends StatelessWidget {
+  final Product product;
+  final VoidCallback onOpenShop;
+
+  const _SellerCard({required this.product, required this.onOpenShop});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Material(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          onTap: onOpenShop,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor:
+                      AppDesignSystem.primary.withValues(alpha: 0.12),
+                  child: Text(
+                    (product.sellerName?.trim().isNotEmpty ?? false)
+                        ? product.sellerName!.trim()[0].toUpperCase()
+                        : 'S',
+                    style: AppDesignSystem.titleMedium.copyWith(
+                      color: AppDesignSystem.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              product.sellerName ?? 'MUDAY Seller',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppDesignSystem.titleSmall.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: AppDesignSystem.heading,
+                              ),
+                            ),
+                          ),
+                          if (product.isVerifiedSeller) ...[
+                            const SizedBox(width: 4),
+                            Icon(Icons.verified,
+                                size: 15, color: AppDesignSystem.primary),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Visit the shop for more from this seller',
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right,
+                    color: AppDesignSystem.onSurfaceVariant),
+              ],
+            ),
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: onCall,
-            style: style,
-            icon: const Icon(Icons.call_outlined, size: 18),
-            label: const Text('Call seller'),
+      ),
+    );
+  }
+}
+
+class _AboutBlock extends StatefulWidget {
+  final Product product;
+
+  const _AboutBlock({required this.product});
+
+  @override
+  State<_AboutBlock> createState() => _AboutBlockState();
+}
+
+class _AboutBlockState extends State<_AboutBlock> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final description = widget.product.description.trim();
+    if (description.isEmpty && widget.product.features.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final long = description.length > 220;
+    final shown = (_expanded || !long)
+        ? description
+        : '${description.substring(0, 220)}…';
+
+    return _Section(
+      eyebrow: 'Overview',
+      title: 'About this product',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (description.isNotEmpty) ...[
+            Text(
+              shown,
+              style: AppDesignSystem.bodyMedium.copyWith(
+                color: AppDesignSystem.onSurface,
+                height: 1.6,
+              ),
+            ),
+            if (long)
+              TextButton(
+                onPressed: () => setState(() => _expanded = !_expanded),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  minimumSize: const Size(0, 36),
+                ),
+                child: Text(
+                  _expanded ? 'Show less' : 'Read more',
+                  style: AppDesignSystem.labelLarge.copyWith(
+                    color: AppDesignSystem.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+          ],
+          if (widget.product.features.isNotEmpty)
+            _HighlightList(items: widget.product.features),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpecsBlock extends StatelessWidget {
+  final Product product;
+
+  const _SpecsBlock({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = _specRows(product);
+    if (rows.isEmpty) return const SizedBox.shrink();
+
+    return _Section(
+      eyebrow: 'Specifications',
+      title: 'Product details',
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppDesignSystem.surface,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          border: Border.all(color: AppDesignSystem.border),
+        ),
+        child: Column(
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) Divider(height: 1, color: AppDesignSystem.border),
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 110,
+                      child: Text(
+                        rows[i].key,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        rows[i].value,
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          color: AppDesignSystem.heading,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CareBlock extends StatelessWidget {
+  final Product product;
+
+  const _CareBlock({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    if (product.careInstructions.isEmpty) return const SizedBox.shrink();
+
+    return _Section(
+      eyebrow: 'Care',
+      title: 'Looking after it',
+      child: _HighlightList(items: product.careInstructions),
+    );
+  }
+}
+
+class _DeliveryBlock extends StatelessWidget {
+  const _DeliveryBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _Section(
+      eyebrow: 'Delivery',
+      title: 'Getting it to you',
+      child: _DeliveryCard(),
+    );
+  }
+}
+
+class _DeliveryCard extends StatelessWidget {
+  const _DeliveryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final steps = [
+      (Icons.inventory_outlined, 'Packed by the seller', 'Within 24 hours'),
+      (
+        Icons.local_shipping_outlined,
+        'Door delivery',
+        '2–5 working days in Addis Ababa'
+      ),
+      (Icons.task_alt_outlined, 'Pay on arrival', 'Cash or card at the door'),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        border: Border.all(color: AppDesignSystem.border),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < steps.length; i++) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.primary.withValues(alpha: 0.1),
+                    borderRadius:
+                        BorderRadius.circular(AppDesignSystem.radiusSM),
+                  ),
+                  child: Icon(steps[i].$1,
+                      size: 18, color: AppDesignSystem.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        steps[i].$2,
+                        style: AppDesignSystem.titleSmall.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppDesignSystem.heading,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        steps[i].$3,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (i < steps.length - 1)
+              Container(
+                margin: const EdgeInsets.only(left: 17, top: 4, bottom: 4),
+                width: 2,
+                height: 14,
+                color: AppDesignSystem.border,
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ======================================================================
+//  Sticky buy bar (phone)
+// ======================================================================
+
+class _BuyBar extends ConsumerWidget {
+  final Product product;
+  final VoidCallback onAddToCart;
+  final VoidCallback onChat;
+
+  const _BuyBar({
+    required this.product,
+    required this.onAddToCart,
+    required this.onChat,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        border: Border(top: BorderSide(color: AppDesignSystem.border)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PriceDisplay(
+                      product.finalPrice,
+                      sourceCurrency: product.currency,
+                      style: AppDesignSystem.titleLarge.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppDesignSystem.heading,
+                      ),
+                    ),
+                    Text(
+                      product.countInStock > 0
+                          ? 'In stock · 2–5 days'
+                          : 'Out of stock',
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: product.countInStock > 0
+                            ? AppDesignSystem.onSurfaceVariant
+                            : AppDesignSystem.error,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 48,
+                child: OutlinedButton(
+                  onPressed: onChat,
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: AppDesignSystem.border),
+                    foregroundColor: AppDesignSystem.heading,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppDesignSystem.radiusMD),
+                    ),
+                  ),
+                  child: const Icon(Icons.chat_bubble_outline, size: 20),
+                ),
+              ),
+              const SizedBox(width: 10),
+              SizedBox(
+                height: 48,
+                child: ElevatedButton.icon(
+                  onPressed: product.countInStock > 0 ? onAddToCart : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppDesignSystem.primary,
+                    foregroundColor: AppDesignSystem.onPrimary,
+                    disabledBackgroundColor:
+                        AppDesignSystem.primary.withValues(alpha: 0.35),
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusMD),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_shopping_cart_outlined,
+                      size: 20),
+                  label: Text(
+                    'Add to cart',
+                    style: AppDesignSystem.labelLarge.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ======================================================================
+//  Desktop composition (web, >= 1024)
+// ======================================================================
+
+class _DesktopDetail extends ConsumerWidget {
+  final Product product;
+  final Future<List<Product>> relatedFuture;
+  final VoidCallback onBack;
+  final void Function(Product) onShare;
+  final void Function(Product, {required bool isLimitedAccess})
+      onToggleWishlist;
+  final void Function(Product, {required bool isLimitedAccess}) onReport;
+  final void Function(Product, {required bool isLimitedAccess}) onAddToCart;
+  final void Function(Product, {required bool isLimitedAccess}) onOpenShop;
+  final void Function(Product, {required bool isLimitedAccess}) onChat;
+  final void Function(Product, {required bool isLimitedAccess}) onCall;
+
+  const _DesktopDetail({
+    required this.product,
+    required this.relatedFuture,
+    required this.onBack,
+    required this.onShare,
+    required this.onToggleWishlist,
+    required this.onReport,
+    required this.onAddToCart,
+    required this.onOpenShop,
+    required this.onChat,
+    required this.onCall,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final inWishlist = ref.watch(
+      wishlistProvider.select((s) => s.isInWishlist(product.id)),
+    );
+    final images = galleryImages(product);
+
+    return Scaffold(
+      backgroundColor: AppDesignSystem.background,
+      body: SingleChildScrollView(
+              controller: ScrollController(),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1280),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _DesktopBreadcrumb(
+                        product: product,
+                        onBack: onBack,
+                        onShare: () => onShare(product),
+                        onSave: () =>
+                            onToggleWishlist(product, isLimitedAccess: false),
+                        inWishlist: inWishlist,
+                        onReport: () =>
+                            onReport(product, isLimitedAccess: false),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(40, 8, 40, 0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 55,
+                              child: _DesktopGallery(
+                                images: images,
+                                product: product,
+                              ),
+                            ),
+                            const SizedBox(width: 48),
+                            Expanded(
+                              flex: 45,
+                              child: _DesktopBuyPanel(
+                                product: product,
+                                inWishlist: inWishlist,
+                                onAddToCart: () => onAddToCart(
+                                    product,
+                                    isLimitedAccess: false),
+                                onChat: () =>
+                                    onChat(product, isLimitedAccess: false),
+                                onCall: () =>
+                                    onCall(product, isLimitedAccess: false),
+                                onOpenShop: () =>
+                                    onOpenShop(product, isLimitedAccess: false),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(40, 40, 40, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (product.specifications.isNotEmpty ||
+                                product.features.isNotEmpty ||
+                                product.description.isNotEmpty)
+                              _DesktopDetailsBand(product: product),
+                            ReviewSection(product: product),
+                            _RecommendationList(
+                              productsFuture: relatedFuture,
+                              onOpenProduct: (p) =>
+                                  context.push('/product/${p.id}'),
+                              horizontalPadding: 0,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 48),
+                      if (kIsWeb) const WebFooter(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+  }
+}
+
+class _DesktopBreadcrumb extends StatelessWidget {
+  final Product product;
+  final VoidCallback onBack;
+  final VoidCallback onShare;
+  final VoidCallback onSave;
+  final VoidCallback onReport;
+  final bool inWishlist;
+
+  const _DesktopBreadcrumb({
+    required this.product,
+    required this.onBack,
+    required this.onShare,
+    required this.onSave,
+    required this.onReport,
+    required this.inWishlist,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(40, 16, 40, 8),
+      child: Row(
+        children: [
+          InkWell(
+            onTap: () => context.go('/'),
+            borderRadius: BorderRadius.circular(4),
+            child: Text(
+              'Home',
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Text('  /  ',
+              style: TextStyle(color: AppDesignSystem.onSurfaceVariant)),
+          Flexible(
+            child: Text(
+              product.category,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Text('  /  ',
+              style: TextStyle(color: AppDesignSystem.onSurfaceVariant)),
+          Flexible(
+            child: Text(
+              product.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.heading,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const Spacer(),
+          _GhostAction(
+            icon: Icons.ios_share,
+            label: 'Share',
+            onTap: onShare,
+          ),
+          _GhostAction(
+            icon: inWishlist ? Icons.favorite : Icons.favorite_border,
+            label: inWishlist ? 'Saved' : 'Save',
+            onTap: onSave,
+          ),
+          _GhostAction(
+            icon: Icons.flag_outlined,
+            label: 'Report',
+            onTap: onReport,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GhostAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _GhostAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: AppDesignSystem.onSurfaceVariant,
+          minimumSize: const Size(0, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+        ),
+        icon: Icon(icon, size: 16),
+        label: Text(label, style: AppDesignSystem.labelMedium),
+      ),
+    );
+  }
+}
+
+class _DesktopGallery extends StatefulWidget {
+  final List<String> images;
+  final Product product;
+
+  const _DesktopGallery({required this.images, required this.product});
+
+  @override
+  State<_DesktopGallery> createState() => _DesktopGalleryState();
+}
+
+class _DesktopGalleryState extends State<_DesktopGallery> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images;
+    final discount = widget.product.discountPercentage.round();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Stack(
+          children: [
+            AspectRatio(
+              aspectRatio: 4 / 3,
+              child: images.isEmpty
+                  ? Container(
+                      color: AppDesignSystem.surfaceVariant,
+                      child: Icon(Icons.image_outlined,
+                          size: 56, color: AppDesignSystem.onSurfaceVariant),
+                    )
+                  : GestureDetector(
+                      onTap: () => FullScreenImageViewer.open(
+                        context,
+                        images: images,
+                        initialIndex: _index,
+                        title: widget.product.name,
+                      ),
+                      child: ClipRRect(
+                        borderRadius:
+                            BorderRadius.circular(AppDesignSystem.radiusXL),
+                        child: CachedNetworkImage(
+                          imageUrl: images[_index.clamp(0, images.length - 1)],
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => Container(
+                            color: AppDesignSystem.surfaceVariant,
+                          ),
+                          errorWidget: (_, _, _) => Container(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Icon(Icons.image_not_supported_outlined,
+                                color: AppDesignSystem.onSurfaceVariant),
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+            if (discount > 0)
+              Positioned(
+                top: 16,
+                left: 16,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.error,
+                    borderRadius:
+                        BorderRadius.circular(AppDesignSystem.radiusSM),
+                  ),
+                  child: Text(
+                    '-$discount%',
+                    style: AppDesignSystem.labelLarge.copyWith(
+                      color: AppDesignSystem.onError,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (images.length > 1) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 72,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: images.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(width: 10),
+                    itemBuilder: (context, i) {
+                      final active = i == _index;
+                      return GestureDetector(
+                        onTap: () => setState(() => _index = i),
+                        child: Container(
+                          width: 72,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                                AppDesignSystem.radiusSM),
+                            border: Border.all(
+                              color: active
+                                  ? AppDesignSystem.primary
+                                  : Colors.transparent,
+                              width: 2,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                                AppDesignSystem.radiusSM - 2),
+                            child: CachedNetworkImage(
+                              imageUrl: images[i],
+                              fit: BoxFit.cover,
+                              placeholder: (_, _) => Container(
+                                color: AppDesignSystem.surfaceVariant,
+                              ),
+                              errorWidget: (_, _, _) => Container(
+                                color: AppDesignSystem.surfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _DesktopBuyPanel extends StatelessWidget {
+  final Product product;
+  final bool inWishlist;
+  final VoidCallback onAddToCart;
+  final VoidCallback onChat;
+  final VoidCallback onCall;
+  final VoidCallback onOpenShop;
+
+  const _DesktopBuyPanel({
+    required this.product,
+    required this.inWishlist,
+    required this.onAddToCart,
+    required this.onChat,
+    required this.onCall,
+    required this.onOpenShop,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final inStock = product.countInStock > 0;
+    final hasDiscount = product.discountPercentage > 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          product.category.toUpperCase(),
+          style: AppDesignSystem.labelMedium.copyWith(
+            color: AppDesignSystem.primary,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          product.name,
+          style: AppDesignSystem.headlineLarge.copyWith(
+            fontSize: 30,
+            fontWeight: FontWeight.w700,
+            color: AppDesignSystem.heading,
+            height: 1.2,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Icon(Icons.star_rounded, size: 18, color: const Color(0xFFF5A623)),
+            const SizedBox(width: 4),
+            Text(
+              '${product.rating.toStringAsFixed(1)} (${product.numReviews} reviews)',
+              style: AppDesignSystem.bodyMedium.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            PriceDisplay(
+              product.finalPrice,
+              sourceCurrency: product.currency,
+              style: AppDesignSystem.headlineLarge.copyWith(
+                fontSize: 36,
+                fontWeight: FontWeight.w800,
+                color: AppDesignSystem.heading,
+              ),
+            ),
+            if (hasDiscount) ...[
+              const SizedBox(width: 12),
+              PriceDisplay(
+                product.price,
+                sourceCurrency: product.currency,
+                style: AppDesignSystem.bodyLarge.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant,
+                  decoration: TextDecoration.lineThrough,
+                  decorationColor: AppDesignSystem.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppDesignSystem.surface,
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            border: Border.all(color: AppDesignSystem.border),
+          ),
+          child: Column(
+            children: [
+              _BuyPanelRow(
+                icon: Icons.inventory_2_outlined,
+                text: inStock
+                    ? '${product.countInStock} in stock'
+                    : 'Out of stock',
+                color: inStock ? AppDesignSystem.primary : AppDesignSystem.error,
+              ),
+              SizedBox(height: 10),
+              _BuyPanelRow(
+                icon: Icons.local_shipping_outlined,
+                text: 'Delivery in 2–5 working days',
+                color: AppDesignSystem.primary,
+              ),
+              SizedBox(height: 10),
+              _BuyPanelRow(
+                icon: Icons.task_alt_outlined,
+                text: 'Pay on delivery — cash or card',
+                color: AppDesignSystem.primary,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: inStock ? onAddToCart : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppDesignSystem.primary,
+                    foregroundColor: AppDesignSystem.onPrimary,
+                    disabledBackgroundColor:
+                        AppDesignSystem.primary.withValues(alpha: 0.35),
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppDesignSystem.radiusMD),
+                    ),
+                  ),
+                  child: Text(
+                    'Add to cart',
+                    style: AppDesignSystem.labelLarge.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              height: 50,
+              child: OutlinedButton(
+                onPressed: onChat,
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: AppDesignSystem.border),
+                  foregroundColor: AppDesignSystem.heading,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppDesignSystem.radiusMD),
+                  ),
+                ),
+                child: const Icon(Icons.chat_bubble_outline, size: 20),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Material(
+          color: AppDesignSystem.surface,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            onTap: onOpenShop,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor:
+                        AppDesignSystem.primary.withValues(alpha: 0.12),
+                    child: Text(
+                      (product.sellerName?.trim().isNotEmpty ?? false)
+                          ? product.sellerName!.trim()[0].toUpperCase()
+                          : 'S',
+                      style: AppDesignSystem.titleMedium.copyWith(
+                        color: AppDesignSystem.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                product.sellerName ?? 'MUDAY Seller',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppDesignSystem.titleSmall.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppDesignSystem.heading,
+                                ),
+                              ),
+                            ),
+                            if (product.isVerifiedSeller) ...[
+                              const SizedBox(width: 4),
+                              Icon(Icons.verified,
+                                  size: 15, color: AppDesignSystem.primary),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Visit the shop for more from this seller',
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right,
+                      color: AppDesignSystem.onSurfaceVariant),
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -1759,45 +2188,193 @@ class _ContactRow extends StatelessWidget {
   }
 }
 
-class _HighlightList extends StatelessWidget {
-  final List<String> items;
+class _BuyPanelRow extends StatelessWidget {
   final IconData icon;
+  final String text;
+  final Color color;
 
-  const _HighlightList({required this.items, this.icon = Icons.check_circle});
+  const _BuyPanelRow({
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        for (var i = 0; i < items.length; i++)
-          Padding(
-            padding: EdgeInsets.only(bottom: i == items.length - 1 ? 0 : 10),
-            child: Row(
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.heading,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DesktopDetailsBand extends StatelessWidget {
+  final Product product;
+
+  const _DesktopDetailsBand({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = _specRows(product);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        border: Border.all(color: AppDesignSystem.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(
-                    icon,
-                    size: 18,
-                    color: AppDesignSystem.primary,
+                const _SectionHeading(
+                  eyebrow: 'Overview',
+                  title: 'About this product',
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  product.description,
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.onSurface,
+                    height: 1.6,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    items[i],
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      color: AppDesignSystem.onSurface,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
+                if (product.features.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _HighlightList(items: product.features),
+                ],
               ],
             ),
           ),
-      ],
+          const SizedBox(width: 40),
+          if (rows.isNotEmpty)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _SectionHeading(
+                    eyebrow: 'Specifications',
+                    title: 'Product details',
+                  ),
+                  const SizedBox(height: 12),
+                  for (var i = 0; i < rows.length; i++) ...[
+                    if (i > 0)
+                      Divider(height: 1, color: AppDesignSystem.border),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 130,
+                            child: Text(
+                              rows[i].key,
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              rows[i].value,
+                              style: AppDesignSystem.bodyMedium.copyWith(
+                                color: AppDesignSystem.heading,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ======================================================================
+//  Shared pieces
+// ======================================================================
+
+class _GlassChip extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final Color? iconColor;
+
+  const _GlassChip({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppDesignSystem.surface.withValues(alpha: 0.92),
+        shape: const CircleBorder(),
+        elevation: 1,
+        shadowColor: Colors.black26,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(icon, size: 20, color: iconColor ?? AppDesignSystem.heading),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  final String eyebrow;
+  final String title;
+  final Widget child;
+
+  const _Section({
+    required this.eyebrow,
+    required this.title,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SectionHeading(eyebrow: eyebrow, title: title),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
     );
   }
 }
@@ -1810,297 +2387,64 @@ class _SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            eyebrow.toUpperCase(),
-            style: AppDesignSystem.labelSmall.copyWith(
-              color: AppDesignSystem.primary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            title,
-            style: AppDesignSystem.titleLarge.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppDesignSystem.heading,
-              height: 1.2,
-              letterSpacing: -0.4,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ExpandableText extends StatefulWidget {
-  final String text;
-  final int collapsedLines;
-
-  const _ExpandableText({required this.text, this.collapsedLines = 4});
-
-  @override
-  State<_ExpandableText> createState() => _ExpandableTextState();
-}
-
-class _ExpandableTextState extends State<_ExpandableText> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final canCollapse = widget.text.length > 220;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          alignment: Alignment.topCenter,
-          child: Text(
-            widget.text,
-            maxLines: _expanded || !canCollapse ? null : widget.collapsedLines,
-            overflow: _expanded || !canCollapse
-                ? TextOverflow.clip
-                : TextOverflow.ellipsis,
-            style: AppDesignSystem.bodyLarge.copyWith(
-              color: AppDesignSystem.onSurface,
-              height: 1.65,
-            ),
+        Text(
+          eyebrow.toUpperCase(),
+          style: AppDesignSystem.labelMedium.copyWith(
+            color: AppDesignSystem.primary,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.1,
           ),
         ),
-        if (canCollapse)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: TextButton(
-              onPressed: () => setState(() => _expanded = !_expanded),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                minimumSize: const Size(44, 44),
-                foregroundColor: AppDesignSystem.primary,
-                textStyle: AppDesignSystem.labelLarge.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              child: Text(_expanded ? 'Show less' : 'Read more'),
-            ),
+        const SizedBox(height: 4),
+        Text(
+          title,
+          style: AppDesignSystem.headlineSmall.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppDesignSystem.heading,
           ),
+        ),
       ],
     );
   }
 }
 
-class _SpecTable extends StatelessWidget {
-  final List<MapEntry<String, String>> rows;
+class _HighlightList extends StatelessWidget {
+  final List<String> items;
 
-  const _SpecTable({required this.rows});
+  const _HighlightList({required this.items});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppDesignSystem.border),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++)
-            Container(
-              decoration: BoxDecoration(
-                border: i == rows.length - 1
-                    ? null
-                    : Border(
-                        bottom: BorderSide(color: AppDesignSystem.border),
-                      ),
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final item in items)
+          if (item.trim().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: 128,
-                    child: Text(
-                      rows[i].key,
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(Icons.check_circle, size: 16, color: AppDesignSystem.primary),
                   ),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      rows[i].value,
+                      item.trim(),
                       style: AppDesignSystem.bodyMedium.copyWith(
                         color: AppDesignSystem.onSurface,
-                        height: 1.4,
+                        height: 1.5,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DeliveryCard extends StatelessWidget {
-  const _DeliveryCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppDesignSystem.border),
-      ),
-      child: Column(
-        children: [
-          _DeliveryRow(
-            icon: Icons.local_shipping_outlined,
-            title: 'Delivery',
-            body:
-                'Shipping options and costs are confirmed at checkout before you pay.',
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 14),
-            child: Divider(height: 1, thickness: 1),
-          ),
-          _DeliveryRow(
-            icon: Icons.assignment_return_outlined,
-            title: 'Returns',
-            body: 'Message the seller to arrange a return or an exchange.',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DeliveryRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String body;
-
-  const _DeliveryRow({
-    required this.icon,
-    required this.title,
-    required this.body,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 20, color: AppDesignSystem.primary),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: AppDesignSystem.titleSmall.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppDesignSystem.heading,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                body,
-                style: AppDesignSystem.bodySmall.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class ReviewSection extends StatelessWidget {
-  final Product product;
-
-  const ReviewSection({super.key, required this.product});
-
-  @override
-  Widget build(BuildContext context) {
-    if (product.id.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionHeading(
-          eyebrow: 'Reviews',
-          title: 'What buyers are saying',
-        ),
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppDesignSystem.border),
-          ),
-          child: ReviewsSection(productId: product.id),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder:
-                      (context) => Scaffold(
-                        backgroundColor: AppDesignSystem.background,
-                        appBar: AppBar(
-                          title: const Text('Reviews'),
-                          backgroundColor: AppDesignSystem.surface,
-                          surfaceTintColor: Colors.transparent,
-                          foregroundColor: AppDesignSystem.heading,
-                        ),
-                        body: SafeArea(
-                          child: SingleChildScrollView(
-                            child: Padding(
-                              padding: const EdgeInsets.all(8),
-                              child: ReviewsSection(productId: product.id),
-                            ),
-                          ),
-                        ),
-                      ),
-                ),
-              );
-            },
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 50),
-              side: const BorderSide(color: Color(0xFFE5E2DB)),
-              foregroundColor: AppDesignSystem.heading,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              textStyle: AppDesignSystem.labelLarge.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            child: const Text('View All Reviews'),
-          ),
-        ),
       ],
     );
   }
@@ -2125,517 +2469,53 @@ class _RecommendationList extends StatelessWidget {
         future: productsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return _buildSkeleton(context);
+            return const SizedBox(
+              height: 260,
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            );
           }
           final items = snapshot.data ?? const <Product>[];
           if (items.isEmpty) return const SizedBox.shrink();
 
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final columns = width >= 1000
-                  ? 4
-                  : width >= 640
+          final width = MediaQuery.sizeOf(context).width;
+          final columns = width >= 1000
+              ? 4
+              : width >= 720
                   ? 3
                   : 2;
-              const spacing = 16.0;
-              final itemWidth =
-                  (width - spacing * (columns - 1)) / columns;
+          final cardWidth =
+              (width - horizontalPadding * 2 - (columns - 1) * 14) / columns;
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _SectionHeading(
-                    eyebrow: 'Discover',
-                    title: 'You may also like',
-                  ),
-                  Wrap(
-                    spacing: spacing,
-                    runSpacing: spacing,
-                    children: [
-                      for (final item in items.take(columns * 2))
-                        SizedBox(
-                          width: itemWidth,
-                          child: _RecommendationCard(
-                            product: item,
-                            onTap: () => onOpenProduct(item),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildSkeleton(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionHeading(eyebrow: 'Discover', title: 'You may also like'),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 1000
-                ? 4
-                : constraints.maxWidth >= 640
-                ? 3
-                : 2;
-            const spacing = 16.0;
-            final itemWidth =
-                (constraints.maxWidth - spacing * (columns - 1)) / columns;
-            return Wrap(
-              spacing: spacing,
-              runSpacing: spacing,
-              children: [
-                for (var i = 0; i < columns * 2; i++)
-                  SizedBox(
-                    width: itemWidth,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppDesignSystem.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppDesignSystem.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AspectRatio(
-                            aspectRatio: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: AppDesignSystem.surfaceVariant,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  height: 12,
-                                  width: double.infinity,
-                                  color: AppDesignSystem.surfaceVariant,
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  height: 12,
-                                  width: itemWidth * 0.5,
-                                  color: AppDesignSystem.surfaceVariant,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _RecommendationCard extends StatelessWidget {
-  final Product product;
-  final VoidCallback onTap;
-
-  const _RecommendationCard({required this.product, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppDesignSystem.surface,
-      borderRadius: BorderRadius.circular(12),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        hoverColor: AppDesignSystem.primary.withValues(alpha: 0.04),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppDesignSystem.border),
-          ),
-          child: Column(
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: ColoredBox(
-                  color: AppDesignSystem.surfaceVariant,
-                  child: product.imageUrl.isEmpty
-                      ? Icon(
-                          Icons.image_outlined,
-                          size: 28,
-                          color: AppDesignSystem.onSurfaceVariant,
-                        )
-                      : CachedNetworkImage(
-                          imageUrl: normalizeImageUrlForDisplay(
-                            product.imageUrl,
-                          ),
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Container(
-                            color: AppDesignSystem.surfaceVariant,
-                          ),
-                          errorWidget: (context, url, error) => Icon(
-                            Icons.image_outlined,
-                            size: 28,
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                        ),
-                ),
+              const _SectionHeading(
+                eyebrow: 'Keep looking',
+                title: 'You may also like',
               ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.heading,
-                        fontWeight: FontWeight.w600,
-                        height: 1.35,
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 320,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: items.take(10).length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 14),
+                  itemBuilder: (context, i) {
+                    final item = items[i];
+                    return SizedBox(
+                      width: cardWidth,
+                      child: ProductCard.fromProduct(
+                        product: item,
+                        onPress: () => onOpenProduct(item),
+                        showSellerInfo: true,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    PriceDisplay(
-                      product.finalPrice,
-                      sourceCurrency: product.currency,
-                      style: AppDesignSystem.labelLarge.copyWith(
-                        color: AppDesignSystem.heading,
-                        fontWeight: FontWeight.w800,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DesktopToolbar extends StatelessWidget {
-  final Product product;
-  final bool isInWishlist;
-  final VoidCallback onHome;
-  final VoidCallback onCategory;
-  final VoidCallback onShare;
-  final VoidCallback onToggleWishlist;
-  final VoidCallback onReport;
-
-  const _DesktopToolbar({
-    required this.product,
-    required this.isInWishlist,
-    required this.onHome,
-    required this.onCategory,
-    required this.onShare,
-    required this.onToggleWishlist,
-    required this.onReport,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppDesignSystem.bodySmall.copyWith(
-      color: AppDesignSystem.onSurfaceVariant,
-    );
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1400),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(40, 18, 40, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: onHome,
-                      child: Text('Home', style: muted),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Icon(
-                        Icons.chevron_right,
-                        size: 14,
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
-                    InkWell(
-                      onTap: onCategory,
-                      child: Text('Products', style: muted),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Icon(
-                        Icons.chevron_right,
-                        size: 14,
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
-                    Flexible(
-                      child: Text(
-                        product.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppDesignSystem.bodySmall.copyWith(
-                          color: AppDesignSystem.heading,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              _ToolbarAction(
-                icon: Icons.ios_share,
-                label: 'Share',
-                onTap: onShare,
-              ),
-              _ToolbarAction(
-                icon: isInWishlist
-                    ? Icons.favorite
-                    : Icons.favorite_border,
-                label: isInWishlist ? 'Saved' : 'Save',
-                active: isInWishlist,
-                onTap: onToggleWishlist,
-              ),
-              _ToolbarAction(
-                icon: Icons.flag_outlined,
-                label: 'Report',
-                onTap: onReport,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ToolbarAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool active;
-
-  const _ToolbarAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.active = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final tone = active ? AppDesignSystem.primary : AppDesignSystem.onSurface;
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              children: [
-                Icon(icon, size: 16, color: tone),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: AppDesignSystem.labelSmall.copyWith(
-                    color: tone,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DesktopBuyPanel extends StatelessWidget {
-  final Product product;
-  final VoidCallback onAddToCart;
-  final VoidCallback onChat;
-  final VoidCallback onCall;
-  final VoidCallback onOpenShop;
-
-  const _DesktopBuyPanel({
-    required this.product,
-    required this.onAddToCart,
-    required this.onChat,
-    required this.onCall,
-    required this.onOpenShop,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final inStock = product.countInStock > 0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _ProductHeadline(product: product, large: true),
-        const SizedBox(height: 20),
-        _PriceRow(product: product, large: true),
-        const SizedBox(height: 12),
-        _StockLine(product: product),
-        const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: FilledButton.icon(
-            onPressed: inStock ? onAddToCart : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppDesignSystem.heading,
-              disabledBackgroundColor: AppDesignSystem.surfaceVariant,
-              foregroundColor: Colors.white,
-              disabledForegroundColor: AppDesignSystem.onSurfaceVariant,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              textStyle: AppDesignSystem.titleSmall.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            icon: const Icon(Icons.shopping_bag_outlined, size: 20),
-            label: Text(inStock ? 'Add to cart' : 'Out of stock'),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _ContactRow(onChat: onChat, onCall: onCall),
-        const SizedBox(height: 20),
-        _SellerCard(product: product, onOpenShop: onOpenShop),
-        const SizedBox(height: 16),
-        const _DeliveryCard(),
-      ],
-    );
-  }
-}
-
-class _MobileBuyBar extends StatelessWidget {
-  final Product product;
-  final VoidCallback onAddToCart;
-  final VoidCallback onChat;
-
-  const _MobileBuyBar({
-    required this.product,
-    required this.onAddToCart,
-    required this.onChat,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final inStock = product.countInStock > 0;
-    final hasDiscount = product.price > product.finalPrice;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        border: Border(top: BorderSide(color: AppDesignSystem.border)),
-        boxShadow: AppDesignSystem.shadowMD,
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PriceDisplay(
-                    product.finalPrice,
-                    sourceCurrency: product.currency,
-                    style: AppDesignSystem.titleLarge.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppDesignSystem.heading,
-                      letterSpacing: -0.6,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  if (hasDiscount)
-                    PriceDisplay(
-                      product.price,
-                      sourceCurrency: product.currency,
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                        decoration: TextDecoration.lineThrough,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Material(
-              color: AppDesignSystem.primary.withValues(alpha: 0.08),
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onChat,
-                child: Tooltip(
-                  message: 'Chat with the seller',
-                  child: SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: Icon(
-                      Icons.chat_bubble_outline,
-                      size: 20,
-                      color: AppDesignSystem.primary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              height: 50,
-              child: FilledButton.icon(
-                onPressed: inStock ? onAddToCart : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppDesignSystem.heading,
-                  disabledBackgroundColor: AppDesignSystem.surfaceVariant,
-                  foregroundColor: Colors.white,
-                  disabledForegroundColor: AppDesignSystem.onSurfaceVariant,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  textStyle: AppDesignSystem.titleSmall.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                icon: const Icon(Icons.shopping_bag_outlined, size: 18),
-                label: Text(inStock ? 'Add to cart' : 'Sold out'),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -2644,7 +2524,7 @@ class _MobileBuyBar extends StatelessWidget {
 class _ChannelSheet extends StatelessWidget {
   final String title;
   final String subtitle;
-  final List<_ChannelOption> options;
+  final List<Widget> options;
 
   const _ChannelSheet({
     required this.title,
@@ -2654,62 +2534,35 @@ class _ChannelSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: AppDesignSystem.titleLarge.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppDesignSystem.heading,
-              ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: AppDesignSystem.headlineSmall.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppDesignSystem.heading,
             ),
-            const SizedBox(height: 8),
-            Text(
-              subtitle,
-              style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
-                height: 1.5,
-              ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: AppDesignSystem.bodySmall.copyWith(
+              color: AppDesignSystem.onSurfaceVariant,
             ),
-            const SizedBox(height: 12),
-            for (final option in options)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                leading: CircleAvatar(
-                  backgroundColor: option.background,
-                  child: Icon(option.icon, color: Colors.white, size: 20),
-                ),
-                title: Text(
-                  option.title,
-                  style: AppDesignSystem.titleSmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppDesignSystem.heading,
-                  ),
-                ),
-                subtitle: Text(
-                  option.subtitle,
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
-                ),
-                onTap: option.onTap,
-              ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+          ...options,
+        ],
       ),
     );
   }
 }
 
-class _ChannelOption {
+class _ChannelOption extends StatelessWidget {
   final IconData icon;
   final Color background;
   final String title;
@@ -2723,8 +2576,136 @@ class _ChannelOption {
     required this.subtitle,
     required this.onTap,
   });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: AppDesignSystem.background,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+              border: Border.all(color: AppDesignSystem.border),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: background,
+                    borderRadius:
+                        BorderRadius.circular(AppDesignSystem.radiusSM),
+                  ),
+                  child: Icon(icon, size: 20, color: Colors.white),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: AppDesignSystem.titleSmall.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppDesignSystem.heading,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-enum _CallChannel { phone, whatsapp }
+// ======================================================================
+//  Reviews entry (kept as the public widget tests import)
+// ======================================================================
 
-enum _ChatChannel { inApp, whatsapp }
+class ReviewSection extends StatelessWidget {
+  final Product product;
+
+  const ReviewSection({super.key, required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    if (product.id.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _Section(
+          eyebrow: 'Reviews',
+          title: 'What buyers are saying',
+          child: SizedBox.shrink(),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+          child: ReviewsSection(productId: product.id),
+        ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => Scaffold(
+                      backgroundColor: AppDesignSystem.background,
+                      appBar: AppBar(
+                        title: const Text('Reviews'),
+                        backgroundColor: AppDesignSystem.surface,
+                        surfaceTintColor: Colors.transparent,
+                        foregroundColor: AppDesignSystem.heading,
+                      ),
+                      body: SafeArea(
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: ReviewsSection(productId: product.id),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 50),
+                side: BorderSide(color: AppDesignSystem.border),
+                foregroundColor: AppDesignSystem.heading,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle: AppDesignSystem.labelLarge.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: const Text('View All Reviews'),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

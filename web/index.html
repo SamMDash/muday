@@ -120,5 +120,16 @@
   <!-- Flutter Web App -->
   <script src="flutter_bootstrap.js" async=""></script>
 
+  <!-- Turn on the accessibility tree as soon as the first frame is painted, so
+       screen readers and assistive tools can read the app without being asked
+       to "enable accessibility" first. -->
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var placeholder = document.querySelector('flt-semantics-placeholder');
+      if (placeholder) {
+        placeholder.click();
+      }
+    });
+  </script>
 
 </body></html>
