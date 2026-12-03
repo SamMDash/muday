@@ -115,7 +115,6 @@ jobs:
                   if [ -f "android/key.properties" ]; then
                     flutter build apk --release \
                       --split-per-abi \
-                      --android-skip-build-dependency-validation \
                       --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
                       --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
                       --dart-define=GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }} \
@@ -126,7 +125,6 @@ jobs:
                       --build-number="${{ github.run_number }}"
                   else
                     flutter build apk --debug \
-                      --android-skip-build-dependency-validation \
                       --build-name="$BUILD_NAME" \
                       --build-number="${{ github.run_number }}"
                   fi
