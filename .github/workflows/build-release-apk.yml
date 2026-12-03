@@ -9,7 +9,6 @@ on:
             - ".github/workflows/build-release-apk.yml"
             - "pubspec.yaml"
             - "pubspec.lock"
-    push_tags:
         tags:
             - "v*.*.*"
     workflow_dispatch:
