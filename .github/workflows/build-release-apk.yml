@@ -1,14 +1,9 @@
 name: Build and Release App
 
 on:
+    # Build only on an explicit manual run or a semantic-version tag push.
+    # Ordinary commits to main must never trigger release builds.
     push:
-        branches:
-            - main
-        paths:
-            - "android/**"
-            - ".github/workflows/build-release-apk.yml"
-            - "pubspec.yaml"
-            - "pubspec.lock"
         tags:
             - "v*.*.*"
     workflow_dispatch:
