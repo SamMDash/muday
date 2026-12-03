@@ -25,6 +25,12 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    // AGP 9 disables resValues by default. This app defines per-build-type
+    // app_name and api_base_url resources below, so explicitly enable them.
+    buildFeatures {
+        resValues = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -63,9 +69,9 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
-            
+
             isDebuggable = true
-            
+
             // Environment specific strings for Debug
             resValue("string", "app_name", "MUDAY (Debug)")
             resValue("string", "api_base_url", "https://rqyudnsguyrelbgznaot.supabase.co/rest/v1")
@@ -85,7 +91,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            
+
             // Environment specific strings for Production
             resValue("string", "app_name", "MUDAY")
             resValue("string", "api_base_url", "https://rqyudnsguyrelbgznaot.supabase.co/rest/v1")
