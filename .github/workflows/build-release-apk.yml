@@ -2,6 +2,14 @@ name: Build and Release App
 
 on:
     push:
+        branches:
+            - main
+        paths:
+            - "android/**"
+            - ".github/workflows/build-release-apk.yml"
+            - "pubspec.yaml"
+            - "pubspec.lock"
+    push_tags:
         tags:
             - "v*.*.*"
     workflow_dispatch:
@@ -153,7 +161,7 @@ jobs:
                   retention-days: 1
 
     build-ios:
-        if: ${{ github.event_name == 'push' || inputs.build_ios == true }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ios == true }}
         runs-on: macos-latest
         steps:
             - name: Checkout repository
@@ -240,7 +248,7 @@ jobs:
                   retention-days: 1
 
     deploy-web:
-        if: ${{ github.event_name == 'push' || inputs.build_web == true }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_web == true }}
         runs-on: ubuntu-latest
         permissions:
             contents: write
