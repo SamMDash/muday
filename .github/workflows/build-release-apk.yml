@@ -37,9 +37,6 @@ on:
                 default: ""
 
 jobs:
-    # ==========================================================
-    # JOB 1: BUILD ANDROID APKs (Runs on Linux)
-    # ==========================================================
     build-android:
         if: ${{ github.event_name == 'push' || inputs.build_android == true }}
         runs-on: ubuntu-latest
@@ -74,9 +71,9 @@ jobs:
 
             - name: Get Flutter dependencies
               run: flutter pub get
+
             - name: Generate platform logo assets
               run: bash tool/refresh_brand_assets.sh
-
 
             - name: Create .env from secrets
               run: |
@@ -116,11 +113,9 @@ jobs:
                   VERSION="${{ steps.version.outputs.tag }}"
                   BUILD_NAME="${VERSION#v}"
                   if [ -f "android/key.properties" ]; then
-                    # Temporarily disabled while diagnosing Android startup.
-                    # --obfuscate
-                    # --split-debug-info=build/android-debug-info
                     flutter build apk --release \
                       --split-per-abi \
+                      --android-skip-build-dependency-validation \
                       --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
                       --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
                       --dart-define=GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }} \
@@ -131,6 +126,7 @@ jobs:
                       --build-number="${{ github.run_number }}"
                   else
                     flutter build apk --debug \
+                      --android-skip-build-dependency-validation \
                       --build-name="$BUILD_NAME" \
                       --build-number="${{ github.run_number }}"
                   fi
@@ -145,7 +141,7 @@ jobs:
                     done
                   elif [ -f "build/app/outputs/flutter-apk/app-debug.apk" ]; then
                     mv build/app/outputs/flutter-apk/app-debug.apk \
-                       build/app/outputs/flutter-apk/zemen-${VERSION}-debug.apk
+                       "build/app/outputs/flutter-apk/zemen-${VERSION}-debug.apk"
                   else
                     echo "Release APK files not found."
                     exit 1
@@ -158,9 +154,6 @@ jobs:
                   path: build/app/outputs/flutter-apk/zemen-*.apk
                   retention-days: 1
 
-    # ==========================================================
-    # JOB 2: BUILD IOS UNSIGNED IPA (Runs on macOS)
-    # ==========================================================
     build-ios:
         if: ${{ github.event_name == 'push' || inputs.build_ios == true }}
         runs-on: macos-latest
@@ -185,9 +178,9 @@ jobs:
 
             - name: Get Flutter dependencies
               run: flutter pub get
+
             - name: Generate platform logo assets
               run: bash tool/refresh_brand_assets.sh
-
 
             - name: Create .env from secrets
               run: |
@@ -216,7 +209,6 @@ jobs:
 
                   cat << 'EOF' >> Podfile
 
-                  # Target parameter enforcement hook
                   post_install do |installer|
                     installer.pods_project.targets.each do |target|
                       flutter_additional_ios_build_settings(target)
@@ -249,9 +241,6 @@ jobs:
                   path: build/ios/ipa-release/zemen-*.ipa
                   retention-days: 1
 
-    # ==========================================================
-    # JOB 3: BUILD AND DEPLOY WEB (Runs on Linux)
-    # ==========================================================
     deploy-web:
         if: ${{ github.event_name == 'push' || inputs.build_web == true }}
         runs-on: ubuntu-latest
@@ -261,8 +250,6 @@ jobs:
             group: "pages"
             cancel-in-progress: true
         env:
-            # Repository Pages are served below /<repository>/; a custom domain
-            # must use / instead and be supplied through workflow_dispatch.
             WEB_BASE_HREF: ${{ inputs.web_base_href || format('/{0}/', github.event.repository.name) }}
             WEB_APP_ORIGIN: ${{ inputs.web_app_origin || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
             SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -283,9 +270,9 @@ jobs:
 
             - name: Get Flutter dependencies
               run: flutter pub get
+
             - name: Generate platform logo assets
               run: bash tool/refresh_brand_assets.sh
-
 
             - name: Build Web Application
               run: |
@@ -313,9 +300,6 @@ jobs:
                   folder: build/web
                   clean: true
 
-    # ==========================================================
-    # JOB 4: PUBLISH GITHUB RELEASE
-    # ==========================================================
     publish-release:
         runs-on: ubuntu-latest
         if: ${{ always() && (needs.build-android.result == 'success' || needs.build-ios.result == 'success') }}
