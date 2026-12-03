@@ -12,16 +12,21 @@
     This is a placeholder for base href that will be replaced by the value of
     the `--base-href` argument provided to `flutter build`.
   -->
-  <base href="/zemen-flutter/">
+  <base href="/muday/">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="MUDAY - Elevate your style with authentic Ethiopian and modern fashion finds, curated essentials, and exclusive deals.">
+  <link rel="canonical" href="https://app.mudayshop.com/">
+  <meta property="og:url" content="https://app.mudayshop.com/">
   <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/Icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MUDAY - Authentic Ethiopian Fashion & Lifestyle">
+  <meta property="og:title" content="MUDAY - Authentic Ethiopian Fashion &amp; Lifestyle">
   <meta property="og:description" content="Discover MUDAY for elevated Ethiopian and modern fashion finds, curated essentials, and exclusive deals.">
   <meta property="og:image" content="icons/Icon-512.png">
 
@@ -35,19 +40,29 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="MUDAY">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Supabase & OAuth Configuration -->
-  <!-- Google OAuth Client ID: 22249591320-emkoltn6jo8ivusiqrg0q2dkmv53h1at.apps.googleusercontent.com -->
-  <!-- Web Origin: https://zemen.com -->
+  <!-- OAuth client ID and redirect origin are injected at build time. -->
+  <!-- Canonical app origin: https://app.mudayshop.com -->
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>MUDAY - Authentic Ethiopian Fashion & Culture</title>
+  <title>MUDAY — Ethiopian Fashion &amp; Lifestyle</title>
   
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer="" src="/_vercel/insights/script.js"></script>
+  
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer="" src="/_vercel/speed-insights/script.js"></script>
   
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+  
+  
   <style id="splash-screen-style">
     html {
       height: 100%
@@ -115,6 +130,11 @@
   </script>
 </head>
 <body>
+  <picture id="splash">
+      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
+      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
+      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
+  </picture>
   <!-- Google Identity Services SDK -->
   <script src="https://accounts.google.com/gsi/client" async=""></script>
   <!-- Flutter Web App -->
