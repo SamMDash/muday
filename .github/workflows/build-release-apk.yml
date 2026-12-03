@@ -61,7 +61,10 @@ jobs:
                   if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
                     echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
                   else
-                    echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+                    # GITHUB_REF_NAME is "main" for branch pushes and the
+                    # actual version (for example v1.2.3) for tag pushes.
+                    # Never use the full refs/heads/... path in artifact names.
+                    echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
                   fi
 
             - name: Set up Java 17
@@ -307,7 +310,9 @@ jobs:
 
     publish-release:
         runs-on: ubuntu-latest
-        if: ${{ always() && (needs.build-android.result == 'success' || needs.build-ios.result == 'success') }}
+        # Branch-push builds publish workflow artifacts only. Create GitHub
+        # Releases only for an explicit manual release or a version-tag push.
+        if: ${{ always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) && (needs.build-android.result == 'success' || needs.build-ios.result == 'success') }}
         needs: [build-android, build-ios]
         permissions:
             contents: write
