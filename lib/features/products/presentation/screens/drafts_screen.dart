@@ -229,7 +229,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.delete_outline, color: AppDesignSystem.error),
+                    icon: Icon(Icons.delete_outline, color: AppDesignSystem.error),
                     onPressed: () => _deleteDraft(draft.id),
                   ),
                 ],
