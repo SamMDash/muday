@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -130,7 +129,6 @@ class ProductSection extends ConsumerWidget {
     List<dynamic>? data, {
     bool loading = false,
   }) {
-    final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = AppDesignSystem.isMobile(context);
     final isTablet = AppDesignSystem.isTablet(context);
     // Mirror ProductGrid's responsive column logic exactly
@@ -246,20 +244,13 @@ class ProductSection extends ConsumerWidget {
           vertical: AppDesignSystem.space2XL,
           horizontal: AppDesignSystem.spaceXL,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              padding: const EdgeInsets.all(AppDesignSystem.spaceXL),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                border: Border.all(
-                  color: Colors.transparent,
-                  width: 1.5,
-                ),
-              ),
+        child: Container(
+          padding: const EdgeInsets.all(AppDesignSystem.spaceXL),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -272,14 +263,14 @@ class ProductSection extends ConsumerWidget {
                     child: Icon(
                       Icons.inventory_2_outlined,
                       size: 48,
-                      color: AppDesignSystem.warmGold,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                   const SizedBox(height: AppDesignSystem.spaceLG),
                   Text(
                     emptyMessage ?? 'No products found',
                     style: AppDesignSystem.titleMedium.copyWith(
-                      color: AppDesignSystem.warmBrown,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.center,
@@ -288,7 +279,7 @@ class ProductSection extends ConsumerWidget {
                   Text(
                     'We couldn\'t find any items matching your criteria. Try adjusting your filters or search terms.',
                     style: AppDesignSystem.bodyMedium.copyWith(
-                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     textAlign: TextAlign.center,
                   ),
