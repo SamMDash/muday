@@ -153,6 +153,13 @@ class OrderFulfillmentModel {
       'delivered_at': deliveredAt?.toIso8601String(),
       'cancelled_at': cancelledAt?.toIso8601String(),
       'created_at': createdAt.toIso8601String(),
+      'order_created_at': orderCreatedAt?.toIso8601String(),
+      'order_status': orderStatus,
+      'is_paid': isPaid,
+      'currency': currency,
+      'payment_method': paymentMethod,
+      'buyer_name': buyerName,
+      'buyer_display_name': buyerDisplayName,
     };
   }
 }
