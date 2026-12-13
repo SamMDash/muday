@@ -599,7 +599,7 @@ class _ProfessionalAnalyticsDashboardState
         children: [
           Row(
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
