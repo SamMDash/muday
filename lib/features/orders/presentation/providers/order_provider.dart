@@ -149,49 +149,6 @@ class OrderNotifier extends StateNotifier<OrderState> {
     }
   }
 
-  // Update order to paid status
-  Future<bool> updateOrderToPaid(
-    String orderId,
-    Map<String, dynamic> paymentResult,
-  ) async {
-    state = state.copyWith(isLoading: true, error: null);
-
-    try {
-      final updatedOrder = await _orderService.updateOrderToPaid(
-        orderId,
-        paymentResult,
-      );
-
-      // Update current order if it's the same one
-      if (state.currentOrder != null && state.currentOrder!.id == orderId) {
-        state = state.copyWith(currentOrder: updatedOrder);
-      }
-
-      // Update order in the list
-      final updatedOrders =
-          state.orders.map((order) {
-            if (order.id == orderId) {
-              return updatedOrder;
-            }
-            return order;
-          }).toList();
-
-      state = state.copyWith(orders: updatedOrders, isLoading: false);
-
-      // Update in local history
-      await updateLocalOrder(updatedOrder);
-
-      return true;
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error:
-            e is ApiException ? e.message : 'Failed to update payment status',
-      );
-      return false;
-    }
-  }
-
   // Load local orders from SharedPreferences
   Future<void> _loadLocalOrders() async {
     try {
