@@ -8,6 +8,7 @@ class Order {
   final String id;
   final String date;
   final double total;
+  final String currency;
   final List<Map<String, dynamic>> items;
   final String? status; // Added status field
 
@@ -15,6 +16,7 @@ class Order {
     required this.id,
     required this.date,
     required this.total,
+    this.currency = 'ETB',
     required this.items,
     this.status,
   });
@@ -24,6 +26,7 @@ class Order {
       'id': id,
       'date': date,
       'total': total,
+      'currency': currency,
       'items': items,
       'status': status,
     };
@@ -33,7 +36,8 @@ class Order {
     return Order(
       id: json['id'],
       date: json['date'],
-      total: json['total'],
+      total: (json['total'] as num?)?.toDouble() ?? 0,
+      currency: (json['currency'] ?? 'ETB').toString().toUpperCase(),
       items: List<Map<String, dynamic>>.from(json['items']),
       status: json['status'],
     );
@@ -151,6 +155,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
                 id: order.id,
                 date: order.createdAt.toIso8601String(),
                 total: order.totalPrice,
+                currency: order.currency,
                 items: order.orderItems.map((item) => item.toJson()).toList(),
                 status: order.status,
               ),
