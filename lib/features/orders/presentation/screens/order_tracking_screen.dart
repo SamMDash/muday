@@ -136,28 +136,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Pattern Layer
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
+            child: ColoredBox(color: AppDesignSystem.background),
           ),
 
           Column(
@@ -189,7 +169,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.96),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -201,7 +181,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             title: Text(
-              'Live Tracking',
+              'Order tracking',
               style: AppDesignSystem.titleMedium.copyWith(
                 color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w800,
@@ -323,7 +303,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       if (isDelivered) {
         summaryText = 'Package safely delivered';
       } else if (order.isPaid) {
-        summaryText = 'Estimated arrival in 3-5 business days';
+        summaryText = 'Delivery timing has not been provided';
       } else {
         summaryText = 'Awaiting payment confirmation';
       }
@@ -351,7 +331,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Live Status',
+                      'Current status',
                       style: AppDesignSystem.titleMedium.copyWith(
                         fontWeight: FontWeight.w900,
                         color: AppDesignSystem.heading,
@@ -366,6 +346,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   style: AppDesignSystem.bodyMedium.copyWith(
                     color: AppDesignSystem.heading.withValues(alpha: 0.8),
                     fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Order information is checked periodically while this page is open.',
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: AppDesignSystem.onSurfaceSecondary,
                   ),
                 ),
                 if (isDelivered && order.deliveredAt != null) ...[
@@ -478,7 +465,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.45),
+              color: AppDesignSystem.surface.withValues(alpha: 0.96),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.25),
@@ -758,7 +745,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               decoration: BoxDecoration(
                 color: status.isCompleted
                     ? AppDesignSystem.warmGold
-                    : Colors.white.withValues(alpha: 0.2),
+                    : AppDesignSystem.surfaceVariant.withValues(alpha: 0.55),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: status.isCompleted
@@ -1069,7 +1056,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             16 + MediaQuery.of(context).padding.bottom,
           ),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.6),
+            color: AppDesignSystem.surface.withValues(alpha: 0.96),
             border: Border(
               top: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
