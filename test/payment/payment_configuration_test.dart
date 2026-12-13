@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zemen/core/config/payment_config.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
+import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 
 void main() {
   group('Product payment configuration', () {
@@ -8,6 +9,39 @@ void main() {
       expect(PaymentConfig.productPaymentsEnabled, isFalse);
       expect(PaymentConfig.stripeEnabled, isFalse);
       expect(PaymentConfig.canOfferCardPayments, isFalse);
+    });
+  });
+
+  group('Seller fulfillment payment state', () {
+    OrderFulfillmentModel fulfillment({
+      required String paymentMethod,
+      required bool isPaid,
+    }) {
+      return OrderFulfillmentModel(
+        id: 'fulfillment-1',
+        orderId: 'order-1',
+        sellerId: 'seller-1',
+        status: 'pending',
+        items: const [],
+        subtotal: 100,
+        createdAt: DateTime.utc(2026, 12, 13),
+        paymentMethod: paymentMethod,
+        isPaid: isPaid,
+      );
+    }
+
+    test('direct orders await seller confirmation, not gateway payment', () {
+      expect(
+        fulfillment(paymentMethod: 'direct', isPaid: false).statusDisplay,
+        'Awaiting Seller Confirmation',
+      );
+    });
+
+    test('unpaid card orders remain blocked pending payment', () {
+      expect(
+        fulfillment(paymentMethod: 'card', isPaid: false).statusDisplay,
+        'Awaiting Payment',
+      );
     });
   });
 
