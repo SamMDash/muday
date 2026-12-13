@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -18,36 +17,10 @@ class GiftCardsScreen extends ConsumerWidget {
     final giftCards = ref.watch(giftCardsProvider);
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: Column(
-              children: [
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: Column(
+          children: [
                 _buildAppBar(context),
                 Expanded(
                   child: WebLayout.isDesktopWeb(context)
@@ -83,10 +56,8 @@ class GiftCardsScreen extends ConsumerWidget {
                               },
                             ),
                 ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -108,7 +79,7 @@ class GiftCardsScreen extends ConsumerWidget {
               ),
               child: Icon(
                 Icons.card_giftcard_rounded,
-                color: AppDesignSystem.warmGold,
+                color: Theme.of(context).colorScheme.primary,
                 size: 48,
               ),
             ),
@@ -118,7 +89,7 @@ class GiftCardsScreen extends ConsumerWidget {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
-                color: AppDesignSystem.heading,
+                color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: -0.5,
               ),
             ),
@@ -128,34 +99,9 @@ class GiftCardsScreen extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15,
-                color: AppDesignSystem.heading.withValues(alpha: 0.7),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
                 height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 40),
-            SizedBox(
-              width: 240,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppDesignSystem.warmGold,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  elevation: 2,
-                  shadowColor: AppDesignSystem.warmGold.withValues(alpha: 0.3),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
-                  'PURCHASE GIFT CARD',
-                  style: TextStyle(
-                    fontSize: 14, 
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.2,
-                  ),
-                ),
               ),
             ),
           ],
@@ -166,52 +112,35 @@ class GiftCardsScreen extends ConsumerWidget {
 
   Widget _buildGiftCardItem(BuildContext context, Map<String, dynamic> card) {
     return Container(
+      height: 120,
       margin: const EdgeInsets.only(bottom: 20),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            height: 120,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-            ),
-            child: Center(
-              child: Icon(Icons.card_giftcard, color: AppDesignSystem.warmGold, size: 40),
-            ),
-          ),
-        ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: Center(
+        child: Icon(Icons.card_giftcard, color: Theme.of(context).colorScheme.primary, size: 36),
       ),
     );
   }
 
   Widget _buildAppBar(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.transparent,
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
-            ),
-            centerTitle: true,
-            title: Text(
-              'GIFT CARDS',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.heading,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2.0,
-              ),
-            ),
-          ),
+    return AppBar(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      leading: IconButton(
+        onPressed: () => Navigator.of(context).pop(),
+        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+      ),
+      centerTitle: true,
+      title: Text(
+        'GIFT CARDS',
+        style: AppDesignSystem.titleMedium.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
         ),
       ),
     );
