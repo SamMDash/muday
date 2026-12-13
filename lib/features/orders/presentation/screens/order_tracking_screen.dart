@@ -137,7 +137,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: ColoredBox(color: AppDesignSystem.background),
+            child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
           ),
 
           Column(
@@ -224,7 +224,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             onPressed: _loadOrderDetails,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppDesignSystem.warmGold,
-              foregroundColor: Colors.black87,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -318,7 +318,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -658,7 +658,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -772,7 +772,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               child: Icon(
                 status.icon,
                 color: status.isCompleted
-                    ? Colors.black87
+                    ? Theme.of(context).colorScheme.onPrimary
                     : AppDesignSystem.heading.withValues(alpha: 0.3),
                 size: 14,
               ),
@@ -932,7 +932,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -1090,7 +1090,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 onPressed: _contactSupport,
                 style: TextButton.styleFrom(
                   backgroundColor: AppDesignSystem.warmGold,
-                  foregroundColor: Colors.black87,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 12,
