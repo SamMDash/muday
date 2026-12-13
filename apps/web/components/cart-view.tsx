@@ -41,7 +41,7 @@ export function CartView() {
 
   return (
     <div className="container-page cart-page py-10 lg:py-14">
-      <div className="cart-page__heading"><p className="cart-eyebrow">MUDAY · YOUR SELECTION</p><h1 className="mt-2 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">Your bag</h1></div>
+      <div className="cart-page__heading"><p className="cart-eyebrow">MUDAY · YOUR SELECTION</p><h1 className="mt-2 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">Your bag</h1><p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">Review each piece, adjust quantities, or save something for another time.</p></div>
       <p className="tnum mt-1 text-sm text-muted">
         {lines.length} {lines.length === 1 ? 'piece' : 'pieces'}
       </p>
@@ -52,7 +52,7 @@ export function CartView() {
             <li key={line.id} className="cart-line flex gap-4 py-5">
               <Link
                 href={line.href}
-                className="cart-line__image relative size-24 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface-variant"
+                className="cart-line__image relative size-24 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface-variant ring-1 ring-inset ring-line-light"
               >
                 {line.image ? (
                   <Image src={line.image} alt={line.name} fill sizes="96px" className="object-cover" />
