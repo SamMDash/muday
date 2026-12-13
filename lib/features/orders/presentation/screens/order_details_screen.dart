@@ -346,7 +346,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                   );
                 },
                 icon: const Icon(Icons.location_on_rounded, color: Colors.black87),
-                label: const Text('Track Package Live', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+                label: const Text('Track Order', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppDesignSystem.warmGold,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -358,14 +358,24 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             SizedBox(
               height: 48,
               child: ElevatedButton(
-                onPressed: () {
-                  // Direct to payment flow
+                onPressed: () async {
+                  final result = await Navigator.of(context).pushNamed(
+                    '/payment',
+                    arguments: {
+                      'amount': _order!.totalPrice,
+                      'orderId': widget.orderId,
+                    },
+                  );
+                  if (result == true && mounted) {
+                    await _fetchOrderDetails();
+                  }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).primaryColor,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                child: const Text('Complete Payment', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                child: const Text('Complete Payment', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -1079,7 +1089,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                         );
                       },
                       icon: const Icon(Icons.location_on_rounded, color: Colors.black87),
-                      label: const Text('Track Live'),
+                      label: const Text('Track Order'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         foregroundColor: Colors.black87,
@@ -1156,21 +1166,21 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.search_off, color: Colors.grey, size: 60),
+          Icon(Icons.search_off, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 60),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Order not found',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.grey,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'We couldn\'t find this order in our system.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
