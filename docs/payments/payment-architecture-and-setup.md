@@ -42,6 +42,8 @@ Stripe remains in the codebase as the optional product-payment provider. It is n
 - The Stripe webhook verifies the signature and uses the database fulfillment RPC to validate the order, amount, currency, ownership, inventory, and duplicate-event state.
 - Webhook processing remains available when new product-payment attempts are disabled, so an already-created transaction can still be reconciled.
 
+**Marketplace settlement limitation:** this Stripe path collects a card payment for the MUDAY order and marks the order paid, but it does not yet onboard sellers to Stripe Connect or transfer proceeds to seller accounts. It is therefore not ready to be enabled as a production marketplace settlement system. Before activation, MUDAY must choose its merchant-of-record and seller-payout model, including refunds, disputes, chargebacks, commissions, and settlement timing.
+
 ### Feature flags
 
 All flags default to disabled.
