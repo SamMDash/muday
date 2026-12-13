@@ -19,10 +19,10 @@ type Defaults = {
 const fieldClass =
   'h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none';
 
-export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: string | null }) {
+export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: { defaults: Defaults; error: string | null; cardPaymentsEnabled?: boolean }) {
   const { lines, subtotal, currency, ready } = useCart();
   const [zone, setZone] = useState<'addis' | 'regional'>('addis');
-  const [payment] = useState<'direct'>('direct');
+  const [payment, setPayment] = useState<'direct' | 'card'>('direct');
 
   if (!ready) {
     return (
@@ -209,13 +209,45 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
               Payment
             </h2>
           </div>
-          <div className="mt-4 rounded-[var(--radius-sm)] border border-accent/30 bg-accent-soft px-4 py-4">
-            <input type="hidden" name="payment" value={payment} />
-            <p className="text-sm font-semibold text-heading">Arrange payment directly with the seller</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted">
-              MUDAY records your order but does not collect product payments at this time.
-              The buyer and seller will agree on the payment method and settlement directly.
-            </p>
+          <div className="mt-4 space-y-3">
+            <label className={`flex cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border px-4 py-4 transition-colors ${
+              payment === 'direct' ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
+            }`}>
+              <input
+                type="radio"
+                name="payment"
+                value="direct"
+                checked={payment === 'direct'}
+                onChange={() => setPayment('direct')}
+                className="mt-0.5 accent-[var(--accent)]"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-heading">Arrange payment directly with the seller</span>
+                <span className="mt-1 block text-xs leading-relaxed text-muted">
+                  MUDAY records your order but does not collect product payments. You and the seller agree on settlement directly.
+                </span>
+              </span>
+            </label>
+            {cardPaymentsEnabled && (
+              <label className={`flex cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border px-4 py-4 transition-colors ${
+                payment === 'card' ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
+              }`}>
+                <input
+                  type="radio"
+                  name="payment"
+                  value="card"
+                  checked={payment === 'card'}
+                  onChange={() => setPayment('card')}
+                  className="mt-0.5 accent-[var(--accent)]"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-heading">Credit or debit card</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted">
+                    Secure checkout hosted by Stripe. Payment is confirmed by MUDAY's server before the order is marked paid.
+                  </span>
+                </span>
+              </label>
+            )}
           </div>
         </section>
 
