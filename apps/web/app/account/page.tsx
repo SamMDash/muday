@@ -48,6 +48,7 @@ export default async function AccountPage({
     <>
       <SiteHeader userEmail={user.email ?? null} />
       <main id="main" className="container-page account-page py-10 lg:py-14">
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">MUDAY · PERSONAL SPACE</p>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex items-center gap-4">
             <span className="grid size-16 place-items-center rounded-full bg-accent-soft font-display text-2xl text-accent">
@@ -89,7 +90,7 @@ export default async function AccountPage({
             <Link
               key={entry.href}
               href={entry.href}
-              className="account-shortcut group rounded-[var(--radius)] border border-line bg-surface p-5 transition-colors hover:border-ink/30"
+              className="account-shortcut group rounded-[var(--radius)] border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_32px_rgba(45,31,20,0.06)]"
             >
               <entry.icon className="size-5 text-accent" />
               <p className="mt-4 flex items-center justify-between text-sm font-semibold text-heading">
@@ -102,7 +103,7 @@ export default async function AccountPage({
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-          <section className="account-panel rounded-[var(--radius)] border border-line bg-surface">
+          <section className="account-panel overflow-hidden rounded-[var(--radius)] border border-line bg-surface">
             <div className="flex items-center justify-between border-b border-line-light px-6 py-4">
               <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
                 Recent orders
@@ -162,7 +163,7 @@ export default async function AccountPage({
               </address>
             ) : (
               <p className="mt-3 text-sm text-muted">
-                No address saved yet — it&apos;s saved the first time you check out.
+                No saved address yet. Add a delivery address to keep your checkout details together.
               </p>
             )}
             <Link
