@@ -398,7 +398,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                     ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_ios,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
