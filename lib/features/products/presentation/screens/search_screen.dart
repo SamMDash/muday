@@ -337,11 +337,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               ),
             ],
           ),
-        ],
-      ),
     );
   }
-
   Widget _buildModernHeader(BuildContext context) {
     return ClipRect(
       child: BackdropFilter(
