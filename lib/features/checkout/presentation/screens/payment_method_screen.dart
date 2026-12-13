@@ -217,6 +217,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                       amount: totalPrice,
                       paymentMethod: _selectedMethod!,
                       orderId: orderResult.id,
+                      currency: cartItems.first.currency,
                     ),
               ),
             );
@@ -600,12 +601,14 @@ class PaymentSuccessPage extends ConsumerWidget {
   final double amount;
   final String paymentMethod;
   final String orderId;
+  final String currency;
 
   const PaymentSuccessPage({
     super.key,
     required this.amount,
     required this.paymentMethod,
     required this.orderId,
+    this.currency = 'USD',
   });
 
   @override
@@ -650,7 +653,7 @@ class PaymentSuccessPage extends ConsumerWidget {
                 Text(
                   paymentMethod == 'direct'
                       ? 'Your order has been submitted. Arrange payment directly with the seller.'
-                      : 'Your card payment of ${amount.toStringAsFixed(2)} USD has been confirmed.',
+                      : 'Your card payment of ${currency.toUpperCase()} ${amount.toStringAsFixed(2)} has been confirmed.',
                   style: TextStyle(fontSize: 16, color: AppDesignSystem.onSurfaceSecondary),
                   textAlign: TextAlign.center,
                 ),
