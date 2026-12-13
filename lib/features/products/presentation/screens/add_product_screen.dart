@@ -372,7 +372,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppDesignSystem.surfaceContainerLow,
+                    color: AppDesignSystem.surfaceVariant,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
