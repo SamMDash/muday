@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../auth/services/auth_service.dart';
+import '../../../core/design/app_design_system.dart';
 
 /// Quick access widget for product management actions
 /// Can be placed on any screen to provide quick access to add/manage products
@@ -37,8 +38,12 @@ class QuickProductActionsWidget extends ConsumerWidget {
         width: double.infinity,
         margin: padding ?? const EdgeInsets.all(16),
         child: Card(
-          elevation: 2,
-          color: Colors.blue.shade50,
+          elevation: 0,
+          color: AppDesignSystem.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: AppDesignSystem.outlineVariant),
+          ),
           child: Padding(padding: const EdgeInsets.all(16), child: content),
         ),
       );
@@ -59,10 +64,9 @@ class QuickProductActionsWidget extends ConsumerWidget {
       children: [
         Text(
           isAdmin ? 'Admin Tools' : 'Seller Tools',
-          style: const TextStyle(
-            fontSize: 16,
+          style: AppDesignSystem.titleMedium.copyWith(
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: AppDesignSystem.heading,
           ),
         ),
         const SizedBox(height: 12),
@@ -81,8 +85,8 @@ class QuickProductActionsWidget extends ConsumerWidget {
           icon: const Icon(Icons.add, size: 18),
           label: const Text('Add Product'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green,
-            foregroundColor: Colors.white,
+            backgroundColor: AppDesignSystem.primary,
+            foregroundColor: AppDesignSystem.onPrimary,
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
@@ -106,8 +110,8 @@ class QuickProductActionsWidget extends ConsumerWidget {
             icon: const Icon(Icons.inventory_outlined, size: 18),
             label: const Text('Manage'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
+              backgroundColor: AppDesignSystem.secondary,
+              foregroundColor: AppDesignSystem.onSecondary,
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -154,7 +158,7 @@ class CompactProductActionsWidget extends ConsumerWidget {
             const PopupMenuItem(
               value: 'add',
               child: ListTile(
-                leading: Icon(Icons.add, color: Colors.green),
+                leading: Icon(Icons.add, color: AppDesignSystem.primary),
                 title: Text('Add Product'),
                 contentPadding: EdgeInsets.zero,
               ),
@@ -162,7 +166,7 @@ class CompactProductActionsWidget extends ConsumerWidget {
             const PopupMenuItem(
               value: 'manage',
               child: ListTile(
-                leading: Icon(Icons.inventory_outlined, color: Colors.blue),
+                leading: Icon(Icons.inventory_outlined, color: AppDesignSystem.secondary),
                 title: Text('Manage Products'),
                 contentPadding: EdgeInsets.zero,
               ),
