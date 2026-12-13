@@ -180,7 +180,7 @@ export function SearchBar({ variant = 'header', initialTerm = '', autoFocus = fa
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
-          className={`w-full rounded-full border border-line bg-surface pl-11 text-ink placeholder:text-muted-2 transition-colors hover:border-muted-2/60 focus:border-accent focus:outline-none ${isPage ? 'h-14 pr-28 text-base' : 'h-11 pr-4 text-sm'}`}
+          className={`w-full rounded-full border border-line bg-surface pl-11 text-ink placeholder:text-muted-2 transition-colors hover:border-muted-2/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 shadow-[var(--shadow-1)] ${isPage ? 'h-14 pr-28 text-base' : 'h-11 pr-4 text-sm'}`}
         />
         {isPage ? (
           <button
