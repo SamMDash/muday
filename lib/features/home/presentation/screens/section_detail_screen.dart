@@ -126,32 +126,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
 
     return Scaffold(
       backgroundColor: widget.backgroundColor ?? AppDesignSystem.background,
-      body: Stack(
-        children: [
-          // Background pattern
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          // Warm cream veil
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.92),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Main content
-          SafeArea(
+      body: SafeArea(
             child: CustomScrollView(
               controller: _scrollController,
               slivers: [
@@ -316,7 +291,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                                       child: Container(
                                         height: 48,
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
+                                          color: AppDesignSystem.surface.withValues(
                                             alpha: 0.2,
                                           ),
                                           borderRadius: BorderRadius.circular(
@@ -469,8 +444,6 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
               ],
             ),
           ),
-        ],
-      ),
     );
   }
 }
