@@ -74,17 +74,17 @@ export default async function AllProductsPage({
     <>
       <SiteHeader userEmail={user?.email} />
       <main id="main">
-        <div className="border-b border-line-light bg-surface">
-          <div className="container-page py-10 lg:py-12">
+        <div className="catalogue-hero relative overflow-hidden border-b border-line-light bg-surface">
+          <div className="container-page relative py-10 lg:py-14">
             <nav aria-label="Breadcrumb" className="mb-4 text-xs text-muted-2">
               <Link href="/" className="hover:text-accent">Home</Link>
               <span className="mx-2">/</span>
               <span className="text-ink">{q ? `Search “${q}”` : 'All products'}</span>
             </nav>
-            <h1 className="font-display text-[34px] leading-tight tracking-tight text-heading sm:text-[42px]">
+            <h1 className="max-w-3xl font-display text-[36px] leading-[1.08] tracking-tight text-heading sm:text-[46px]">
               {q ? `Results for “${q}”` : 'Everything on MUDAY'}
             </h1>
-            <p className="tnum mt-2 text-sm text-muted">
+            <p className="tnum mt-3 text-sm text-muted">
               {total} {total === 1 ? 'piece' : 'pieces'}
             </p>
 
@@ -103,11 +103,11 @@ export default async function AllProductsPage({
         </div>
 
         <div className="container-page py-10 lg:py-14">
-          <div className="mb-6 border-b border-line-light pb-4">
+          <div className="catalogue-toolbar mb-6 border-b border-line-light pb-4">
             <CatalogueFilters />
           </div>
           {items.length > 0 ? (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12">
               {items.map((product) => (
                 <li key={product.id}>
                   <ProductTile product={product} />
