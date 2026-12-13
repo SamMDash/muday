@@ -454,9 +454,15 @@ export async function verifyGooglePlaySubscription(
         await apiClient.acknowledgeSubscription(packageName, productId, purchaseToken);
         acknowledged = true;
       } catch (ackErr) {
-        // Log warning but allow verification if already active
         console.warn(`[GooglePlay] Failed to acknowledge subscription: ${ackErr}`);
       }
+    }
+    if (!acknowledged) {
+      return {
+        valid: false,
+        error: "Google Play purchase could not be acknowledged. Retry verification before granting membership.",
+        subscriptionState: state,
+      };
     }
 
     return {
@@ -507,6 +513,13 @@ export async function verifyGooglePlaySubscription(
         } catch (ackErr) {
           console.warn(`[GooglePlay V1] Failed to acknowledge subscription: ${ackErr}`);
         }
+      }
+      if (!acknowledged) {
+        return {
+          valid: false,
+          error: "Google Play purchase could not be acknowledged. Retry verification before granting membership.",
+          subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+        };
       }
 
       return {
