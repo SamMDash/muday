@@ -343,7 +343,7 @@ class _EmptyNotificationsView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Your cultural updates and order milestones will appear here once they arrive.',
+              'Order and account notifications will appear here when available.',
               textAlign: TextAlign.center,
               style: AppDesignSystem.bodyMedium.copyWith(
                 color: AppDesignSystem.heading.withValues(alpha: 0.7),
