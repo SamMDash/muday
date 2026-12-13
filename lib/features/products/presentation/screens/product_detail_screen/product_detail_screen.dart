@@ -952,7 +952,7 @@ class _HeadlineBlock extends StatelessWidget {
           const SizedBox(height: 10),
           if (product.numReviews > 0 && product.rating > 0)
             Row(
-            children: [
+              children: [
               Icon(Icons.star_rounded, size: 18, color: const Color(0xFFF5A623)),
               const SizedBox(width: 4),
               Text(
@@ -1952,9 +1952,23 @@ class _DesktopBuyPanel extends StatelessWidget {
     final inStock = product.countInStock > 0;
     final hasDiscount = product.discountPercentage > 0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        border: Border.all(color: AppDesignSystem.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.heading.withValues(alpha: 0.035),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
         Text(
           product.category.toUpperCase(),
           style: AppDesignSystem.labelMedium.copyWith(
@@ -1976,7 +1990,7 @@ class _DesktopBuyPanel extends StatelessWidget {
         const SizedBox(height: 12),
         if (product.numReviews > 0 && product.rating > 0)
           Row(
-          children: [
+            children: [
             Icon(Icons.star_rounded, size: 18, color: const Color(0xFFF5A623)),
             const SizedBox(width: 4),
             Text(
@@ -2155,6 +2169,7 @@ class _DesktopBuyPanel extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }
