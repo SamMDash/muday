@@ -74,7 +74,8 @@ jobs:
               uses: subosito/flutter-action@v2
               with:
                   channel: stable
-                  cache: true
+                  # The Android runner is disk-constrained; avoid post-job cache archives.
+                  cache: false
 
             - name: Get Flutter dependencies
               run: flutter pub get
