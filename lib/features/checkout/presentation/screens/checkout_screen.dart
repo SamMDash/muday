@@ -60,25 +60,7 @@ class CheckoutScreen extends ConsumerWidget {
               ),
             ],
           ),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 24),
-              child: Row(
-                children: [
-                  Icon(Icons.lock_outline, size: 16, color: AppDesignSystem.success),
-                  SizedBox(width: 6),
-                  Text(
-                    '256-bit Secure Checkout',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppDesignSystem.success,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          actions: const [],
         ),
         body: SingleChildScrollView(
           child: Column(
@@ -210,15 +192,7 @@ class CheckoutScreen extends ConsumerWidget {
                                                     fontSize: 13,
                                                   ),
                                                 ),
-                                                const SizedBox(height: 6),
-                                                Text(
-                                                  'Handcrafted & Inspected',
-                                                  style: TextStyle(
-                                                    color: AppDesignSystem.success,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
+
                                               ],
                                             ),
                                           ),
@@ -239,41 +213,7 @@ class CheckoutScreen extends ConsumerWidget {
 
                             const SizedBox(height: 24),
 
-                            // Heritage Assurance Strip
-                            Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: AppDesignSystem.surfaceVariant,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: AppDesignSystem.border.withValues(alpha: 0.3)),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.verified_outlined, color: AppDesignSystem.heading, size: 28),
-                                  SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Direct Artisan Craftsmanship',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            color: AppDesignSystem.heading,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        SizedBox(height: 4),
-                                        Text(
-                                          'Your purchase supports traditional Ethiopian weavers, leatherworkers, and jewelry artisans directly.',
-                                          style: TextStyle(fontSize: 12, color: AppDesignSystem.heading),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+
                           ],
                         ),
                       ),
@@ -322,27 +262,12 @@ class CheckoutScreen extends ConsumerWidget {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text('Shipping Estimate', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
-                                  Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.success)),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text('Estimated Tax', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
-                                  Text('\$0.00', style: TextStyle(fontWeight: FontWeight.w600)),
-                                ],
-                              ),
                               const Divider(height: 32),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Total Due',
+                                    'Items subtotal',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w900,
                                       fontSize: 18,
@@ -381,18 +306,7 @@ class CheckoutScreen extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.shield_outlined, size: 16, color: AppDesignSystem.onSurfaceSecondary),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Safe & encrypted checkout guaranteed',
-                                    style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary),
-                                  ),
-                                ],
-                              ),
+
                             ],
                           ),
                         ),
@@ -532,7 +446,7 @@ class CheckoutScreen extends ConsumerWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Estimated Total',
+                                'Items subtotal',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
