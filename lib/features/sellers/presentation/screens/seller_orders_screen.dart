@@ -79,31 +79,8 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
     final summary = summaryAsync.asData?.value;
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      body: Stack(
-        children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.90),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.97),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
             child: Column(
               children: [
                 _buildAppBar(context),
@@ -131,8 +108,6 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                 ),
               ],
             ),
-          ),
-        ],
       ),
     );
   }
@@ -144,7 +119,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.88),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -200,12 +175,14 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? AppDesignSystem.heading : AppDesignSystem.heading,
+                color: isSelected
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : Theme.of(context).colorScheme.onSurface,
               ),
             ),
             selected: isSelected,
-            selectedColor: AppDesignSystem.warmGold,
-            backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.6),
+            selectedColor: Theme.of(context).colorScheme.primary,
+            backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
               side: BorderSide(
@@ -588,9 +565,9 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
         left: 20,
