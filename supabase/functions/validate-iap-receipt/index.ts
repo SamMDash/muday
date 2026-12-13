@@ -93,6 +93,7 @@ serve(async (req) => {
 
     let provider: "apple" | "google";
     let originalTransactionId = transactionId.trim();
+    let latestTransactionId = transactionId.trim();
     let currentPeriodEndsAt: string;
     let autoRenew = true;
     let rawVerificationPayload: Record<string, unknown> = {};
@@ -119,6 +120,7 @@ serve(async (req) => {
 
         const decodedPayload = sk2Result.verifiedPayload!;
         originalTransactionId = decodedPayload.originalTransactionId || decodedPayload.transactionId;
+        latestTransactionId = decodedPayload.transactionId;
         currentPeriodEndsAt = new Date(Number(decodedPayload.expiresDate)).toISOString();
         rawVerificationPayload = decodedPayload as unknown as Record<string, unknown>;
       } else {
@@ -180,6 +182,7 @@ serve(async (req) => {
 
           const matched = legacyResult.matchedPurchase!;
           originalTransactionId = matched.original_transaction_id || matched.transaction_id;
+          latestTransactionId = matched.transaction_id;
           currentPeriodEndsAt = new Date(Number(matched.expires_date_ms)).toISOString();
           rawVerificationPayload = appleData;
         } catch (err) {
@@ -253,8 +256,19 @@ serve(async (req) => {
         return json({ success: false, error: googleResult.error ?? "Invalid Google Play purchase" }, 400);
       }
 
-      originalTransactionId = googleResult.orderId || transactionId.trim();
-      currentPeriodEndsAt = googleResult.expiresAt || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+      // Google purchase tokens are stable across subscription renewals; use
+      // the token as the subscription identity and the Play order ID as the
+      // latest transaction reference.
+      originalTransactionId = purchaseToken;
+      latestTransactionId = googleResult.orderId || transactionId.trim();
+      if (!googleResult.expiresAt) {
+        return json({
+          success: false,
+          error: "Google Play did not return a verified subscription expiry.",
+          code: "GOOGLE_PLAY_EXPIRY_MISSING",
+        }, 400);
+      }
+      currentPeriodEndsAt = googleResult.expiresAt;
       autoRenew = googleResult.autoRenewing ?? true;
       rawVerificationPayload = { googleResult };
     } else {
@@ -275,7 +289,7 @@ serve(async (req) => {
         p_product_id: productId,
         p_status: "active",
         p_original_transaction_id: originalTransactionId,
-        p_latest_transaction_id: transactionId.trim(),
+        p_latest_transaction_id: latestTransactionId,
         p_purchase_token: provider === "google" ? verificationData.trim() : null,
         p_environment: Deno.env.get("ENVIRONMENT") || "production",
         p_auto_renew: autoRenew,
