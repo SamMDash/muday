@@ -61,7 +61,7 @@ class ShopScreen extends ConsumerWidget {
         backgroundColor: AppDesignSystem.surface,
         elevation: 0,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Shop',
           style: TextStyle(
             fontSize: 20,
@@ -475,7 +475,7 @@ class _CategoryCard extends StatelessWidget {
                 children: [
                   Text(
                     item.name.toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppDesignSystem.heading,
@@ -593,7 +593,7 @@ class _SecondaryCategoryScreen extends ConsumerWidget {
         centerTitle: true,
         title: Text(
           primary.name.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: AppDesignSystem.heading,
@@ -704,7 +704,7 @@ class _SubCategoryCard extends StatelessWidget {
                 children: [
                   Text(
                     name.toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: AppDesignSystem.heading,
@@ -781,7 +781,7 @@ class _TertiaryOrProductScreen extends ConsumerWidget {
             centerTitle: true,
             title: Text(
               secondaryName.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: AppDesignSystem.heading,
