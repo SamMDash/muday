@@ -57,35 +57,9 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
     final selectedCurrency = ref.watch(currencyProvider);
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: Column(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: Column(
               children: [
                 _buildAppBar(context),
                 Expanded(
@@ -114,7 +88,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                           style: TextStyle(
                                             fontSize: WebLayout.isDesktopWeb(context) ? 36 : 28,
                                             fontWeight: FontWeight.w900,
-                                            color: AppDesignSystem.heading,
+                                            color: Theme.of(context).colorScheme.onSurface,
                                             height: 1.1,
                                             letterSpacing: -0.5,
                                           ),
@@ -129,7 +103,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                             child: Container(
                                               padding: const EdgeInsets.all(20),
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.6),
+                                                color: Theme.of(context).colorScheme.surfaceContainerLow,
                                                 borderRadius: BorderRadius.circular(16),
                                                 border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
                                               ),
@@ -211,7 +185,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                             style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w600),
                                             decoration: InputDecoration(
                                               hintText: 'Search currency or country',
-                                              hintStyle: TextStyle(color: AppDesignSystem.heading.withValues(alpha: 0.4)),
+                                              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                                               border: InputBorder.none,
                                               prefixIcon: Icon(Icons.search_rounded, color: AppDesignSystem.warmGold),
                                               contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -286,7 +260,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w900,
-          color: AppDesignSystem.heading.withValues(alpha: 0.5),
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           letterSpacing: 1.2,
         ),
       ),
@@ -333,7 +307,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected ? AppDesignSystem.warmGold.withValues(alpha: 0.1) : Colors.transparent,
+          color: isSelected ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
           border: Border(
             bottom: BorderSide(
               color: AppDesignSystem.warmGold.withValues(alpha: 0.05),
@@ -376,7 +350,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
-                    color: isSelected ? AppDesignSystem.warmGold : AppDesignSystem.heading,
+                    color: isSelected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 Text(
@@ -391,7 +365,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
             ),
             if (isSelected) ...[
               const SizedBox(width: 12),
-              Icon(Icons.check_circle_rounded, color: AppDesignSystem.warmGold, size: 20),
+              Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.primary, size: 20),
             ],
           ],
         ),
