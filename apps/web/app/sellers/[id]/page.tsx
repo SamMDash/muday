@@ -21,7 +21,7 @@ export async function generateMetadata({
     title: seller.shop_name,
     description:
       seller.business_description ??
-      `${seller.shop_name} on MUDAY — verified Ethiopian maker.`,
+      `${seller.shop_name} on MUDAY. Explore the shop profile and available products.`,
   };
 }
 
@@ -42,7 +42,8 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
           <span className="text-ink">{seller.shop_name}</span>
         </nav>
 
-        <header className="mt-5 grid gap-8 border-b border-line-light pb-10 lg:grid-cols-[1fr_auto] lg:items-end">
+        <header className="relative mt-6 grid gap-7 overflow-hidden rounded-[var(--radius)] border border-line bg-surface px-6 py-7 sm:px-8 sm:py-9 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-gold to-transparent" />
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <span className="relative size-24 shrink-0 overflow-hidden rounded-full bg-accent-soft">
               {seller.logo_url ? (
@@ -71,7 +72,6 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
                     <span className="tnum font-medium text-ink">{Number(seller.rating).toFixed(1)}</span>
                   </span>
                 ) : null}
-                <span className="tnum">{seller.total_sales ?? 0} sales</span>
                 {seller.established_year && <span>Since {seller.established_year}</span>}
                 <span>{products.length} {products.length === 1 ? 'piece' : 'pieces'}</span>
               </p>
@@ -93,7 +93,7 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
         </header>
 
         {seller.business_description && (
-          <p className="mt-8 max-w-2xl text-[15px] leading-relaxed text-muted">
+          <p className="mt-7 max-w-3xl text-[15px] leading-7 text-muted">
             {seller.business_description}
           </p>
         )}
