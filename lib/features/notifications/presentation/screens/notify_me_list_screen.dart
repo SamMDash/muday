@@ -33,29 +33,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          Positioned.fill(child: ColoredBox(color: AppDesignSystem.background)),
 
           SafeArea(
             child: Column(
@@ -77,7 +55,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 16, 
-                                    color: AppDesignSystem.warmBrown,
+                                    color: AppDesignSystem.heading,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -151,7 +129,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 16.0),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
