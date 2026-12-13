@@ -36,7 +36,7 @@ export default async function AddressesPage({
   return (
     <>
       <SiteHeader userEmail={user.email ?? null} />
-      <main id="main" className="container-page py-10 lg:py-14">
+      <main id="main" className="account-page container-page py-10 lg:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-muted">
           <Link href="/account" className="hover:text-accent">Account</Link>
           <span aria-hidden="true"> / </span>
@@ -74,7 +74,7 @@ export default async function AddressesPage({
               addresses.map((address) => (
                 <article
                   key={address.id}
-                  className="rounded-[var(--radius)] border border-line bg-surface p-5"
+                  className="address-card rounded-[var(--radius)] border border-line bg-surface p-5"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -115,7 +115,7 @@ export default async function AddressesPage({
             )}
           </div>
 
-          <section className="h-fit rounded-[var(--radius)] border border-line bg-surface p-6">
+          <section className="account-panel h-fit rounded-[var(--radius)] border border-line bg-surface p-6">
             <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
               Add an address
             </h2>
