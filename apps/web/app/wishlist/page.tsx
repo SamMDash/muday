@@ -3,6 +3,9 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { WishlistView } from '@/components/wishlist-view';
 import { getViewer } from '@/lib/auth';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { canAccessFullBuyerExperience } from '@/lib/membership';
 
 export const metadata: Metadata = {
   title: 'Saved pieces',
@@ -12,6 +15,12 @@ export const metadata: Metadata = {
 
 export default async function WishlistPage() {
   const user = await getViewer();
+  if (user) {
+    const supabase = await createClient();
+    if (!(await canAccessFullBuyerExperience(supabase, user.id))) {
+      redirect('/membership-required?next=/wishlist');
+    }
+  }
 
   return (
     <>
