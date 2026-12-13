@@ -282,7 +282,7 @@ export default async function OrderDetailPage({
                           : order.payment_method === 'card'
                             ? 'Card'
                             : 'Not specified'}
-                    {order.is_paid ? ' · paid' : order.payment_method === 'direct' ? ' · handled directly' : ' · unpaid'}
+                    {order.is_paid ? ' · paid' : order.payment_method === 'direct' ? ' · arranged outside MUDAY' : ' · unpaid'}
                   </dd>
                 </div>
               </dl>
