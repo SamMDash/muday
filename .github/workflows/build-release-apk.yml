@@ -57,11 +57,11 @@ jobs:
               run: |
                   if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
                     echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+                  elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+                    echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
                   else
-                    # GITHUB_REF_NAME is "main" for branch pushes and the
-                    # actual version (for example v1.2.3) for tag pushes.
-                    # Never use the full refs/heads/... path in artifact names.
-                    echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+                    # Branch builds need a filesystem-safe, Android-compatible version.
+                    echo "tag=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
                   fi
 
             - name: Set up Java 17
