@@ -11,9 +11,9 @@ import { ProductTile } from '@/components/product-tile';
 import { ArrowIcon } from '@/components/icons';
 
 export const metadata: Metadata = {
-  title: 'MUDAY — Authentic Ethiopian marketplace',
+  title: 'MUDAY — Ethiopian craft, thoughtfully found',
   description:
-    'Hand-picked habesha dresses, chiffon, leather and jewellery from verified Ethiopian makers. Honest stock, fair prices, fast delivery.',
+    'Discover Habesha clothing, chiffon, leather goods and jewellery from makers and sellers on MUDAY.',
 };
 
 export const revalidate = 120;
@@ -41,98 +41,92 @@ export default async function HomePage() {
     <>
       <SiteHeader userEmail={user?.email} />
       <main id="main">
-        {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <section className="border-b border-line-light bg-bg">
-          <div className="container-page grid items-center gap-10 py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-20">
-            <div>
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                <span className="size-1.5 rounded-full bg-accent" />
-                Woven in Ethiopia
-              </p>
-              <h1 className="font-display text-[38px] leading-[1.05] tracking-tight text-heading sm:text-[52px] lg:text-[58px]">
-                Wear the work
-                <br />
-                of our hands.
-              </h1>
-              <p className="mt-5 max-w-[46ch] text-[15px] leading-relaxed text-muted sm:text-base">
-                Habesha dresses, hand-finished chiffon, vegetable-tanned leather
-                and filigree jewellery — bought directly from verified Ethiopian
-                makers, with stock you can actually trust.
-              </p>
+        <div aria-hidden="true" className="tibeb-border h-2 opacity-80" />
 
+        {/* Editorial hero */}
+        <section className="relative overflow-hidden border-b border-line-light bg-bg">
+          <div className="container-page grid items-center gap-9 py-12 sm:py-16 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16 lg:py-20">
+            <div className="relative z-10">
+              <p className="mb-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+                <span className="h-px w-7 bg-accent" />
+                The art of Ethiopian making
+              </p>
+              <h1 className="max-w-[12ch] font-display text-[42px] leading-[0.99] tracking-[-0.045em] text-heading sm:text-[56px] lg:text-[68px]">
+                Heritage, woven into <span className="text-accent">today.</span>
+              </h1>
+              <p className="mt-6 max-w-[43ch] text-[15px] leading-[1.85] text-muted sm:text-base">
+                Explore Habesha clothing, flowing chiffon, leather pieces and
+                jewellery. Discover the details, textures and people behind
+                every find.
+              </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/products"
-                  className="group inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed"
+                  className="group inline-flex h-12 items-center gap-3 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
                 >
-                  Shop the collection
-                  <ArrowIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  Explore the collection
+                  <ArrowIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
                 <Link
                   href="/products/habesha-dress"
-                  className="inline-flex h-12 items-center rounded-full border border-line bg-surface px-6 text-sm font-semibold text-ink transition-colors hover:border-muted-2/60 hover:bg-surface-variant"
+                  className="inline-flex h-12 items-center rounded-full border border-line bg-surface/70 px-6 text-sm font-semibold text-ink transition-colors hover:border-accent/60 hover:bg-surface"
                 >
-                  Explore habesha
+                  Discover Habesha
                 </Link>
               </div>
-
-              <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line-light pt-6">
-                {[
-                  ['Verified', 'makers'],
-                  ['Free', 'returns'],
-                  ['Cash on', 'delivery'],
-                ].map(([strong, rest]) => (
-                  <div key={rest}>
-                    <dt className="text-sm font-semibold text-heading">{strong}</dt>
-                    <dd className="text-xs uppercase tracking-[0.1em] text-muted-2">
-                      {rest}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-9 flex items-center gap-3">
+                <span className="h-px w-10 bg-accent/70" />
+                <p className="text-[10px] font-semibold uppercase tracking-[0.19em] text-muted-2">
+                  Rooted in craft · Made to be worn
+                </p>
+              </div>
             </div>
 
-            <div className="relative">
-              <div className="relative aspect-[5/4] overflow-hidden rounded-[var(--radius-lg)] bg-surface-variant shadow-2 lg:aspect-[6/5]">
+            <div className="relative mx-auto w-full max-w-[680px] lg:ml-auto">
+              <div className="absolute -inset-3 rounded-[28px] border border-accent/20 sm:-inset-4" />
+              <div className="relative aspect-[5/4] overflow-hidden rounded-[22px] bg-surface-variant shadow-2 sm:aspect-[6/5]">
                 <Image
                   src="/images/kemis.png"
-                  alt="Three handwoven habesha kemis dresses with embroidered tilet borders"
+                  alt="Habesha clothing featuring traditional woven and embroidered detailing"
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 620px"
+                  sizes="(max-width: 1024px) 100vw, 650px"
                   className="object-cover"
                 />
-              </div>
-              <div className="absolute -bottom-5 left-4 rounded-[var(--radius)] border border-line bg-surface px-4 py-3 shadow-2 sm:left-8">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-muted-2">
-                  This week
-                </p>
-                <p className="mt-0.5 text-sm font-semibold text-heading">
-                  {products.length > 0
-                    ? `${products.length} new pieces from ${new Set(products.map((p) => p.brand ?? 'MUDAY')).size} makers`
-                    : 'Fresh drops every Thursday'}
-                </p>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#20170f]/45 via-transparent to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-7 sm:left-7 sm:right-7">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/75">
+                      A language of detail
+                    </p>
+                    <p className="mt-1 font-display text-2xl text-white sm:text-3xl">
+                      The Habesha edit
+                    </p>
+                  </div>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full border border-white/45 bg-white/10 text-white backdrop-blur-sm">
+                    <ArrowIcon className="size-4" />
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ── Categories ───────────────────────────────────────────────── */}
-        <section className="bg-bg py-14 lg:py-20">
+        {/* Discover by craft */}
+        <section className="bg-bg py-14 sm:py-16 lg:py-20">
           <div className="container-page">
             <SectionHeading
-              eyebrow="Browse"
-              title="Shop by craft"
+              eyebrow="Explore the details"
+              title="Find your kind of craft"
               action={
                 <Link
                   href="/products"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
                 >
-                  All categories <ArrowIcon className="size-3.5" />
+                  View all <ArrowIcon className="size-3.5" />
                 </Link>
               }
             />
-
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
               {CATEGORIES.map((category, index) => {
                 const count = counts[category.code] ?? 0;
@@ -143,22 +137,30 @@ export default async function HomePage() {
                   >
                     <Link
                       href={`/products/${category.slug}`}
-                      className="group block overflow-hidden rounded-[var(--radius)] border border-line-light bg-surface transition-shadow hover:shadow-1"
+                      className="group block"
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden bg-surface-variant">
+                      <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius)] bg-surface-variant">
                         <Image
                           src={CATEGORY_IMAGE[category.slug] ?? '/images/shop.png'}
-                          alt=""
+                          alt={category.label}
                           fill
-                          sizes="(max-width: 640px) 45vw, 20vw"
-                          className="object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-105"
+                          sizes="(max-width: 640px) 46vw, 20vw"
+                          className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.045]"
                         />
-                      </div>
-                      <div className="flex items-baseline justify-between gap-2 px-3.5 py-3">
-                        <span className="text-sm font-semibold text-ink group-hover:text-accent">
-                          {category.label}
-                        </span>
-                        <span className="tnum text-xs text-muted-2">{count}</span>
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#1b130d]/75 via-transparent to-transparent" />
+                        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5 sm:p-4">
+                          <div>
+                            <p className="font-display text-lg text-white sm:text-xl">
+                              {category.label}
+                            </p>
+                            <p className="mt-0.5 text-[10px] uppercase tracking-[0.13em] text-white/70">
+                              {count} {count === 1 ? 'piece' : 'pieces'}
+                            </p>
+                          </div>
+                          <span className="mb-0.5 grid size-8 shrink-0 place-items-center rounded-full border border-white/45 text-white transition-all group-hover:bg-white group-hover:text-[#2b211a]">
+                            <ArrowIcon className="size-3.5" />
+                          </span>
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -168,24 +170,23 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ── New arrivals ─────────────────────────────────────────────── */}
-        <section className="border-y border-line-light bg-surface py-14 lg:py-20">
+        {/* Product discovery */}
+        <section className="border-y border-line-light bg-surface py-14 sm:py-16 lg:py-20">
           <div className="container-page">
             <SectionHeading
-              eyebrow="Just landed"
-              title="New arrivals"
+              eyebrow="Selected for discovery"
+              title="Explore the latest"
               action={
                 <Link
                   href="/products"
-                  className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-5 text-sm font-medium text-ink transition-colors hover:border-muted-2/60 hover:bg-surface-variant"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors hover:border-accent/60 hover:bg-surface-variant"
                 >
-                  See all <ArrowIcon className="size-3.5" />
+                  Shop all <ArrowIcon className="size-3.5" />
                 </Link>
               }
             />
-
             {products.length > 0 ? (
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
                 {products.map((product) => (
                   <li key={product.id}>
                     <ProductTile product={product} />
@@ -193,86 +194,61 @@ export default async function HomePage() {
                 ))}
               </ul>
             ) : (
-              <div className="rounded-[var(--radius)] border border-dashed border-line bg-bg px-6 py-14 text-center">
-                <p className="font-display text-xl text-heading">
-                  New pieces are on their way
+              <div className="rounded-[var(--radius-lg)] border border-dashed border-line bg-bg px-6 py-14 text-center">
+                <p className="font-display text-2xl text-heading">
+                  The next finds are taking shape
                 </p>
-                <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-                  Our makers are finishing the next batch. In the meantime,
-                  browse the full catalogue by craft.
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                  Browse the catalogue to explore the pieces currently
+                  available.
                 </p>
                 <Link
                   href="/products"
                   className="mt-5 inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
                 >
-                  Browse products
+                  Browse the catalogue
                 </Link>
               </div>
             )}
           </div>
         </section>
 
-        {/* ── Proof band ───────────────────────────────────────────────── */}
-        <section className="bg-[#12211a] py-14 text-white lg:py-16 dark:bg-[#0b1712]">
-          <div className="container-page grid gap-8 sm:grid-cols-3">
-            {[
-              ['120+', 'independent makers across Addis, Bahir Dar and Axum'],
-              ['48h', 'from order to dispatch for in-stock pieces'],
-              ['4.8 / 5', 'average rating across verified reviews'],
-            ].map(([stat, label]) => (
-              <div key={stat}>
-                <p className="tnum font-display text-[40px] leading-none tracking-tight text-[#8fe0bb] sm:text-[46px]">
-                  {stat}
-                </p>
-                <p className="mt-3 max-w-[28ch] text-sm leading-relaxed text-white/70">
-                  {label}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Story split ──────────────────────────────────────────────── */}
-        <section className="bg-bg py-14 lg:py-20">
-          <div className="container-page grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        {/* Brand story — no unsupported operational or review claims */}
+        <section className="bg-bg py-14 sm:py-16 lg:py-20">
+          <div className="container-page grid items-center gap-9 lg:grid-cols-[1fr_0.95fr] lg:gap-16">
             <div className="relative order-2 aspect-[5/4] overflow-hidden rounded-[var(--radius-lg)] bg-surface-variant lg:order-1">
               <Image
                 src="/images/leather.png"
-                alt="Hand-stitched Ethiopian leather goods laid out on a workbench"
+                alt="Leather goods and material details"
                 fill
                 sizes="(max-width: 1024px) 100vw, 560px"
                 className="object-cover"
               />
+              <div className="absolute inset-x-0 bottom-0 h-1.5 tibeb-border opacity-90" />
             </div>
             <div className="order-1 lg:order-2">
-              <SectionHeading eyebrow="Why MUDAY" title="Made once, made well" />
-              <p className="text-[15px] leading-relaxed text-muted">
-                Every seller is reviewed by our team before their first listing:
-                workshop photos, material receipts and a sample piece. We keep
-                stock numbers honest, so a dress that shows as available is a
-                dress that ships.
+              <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
+                More than a marketplace
               </p>
-              <ul className="mt-6 space-y-3">
-                {[
-                  'Fair, agreed prices — makers set their own floor',
-                  'Full refunds within 14 days, return label included',
-                  'Pay on delivery, or by bank transfer',
-                ].map((item) => (
-                  <li key={item} className="flex gap-3 text-sm text-ink">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <h2 className="max-w-[13ch] font-display text-3xl leading-[1.08] tracking-tight text-heading sm:text-4xl">
+                A place for craft to find its people.
+              </h2>
+              <p className="mt-5 max-w-[48ch] text-[15px] leading-[1.85] text-muted">
+                MUDAY brings a considered selection of Ethiopian fashion and
+                lifestyle pieces into one place. Move between familiar
+                traditions and contemporary interpretations, and find pieces
+                that feel distinctly yours.
+              </p>
               <Link
-                href="/products"
+                href="/about"
                 className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
               >
-                Start browsing <ArrowIcon className="size-4" />
+                Our story <ArrowIcon className="size-4" />
               </Link>
             </div>
           </div>
         </section>
+        <div aria-hidden="true" className="tibeb-border h-2 opacity-80" />
       </main>
       <SiteFooter />
     </>
