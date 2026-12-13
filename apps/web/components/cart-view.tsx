@@ -92,6 +92,7 @@ export function CartView() {
                   <button
                     type="button"
                     onClick={() => remove(line.id)}
+                    aria-label={`Remove ${line.name} from your bag`}
                     className="text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
                   >
                     Remove
@@ -117,7 +118,7 @@ export function CartView() {
                 <dd className="text-ink">Calculated at checkout</dd>
               </div>
               <div className="flex justify-between border-t border-line-light pt-3">
-                <dt className="font-semibold text-heading">Total</dt>
+                <dt className="font-semibold text-heading">Items subtotal</dt>
                 <dd className="tnum font-semibold text-heading">{money(subtotal, currency)}</dd>
               </div>
             </dl>
@@ -128,8 +129,8 @@ export function CartView() {
             >
               Continue to checkout <ArrowIcon className="size-4" />
             </Link>
-            <p className="mt-3 text-center text-xs text-muted-2">
-              Pay cash on delivery or by bank transfer — no card details needed.
+            <p className="mt-3 text-center text-xs leading-relaxed text-muted-2">
+              Delivery charges are calculated from your delivery area at checkout. Pay by cash on delivery or bank transfer.
             </p>
           </div>
         </aside>
