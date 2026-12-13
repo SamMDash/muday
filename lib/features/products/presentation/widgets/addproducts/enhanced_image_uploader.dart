@@ -133,7 +133,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.primaryContainer,
+                      color: AppDesignSystem.primary.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -225,7 +225,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
           Text(
             'No images added',
             style: AppDesignSystem.bodyLarge.copyWith(
-              color: Colors.grey[600],
+              color: AppDesignSystem.onSurfaceVariant,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -305,7 +305,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
                   return Image.memory(snapshot.data!, fit: BoxFit.cover);
                 } else if (snapshot.hasError) {
                   return Container(
-                    color: Colors.grey[300],
+                    color: AppDesignSystem.surfaceContainerHigh,
                     child: const Center(child: Icon(Icons.error_outline)),
                   );
                 }
