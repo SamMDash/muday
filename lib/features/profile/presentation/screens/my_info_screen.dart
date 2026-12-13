@@ -243,33 +243,9 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     });
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppDesignSystem.background,
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
           SafeArea(
             child: Column(
               children: [
@@ -460,8 +436,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
           if (_isSaving)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withValues(alpha: 0.2),
-                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
+                color: AppDesignSystem.onSurface.withValues(alpha: 0.16),
+                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.primary)),
               ),
             ),
         ],
@@ -588,7 +564,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
         borderSide: BorderSide(color: AppDesignSystem.warmGold),
       ),
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.4),
+      fillColor: AppDesignSystem.surfaceVariant,
     );
   }
 
