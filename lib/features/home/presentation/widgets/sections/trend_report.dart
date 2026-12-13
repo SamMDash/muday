@@ -206,7 +206,6 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                   (index) => _buildProductTrendCard(
                     context,
                     displayProducts[index],
-                    rank: index + 1,
                   ),
                 ),
                 crossAxisCount,
@@ -247,9 +246,8 @@ class _TrendReportState extends ConsumerState<TrendReport> {
 
   Widget _buildProductTrendCard(
     BuildContext context,
-    dynamic product, {
-    int? rank,
-  }) {
+    dynamic product,
+  ) {
     final imageUrl =
         (product.images as List?)?.isNotEmpty == true
             ? product.images.first
