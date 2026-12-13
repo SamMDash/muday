@@ -14,6 +14,7 @@ import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/config/payment_config.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {
   static const routeName = '/payment-method';
@@ -37,18 +38,19 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  final List<Map<String, dynamic>> _paymentMethods = [
+  List<Map<String, dynamic>> get _paymentMethods => [
+    if (PaymentConfig.canOfferCardPayments)
+      {
+        'id': 'card',
+        'name': 'Credit / Debit Card',
+        'icon': Icons.credit_card,
+        'description': 'Secure online card payment powered by Stripe',
+      },
     {
-      'id': 'card',
-      'name': 'Credit/Debit Card',
-      'icon': Icons.credit_card,
-      'description': 'Pay by card through the Stripe payment sheet',
-    },
-    {
-      'id': 'cash',
-      'name': 'Cash on Delivery',
-      'icon': Icons.money,
-      'description': 'Pay when your order is delivered',
+      'id': 'direct',
+      'name': 'Arrange with seller',
+      'icon': Icons.handshake_outlined,
+      'description': 'Place your order, then agree on payment directly with the seller.',
     },
   ];
 
@@ -58,7 +60,9 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final checkoutState = ref.read(checkoutProviderNotifier);
       setState(() {
-        _selectedMethod = checkoutState.paymentMethod;
+        _selectedMethod = PaymentConfig.canOfferCardPayments
+            ? (checkoutState.paymentMethod ?? 'direct')
+            : 'direct';
       });
     });
   }
@@ -129,23 +133,11 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
       final taxPrice = amount * AppConstants.taxRate;
       final totalPrice = amount;
 
-      // Charge before creating the order: a paid order must never be recorded
-      // without a successful payment (Apple 2.1 / Play payments policy).
-      final paymentService = ref.read(paymentServiceProvider);
-      final Map<String, dynamic> paymentResult;
-      if (_selectedMethod == 'card') {
-        paymentResult = await paymentService.processCardPayment(
-          totalPrice,
-          orderId: 'checkout-${DateTime.now().millisecondsSinceEpoch}',
-        );
-      } else if (_selectedMethod == 'cash') {
-        // Cash on delivery is settled on the doorstep; record as unpaid order.
-        paymentResult = {'method': 'cash', 'status': 'pending'};
-      } else {
-        // Fail closed: rails without a live gateway are not offered as payable.
-        throw UnsupportedError(
-          '$_selectedMethod is not configured for payments yet. Please pay by card or cash.',
-        );
+      // Persist the order before starting any future online payment. This
+      // ensures the Stripe PaymentIntent is bound to a real order ID.
+      final isDirectArrangement = _selectedMethod == 'direct';
+      if (!isDirectArrangement && _selectedMethod != 'card') {
+        throw UnsupportedError('This payment method is not available.');
       }
 
       final orderResult = await ref
@@ -155,8 +147,26 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
             paymentMethod: _selectedMethod!,
             taxPrice: taxPrice,
             totalPrice: totalPrice,
-            paymentResult: paymentResult,
+            paymentResult: isDirectArrangement
+                ? {
+                    'method': 'direct',
+                    'status': 'not_collected',
+                    'message': 'Buyer and seller arrange payment directly.',
+                  }
+                : null,
           );
+
+      if (orderResult == null) {
+        throw Exception('Failed to create order.');
+      }
+
+      if (_selectedMethod == 'card') {
+        final paymentService = ref.read(paymentServiceProvider);
+        await paymentService.processCardPayment(
+          totalPrice,
+          orderId: orderResult.id,
+        );
+      }
 
       if (orderResult != null) {
         ref.read(cartProviderNotifier.notifier).clearCart();
@@ -587,7 +597,7 @@ class PaymentSuccessPage extends ConsumerWidget {
       canPop: false,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(paymentMethod == 'cash' ? 'Order placed' : 'Payment confirmed'),
+          title: Text(paymentMethod == 'direct' ? 'Order placed' : 'Order placed'),
           automaticallyImplyLeading: false,
           backgroundColor: AppDesignSystem.surface,
           foregroundColor: AppDesignSystem.heading,
@@ -616,14 +626,14 @@ class PaymentSuccessPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 32),
                 Text(
-                  paymentMethod == 'cash' ? 'Your order is placed' : 'Payment successful',
+                  paymentMethod == 'cash' ? 'Your order is placed' : 'Order submitted',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   paymentMethod == 'cash'
                       ? 'Cash on delivery is selected. Payment is due when the order is delivered.'
-                      : 'Your card payment of ${amount.toStringAsFixed(2)} USD has been confirmed.',
+                      : 'Your order has been submitted. Arrange payment directly with the seller.',
                   style: TextStyle(fontSize: 16, color: AppDesignSystem.onSurfaceSecondary),
                   textAlign: TextAlign.center,
                 ),
