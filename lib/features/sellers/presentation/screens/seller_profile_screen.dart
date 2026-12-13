@@ -37,30 +37,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
           sellerAsync.when(
             loading: () => _buildLoadingState(context),
             error: (error, stack) => _buildErrorState(context, error),
@@ -375,7 +351,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
               padding: const EdgeInsets.all(8),
-              color: Colors.white.withValues(alpha: 0.3),
+              color: Theme.of(context).colorScheme.surface,
               child: Icon(
                 Icons.arrow_back_ios_new_rounded,
                 color: AppDesignSystem.heading,
@@ -603,14 +579,14 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                               color: AppDesignSystem.warmGold,
                             ),
                             Text(
-                              '4.8',
+                              seller.rating.toStringAsFixed(1),
                               style: AppDesignSystem.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w800,
                                 color: AppDesignSystem.heading,
                               ),
                             ),
                             Text(
-                              '(Elite Collection)',
+                              '',
                               style: AppDesignSystem.bodySmall.copyWith(
                                 color: AppDesignSystem.warmGold,
                                 fontWeight: FontWeight.w600,
@@ -691,12 +667,11 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 children: [
                   Expanded(
                     child: TrustIndicators(
-                      isVerified: false,
+                      isVerified: seller.isVerified,
                       rating: seller.rating,
-                      reviewCount: seller.totalSales,
+                      reviewCount: 0,
                       completedOrders: seller.totalSales,
-                      yearsInBusiness:
-                          DateTime.now().year - seller.establishedYear,
+                      yearsInBusiness: seller.establishedYear > 0 ? DateTime.now().year - seller.establishedYear : 0,
                       showDetailed: false,
                     ),
                   ),
