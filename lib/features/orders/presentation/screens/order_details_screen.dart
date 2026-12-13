@@ -353,32 +353,18 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 ),
               ),
             ),
-          if (!_order!.isPaid) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 48,
-              child: ElevatedButton(
-                onPressed: () async {
-                  final result = await Navigator.of(context).pushNamed(
-                    '/payment',
-                    arguments: {
-                      'amount': _order!.totalPrice,
-                      'orderId': widget.orderId,
-                    },
-                  );
-                  if (result == true && mounted) {
-                    await _fetchOrderDetails();
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          if (!_order!.isPaid)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                _order!.paymentMethod.toLowerCase() == 'cash'
+                    ? 'Cash payment is due when the order is delivered.'
+                    : 'Payment has not yet been confirmed for this order.',
+                style: AppDesignSystem.bodySmall.copyWith(
+                  color: AppDesignSystem.onSurfaceSecondary,
                 ),
-                child: const Text('Complete Payment', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
-          ],
         ],
       ),
     );
@@ -1101,41 +1087,15 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 ),
               if (!_order!.isPaid)
                 Expanded(
-                  child: Container(
-                    height: 54,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        final result = await Navigator.of(context).pushNamed(
-                          '/payment',
-                          arguments: {
-                            'amount': _order!.totalPrice,
-                            'orderId': widget.orderId,
-                          },
-                        );
-                        if (result == true && mounted) {
-                          _fetchOrderDetails();
-                        }
-                      },
-                      icon: const Icon(Icons.payment_rounded, color: Colors.black87),
-                      label: const Text('Complete Payment'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: Colors.black87,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    child: Text(
+                      _order!.paymentMethod.toLowerCase() == 'cash'
+                          ? 'Cash payment is due when the order is delivered.'
+                          : 'Payment has not yet been confirmed for this order.',
+                      textAlign: TextAlign.center,
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.onSurfaceSecondary,
                       ),
                     ),
                   ),
