@@ -869,7 +869,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 value: _order!.isPaid
                     ? 'Settled'
                     : (_order!.paymentMethod.toLowerCase() == 'direct'
-                        ? 'Handled directly between buyer and seller'
+                        ? 'To be arranged directly between buyer and seller'
                         : 'Pending'),
                 valueColor: _order!.isPaid ? Colors.green : AppDesignSystem.warmGold,
                 icon: _order!.isPaid ? Icons.verified_rounded : Icons.pending_actions_rounded,
