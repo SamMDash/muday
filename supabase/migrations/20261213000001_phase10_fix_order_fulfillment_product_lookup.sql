@@ -75,7 +75,10 @@ BEGIN
 
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- This function is an internal trigger target, not a client-facing RPC.
+REVOKE EXECUTE ON FUNCTION public.sync_order_to_fulfillments() FROM PUBLIC, anon, authenticated;
 
 -- Repair orders created by the web checkout before this fix. The upsert is
 -- intentionally non-destructive for existing seller fulfillment progress.
