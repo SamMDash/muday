@@ -307,6 +307,138 @@ serve(async (req) => {
     }
 
     // =========================================================================
+    // ACTION: create-checkout-session (Next.js web hosted checkout)
+    // =========================================================================
+    if (action === "create-checkout-session") {
+      if (order.payment_method !== "card") {
+        return jsonResponse({ error: "This order was not created for card payment." }, 400);
+      }
+      if (order.is_paid === true) {
+        return jsonResponse({ error: "Order has already been paid." }, 400);
+      }
+      if (order.status === "cancelled") {
+        return jsonResponse({ error: "Cannot process payment for a cancelled order." }, 400);
+      }
+
+      const orderCurrency = (order.currency ?? "ETB").toLowerCase();
+      if (!STRIPE_SUPPORTED_CURRENCIES.has(orderCurrency)) {
+        return jsonResponse({
+          error: `Currency ${orderCurrency.toUpperCase()} is not supported for international card checkout.`,
+          code: "UNSUPPORTED_CURRENCY",
+        }, 400);
+      }
+
+      const authoritativeTotal = Number(order.total_price);
+      if (!Number.isFinite(authoritativeTotal) || authoritativeTotal <= 0) {
+        return jsonResponse({ error: "Invalid order total in database." }, 400);
+      }
+
+      const amountInCents = Math.round(authoritativeTotal * 100);
+      const appBaseUrl = Deno.env.get("APP_BASE_URL")?.trim();
+      if (!appBaseUrl) {
+        return jsonResponse({
+          error: "APP_BASE_URL is not configured for hosted checkout.",
+          code: "STRIPE_WEB_CHECKOUT_UNCONFIGURED",
+        }, 503);
+      }
+
+      let baseUrl: URL;
+      try {
+        baseUrl = new URL(appBaseUrl);
+        if (baseUrl.protocol !== "https:" && baseUrl.hostname !== "localhost") {
+          throw new Error("APP_BASE_URL must use HTTPS.");
+        }
+      } catch (_) {
+        return jsonResponse({ error: "APP_BASE_URL must be a valid HTTPS URL." }, 500);
+      }
+
+      // Reuse an open session to avoid creating multiple checkout attempts.
+      const existingPaymentResult = order.payment_result as Record<string, unknown> | null;
+      const existingSessionId = existingPaymentResult?.checkoutSessionId;
+      if (typeof existingSessionId === "string" && existingSessionId.startsWith("cs_")) {
+        try {
+          const existingSession = await stripe.checkout.sessions.retrieve(existingSessionId);
+          if (existingSession.status === "open" && existingSession.url) {
+            return jsonResponse({
+              url: existingSession.url,
+              checkoutSessionId: existingSession.id,
+              reused: true,
+            }, 200);
+          }
+        } catch (_) {
+          // An expired or unavailable session is replaced below.
+        }
+      }
+
+      const session = await stripe.checkout.sessions.create(
+        {
+          mode: "payment",
+          payment_method_types: ["card"],
+          line_items: [{
+            quantity: 1,
+            price_data: {
+              currency: orderCurrency,
+              unit_amount: amountInCents,
+              product_data: {
+                name: `MUDAY order #${order.id.slice(0, 8)}`,
+                description: "Physical goods order placed on MUDAY.",
+              },
+            },
+          }],
+          metadata: {
+            orderId: order.id,
+            userId: user.id,
+          },
+          payment_intent_data: {
+            metadata: {
+              orderId: order.id,
+              userId: user.id,
+              authoritativeAmount: String(authoritativeTotal),
+              currency: orderCurrency,
+            },
+          },
+          success_url: `${baseUrl.origin}/orders/${order.id}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${baseUrl.origin}/orders/${order.id}?payment=cancelled`,
+        },
+        {
+          idempotencyKey: `create_checkout_${order.id}_${amountInCents}`,
+        },
+      );
+
+      if (!session.url) {
+        return jsonResponse({ error: "Stripe did not return a hosted checkout URL." }, 502);
+      }
+
+      // Do not use the Checkout Session ID as payment_result.id: the database
+      // fulfillment RPC reserves that field for the verified PaymentIntent ID.
+      const { error: saveSessionError } = await serviceClient
+        .from("orders")
+        .update({
+          payment_result: {
+            ...(existingPaymentResult ?? {}),
+            checkoutSessionId: session.id,
+            status: session.status,
+            amount: authoritativeTotal,
+            currency: orderCurrency,
+          },
+        })
+        .eq("id", order.id)
+        .eq("user_id", user.id);
+
+      if (saveSessionError) {
+        console.error("Failed to persist Stripe Checkout session:", saveSessionError);
+        return jsonResponse({ error: "Could not save checkout session details." }, 500);
+      }
+
+      return jsonResponse({
+        url: session.url,
+        checkoutSessionId: session.id,
+        amount: authoritativeTotal,
+        currency: orderCurrency,
+      }, 200);
+    }
+
+    // =========================================================================
     // ACTION: create-payment-intent
     // =========================================================================
     if (action === "create-payment-intent") {
