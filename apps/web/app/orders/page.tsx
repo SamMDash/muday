@@ -36,8 +36,8 @@ export default async function OrdersPage({
   return (
     <>
       <SiteHeader userEmail={user.email ?? null} />
-      <main id="main" className="container-page py-10 lg:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <main id="main" className="container-page orders-page py-10 lg:py-14">
+        <div className="orders-page__heading flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent">
               Your account
@@ -84,7 +84,7 @@ export default async function OrdersPage({
                 <li key={order.id}>
                   <Link
                     href={`/orders/${order.id}`}
-                    className="group grid gap-5 rounded-[var(--radius)] border border-line bg-surface p-5 transition-colors hover:border-ink/30 sm:grid-cols-[auto_1fr_auto] sm:items-center"
+                    className="order-card group grid gap-5 rounded-[var(--radius)] border border-line bg-surface p-5 transition-colors hover:border-ink/30 sm:grid-cols-[auto_1fr_auto] sm:items-center"
                   >
                     <div className="flex -space-x-4">
                       {thumbnails.length === 0 && (
