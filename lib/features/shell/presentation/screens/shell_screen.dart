@@ -172,8 +172,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           context.pushNamed('addProduct');
         },
         tooltip: 'Add Product',
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
+        backgroundColor: AppDesignSystem.primary,
+        foregroundColor: AppDesignSystem.onPrimary,
         child: const Icon(Icons.add),
       );
     }
