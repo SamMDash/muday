@@ -66,11 +66,11 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
 
     double height;
     if (isMobile) {
-      height = screenWidth * 1.4;
+      height = (screenWidth * 0.98).clamp(320.0, 430.0);
     } else if (isTablet) {
-      height = screenWidth * 0.75;
+      height = (screenWidth * 0.48).clamp(300.0, 400.0);
     } else {
-      height = (screenWidth * 0.35).clamp(360.0, 480.0);
+      height = (screenWidth * 0.27).clamp(320.0, 420.0);
     }
 
     if (_isLoading) {
@@ -90,7 +90,7 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
     final badgeText =
         (_product != null && (_product.discount ?? 0) > 0)
             ? '${_product.discount}% OFF'
-            : 'DEAL';
+            : null;
     final buttonText =
         (_product != null && (_product.discount ?? 0) > 0)
             ? 'Save ${_product.discount}%'
