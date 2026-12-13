@@ -892,7 +892,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   title: '${brand.name} Collection',
                   subtitle: 'Discover the latest ${brand.name} trends',
                   buttonText: 'Explore ${brand.name}',
-                  onTap: () {},
+                  onTap: () => context.push('/products'),
                   activePrimaryCategory: brand.name,
                 ),
               ),
