@@ -481,6 +481,15 @@ export async function verifyGooglePlaySubscription(
     try {
       const subV1 = await apiClient.getSubscriptionV1(packageName, productId, purchaseToken);
 
+      // Pending or deferred V1 purchases must never unlock membership.
+      if (subV1.paymentState === 0 || subV1.paymentState === 3) {
+        return {
+          valid: false,
+          error: "Google Play subscription payment is pending or deferred.",
+          subscriptionState: "SUBSCRIPTION_STATE_PENDING",
+        };
+      }
+
       // Account binding check
       const boundAccountId = subV1.obfuscatedExternalAccountId;
       if (!boundAccountId || boundAccountId.trim() === "") {
