@@ -159,6 +159,6 @@ Deploy the Edge Functions after applying all database migrations:
 - `google-play-webhook`
 - `stripe-payment`
 
-The migration `20261213000001_payment_state_server_only.sql` must be applied before release. It ensures authenticated clients cannot forge a paid order or grant themselves buyer membership by updating profile fields.
+The migrations `20261213000001_payment_state_server_only.sql` and `20261213000002_scope_membership_rpc.sql` must be applied before release. They ensure authenticated clients cannot forge a paid order or grant themselves buyer membership by updating profile fields, and prevent anonymous users from probing another account's membership status.
 
 Before any store release, test on real iOS and Android store sandbox/test tracks. Source-level checks alone do not prove store verification, signing, webhooks, settlement, or app-store review readiness.
