@@ -352,7 +352,10 @@ serve(async (req) => {
       let baseUrl: URL;
       try {
         baseUrl = new URL(appBaseUrl);
-        if (baseUrl.protocol !== "https:" && baseUrl.hostname !== "localhost") {
+        if (
+          baseUrl.protocol !== "https:" &&
+          !(baseUrl.protocol === "http:" && baseUrl.hostname === "localhost")
+        ) {
           throw new Error("APP_BASE_URL must use HTTPS.");
         }
       } catch (_) {
@@ -377,8 +380,9 @@ serve(async (req) => {
         }
       }
 
+      const previousCheckoutAttempt = Number(existingPaymentResult?.checkoutAttempt ?? 0);
       const checkoutAttempt =
-        Math.max(0, Number(existingPaymentResult?.checkoutAttempt ?? 0)) + 1;
+        (Number.isFinite(previousCheckoutAttempt) ? Math.max(0, previousCheckoutAttempt) : 0) + 1;
       const session = await stripe.checkout.sessions.create(
         {
           mode: "payment",
@@ -524,8 +528,13 @@ serve(async (req) => {
         }
       }
 
-      // 6. Create PaymentIntent strictly bound to this order, user, and currency with idempotency key
-      const idempotencyKey = `create_pi_${order.id}_${amountInCents}`;
+      // 6. Create PaymentIntent strictly bound to this order, user, and currency.
+      // The attempt counter allows a new intent after a previous one is canceled
+      // while keeping retries of the same request idempotent.
+      const previousPaymentAttempt = Number(existingPaymentResult?.paymentAttempt ?? 0);
+      const paymentAttempt =
+        (Number.isFinite(previousPaymentAttempt) ? Math.max(0, previousPaymentAttempt) : 0) + 1;
+      const idempotencyKey = `create_pi_${order.id}_${amountInCents}_${paymentAttempt}`;
       const paymentIntent = await stripe.paymentIntents.create(
         {
           amount: amountInCents,
@@ -548,6 +557,7 @@ serve(async (req) => {
         .update({
           payment_result: {
             id: paymentIntent.id,
+            paymentAttempt,
             status: paymentIntent.status,
             amount: paymentIntent.amount,
             currency: paymentIntent.currency,
