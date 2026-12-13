@@ -206,6 +206,9 @@ class IAPService extends StateNotifier<IAPState> {
         return;
       }
       await _iap.restorePurchases(applicationUserName: userId);
+      // Store restore results arrive on purchaseStream; do not leave the
+      // registration screen spinning when the store has nothing to restore.
+      state = state.copyWith(isPurchasing: false);
     } catch (e, st) {
       AppLogger.error('IAP restore purchases error', e, st);
       state = state.copyWith(
@@ -322,10 +325,28 @@ class IAPService extends StateNotifier<IAPState> {
         return false;
       }
 
-      // Backend Edge Function has successfully validated receipt and activated membership.
-      // Refresh local user profile and subscription state.
-      await _ref.read(authServiceProvider.notifier).refreshCurrentUserProfile();
+      // The backend has verified the store transaction and synchronized the
+      // authoritative membership row. Confirm that both the profile projection
+      // and entitlement query now reflect the purchase before reporting success.
+      final refreshedProfile = await _ref
+          .read(authServiceProvider.notifier)
+          .refreshCurrentUserProfile();
       await _ref.read(subscriptionServiceProvider.notifier).refresh();
+
+      final hasVerifiedEntitlement =
+          _ref.read(subscriptionServiceProvider).hasFullAccess;
+      if (refreshedProfile?.registrationFeePaid != true ||
+          !hasVerifiedEntitlement) {
+        AppLogger.error(
+          'IAP verified but local entitlement refresh did not confirm full access.',
+        );
+        state = state.copyWith(
+          isPurchasing: false,
+          errorMessage:
+              'Your purchase was received, but account access is still syncing. Restore purchases or try again shortly.',
+        );
+        return false;
+      }
 
       return true;
     } catch (e, st) {
@@ -335,6 +356,13 @@ class IAPService extends StateNotifier<IAPState> {
         errorMessage: 'Unable to verify purchase with server: $e',
       );
       return false;
+    }
+  }
+
+  /// Clears the one-shot success signal after the registration UI handles it.
+  void consumePurchaseSuccess() {
+    if (state.purchaseSuccess) {
+      state = state.copyWith(purchaseSuccess: false);
     }
   }
 
