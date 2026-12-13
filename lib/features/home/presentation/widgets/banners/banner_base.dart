@@ -42,11 +42,11 @@ class BannerBase extends StatelessWidget {
     // Calculate responsive height to ensure visibility (increased by 30%)
     double bannerHeight;
     if (isMobile) {
-      bannerHeight = screenWidth * 1.3;
+      bannerHeight = (screenWidth * 0.98).clamp(320.0, 430.0);
     } else if (isTablet) {
-      bannerHeight = screenWidth * 0.65;
+      bannerHeight = (screenWidth * 0.48).clamp(300.0, 400.0);
     } else {
-      bannerHeight = (screenWidth * 0.35).clamp(360.0, 480.0);
+      bannerHeight = (screenWidth * 0.27).clamp(320.0, 420.0);
     }
 
     // isMobile handled inside _BannerContent where needed
@@ -54,7 +54,7 @@ class BannerBase extends StatelessWidget {
       margin:
           isMobile
               ? EdgeInsets.symmetric(
-                horizontal: 0,
+                horizontal: AppDesignSystem.spaceLG,
                 vertical: AppDesignSystem.spaceMD,
               )
               : AppDesignSystem.getResponsivePadding(context).copyWith(
@@ -64,13 +64,13 @@ class BannerBase extends StatelessWidget {
       height: bannerHeight, // Fixed height for proper rendering
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(
-          isMobile ? 0 : AppDesignSystem.radiusLG,
+          AppDesignSystem.radiusLG,
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
