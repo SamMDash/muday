@@ -81,6 +81,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
         paymentMethod: paymentMethod,
         taxPrice: checkoutState.taxPrice,
         totalPrice: totalPrice,
+        currency: cartNotifier.cartItems.first.currency,
         paymentResult: paymentMethod == 'direct'
             ? {
                 'method': 'direct',
