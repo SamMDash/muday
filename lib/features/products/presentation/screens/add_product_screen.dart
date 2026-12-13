@@ -174,7 +174,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('You can only edit your own products'),
-              backgroundColor: Colors.red,
+              backgroundColor: AppDesignSystem.error,
             ),
           );
           Navigator.of(context).pop();
@@ -372,7 +372,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.grey[100],
+                    color: AppDesignSystem.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -390,7 +390,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Last updated: ${_formatDateTime(lastDraft.updatedAt)}',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceVariant),
                       ),
                       if (lastDraft.completionPercentage > 0) ...[
                         const SizedBox(height: 8),
@@ -399,7 +399,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             Expanded(
                               child: LinearProgressIndicator(
                                 value: lastDraft.completionPercentage / 100,
-                                backgroundColor: Colors.grey[300],
+                                backgroundColor: AppDesignSystem.outlineVariant,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -423,7 +423,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(true),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
+                  backgroundColor: AppDesignSystem.primary,
                   foregroundColor: Colors.white,
                 ),
                 child: const Text('Recover'),
@@ -476,7 +476,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Draft recovered successfully!'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppDesignSystem.success,
         ),
       );
     }
