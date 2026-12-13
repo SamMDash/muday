@@ -199,34 +199,9 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     }
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      backgroundColor: AppDesignSystem.backgroundVariant,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: _buildAppBar(context),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.86),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.96),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          SafeArea(child: WebLayout.constrain(_buildBody(context))),
-        ],
-      ),
+      body: SafeArea(child: WebLayout.constrain(_buildBody(context))),
     );
   }
 
@@ -238,7 +213,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
           filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.38),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.96),
               border: Border(
                 bottom: BorderSide(
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
@@ -252,11 +227,11 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               title: Text(
                 'User Management',
                 style: AppDesignSystem.titleMedium.copyWith(
-                  color: AppDesignSystem.warmBrown,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              foregroundColor: AppDesignSystem.warmBrown,
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
               actions: [
                 IconButton(
                   icon: const Icon(Icons.refresh_rounded),
