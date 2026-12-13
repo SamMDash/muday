@@ -13,7 +13,7 @@ export function SiteHeader({ userEmail }: Props) {
     <header className="site-header sticky top-0 z-40">
       <div className="site-announcement">
         <div className="container-page flex h-9 items-center justify-between text-[11px] tracking-wide">
-          <p>Free delivery in Addis Ababa on orders over 5,000 ETB</p>
+          <p>Ethiopian style, thoughtfully brought together.</p>
           <div className="hidden items-center gap-5 sm:flex">
             <Link href="/orders" className="site-utility-link">Track order</Link>
             <Link href="/seller" className="site-utility-link">Sell on MUDAY</Link>
