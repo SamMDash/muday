@@ -375,6 +375,13 @@ serve(async (req) => {
               reused: true,
             }, 200);
           }
+          if (existingSession.status === "complete" || existingSession.payment_status === "paid") {
+            return jsonResponse({
+              error: "A checkout session has already completed. Wait for server confirmation before retrying.",
+              code: "CHECKOUT_ALREADY_COMPLETED",
+              checkoutSessionId: existingSession.id,
+            }, 409);
+          }
         } catch (_) {
           // An expired or unavailable session is replaced below.
         }
