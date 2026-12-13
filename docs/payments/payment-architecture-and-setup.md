@@ -148,6 +148,7 @@ Configure these in the Supabase project, not in source control:
 - `GOOGLE_PUBSUB_AUDIENCE` (exact webhook URL/audience).
 - `GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL` (expected OIDC principal).
 - `PRODUCT_PAYMENTS_ENABLED` = `false`.
+- `STRIPE_ENABLED` = `false`.
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `APP_BASE_URL` are placeholders until product payments are activated.
 
 ## Deploy and test
