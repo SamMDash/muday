@@ -112,7 +112,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           width: 300,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppDesignSystem.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: AppDesignSystem.heading.withValues(alpha: 0.12),
