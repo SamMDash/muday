@@ -159,21 +159,21 @@ class PaymentService {
   Future<Map<String, dynamic>> processPayPalPayment(double amount, {required String orderId}) async {
     AppLogger.warning('PayPal payment requested but gateway integration is not configured.');
     throw UnsupportedError(
-      'PayPal payment is not yet configured. Please select credit or debit card via Stripe.',
+      'PayPal is not available. Please arrange payment directly with the seller.',
     );
   }
 
   Future<Map<String, dynamic>> processApplePayment(double amount, {required String orderId}) async {
     AppLogger.warning('Apple Pay requested but gateway integration is not configured.');
     throw UnsupportedError(
-      'Apple Pay is not yet configured. Please select credit or debit card via Stripe.',
+      'Apple Pay is not available. Please arrange payment directly with the seller.',
     );
   }
 
   Future<Map<String, dynamic>> processGooglePayment(double amount, {required String orderId}) async {
     AppLogger.warning('Google Pay requested but gateway integration is not configured.');
     throw UnsupportedError(
-      'Google Pay is not yet configured. Please select credit or debit card via Stripe.',
+      'Google Pay is not available. Please arrange payment directly with the seller.',
     );
   }
 }
