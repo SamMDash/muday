@@ -16,7 +16,7 @@ import {
 } from '@/lib/orders';
 import { ORDER_STATUS_LABELS } from '@/lib/shop';
 import { cancelOrder } from '../actions';
-import { CheckIcon, ShieldIcon, TruckIcon } from '@/components/icons';
+import { CheckIcon, TruckIcon } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Order details',
@@ -81,7 +81,8 @@ export default async function OrderDetailPage({
 
   const items = parseOrderItems(order.order_items);
   const subtotal = items.reduce((total, item) => total + item.price * item.qty, 0);
-  const delivery = Math.max(0, Number(order.total_price) - subtotal);
+  const tax = Math.max(0, Number(order.tax_price ?? 0));
+  const delivery = Math.max(0, Number(order.total_price) - subtotal - tax);
   const currentStep = statusIndex(order.status);
   const cancelledOrder = order.status === 'cancelled';
 
@@ -124,15 +125,13 @@ export default async function OrderDetailPage({
             className="mt-6 flex items-start gap-3 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success"
           >
             <CheckIcon className="mt-0.5 size-4 shrink-0" />
-            Your order is in. {order.payment_method === 'cod'
-              ? 'Pay the courier on delivery.'
-              : 'We emailed the bank details — send the transfer and reply to confirm.'}
+            Your order has been recorded. You can review its payment and fulfillment status below.
           </p>
         )}
 
         {cancelled && (
           <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-surface-variant px-4 py-3 text-sm text-ink">
-            This order was cancelled. Nothing will be charged.
+            This order is marked as cancelled.
           </p>
         )}
 
@@ -252,9 +251,13 @@ export default async function OrderDetailPage({
                   <dd className="tnum font-medium text-ink">{money(subtotal, 'ETB')}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-muted">Delivery</dt>
+                  <dt className="text-muted">Tax</dt>
+                  <dd className="tnum font-medium text-ink">{money(tax, 'ETB')}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted">Delivery / other charges</dt>
                   <dd className="tnum font-medium text-ink">
-                    {delivery === 0 ? 'Free' : money(delivery, 'ETB')}
+                    {delivery > 0 ? money(delivery, 'ETB') : 'Not itemized'}
                   </dd>
                 </div>
                 <div className="flex justify-between border-t border-line-light pt-3">
@@ -307,11 +310,10 @@ export default async function OrderDetailPage({
 
             <div className="rounded-[var(--radius)] border border-line bg-surface p-6 text-sm">
               <p className="flex items-center gap-2 text-ink">
-                <ShieldIcon className="size-4 text-accent" /> Protected order
+                <TruckIcon className="size-4 text-accent" /> Order assistance
               </p>
               <p className="mt-2 text-xs leading-relaxed text-muted">
-                Problems with this order? Open a request within 7 days of delivery and
-                a seller responds in under 24 hours.
+                Need help understanding this order or its current status? Contact the MUDAY team.
               </p>
               <Link
                 href={`/help?order=${order.id}`}
