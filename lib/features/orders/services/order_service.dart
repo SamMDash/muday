@@ -21,6 +21,7 @@ class OrderService {
     required String paymentMethod,
     required double taxPrice,
     required double totalPrice,
+    String currency = 'ETB',
     Map<String, dynamic>? paymentResult,
   }) async {
     try {
@@ -33,6 +34,7 @@ class OrderService {
         'payment_method': paymentMethod,
         'tax_price': taxPrice,
         'total_price': totalPrice,
+        'currency': currency.toUpperCase(),
         // Creating an order never means that money has been collected.
         // Only a verified provider webhook/RPC may mark an order as paid.
         'status': 'pending',
