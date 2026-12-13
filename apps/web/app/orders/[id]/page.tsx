@@ -125,7 +125,7 @@ export default async function OrderDetailPage({
             className="mt-6 flex items-start gap-3 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success"
           >
             <CheckIcon className="mt-0.5 size-4 shrink-0" />
-            Your order has been recorded. You can review its payment and fulfillment status below.
+            Your order has been recorded. Arrange payment directly with the seller; MUDAY does not collect product payments at this time.
           </p>
         )}
 
@@ -269,11 +269,15 @@ export default async function OrderDetailPage({
                 <div className="flex justify-between text-xs text-muted">
                   <dt>Payment</dt>
                   <dd>
-                    {order.payment_method === 'cod'
-                      ? 'Cash on delivery'
-                      : order.payment_method === 'bank_transfer'
-                        ? 'Bank transfer'
-                        : 'Card'}
+                    {order.payment_method === 'direct'
+                      ? 'Arrange with seller'
+                      : order.payment_method === 'cod'
+                        ? 'Cash on delivery'
+                        : order.payment_method === 'bank_transfer'
+                          ? 'Bank transfer'
+                          : order.payment_method === 'card'
+                            ? 'Card'
+                            : 'Not specified'}
                     {order.is_paid ? ' · paid' : ' · unpaid'}
                   </dd>
                 </div>
