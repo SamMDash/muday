@@ -300,7 +300,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                         onTap: () => context.go('/profile'),
                         child: Text('My Account', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       ),
-                      const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      Text(' / ', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       Text(
                         'Order History',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppDesignSystem.heading),
