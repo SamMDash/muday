@@ -160,6 +160,6 @@ Deploy the Edge Functions after applying all database migrations:
 - `google-play-webhook`
 - `stripe-payment`
 
-The migrations `20261213000001_payment_state_server_only.sql`, `20261213000002_scope_membership_rpc.sql`, `20261213000003_allow_direct_settlement_fulfillment.sql`, and `20261213000004_add_payment_method_to_seller_fulfillment_view.sql` must be applied before release. They protect paid-order and membership state, scope membership checks to the authenticated account, allow sellers to process direct-settlement orders without falsely marking them paid, and expose the payment method safely to seller fulfillment views.
+The migrations `20261213000002_scope_membership_rpc.sql`, `20261213000003_allow_direct_settlement_fulfillment.sql`, `20261213000004_add_payment_method_to_seller_fulfillment_view.sql`, and `20261213000005_payment_state_server_only.sql` must be applied before release. They protect paid-order and membership state, scope membership checks to the authenticated account, allow sellers to process direct-settlement orders without falsely marking them paid, and expose the payment method safely to seller fulfillment views.
 
 Before any store release, test on real iOS and Android store sandbox/test tracks. Source-level checks alone do not prove store verification, signing, webhooks, settlement, or app-store review readiness.
