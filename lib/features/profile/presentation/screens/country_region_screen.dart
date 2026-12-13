@@ -123,14 +123,14 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                                           style: TextStyle(
                                                             fontSize: 18,
                                                             fontWeight: FontWeight.w800,
-                                                            color: AppDesignSystem.heading,
+                                                            color: Theme.of(context).colorScheme.onSurface,
                                                           ),
                                                         ),
                                                         Text(
                                                           selectedCurrency.displayName,
                                                           style: TextStyle(
                                                             fontSize: 13,
-                                                            color: AppDesignSystem.heading.withValues(alpha: 0.6),
+                                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                           ),
                                                         ),
                                                       ],
@@ -165,7 +165,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                               'Prices will be displayed in ${selectedCurrency.symbol}',
                                               style: TextStyle(
                                                 fontSize: 13, 
-                                                color: AppDesignSystem.heading.withValues(alpha: 0.7),
+                                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
@@ -176,7 +176,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                         // Search field
                                         Container(
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.6),
+                                            color: Theme.of(context).colorScheme.surfaceContainerLow,
                                             borderRadius: BorderRadius.circular(12),
                                             border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
                                           ),
@@ -244,10 +244,8 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -336,7 +334,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                     currency.displayName,
                     style: TextStyle(
                       fontSize: 12, 
-                      color: AppDesignSystem.heading.withValues(alpha: 0.5),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -357,7 +355,7 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                   currency.symbol,
                   style: TextStyle(
                     fontSize: 12, 
-                    color: AppDesignSystem.heading.withValues(alpha: 0.4),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
