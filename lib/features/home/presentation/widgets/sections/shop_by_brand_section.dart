@@ -564,37 +564,40 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
 
                       const SizedBox(height: 4),
 
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.star_rounded,
-                            color: AppDesignSystem.warning,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 2),
-                          Text(
-                            (seller.rating > 0)
-                                ? seller.rating.toStringAsFixed(1)
-                                : '4.8',
-                            style: AppDesignSystem.labelSmall.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '${seller.totalSales}+ SOLD',
-                              style: AppDesignSystem.labelSmall.copyWith(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 9,
+                      if (seller.rating > 0 || seller.totalSales > 0)
+                        Row(
+                          children: [
+                            if (seller.rating > 0) ...[
+                              Icon(
+                                Icons.star_rounded,
+                                color: AppDesignSystem.champagne,
+                                size: 14,
                               ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
+                              const SizedBox(width: 3),
+                              Text(
+                                seller.rating.toStringAsFixed(1),
+                                style: AppDesignSystem.labelSmall.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                            if (seller.rating > 0 && seller.totalSales > 0)
+                              const SizedBox(width: 10),
+                            if (seller.totalSales > 0)
+                              Expanded(
+                                child: Text(
+                                  '${seller.totalSales} sales',
+                                  style: AppDesignSystem.labelSmall.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.78),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 10,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
