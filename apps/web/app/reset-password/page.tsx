@@ -85,7 +85,7 @@ export default async function ResetPasswordPage({
               Back to your account
             </Link>
           </p>
-        </div>
+        </section>
       </main>
       <SiteFooter />
     </>
