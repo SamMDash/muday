@@ -16,7 +16,7 @@ export function ProductTile({ product }: { product: ProductCard }) {
         <Link
           href={productHref(product)}
           aria-label={product.name}
-          className="block"
+          className="block rounded-[var(--radius-lg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           <div className="relative aspect-[4/5] overflow-hidden bg-surface-variant">
             {image ? (
@@ -70,7 +70,7 @@ export function ProductTile({ product }: { product: ProductCard }) {
         </Link>
       </div>
 
-      <Link href={productHref(product)} className="mt-3 block space-y-1.5">
+      <Link href={productHref(product)} className="mt-3 block space-y-1.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
         {product.category && (
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-2">
             {prettify(product.category)}
