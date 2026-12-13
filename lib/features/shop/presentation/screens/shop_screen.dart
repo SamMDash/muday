@@ -57,9 +57,8 @@ class ShopScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppDesignSystem.surface,
         elevation: 0,
         centerTitle: true,
         title: const Text(
@@ -67,7 +66,7 @@ class ShopScreen extends ConsumerWidget {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: AppDesignSystem.heading,
             letterSpacing: 0.2,
           ),
         ),
@@ -75,14 +74,7 @@ class ShopScreen extends ConsumerWidget {
       body: Stack(
         children: [
           // ── Ethiopian pattern background ──────────────────────────────────
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-              color: Colors.white.withValues(alpha: 0.82),
-              colorBlendMode: BlendMode.lighten,
-            ),
-          ),
+
 
           // ── Category list ─────────────────────────────────────────────────
           SafeArea(
@@ -197,7 +189,7 @@ class ShopScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 14),
                           const Text(
-                            'CURATED ETHIOPIAN CULTURAL FASHION',
+                            'ETHIOPIAN CRAFT, RECONSIDERED',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 26,
@@ -207,7 +199,7 @@ class ShopScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Browse authentic Habesha kemis, handcrafted leatherwork, modern chiffon wear, and heirloom traditional jewelry directly from certified artisan creators.',
+                            'Explore Habesha clothing, chiffon, leather goods and jewellery through one considered catalogue.',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 14,
@@ -256,7 +248,7 @@ class ShopScreen extends ConsumerWidget {
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.0,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                         const Spacer(),
@@ -264,8 +256,7 @@ class ShopScreen extends ConsumerWidget {
                           '${categories.length} Collections',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppDesignSystem.warmBrown
-                                .withValues(alpha: 0.7),
+                            color: AppDesignSystem.onSurfaceSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -298,8 +289,8 @@ class ShopScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(16),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
+                              color: AppDesignSystem.surface,
+                              borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withValues(alpha: 0.06),
@@ -307,10 +298,7 @@ class ShopScreen extends ConsumerWidget {
                                   offset: const Offset(0, 4),
                                 ),
                               ],
-                              border: Border.all(
-                                color: AppDesignSystem.warmBrown
-                                    .withValues(alpha: 0.1),
-                              ),
+                              border: Border.all(color: AppDesignSystem.outlineVariant),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: Stack(
@@ -445,8 +433,8 @@ class _CategoryCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: AppDesignSystem.surface,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
@@ -490,7 +478,7 @@ class _CategoryCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: Colors.black,
+                      color: AppDesignSystem.heading,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -533,9 +521,9 @@ class _ShopLimitedAccessBanner extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        border: Border.all(color: AppDesignSystem.outlineVariant),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -549,7 +537,7 @@ class _ShopLimitedAccessBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.black,
+              color: AppDesignSystem.primary,
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Icon(Icons.lock_outline, color: Colors.white, size: 18),
@@ -572,7 +560,7 @@ class _ShopLimitedAccessBanner extends StatelessWidget {
                   'You can explore categories and products, but wishlist, add-to-cart, and checkout stay locked until payment is completed.',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.black.withValues(alpha: 0.72),
+                    color: AppDesignSystem.onSurfaceVariant,
                     height: 1.3,
                   ),
                 ),
@@ -608,20 +596,13 @@ class _SecondaryCategoryScreen extends ConsumerWidget {
           style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
-            color: Colors.black,
+            color: AppDesignSystem.heading,
           ),
         ),
       ),
       body: Stack(
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-              color: Colors.white.withValues(alpha: 0.82),
-              colorBlendMode: BlendMode.lighten,
-            ),
-          ),
+
           SafeArea(
             child: FutureBuilder<List<CatalogItem>>(
               future: NavigationService.getSecondaryCategories(primary.name),
@@ -726,7 +707,7 @@ class _SubCategoryCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black,
+                      color: AppDesignSystem.heading,
                       letterSpacing: 0.4,
                     ),
                   ),
@@ -803,20 +784,13 @@ class _TertiaryOrProductScreen extends ConsumerWidget {
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: Colors.black,
+                color: AppDesignSystem.heading,
               ),
             ),
           ),
           body: Stack(
             children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/ethiopian_pattern_bg.jpg',
-                  fit: BoxFit.cover,
-                  color: Colors.white.withValues(alpha: 0.82),
-                  colorBlendMode: BlendMode.lighten,
-                ),
-              ),
+
               SafeArea(
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(
