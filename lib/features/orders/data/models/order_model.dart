@@ -11,6 +11,7 @@ class OrderModel {
   final PaymentResult? paymentResult;
   final double taxPrice;
   final double totalPrice;
+  final String currency;
   final bool isPaid;
   final DateTime? paidAt;
   final bool isDelivered;
@@ -26,6 +27,7 @@ class OrderModel {
     this.paymentResult,
     required this.taxPrice,
     required this.totalPrice,
+    this.currency = 'ETB',
     required this.isPaid,
     this.paidAt,
     required this.isDelivered,
@@ -136,6 +138,7 @@ class OrderModel {
           json['totalPrice'] ?? json['total_price'],
           0.0,
         ),
+        currency: (json['currency'] ?? 'ETB').toString().toUpperCase(),
         isPaid: json['isPaid'] ?? json['is_paid'] ?? false,
         paidAt: paidAt,
         isDelivered: json['isDelivered'] ?? json['is_delivered'] ?? false,
@@ -186,6 +189,7 @@ class OrderModel {
       'paymentResult': paymentResult?.toJson(),
       'taxPrice': taxPrice,
       'totalPrice': totalPrice,
+      'currency': currency,
       'isPaid': isPaid,
       'paidAt': paidAt?.toIso8601String(),
       'isDelivered': isDelivered,
@@ -204,6 +208,7 @@ class OrderModel {
     PaymentResult? paymentResult,
     double? taxPrice,
     double? totalPrice,
+    String? currency,
     bool? isPaid,
     DateTime? paidAt,
     bool? isDelivered,
@@ -219,6 +224,7 @@ class OrderModel {
       paymentResult: paymentResult ?? this.paymentResult,
       taxPrice: taxPrice ?? this.taxPrice,
       totalPrice: totalPrice ?? this.totalPrice,
+      currency: currency ?? this.currency,
       isPaid: isPaid ?? this.isPaid,
       paidAt: paidAt ?? this.paidAt,
       isDelivered: isDelivered ?? this.isDelivered,
