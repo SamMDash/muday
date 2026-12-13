@@ -539,3 +539,125 @@
   }
 }
 
+
+
+/* ==========================================================================
+   Product detail — editorial craft presentation
+   ========================================================================== */
+.product-detail-breadcrumb {
+  color: var(--muted-2);
+}
+.product-detail-layout {
+  align-items: start;
+}
+.product-detail-panel {
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 42%),
+    var(--surface);
+  padding: clamp(1.15rem, 2.4vw, 2rem);
+  box-shadow: var(--shadow-1);
+}
+.product-detail-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.product-detail-brand::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--accent);
+}
+.product-detail-title {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.product-detail-price {
+  letter-spacing: -0.035em;
+}
+.product-detail-purchase {
+  border-color: var(--border-light);
+}
+.product-detail-promises > div {
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: color-mix(in srgb, var(--surface-variant) 62%, transparent);
+  border-radius: var(--radius);
+}
+.product-gallery__stage {
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--surface) 78%, transparent), transparent 68%),
+    var(--surface-variant);
+  border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+  box-shadow: var(--shadow-2);
+}
+.product-gallery__stage > button img {
+  padding: clamp(0.5rem, 2vw, 1.5rem);
+  transition: transform 500ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-gallery__stage > button:hover img {
+    transform: scale(1.025);
+  }
+}
+.product-gallery__counter,
+.product-gallery__zoom {
+  color: var(--heading);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.product-gallery__zoom {
+  color: var(--muted);
+}
+.product-gallery__thumbnail {
+  border-color: transparent;
+  background: var(--surface-variant);
+}
+.product-gallery__thumbnail.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.product-gallery__empty {
+  border: 1px solid var(--border);
+  background: radial-gradient(ellipse at 50% 35%, var(--surface), var(--surface-variant));
+}
+.product-lightbox {
+  background: rgb(20 16 13 / 0.94);
+  color: #fffaf4;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.product-lightbox__close,
+.product-lightbox__nav {
+  color: #fffaf4;
+  background: rgb(255 250 244 / 0.12);
+  border: 1px solid rgb(255 250 244 / 0.2);
+  transition: background-color 160ms ease;
+}
+.product-lightbox__close:hover,
+.product-lightbox__nav:hover {
+  background: rgb(255 250 244 / 0.22);
+}
+.product-lightbox__count {
+  color: #fffaf4;
+  background: rgb(255 250 244 / 0.12);
+  border: 1px solid rgb(255 250 244 / 0.2);
+}
+@media (max-width: 639px) {
+  .product-detail-panel {
+    padding: 1.1rem;
+  }
+  .product-gallery__stage {
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-gallery__stage > button img,
+  .product-lightbox__close,
+  .product-lightbox__nav {
+    transition: none;
+  }
+}
