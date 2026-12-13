@@ -57,9 +57,6 @@ class _TrendReportState extends ConsumerState<TrendReport> {
           limit: 18,
           category: widget.activePrimaryCategory,
         );
-        if (candidates.isEmpty) {
-          candidates = await _productService.fetchOnSaleProducts(limit: 18);
-        }
       }
 
       // Rank products using e-commerce momentum & Bayesian ranking (strictly 6)
