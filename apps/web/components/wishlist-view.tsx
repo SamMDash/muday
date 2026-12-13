@@ -42,13 +42,13 @@ export function WishlistView() {
   }
 
   return (
-    <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul aria-label="Saved products" className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
-        <li key={item.id} className="overflow-hidden rounded-[var(--radius)] border border-line bg-surface">
+        <li key={item.id} className="group overflow-hidden rounded-[var(--radius)] border border-line bg-surface transition-shadow hover:shadow-[0_12px_36px_rgba(45,31,20,0.08)]">
           <div className="relative aspect-[4/5] bg-surface-variant">
             <Link href={item.href} aria-label={item.name} className="absolute inset-0">
               {item.image ? (
-                <Image src={item.image} alt={item.name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover" />
+                <Image src={item.image} alt={item.name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
               ) : (
                 <span className="grid h-full place-items-center text-xs text-muted">No image</span>
               )}
