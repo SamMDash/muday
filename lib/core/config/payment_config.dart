@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 /// Central payment feature flags.
 ///
 /// Product payments remain implemented but disabled until MUDAY completes
@@ -25,6 +27,7 @@ class PaymentConfig {
   );
 
   static bool get canOfferCardPayments =>
+      !kIsWeb &&
       productPaymentsEnabled &&
       stripeEnabled &&
       stripePublishableKey.trim().isNotEmpty;
