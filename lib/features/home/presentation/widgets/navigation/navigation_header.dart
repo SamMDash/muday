@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../../core/design/app_design_system.dart';
+import '../../../../../core/design/tibeb_pattern_strip.dart';
 import '../../../../../shared/widgets/app_logo.dart';
 
 /// A minimalist search bar component with modern black and white design
@@ -283,30 +284,33 @@ class CustomSliverAppBar extends StatelessWidget {
       flexibleSpace: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/ethiopattern.png',
-            fit: BoxFit.cover,
+          // A quiet, solid textile ground lets the woven border remain legible.
+          Positioned.fill(
+            child: ColoredBox(
+              color: isDark
+                  ? AppDesignSystem.darkBackground
+                  : AppDesignSystem.warmBrownDark,
+            ),
           ),
-          // Dimmer overlay exclusively on the status bar area
           if (statusBarHeight > 0)
             Positioned(
               top: 0,
               left: 0,
               right: 0,
               height: statusBarHeight,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.65),
-                      Colors.black.withValues(alpha: 0.40),
-                    ],
-                  ),
-                ),
+              child: ColoredBox(
+                color: (isDark
+                        ? AppDesignSystem.darkBackground
+                        : AppDesignSystem.warmBrownDark)
+                    .withValues(alpha: 0.96),
               ),
             ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: TibebPatternStrip(height: 22),
+          ),
         ],
       ),
       centerTitle: false,
@@ -321,7 +325,7 @@ class CustomSliverAppBar extends StatelessWidget {
               Text(
                 'MUDAY',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: isDark ? AppDesignSystem.darkOnSurface : const Color(0xFFFFFCF7),
                   fontFamily: 'serif',
                   fontSize: 30,
                   fontWeight: FontWeight.w700,
@@ -340,7 +344,7 @@ class CustomSliverAppBar extends StatelessWidget {
               Text(
                 'ROOTED IN CULTURE, WORN WITH PRIDE',
                 style: TextStyle(
-                  color: AppDesignSystem.primary,
+                  color: isDark ? AppDesignSystem.darkPrimary : const Color(0xFFE5CE9B),
                   fontFamily: 'sans-serif',
                   fontSize: 8,
                   fontWeight: FontWeight.w600,
@@ -391,7 +395,7 @@ class CustomSliverAppBar extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.share_outlined,
-                      color: Colors.white,
+                      color: isDark ? AppDesignSystem.darkOnSurface : const Color(0xFFFFFCF7),
                       size: 22,
                     ),
                   ),
@@ -425,7 +429,7 @@ class CustomSliverAppBar extends StatelessWidget {
                       color: onSurfaceColor.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.history, color: Colors.white, size: 22),
+                    child: Icon(Icons.history, color: isDark ? AppDesignSystem.darkOnSurface : const Color(0xFFFFFCF7), size: 22),
                   ),
                 ),
               ),
@@ -550,9 +554,10 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopattern.png',
-              fit: BoxFit.cover,
+            child: ColoredBox(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppDesignSystem.darkBackground
+                  : AppDesignSystem.warmBrownDark,
             ),
           ),
           if (isScrolled && topPadding > 0)
@@ -561,19 +566,19 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
               left: 0,
               right: 0,
               height: topPadding,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.65),
-                      Colors.black.withValues(alpha: 0.40),
-                    ],
-                  ),
-                ),
+              child: ColoredBox(
+                color: (Theme.of(context).brightness == Brightness.dark
+                        ? AppDesignSystem.darkBackground
+                        : AppDesignSystem.warmBrownDark)
+                    .withValues(alpha: 0.96),
               ),
             ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: TibebPatternStrip(height: 18),
+          ),
           Padding(
             padding: EdgeInsets.only(
               left: 16.0,
@@ -704,12 +709,18 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopattern.png',
-              fit: BoxFit.cover,
+            child: ColoredBox(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppDesignSystem.darkBackground
+                  : AppDesignSystem.warmBrownDark,
             ),
           ),
-          Positioned.fill(child: Container(color: Colors.transparent)),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: TibebPatternStrip(height: 14),
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXL),
             child: Row(
