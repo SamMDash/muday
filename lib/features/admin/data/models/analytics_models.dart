@@ -178,7 +178,7 @@ class TopProduct {
       imageUrl: json['imageUrl']?.toString() ?? json['image_url']?.toString() ?? '',
       revenue: (json['revenue'] as num?)?.toDouble() ?? 0.0,
       unitsSold: json['unitsSold'] is int ? json['unitsSold'] : int.tryParse(json['unitsSold']?.toString() ?? '') ?? 0,
-      averageRating: (json['averageRating'] as num?)?.toDouble() ?? 4.5,
+      averageRating: (json['averageRating'] as num?)?.toDouble() ?? 0.0,
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
     );
   }
