@@ -791,3 +791,113 @@
   padding-bottom: 1.1rem;
   border-bottom: 1px solid var(--border-light);
 }
+
+ 
+/* ==========================================================================
+   Phase 10 — customer account, order history and shipment tracking
+   ========================================================================== */
+.account-page,
+.orders-page,
+.order-detail-page {
+  isolation: isolate;
+}
+.account-page > h1,
+.orders-page__heading,
+.order-detail-page__heading {
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border-light);
+}
+.account-shortcut,
+.account-panel,
+.address-card,
+.order-card {
+  box-shadow: var(--shadow-1);
+  transition:
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+.account-shortcut {
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 58%),
+    var(--surface);
+}
+.account-shortcut:hover,
+.address-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+  box-shadow: var(--shadow-2);
+}
+.account-panel {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 48%),
+    var(--surface);
+}
+.order-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--accent) 3%, transparent), transparent 48%),
+    var(--surface);
+}
+.order-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 54%, var(--border));
+  box-shadow: var(--shadow-2);
+  transform: translateY(-1px);
+}
+.order-packages {
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+}
+.order-packages li {
+  transition: background-color 160ms ease;
+}
+.order-packages li:hover {
+  background: color-mix(in srgb, var(--surface-variant) 45%, transparent);
+}
+.order-detail-page__heading h1 {
+  text-wrap: balance;
+}
+.account-page input:not([type='checkbox']),
+.account-page input:not([type='checkbox']):focus,
+.account-page button {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.account-page input:not([type='checkbox']):focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+@media (max-width: 639px) {
+  .account-page,
+  .orders-page,
+  .order-detail-page {
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+  .account-shortcut,
+  .address-card,
+  .order-card,
+  .account-panel {
+    border-radius: 15px;
+  }
+  .order-packages li {
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-shortcut,
+  .account-panel,
+  .address-card,
+  .order-card,
+  .order-packages li,
+  .account-page input,
+  .account-page button {
+    transition: none;
+  }
+  .order-card:hover {
+    transform: none;
+  }
+}
