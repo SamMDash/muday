@@ -19,27 +19,26 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final List<_OnboardPage> pages = const [
     _OnboardPage(
       image: 'assets/images/onboarding_1.jpg',
-      title: 'Modern Meets Culture',
-      subtitle: 'Stylish designs that express your identity anywhere',
+      title: 'A New Perspective on Ethiopian Style',
+      subtitle: 'Discover contemporary pieces shaped by the colours, forms and character of Ethiopia',
       buttonLabel: 'Next',
     ),
     _OnboardPage(
       image: 'assets/images/onboarding_2.jpg',
-      title: 'Handmade with Tradition',
-      subtitle: 'Every item is crafted by skilled artisans with love',
+      title: 'Explore Distinctive Finds',
+      subtitle: 'Browse pieces from independent sellers and discover details that make each listing distinct',
       buttonLabel: 'Next',
     ),
     _OnboardPage(
       image: 'assets/images/onboarding_3.jpg',
-      title: 'Premium Quality',
-      subtitle: 'Carefully selected materials for lasting beauty',
+      title: 'Find Your Own Expression',
+      subtitle: 'Explore styles, compare product details and choose what feels right for you',
       buttonLabel: 'Next',
     ),
     _OnboardPage(
       image: 'assets/images/onboarding_4.jpg',
-      title: 'Join MUDAY',
-      subtitle:
-          'Exclusive access to new collections, member-only pricing, and unique pieces',
+      title: 'Welcome to MUDAY',
+      subtitle: 'A marketplace for discovering Ethiopian style, products and sellers in one place',
       buttonLabel: 'Get Started',
     ),
   ];
@@ -198,10 +197,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.42),
+                      color: const Color(0xD91C1713),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.18),
+                        color: const Color(0x66D8B982),
                         width: 1,
                       ),
                       boxShadow: [
@@ -354,8 +353,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                 child: ElevatedButton(
                                   onPressed: _next,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.white,
-                                    foregroundColor: Colors.black,
+                                    backgroundColor: const Color(0xFFF4EBDD),
+                                    foregroundColor: const Color(0xFF30241D),
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(18),
