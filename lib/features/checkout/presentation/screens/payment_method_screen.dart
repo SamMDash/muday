@@ -38,8 +38,16 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
+  bool get _supportsStripeForCurrentCart {
+    final items = ref.read(cartProviderNotifier).items;
+    if (items.isEmpty) return false;
+    final currencies = items.map((item) => item.currency.toUpperCase()).toSet();
+    return currencies.length == 1 &&
+        const {'USD', 'EUR', 'GBP', 'CAD'}.contains(currencies.first);
+  }
+
   List<Map<String, dynamic>> get _paymentMethods => [
-    if (PaymentConfig.canOfferCardPayments)
+    if (PaymentConfig.canOfferCardPayments && _supportsStripeForCurrentCart)
       {
         'id': 'card',
         'name': 'Credit / Debit Card',
@@ -60,9 +68,10 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final checkoutState = ref.read(checkoutProviderNotifier);
       setState(() {
-        _selectedMethod = PaymentConfig.canOfferCardPayments
-            ? (checkoutState.paymentMethod ?? 'direct')
-            : 'direct';
+        final availableMethods = _paymentMethods.map((method) => method['id']).toSet();
+    _selectedMethod = availableMethods.contains(checkoutState.paymentMethod)
+        ? checkoutState.paymentMethod
+        : 'direct';
       });
     });
   }
