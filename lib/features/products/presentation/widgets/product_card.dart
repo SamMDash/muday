@@ -307,7 +307,7 @@ class ProductCardState extends ConsumerState<ProductCard>
               surfaceTintColor: Colors.transparent,
               shadowColor: const Color(0xFF141310).withValues(alpha: 0.12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
                 side: BorderSide(
                   color: _isHovered
                       ? AppDesignSystem.outline
@@ -326,45 +326,59 @@ class ProductCardState extends ConsumerState<ProductCard>
                       showQuickActions,
                     ),
                     Padding(
-                      padding: EdgeInsets.all(AppDesignSystem.spaceXS),
+                      padding: EdgeInsets.all(AppDesignSystem.spaceSM),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            businessName,
-                            style: AppDesignSystem.titleSmall.copyWith(
+                            widget.category.trim().isNotEmpty
+                                ? widget.category
+                                : businessName,
+                            style: AppDesignSystem.labelSmall.copyWith(
                               fontWeight: FontWeight.w600,
-                              letterSpacing: 0.3,
-                              color: AppDesignSystem.onSurfaceSecondary,
+                              letterSpacing: 0.5,
+                              color: AppDesignSystem.onSurfaceVariant,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            widget.description,
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
-                              fontWeight: FontWeight.bold,
+                            widget.name,
+                            style: AppDesignSystem.titleSmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppDesignSystem.heading,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 4),
+                          if (widget.description.trim().isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              widget.description,
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                          const SizedBox(height: 6),
                           _buildPriceSection(hasDiscount),
                           if (!isSmallScreen &&
                               widget.showTrustIndicators &&
-                              widget.product != null) ...[
-                            const SizedBox(height: 2),
+                              widget.product != null &&
+                              (widget.product!.rating > 0 ||
+                                  widget.product!.isNewArrival ||
+                                  widget.product!.isBestseller)) ...[
+                            const SizedBox(height: 6),
                             ProductTrustIndicators(
                               rating: widget.product!.rating,
                               reviewCount: widget.product!.reviewCount,
-                              isAuthentic: true,
-                              hasWarranty: widget.product!.isVerifiedSeller,
-                              isFastDelivery:
-                                  widget.product!.isNewArrival ||
-                                  widget.product!.isBestseller,
+                              isAuthentic: false,
+                              hasWarranty: false,
+                              isFastDelivery: false,
                               isNewArrival: widget.product!.isNewArrival,
                               isBestseller: widget.product!.isBestseller,
                             ),
