@@ -7,33 +7,44 @@
    ========================================================================== */
 
 :root {
-  /* Surfaces */
-  --bg: #faf9f6;
-  --bg-variant: #f5f3ed;
-  --surface: #ffffff;
-  --surface-variant: #f3f1ea;
-  --surface-container: #efede5;
-  --surface-container-high: #e7e4db;
+  color-scheme: light;
+
+  /* Warm editorial surfaces */
+  --bg: #f7f3eb;
+  --bg-variant: #f0e9de;
+  --surface: #fffcf7;
+  --surface-variant: #eee6d9;
+  --surface-container: #f0e9de;
+  --surface-container-high: #ded2c0;
 
   /* Ink */
-  --text: #1c1b18;
-  --heading: #141310;
-  --muted: #5f5b53;
-  --muted-2: #6f6a60;
+  --text: #2b211a;
+  --heading: #2b211a;
+  --muted: #716457;
+  --muted-2: #8b7c6c;
 
   /* Lines */
-  --border: #dddacf;
-  --border-light: #eceae2;
-  --outline: #e4e1d8;
+  --border: #ded2c0;
+  --border-light: #ebe2d5;
+  --outline: #d4c6b4;
 
-  /* Accent */
-  --accent: #0f7b4d;
-  --accent-hover: #178a5e;
-  --accent-pressed: #0c6340;
-  --accent-soft: #e8f4ee;
-  --on-accent: #ffffff;
+  /* Brand accent: dark enough for readable controls on ivory */
+  --accent: #8d6537;
+  --accent-hover: #a9783f;
+  --accent-pressed: #704b28;
+  --accent-soft: #f0e4cf;
+  --on-accent: #fffcf7;
 
-  /* Semantic */
+  /* Heritage thread palette */
+  --gold: #a9783f;
+  --champagne: #e5ce9b;
+  --bronze: #8d603b;
+  --copper: #ad6d50;
+  --woven-teal: #648477;
+  --woven-blue: #718a9b;
+  --tibeb-art: url('/brand/tibeb-border-light.svg');
+
+  /* Semantic colors remain independent of the brand palette */
   --success: #2e7d32;
   --success-soft: #e8f5e8;
   --warning: #ed6c02;
@@ -43,60 +54,123 @@
   --info: #1976d2;
   --info-soft: #e3f2fd;
 
-  /* Brand secondary */
-  --gold: #e8b83a;
-  --red: #da121a;
-
   /* Shape */
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 20px;
 
   /* Elevation */
-  --shadow-1: 0 1px 2px rgb(20 19 16 / 0.06), 0 1px 3px rgb(20 19 16 / 0.04);
-  --shadow-2: 0 12px 32px -12px rgb(20 19 16 / 0.18), 0 2px 8px rgb(20 19 16 / 0.05);
+  --shadow-1: 0 1px 2px rgb(43 33 26 / 0.06), 0 1px 3px rgb(43 33 26 / 0.04);
+  --shadow-2: 0 12px 32px -12px rgb(43 33 26 / 0.16), 0 2px 8px rgb(43 33 26 / 0.05);
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
 
+/* Explicit theme selection takes precedence over the operating system. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #211c18;
+  --bg-variant: #29221d;
+  --surface: #2d2620;
+  --surface-variant: #393129;
+  --surface-container: #41362c;
+  --surface-container-high: #493d32;
+
+  --text: #f5eee3;
+  --heading: #fff8ed;
+  --muted: #c2b6a7;
+  --muted-2: #a99b8a;
+
+  --border: #514438;
+  --border-light: #40352b;
+  --outline: #665541;
+
+  --accent: #e5ce9b;
+  --accent-hover: #f0dfb8;
+  --accent-pressed: #d2b274;
+  --accent-soft: #493d2c;
+  --on-accent: #211c18;
+
+  --gold: #e5ce9b;
+  --champagne: #e5ce9b;
+  --bronze: #c29a69;
+  --copper: #c18163;
+  --woven-teal: #86a99a;
+  --woven-blue: #91a8b8;
+  --tibeb-art: url('/brand/tibeb-border-dark.svg');
+
+  --success: #81c784;
+  --success-soft: #1e3825;
+  --warning: #ffb74d;
+  --warning-soft: #4a321c;
+  --danger: #ffb4ab;
+  --danger-soft: #4b2525;
+  --info: #90caf9;
+  --info-soft: #20384c;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.22);
+  --shadow-2: 0 12px 32px -12px rgb(0 0 0 / 0.42), 0 2px 8px rgb(0 0 0 / 0.16);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* System preference is used only when no explicit theme has been selected. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f0f0f;
-    --bg-variant: #151515;
-    --surface: #121212;
-    --surface-variant: #1e1e1e;
-    --surface-container: #2a2a2a;
-    --surface-container-high: #353535;
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #211c18;
+    --bg-variant: #29221d;
+    --surface: #2d2620;
+    --surface-variant: #393129;
+    --surface-container: #41362c;
+    --surface-container-high: #493d32;
 
-    --text: #e8e8e8;
-    --heading: #f5f4f0;
-    --muted: #b0b0b0;
-    --muted-2: #999999;
+    --text: #f5eee3;
+    --heading: #fff8ed;
+    --muted: #c2b6a7;
+    --muted-2: #a99b8a;
 
-    --border: #353535;
-    --border-light: #2a2a2a;
-    --outline: #404040;
+    --border: #514438;
+    --border-light: #40352b;
+    --outline: #665541;
 
-    --accent: #5bc89a;
-    --accent-hover: #74d6ac;
-    --accent-pressed: #3aa97c;
-    --accent-soft: #16311f;
-    --on-accent: #10130f;
+    --accent: #e5ce9b;
+    --accent-hover: #f0dfb8;
+    --accent-pressed: #d2b274;
+    --accent-soft: #493d2c;
+    --on-accent: #211c18;
 
-    --success: #4caf50;
-    --success-soft: #1b5e20;
-    --warning: #ff9800;
-    --warning-soft: #e65100;
+    --gold: #e5ce9b;
+    --champagne: #e5ce9b;
+    --bronze: #c29a69;
+    --copper: #c18163;
+    --woven-teal: #86a99a;
+    --woven-blue: #91a8b8;
+    --tibeb-art: url('/brand/tibeb-border-dark.svg');
+
+    --success: #81c784;
+    --success-soft: #1e3825;
+    --warning: #ffb74d;
+    --warning-soft: #4a321c;
     --danger: #ffb4ab;
-    --danger-soft: #690005;
-    --info: #2196f3;
-    --info-soft: #0d47a1;
+    --danger-soft: #4b2525;
+    --info: #90caf9;
+    --info-soft: #20384c;
 
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-2: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.22);
+    --shadow-2: 0 12px 32px -12px rgb(0 0 0 / 0.42), 0 2px 8px rgb(0 0 0 / 0.16);
   }
+}
+
+.tibeb-border {
+  background-image: var(--tibeb-art);
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: auto 100%;
 }
 
 @theme inline {
@@ -131,6 +205,11 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-gold: var(--gold);
+  --color-champagne: var(--champagne);
+  --color-bronze: var(--bronze);
+  --color-copper: var(--copper);
+  --color-woven-teal: var(--woven-teal);
+  --color-woven-blue: var(--woven-blue);
   --color-brand-red: var(--red);
 
   --radius-sm: 8px;
