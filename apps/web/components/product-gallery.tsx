@@ -128,7 +128,8 @@ export function ProductGallery({
         >
           <button
             type="button"
-            ref={closeButtonRef}\n            className="product-lightbox__close absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full text-2xl"
+            ref={closeButtonRef}
+            className="product-lightbox__close absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full text-2xl"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close enlarged photo"
           >
