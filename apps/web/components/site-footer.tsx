@@ -8,13 +8,7 @@ export function SiteFooter() {
         <div className="sm:col-span-2 lg:col-span-1">
           <p className="font-display text-2xl tracking-tight text-heading">MUDAY</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-            Hand-picked habesha wear, chiffon, leather and jewellery from
-            verified Ethiopian makers, delivered to your door.
-          </p>
-          <p className="mt-6 text-xs text-muted-2">
-            Bole Road, Addis Ababa
-            <br />
-            support@muday.et
+            Explore Ethiopian clothing, accessories and more from independent sellers on MUDAY.
           </p>
         </div>
 
@@ -55,8 +49,7 @@ export function SiteFooter() {
             Save what you love
           </h2>
           <p className="mt-4 text-sm text-muted">
-            An account keeps your bag, wishlist and order history across the website
-            and the MUDAY app.
+Create an account to manage your bag, wishlist and order history.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
@@ -82,7 +75,6 @@ export function SiteFooter() {
             <Link href="/about" className="transition-colors hover:text-accent">About</Link>
             <Link href="/privacy" className="transition-colors hover:text-accent">Privacy</Link>
             <Link href="/terms" className="transition-colors hover:text-accent">Terms</Link>
-            <span>Cash on delivery &amp; bank transfer</span>
           </div>
         </div>
       </div>
