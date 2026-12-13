@@ -34,31 +34,9 @@ class _PushNotificationsScreenState
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
+          Positioned.fill(child: ColoredBox(color: AppDesignSystem.background)),
 
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
+                    SafeArea(
             child: Column(
               children: [
                 _buildAppBar(context),
@@ -83,16 +61,16 @@ class _PushNotificationsScreenState
                           child: Container(
                             padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.4),
+                              color: AppDesignSystem.surface,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
+                              border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.15)),
                             ),
                             child: Row(
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: (prefs.allowPushNotifications ? AppDesignSystem.warmGold : AppDesignSystem.warmBrown).withValues(alpha: 0.1),
+                                    color: (prefs.allowPushNotifications ? AppDesignSystem.accent : AppDesignSystem.heading).withValues(alpha: 0.1),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
@@ -100,8 +78,8 @@ class _PushNotificationsScreenState
                                         ? Icons.notifications_active_rounded
                                         : Icons.notifications_off_rounded,
                                     color: prefs.allowPushNotifications
-                                        ? AppDesignSystem.warmGold
-                                        : AppDesignSystem.warmBrown.withValues(alpha: 0.4),
+                                        ? AppDesignSystem.accent
+                                        : AppDesignSystem.heading.withValues(alpha: 0.4),
                                     size: 28,
                                   ),
                                 ),
@@ -117,7 +95,7 @@ class _PushNotificationsScreenState
                                         style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w900,
-                                          color: AppDesignSystem.warmBrown,
+                                          color: AppDesignSystem.heading,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -127,7 +105,7 @@ class _PushNotificationsScreenState
                                             : "Turn on notifications to stay updated",
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                                          color: AppDesignSystem.heading.withValues(alpha: 0.6),
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -224,7 +202,7 @@ class _PushNotificationsScreenState
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w900,
-          color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+          color: AppDesignSystem.heading.withValues(alpha: 0.5),
           letterSpacing: 1.2,
         ),
       ),
@@ -246,16 +224,16 @@ class _PushNotificationsScreenState
           filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.3),
+              color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+              border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.1)),
             ),
             child: SwitchListTile(
-              secondary: Icon(icon, color: AppDesignSystem.warmGold, size: 22),
+              secondary: Icon(icon, color: AppDesignSystem.accent, size: 22),
               title: Text(
                 title,
                 style: TextStyle(
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
                 ),
@@ -263,15 +241,15 @@ class _PushNotificationsScreenState
               subtitle: Text(
                 subtitle,
                 style: TextStyle(
-                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                  color: AppDesignSystem.heading.withValues(alpha: 0.6),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              activeThumbColor: AppDesignSystem.warmGold,
-              activeTrackColor: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-              inactiveThumbColor: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
-              inactiveTrackColor: AppDesignSystem.warmCream,
+              activeThumbColor: AppDesignSystem.accent,
+              activeTrackColor: AppDesignSystem.accent.withValues(alpha: 0.2),
+              inactiveThumbColor: AppDesignSystem.heading.withValues(alpha: 0.2),
+              inactiveTrackColor: AppDesignSystem.background,
               value: value,
               onChanged: onChanged,
             ),
@@ -287,10 +265,10 @@ class _PushNotificationsScreenState
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface,
             border: Border(
               bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                color: AppDesignSystem.accent.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
@@ -300,12 +278,12 @@ class _PushNotificationsScreenState
             elevation: 0,
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
             ),
             title: Text(
               'Push Notifications',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w800,
               ),
             ),
