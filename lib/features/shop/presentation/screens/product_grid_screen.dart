@@ -360,7 +360,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                       ),
                     ),
                   ],
@@ -448,7 +448,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+          color: AppDesignSystem.heading.withValues(alpha: 0.15),
         ),
       ),
       child: Column(
@@ -495,7 +495,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(
-                  color: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
+                  color: AppDesignSystem.heading.withValues(alpha: 0.2),
                 ),
               ),
             ),
@@ -507,7 +507,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
-              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+              color: AppDesignSystem.heading.withValues(alpha: 0.7),
             ),
           ),
           const SizedBox(height: 10),
@@ -523,7 +523,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
-              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+              color: AppDesignSystem.heading.withValues(alpha: 0.7),
             ),
           ),
           const SizedBox(height: 10),
@@ -587,7 +587,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               size: 16,
               color: isSelected
                   ? AppDesignSystem.primary
-                  : Colors.grey,
+                  : AppDesignSystem.onSurfaceVariant,
             ),
             const SizedBox(width: 8),
             Text(
@@ -786,14 +786,14 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                   'Browse mode active',
                   style: AppDesignSystem.labelLarge.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'You can explore products here, but wishlist and add-to-cart require payment.',
                   style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                    color: AppDesignSystem.heading.withValues(alpha: 0.75),
                   ),
                 ),
               ],
@@ -866,7 +866,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 Text(
                   'ETB ${product.finalPrice.toStringAsFixed(2)} • ★ ${product.rating.toStringAsFixed(1)} (${product.numReviews}) • Stock ${product.countInStock}',
                   style: AppDesignSystem.labelSmall.copyWith(
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
