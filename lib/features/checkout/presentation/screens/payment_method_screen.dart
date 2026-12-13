@@ -105,13 +105,16 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
     });
 
     try {
-      final amount = widget.amount;
-      if (amount == null || amount <= 0) {
-        throw Exception('The payment amount is unavailable. Return to checkout and try again.');
-      }
-
       final cartState = ref.read(cartProviderNotifier);
       final cartItems = cartState.items;
+      final amount = widget.amount ??
+          cartItems.fold<double>(
+            0,
+            (total, item) => total + (item.price * item.quantity),
+          );
+      if (amount <= 0) {
+        throw Exception('The order total is unavailable. Return to checkout and try again.');
+      }
 
       if (cartItems.isEmpty) {
         throw Exception('Your cart is empty. Please add products to continue.');
@@ -410,7 +413,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                     child: _isLoading
                                         ? CircularProgressIndicator(color: AppDesignSystem.onPrimary)
                                         : Text(
-                                            widget.directCheckout ? 'Pay Now' : 'Continue to Review Order',
+                                            widget.directCheckout ? 'Place Order' : 'Continue to Review Order',
                                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppDesignSystem.onPrimary),
                                           ),
                                   ),
@@ -597,7 +600,7 @@ class PaymentSuccessPage extends ConsumerWidget {
       canPop: false,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(paymentMethod == 'direct' ? 'Order placed' : 'Order placed'),
+          title: Text(paymentMethod == 'direct' ? 'Order placed' : 'Payment confirmed'),
           automaticallyImplyLeading: false,
           backgroundColor: AppDesignSystem.surface,
           foregroundColor: AppDesignSystem.heading,
@@ -626,14 +629,14 @@ class PaymentSuccessPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 32),
                 Text(
-                  paymentMethod == 'cash' ? 'Your order is placed' : 'Order submitted',
+                  paymentMethod == 'direct' ? 'Your order is placed' : 'Payment confirmed',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  paymentMethod == 'cash'
-                      ? 'Cash on delivery is selected. Payment is due when the order is delivered.'
-                      : 'Your order has been submitted. Arrange payment directly with the seller.',
+                  paymentMethod == 'direct'
+                      ? 'Your order has been submitted. Arrange payment directly with the seller.'
+                      : 'Your card payment of ${amount.toStringAsFixed(2)} USD has been confirmed.',
                   style: TextStyle(fontSize: 16, color: AppDesignSystem.onSurfaceSecondary),
                   textAlign: TextAlign.center,
                 ),
