@@ -69,7 +69,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: ColoredBox(color: AppDesignSystem.background),
+            child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
           ),
 
           SafeArea(
@@ -160,7 +160,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               margin: const EdgeInsets.only(bottom: 16),
               height: 200,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
@@ -230,12 +230,12 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                 },
                 icon: const Icon(
                   Icons.explore_rounded,
-                  color: Colors.black87,
+                  color: Theme.of(context).colorScheme.onPrimary,
                 ),
                 label: const Text('Start Shopping'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
-                  foregroundColor: Colors.black87,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   shadowColor: Colors.transparent,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
@@ -428,7 +428,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
@@ -499,7 +499,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: AppDesignSystem.warmGold.withValues(
