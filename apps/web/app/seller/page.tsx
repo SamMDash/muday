@@ -8,13 +8,13 @@ import { ArrowIcon } from '@/components/icons';
 export const metadata: Metadata = {
   title: 'Sell on MUDAY',
   description:
-    'Join MUDAY as a verified Ethiopian maker: your own storefront, honest stock, Stripe payouts.',
+    'Learn how to apply for a seller storefront on MUDAY and manage your shop.',
 };
 
 const STEPS = [
-  ['Apply', 'Send us photos of your workshop and three sample pieces.'],
-  ['Get verified', 'We check materials and pricing, then open your storefront.'],
-  ['Get paid', 'Orders are paid through Stripe; payouts land weekly.'],
+  ['Tell us about your shop', 'Introduce your business, the products you make or source, and the categories you work in.'],
+  ['Share your details', 'Provide accurate contact information and any business details requested during review.'],
+  ['Set up your storefront', 'Once your seller access is approved, complete your profile and prepare your product listings.'],
 ];
 
 export default async function SellerPage() {
@@ -28,15 +28,15 @@ export default async function SellerPage() {
       <SiteHeader userEmail={user?.email} />
       <main id="main">
         <section className="container-page py-14 lg:py-20">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-            For makers
+          <div aria-hidden="true" className="mb-7 h-[3px] w-24 bg-gradient-to-r from-accent via-gold to-transparent" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+            For independent shops
           </p>
-          <h1 className="mt-3 max-w-2xl font-display text-[34px] leading-[1.1] tracking-tight text-heading sm:text-[46px]">
-            Sell your work to people who know what it took.
+          <h1 className="mt-3 max-w-2xl font-display text-[36px] leading-[1.08] tracking-tight text-heading sm:text-[50px]">
+            Bring your collection to MUDAY.
           </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
-            MUDAY is a curated marketplace: fewer sellers, better pieces, honest
-            stock counts. You set your prices and keep your own workshop.
+          <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted">
+            Create a storefront for your business, present your products clearly and manage your shop through MUDAY. Start by telling us about your work.
           </p>
 
           <ol className="mt-12 grid gap-6 sm:grid-cols-3">
@@ -51,9 +51,9 @@ export default async function SellerPage() {
 
           <a
             href="mailto:sellers@muday.et?subject=Applying%20to%20sell%20on%20MUDAY"
-            className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+            className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
           >
-            Apply to sell <ArrowIcon className="size-4" />
+            Contact MUDAY about selling <ArrowIcon className="size-4" />
           </a>
 
           <p className="mt-4 text-xs text-muted-2">
