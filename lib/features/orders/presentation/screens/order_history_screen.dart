@@ -228,7 +228,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                 onPressed: () {
                   TabsScreen.navigateToTab(context, 0);
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.explore_rounded,
                   color: Theme.of(context).colorScheme.onPrimary,
                 ),
