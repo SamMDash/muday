@@ -29,7 +29,7 @@ export default async function OrdersPage({
 
   const { data: orders } = await supabase
     .from('orders')
-    .select('id, order_items, total_price, status, is_paid, payment_method, created_at')
+    .select('id, order_items, total_price, currency, status, is_paid, payment_method, created_at')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
 
@@ -127,7 +127,7 @@ export default async function OrdersPage({
                         {items.map((item) => item.name).join(', ') || 'Order'}
                       </p>
                       <p className="tnum mt-1 text-sm text-muted">
-                        {money(Number(order.total_price), 'ETB')} · {items.length}{' '}
+                        {money(Number(order.total_price), order.currency ?? 'ETB')} · {items.length}{' '}
                         {items.length === 1 ? 'piece' : 'pieces'}
                       </p>
                     </div>
