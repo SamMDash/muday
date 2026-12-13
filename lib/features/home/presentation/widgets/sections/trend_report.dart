@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/products/utils/trending_algorithm.dart';
 import '../../../../../core/design/app_design_system.dart';
@@ -127,7 +126,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                 ),
                 SizedBox(width: AppDesignSystem.spaceXS),
                 Text(
-                  'TRENDING NOW',
+                  'FEATURED PRODUCTS',
                   style: AppDesignSystem.labelLarge.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppDesignSystem.warning,
@@ -262,7 +261,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
     final rating = (product.rating ?? 0.0).toStringAsFixed(1);
     final reviewCount = product.numReviews ?? 0;
     final hasDiscount = (product.discount ?? 0) > 0;
-    final isHotProduct = product is Product && product.isHot;
+    final hasRating = reviewCount > 0 && (product.rating ?? 0) > 0;
 
     return GestureDetector(
       onTap: () {
@@ -328,96 +327,6 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                       ),
                     ),
 
-                    // Rank badge (#1 - #6)
-                    if (rank != null)
-                      Positioned(
-                        top: AppDesignSystem.spaceSM,
-                        left: AppDesignSystem.spaceSM,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.75),
-                            borderRadius: BorderRadius.circular(
-                              AppDesignSystem.radiusSM,
-                            ),
-                            border: Border.all(
-                              color:
-                                  rank == 1
-                                      ? AppDesignSystem.warmGold
-                                      : Colors.white24,
-                              width: 1,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.trending_up,
-                                size: 11,
-                                color:
-                                    rank == 1
-                                        ? AppDesignSystem.warmGold
-                                        : Colors.white,
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                '#$rank',
-                                style: AppDesignSystem.labelSmall.copyWith(
-                                  color:
-                                      rank == 1
-                                          ? AppDesignSystem.warmGold
-                                          : Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                    if (isHotProduct)
-                      Positioned(
-                        top: AppDesignSystem.spaceSM,
-                        right: AppDesignSystem.spaceSM,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppDesignSystem.spaceSM,
-                            vertical: AppDesignSystem.spaceXS,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.warning.withValues(
-                              alpha: 0.9,
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              AppDesignSystem.radiusSM,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.trending_up,
-                                size: 12,
-                                color: Colors.white,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'HOT',
-                                style: AppDesignSystem.labelSmall.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                    // Discount badge if applicable
                     if (hasDiscount)
                       Positioned(
                         bottom: AppDesignSystem.spaceSM,
@@ -469,32 +378,26 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                         ),
                       ),
                       SizedBox(height: 4),
-                      // Rating and reviews
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.star,
-                            size: 12,
-                            color: AppDesignSystem.warning,
-                          ),
-                          SizedBox(width: 2),
-                          Text(
-                            rating,
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              fontWeight: FontWeight.w600,
+                      if (hasRating)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.star, size: 12, color: AppDesignSystem.warning),
+                            const SizedBox(width: 2),
+                            Text(
+                              rating,
+                              style: AppDesignSystem.bodySmall.copyWith(fontWeight: FontWeight.w600),
                             ),
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            '($reviewCount)',
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              color: AppDesignSystem.onSurfaceVariant,
-                              fontSize: 10,
+                            const SizedBox(width: 4),
+                            Text(
+                              '($reviewCount)',
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceVariant,
+                                fontSize: 10,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
