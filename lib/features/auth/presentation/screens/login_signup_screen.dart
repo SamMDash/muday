@@ -19,40 +19,14 @@ class LoginSignupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppDesignSystem.background,
       appBar: AppBar(
         title: const AppLogo(height: 36),
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppDesignSystem.background,
         elevation: 0,
         centerTitle: true,
       ),
-      body: Stack(
-        children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
+      body: SafeArea(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(
                 horizontal: WebLayout.isDesktopWeb(context) ? 40 : 20,
@@ -67,7 +41,7 @@ class LoginSignupScreen extends ConsumerWidget {
                       child: Container(
                         padding: const EdgeInsets.all(36),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.88),
+                          color: AppDesignSystem.surface,
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
@@ -92,7 +66,7 @@ class LoginSignupScreen extends ConsumerWidget {
                               child: Icon(
                                 Icons.lock_outline_rounded,
                                 size: 48,
-                                color: AppDesignSystem.warmBrown,
+                                color: AppDesignSystem.onSurface,
                               ),
                             ),
                             const SizedBox(height: 20),
@@ -113,7 +87,7 @@ class LoginSignupScreen extends ConsumerWidget {
                               style: TextStyle(
                                 fontSize: 15,
                                 height: 1.5,
-                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.8),
+                                color: AppDesignSystem.onSurfaceSecondary,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -128,7 +102,7 @@ class LoginSignupScreen extends ConsumerWidget {
                                     child: ElevatedButton(
                                       onPressed: () => GoRouter.of(context).goNamed('login'),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppDesignSystem.warmBrown,
+                                        backgroundColor: AppDesignSystem.primary,
                                         foregroundColor: Colors.white,
                                         elevation: 0,
                                         shape: RoundedRectangleBorder(
@@ -154,10 +128,10 @@ class LoginSignupScreen extends ConsumerWidget {
                                       onPressed: () => GoRouter.of(context).goNamed('register'),
                                       style: OutlinedButton.styleFrom(
                                         side: BorderSide(
-                                          color: AppDesignSystem.warmBrown,
+                                          color: AppDesignSystem.primary,
                                           width: 1.5,
                                         ),
-                                        foregroundColor: AppDesignSystem.warmBrown,
+                                        foregroundColor: AppDesignSystem.primary,
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(14),
                                         ),
@@ -188,8 +162,6 @@ class LoginSignupScreen extends ConsumerWidget {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 }
