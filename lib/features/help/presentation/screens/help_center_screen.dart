@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
@@ -21,7 +20,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     {
       'title': 'Orders & Tracking',
       'icon': Icons.local_shipping_outlined,
-      'description': 'Track status, live updates, and dispatch timelines',
+      'description': 'Review the latest order status and available order details',
       'route': '/orders',
     },
     {
@@ -33,49 +32,49 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     {
       'title': 'Authenticity & Craft',
       'icon': Icons.verified_outlined,
-      'description': '100% Ethiopian handspun cotton, silver & artisan certification',
+      'description': 'Review materials, techniques and provenance stated in each listing',
       'route': null,
     },
     {
       'title': 'Payments & Security',
       'icon': Icons.payment_outlined,
-      'description': 'Card processing, Chapa, Telebirr & wire instructions',
+      'description': 'See the payment methods offered for your checkout',
       'route': '/payment-methods',
     },
     {
       'title': 'Delivery & Shipping',
       'icon': Icons.public_outlined,
-      'description': 'Domestic delivery across Ethiopia & worldwide DHL Express',
+      'description': 'Review delivery availability and charges during checkout',
       'route': null,
     },
     {
       'title': 'Artisan Partnership',
       'icon': Icons.storefront_outlined,
-      'description': 'Join MUDAY as a certified heritage creator or boutique',
+      'description': 'Information for sellers interested in joining MUDAY',
       'route': '/seller-registration',
     },
   ];
 
   final List<Map<String, String>> _faqs = [
     {
-      'q': 'How do I track my handcrafted order?',
-      'a': 'Every artisan shipment receives a live tracking code upon dispatch. You can track your package directly under My Account > Order History or click Track Package on your order confirmation.',
+      'q': 'Where can I check my order status?',
+      'a': 'Open Orders from your account to review the latest status and details recorded for each order. A carrier tracking reference is shown only when one is available for that order.',
     },
     {
-      'q': 'Are all Habesha Kemis authentic and hand-woven?',
-      'a': 'Yes. Every Kemis and traditional attire listed on MUDAY is woven with genuine Shemane craftsmanship using hand-spun Ethiopian cotton (Shemma) and embroidered with traditional Tibeb designs.',
+      'q': 'How can I learn about an item’s materials and craftsmanship?',
+      'a': 'Review the individual product description and seller information. Materials, construction methods and origin can vary between listings.',
     },
     {
-      'q': 'Can I request customized sizing or tailored lengths?',
-      'a': 'Absolutely! Use our Size Guide to take your exact body measurements, and message the artisan seller directly through our built-in product chat prior to dispatch.',
+      'q': 'Can I request a different size or custom measurements?',
+      'a': 'Check the product listing and size guide first. If the listing provides a seller contact option, confirm sizing and customization details before placing your order.',
     },
     {
-      'q': 'What payment methods does MUDAY accept?',
-      'a': 'We accept all major international Credit & Debit Cards, local bank transfers, and verified mobile payment gateways for seamless domestic and international checkout.',
+      'q': 'Which payment methods are available?',
+      'a': 'The payment options shown during checkout are the options currently available for that order. Availability can vary by checkout channel.',
     },
     {
-      'q': 'What is your return & exchange policy?',
-      'a': 'We offer a 14-day heritage satisfaction guarantee. If an item arrives damaged or does not match its artisan specification, we will facilitate an exchange or complete refund.',
+      'q': 'How do returns and exchanges work?',
+      'a': 'Review the current Terms of Service and any product-specific conditions before ordering. If an order has an issue, start with the order details in your account.',
     },
   ];
 
@@ -83,17 +82,6 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  Future<void> _launchEmailConcierge() async {
-    final Uri emailLaunchUri = Uri(
-      scheme: 'mailto',
-      path: 'support@muday.heritage',
-      query: 'subject=Customer Inquiry - MUDAY Support',
-    );
-    try {
-      await launchUrl(emailLaunchUri);
-    } catch (_) {}
   }
 
   @override
@@ -104,28 +92,8 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background Pattern Layer
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.88),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.96),
-                  ],
-                ),
-              ),
-            ),
+            child: ColoredBox(color: AppDesignSystem.background),
           ),
 
           SafeArea(
@@ -151,7 +119,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                     children: [
                                       const SizedBox(height: 12),
                                       Text(
-                                        'HOW CAN WE HELP YOU?',
+                                        'HOW CAN WE HELP?',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: isDesktop ? 36 : 28,
@@ -162,7 +130,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        'Search guidance, sizing assistance, orders, or contact our heritage concierge',
+                                        'Find guidance about products, sizing, orders and checkout.',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 14,
@@ -290,73 +258,31 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
 
                                 const SizedBox(height: 48),
 
-                                // Direct Contact Strip
                                 Container(
-                                  padding: const EdgeInsets.all(28),
+                                  padding: const EdgeInsets.all(24),
                                   decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        AppDesignSystem.warmBrown,
-                                        AppDesignSystem.warmBrown.withValues(alpha: 0.9),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.2),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 6),
-                                      ),
-                                    ],
+                                    color: AppDesignSystem.surface,
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(color: AppDesignSystem.border),
                                   ),
                                   child: Row(
                                     children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(16),
-                                        decoration: BoxDecoration(
-                                          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Icon(
-                                          Icons.headset_mic_outlined,
-                                          color: AppDesignSystem.warmGold,
-                                          size: 32,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 24),
+                                      Icon(Icons.receipt_long_outlined, color: AppDesignSystem.accent, size: 30),
+                                      const SizedBox(width: 16),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: const [
-                                            Text(
-                                              'Still Need Assistance?',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            SizedBox(height: 4),
-                                            Text(
-                                              'Our dedicated heritage support concierge is available 24/7 to assist with orders and inquiries.',
-                                              style: TextStyle(color: Colors.white70, fontSize: 13),
-                                            ),
+                                          children: [
+                                            Text('Need help with an order?', style: AppDesignSystem.titleMedium.copyWith(color: AppDesignSystem.heading)),
+                                            const SizedBox(height: 4),
+                                            Text('Open your orders to review the latest status and information available for each purchase.', style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceSecondary)),
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(width: 16),
-                                      ElevatedButton.icon(
-                                        onPressed: _launchEmailConcierge,
-                                        icon: Icon(Icons.mail_outline, size: 18, color: AppDesignSystem.heading),
-                                        label: Text(
-                                          'Email Concierge',
-                                          style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.heading),
-                                        ),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppDesignSystem.warmGold,
-                                          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                        ),
+                                      const SizedBox(width: 12),
+                                      OutlinedButton(
+                                        onPressed: () => context.push('/orders'),
+                                        child: const Text('View orders'),
                                       ),
                                     ],
                                   ),
