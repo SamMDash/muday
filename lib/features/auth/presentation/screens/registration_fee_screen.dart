@@ -176,12 +176,16 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                       shape: BoxShape.circle,
                     ),
                     padding: const EdgeInsets.all(12),
-                    child: ClipOval(
-                      child: Image.network(
-                        'https://lh3.googleusercontent.com/aida-public/AB6AXuCI4W1OjMu2OJAb4Ag2CLV4kc0_3D8Y3bUR0-WSmEUBL-t0YDUEAe-n80S_YSESQ3AYGvDW57Kff0_92DOinxVBSPO7_A9HfEE_g9-UVg4OrwZyv60CSLepP5ICX455XCpQedQjY-rGNQieLKy3j6rJcO2LXvkQP0PdPTmMouzJUGSjOUrNI_MEl1IeHkm-4SJnTgutsTGasSCRh-Vf4KJP3ttLPeXgf6Zhf9RviMQPXXUH2wdtLpYzf0Udli07XBdeZkkZActv1zY',
-                        fit: BoxFit.contain,
+                    child: Center(
+                    child: Text(
+                      'M',
+                      style: GoogleFonts.notoSerif(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: _primary,
                       ),
                     ),
+                  ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -199,7 +203,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    'Chat, negotiate, and buy directly from trusted MUDAY sellers.',
+                    'Explore product listings, compare details and connect with sellers through the options available on MUDAY.',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.manrope(
                       fontSize: 16,
@@ -213,8 +217,8 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                   borderColor: _secondary,
                   icon: Icons.grid_view_outlined,
                   iconColor: _secondary,
-                  title: 'Browse all Products',
-                  description: 'Explore our full catalog of authentic items.',
+                  title: 'Explore the catalogue',
+                  description: 'Browse product listings across available categories.',
                 ),
                 const SizedBox(height: 8),
                 _benefitTile(
@@ -229,33 +233,26 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                   borderColor: _primary,
                   icon: Icons.forum_outlined,
                   iconColor: _tertiary,
-                  title: 'Direct Chat & Calls',
-                  description: 'Chat or call directly with sellers of any product.',
+                  title: 'Seller information',
+                  description: 'Review seller profiles and the contact details they provide.',
                 ),
                 const SizedBox(height: 8),
                 _benefitTile(
                   borderColor: _secondary,
                   icon: Icons.draw_outlined,
                   iconColor: _secondary,
-                  title: 'Custom Items',
-                  description: 'Order any custom items of your choice.',
+                  title: 'Product details',
+                  description: 'Review descriptions, images and available product information.',
                 ),
                 const SizedBox(height: 8),
                 _benefitTile(
                   borderColor: _tertiary,
                   icon: Icons.auto_awesome_outlined,
                   iconColor: _tertiary,
-                  title: 'Exclusives',
-                  description: 'Access member-only features.',
+                  title: 'Account tools',
+                  description: 'Keep track of your account and activity in one place.',
                 ),
                 const SizedBox(height: 8),
-                _benefitTile(
-                  borderColor: _primary,
-                  icon: Icons.verified_user_outlined,
-                  iconColor: _primary,
-                  title: 'Verified Integrity',
-                  description: 'Buy from verified sellers.',
-                ),
                 const SizedBox(height: 24),
                 Container(
                   padding: const EdgeInsets.all(20),
@@ -323,15 +320,6 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        'Affordable local pricing',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: _tertiary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
                       const SizedBox(height: 16),
                       _unlockButton(isBusy: isBusy),
                       const SizedBox(height: 6),
@@ -353,17 +341,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'JOIN 12,400+ MEMBERS',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: _onSurfaceVariant,
-                          letterSpacing: 1.1,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+
                     ],
                   ),
                 ),
@@ -494,7 +472,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        '© 2024 MUDAY'.toUpperCase(),
+                        '© MUDAY'.toUpperCase(),
                         style: TextStyle(
                           fontSize: 8,
                           color: _tertiary.withValues(alpha: 0.6),
