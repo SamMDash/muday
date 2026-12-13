@@ -523,7 +523,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: isSelected ? AppDesignSystem.heading : Colors.transparent,
+      color: isSelected ? AppDesignSystem.primary : Colors.transparent,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -537,7 +537,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
               Icon(
                 icon,
                 size: 20,
-                color: isSelected ? Colors.white : AppDesignSystem.heading,
+                color: isSelected ? AppDesignSystem.onPrimary : AppDesignSystem.heading,
               ),
               const SizedBox(width: 8),
               Text(
@@ -558,7 +558,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
   Widget _buildSizeGuideImageCard(String imagePath, String title) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -809,13 +809,13 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: isCm ? AppDesignSystem.heading : Colors.transparent,
+                color: isCm ? AppDesignSystem.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 'cm',
                 style: TextStyle(
-                  color: isCm ? Colors.white : AppDesignSystem.heading,
+                  color: isCm ? AppDesignSystem.onPrimary : AppDesignSystem.heading,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
@@ -833,13 +833,13 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: !isCm ? AppDesignSystem.heading : Colors.transparent,
+                color: !isCm ? AppDesignSystem.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 'in',
                 style: TextStyle(
-                  color: !isCm ? Colors.white : AppDesignSystem.heading,
+                  color: !isCm ? AppDesignSystem.onPrimary : AppDesignSystem.heading,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
@@ -984,8 +984,8 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
       child: ElevatedButton.icon(
         onPressed: _shareSize,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppDesignSystem.heading,
-          foregroundColor: Colors.white,
+          backgroundColor: AppDesignSystem.primary,
+          foregroundColor: AppDesignSystem.onPrimary,
           padding: const EdgeInsets.symmetric(vertical: 16),
           elevation: 2,
           shape: RoundedRectangleBorder(
