@@ -66,28 +66,8 @@ class OrderService {
     }
   }
 
-  // Update order to paid
-  Future<OrderModel> updateOrderToPaid(
-    String orderId,
-    Map<String, dynamic> paymentResult,
-  ) async {
-    try {
-      final response = await _client.from('orders').update({
-        'is_paid': true,
-        'paid_at': DateTime.now().toIso8601String(),
-        'payment_result': paymentResult,
-        'status': 'processing',
-      }).eq('id', orderId).select().single();
-
-      final updatedOrder = OrderModel.fromJson(response);
-      _updateOrderStatus(updatedOrder);
-
-      return updatedOrder;
-    } catch (e) {
-      logger.e('Error updating payment status in Supabase: $e');
-      throw ApiException('Failed to update payment status');
-    }
-  }
+  // Payment state is intentionally not mutable from the client.
+  // Only the server-side fulfill_order RPC may mark an order as paid.
 
   // Get current user's orders
   Future<List<OrderModel>> getMyOrders() async {
