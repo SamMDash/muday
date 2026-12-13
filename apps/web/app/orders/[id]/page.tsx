@@ -16,6 +16,7 @@ import {
 } from '@/lib/orders';
 import { ORDER_STATUS_LABELS } from '@/lib/shop';
 import { cancelOrder } from '../actions';
+import { canAccessFullBuyerExperience } from '@/lib/membership';
 import { CheckIcon, TruckIcon } from '@/components/icons';
 
 export const metadata: Metadata = {
@@ -40,6 +41,9 @@ export default async function OrderDetailPage({
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=/orders/${id}`);
+  if (!(await canAccessFullBuyerExperience(supabase, user.id))) {
+    redirect('/membership-required');
+  }
 
   const { data: order } = await supabase
     .from('orders')
