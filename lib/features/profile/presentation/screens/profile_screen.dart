@@ -180,11 +180,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  user?.isSeller == true
-                      ? '⭐ VERIFIED SELLER'
-                      : (user?.isAdmin == true
-                          ? '👑 ADMIN'
-                          : '✨ PREMIER MEMBER'),
+                  user?.isAdmin == true
+                      ? 'ADMIN ACCOUNT'
+                      : (user?.isSeller == true
+                          ? 'SELLER ACCOUNT'
+                          : 'CUSTOMER ACCOUNT'),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -291,7 +291,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Manage your Ethiopian fashion orders, delivery addresses, and personal style settings in one place.',
+                            'Review your orders, manage delivery addresses, and update your account details in one place.',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 13,
@@ -360,7 +360,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: _dashboardSummaryTile(
                       icon: Icons.credit_card_outlined,
                       title: 'Payment & Wallet',
-                      subtitle: 'Telebirr, CBE Birr & saved cards',
+                      subtitle: 'View the payment options available to your account',
                       actionLabel: 'Payment Methods',
                       onTap: () => context.push('/payment-methods'),
                     ),
@@ -370,7 +370,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: _dashboardSummaryTile(
                       icon: Icons.support_agent_outlined,
                       title: 'Customer Support',
-                      subtitle: 'Get help with orders, sizing & returns',
+                      subtitle: 'Find the available ways to contact MUDAY',
                       actionLabel: 'Visit Help Center',
                       onTap: () => context.push('/help-center'),
                     ),
@@ -508,7 +508,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         constraints: const BoxConstraints(maxWidth: 480),
         padding: const EdgeInsets.all(40),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppDesignSystem.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: AppDesignSystem.heading.withValues(alpha: 0.15),
@@ -735,7 +735,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Join Ethiopia\'s premier cultural marketplace to curate your legacy collection.',
+                        'Create an account to save favourite pieces and manage your MUDAY orders.',
                         textAlign: TextAlign.center,
                         style: AppDesignSystem.bodyMedium.copyWith(
                           color: AppDesignSystem.heading.withValues(alpha: 0.7),
