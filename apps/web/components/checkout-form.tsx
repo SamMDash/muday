@@ -258,7 +258,7 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
 
         <button
           type="submit"
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed"
+          className="checkout-submit flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed"
         >
           Place order · {money(total, currency)}
         </button>
