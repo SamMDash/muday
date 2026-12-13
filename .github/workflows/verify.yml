@@ -1,0 +1,64 @@
+name: Verify MUDAY
+
+# Deliberately manual: avoid running CI for every small agent commit.
+on:
+  workflow_dispatch:
+    inputs:
+      run_flutter_tests:
+        description: Run Flutter unit and widget tests
+        type: boolean
+        required: true
+        default: true
+      run_web_typecheck:
+        description: Run Next.js TypeScript typecheck
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  flutter-tests:
+    if: ${{ inputs.run_flutter_tests }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run Flutter tests
+        run: flutter test
+
+  web-typecheck:
+    if: ${{ inputs.run_web_typecheck }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck Next.js
+        run: npm run typecheck
