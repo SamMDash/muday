@@ -27,9 +27,9 @@ export default async function ResetPasswordPage({
   return (
     <>
       <SiteHeader userEmail={user.email ?? null} />
-      <main id="main" className="container-page grid min-h-[60vh] place-items-center py-14">
-        <div className="w-full max-w-sm">
-          <h1 className="font-display text-[32px] leading-tight tracking-tight text-heading">
+      <main id="main" className="container-page grid min-h-[65vh] place-items-center py-16">
+        <section className="w-full max-w-md rounded-[var(--radius)] border border-line bg-surface p-6 shadow-[0_12px_36px_rgba(48,35,24,0.06)] sm:p-9">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">MUDAY · Account access</p>\n          <h1 className="mt-3 font-display text-[32px] leading-tight tracking-tight text-heading">
             Choose a new password
           </h1>
           <p className="mt-2 text-sm text-muted">Signed in as {user.email}.</p>
@@ -55,7 +55,7 @@ export default async function ResetPasswordPage({
                 autoComplete="new-password"
                 minLength={8}
                 required
-                className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface-variant px-4 text-sm text-ink transition-[border-color,box-shadow] focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
               />
             </div>
             <div>
@@ -74,7 +74,7 @@ export default async function ResetPasswordPage({
             </div>
             <button
               type="submit"
-              className="h-12 w-full rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed"
+              className="h-12 w-full rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               Save new password
             </button>
