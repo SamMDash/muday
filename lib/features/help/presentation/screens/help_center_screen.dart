@@ -124,7 +124,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                         style: TextStyle(
                                           fontSize: isDesktop ? 36 : 28,
                                           fontWeight: FontWeight.w900,
-                                          color: AppDesignSystem.warmBrown,
+                                          color: AppDesignSystem.heading,
                                           letterSpacing: 1.5,
                                         ),
                                       ),
@@ -134,7 +134,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 14,
-                                          color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                                          color: AppDesignSystem.heading.withValues(alpha: 0.75),
                                         ),
                                       ),
                                       const SizedBox(height: 24),
@@ -146,25 +146,25 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                           onChanged: (val) => setState(() => _searchQuery = val.toLowerCase()),
                                           decoration: InputDecoration(
                                             hintText: 'Search for questions, delivery, sizes, artisan inquiries...',
-                                            prefixIcon: Icon(Icons.search, color: AppDesignSystem.warmBrown),
+                                            prefixIcon: Icon(Icons.search, color: AppDesignSystem.heading),
                                             filled: true,
-                                            fillColor: Colors.white.withValues(alpha: 0.75),
+                                            fillColor: AppDesignSystem.surface,
                                             border: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(16),
                                               borderSide: BorderSide(
-                                                color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                                                color: AppDesignSystem.accent.withValues(alpha: 0.3),
                                               ),
                                             ),
                                             enabledBorder: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(16),
                                               borderSide: BorderSide(
-                                                color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                                                color: AppDesignSystem.accent.withValues(alpha: 0.3),
                                               ),
                                             ),
                                             focusedBorder: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(16),
                                               borderSide: BorderSide(
-                                                color: AppDesignSystem.warmBrown,
+                                                color: AppDesignSystem.heading,
                                                 width: 1.5,
                                               ),
                                             ),
@@ -210,10 +210,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                 const SizedBox(height: 16),
                                 Container(
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.5),
+                                    color: AppDesignSystem.surface,
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                                      color: AppDesignSystem.accent.withValues(alpha: 0.2),
                                     ),
                                   ),
                                   child: ListView.separated(
@@ -222,7 +222,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                     itemCount: _filteredFaqs.length,
                                     separatorBuilder: (_, __) => Divider(
                                       height: 1,
-                                      color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                                      color: AppDesignSystem.accent.withValues(alpha: 0.15),
                                     ),
                                     itemBuilder: (context, index) {
                                       final faq = _filteredFaqs[index];
@@ -233,19 +233,19 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                             faq['q']!,
                                             style: TextStyle(
                                               fontWeight: FontWeight.w700,
-                                              color: AppDesignSystem.warmBrown,
+                                              color: AppDesignSystem.heading,
                                               fontSize: 15,
                                             ),
                                           ),
-                                          iconColor: AppDesignSystem.warmGold,
-                                          collapsedIconColor: AppDesignSystem.warmBrown,
+                                          iconColor: AppDesignSystem.accent,
+                                          collapsedIconColor: AppDesignSystem.heading,
                                           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                                           children: [
                                             Text(
                                               faq['a']!,
                                               style: TextStyle(
                                                 fontSize: 14,
-                                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.8),
+                                                color: AppDesignSystem.heading.withValues(alpha: 0.8),
                                                 height: 1.5,
                                               ),
                                             ),
@@ -317,7 +317,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
       style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w900,
-        color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+        color: AppDesignSystem.heading.withValues(alpha: 0.6),
         letterSpacing: 1.5,
       ),
     );
@@ -330,9 +330,9 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
         filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.45),
+            color: AppDesignSystem.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+            border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.2)),
           ),
           child: InkWell(
             onTap: item['route'] != null ? () => context.push(item['route'] as String) : null,
@@ -344,10 +344,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
+                      color: AppDesignSystem.accent.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(item['icon'] as IconData, color: AppDesignSystem.warmBrown, size: 24),
+                    child: Icon(item['icon'] as IconData, color: AppDesignSystem.heading, size: 24),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -358,7 +358,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         Text(
                           item['title'] as String,
                           style: TextStyle(
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                           ),
@@ -369,7 +369,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                            color: AppDesignSystem.heading.withValues(alpha: 0.7),
                             fontSize: 12,
                           ),
                         ),
@@ -389,21 +389,21 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.4),
+        color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
+        border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.15)),
       ),
       child: ListTile(
-        leading: Icon(item['icon'] as IconData, color: AppDesignSystem.warmGold),
+        leading: Icon(item['icon'] as IconData, color: AppDesignSystem.accent),
         title: Text(
           item['title'] as String,
-          style: TextStyle(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
           item['description'] as String,
-          style: TextStyle(color: AppDesignSystem.warmBrown.withValues(alpha: 0.7), fontSize: 12),
+          style: TextStyle(color: AppDesignSystem.heading.withValues(alpha: 0.7), fontSize: 12),
         ),
-        trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
+        trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.accent),
         onTap: item['route'] != null ? () => context.push(item['route'] as String) : null,
       ),
     );
@@ -415,10 +415,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface,
             border: Border(
               bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                color: AppDesignSystem.accent.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
@@ -428,12 +428,12 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             elevation: 0,
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
             ),
             title: Text(
               'Help & Customer Care',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w800,
               ),
             ),
