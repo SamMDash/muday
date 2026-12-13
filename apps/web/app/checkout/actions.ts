@@ -105,6 +105,7 @@ export async function placeOrder(formData: FormData) {
         full_name: fullName,
         phone_number: phone,
         address_line1: addressLine,
+        delivery_notes: notes || null,
         city,
         country: 'Ethiopia',
         delivery_zone: zone,
