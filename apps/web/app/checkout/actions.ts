@@ -23,24 +23,38 @@ export async function placeOrder(formData: FormData) {
   const back = (message: string) =>
     redirect('/checkout?error=' + encodeURIComponent(message));
 
-  let rawLines: IncomingLine[] = [];
+  let parsedLines: unknown;
   try {
-    const parsed = JSON.parse(String(formData.get('lines') ?? '[]'));
-    rawLines = Array.isArray(parsed) ? parsed : [];
+    parsedLines = JSON.parse(String(formData.get('lines') ?? '[]'));
   } catch {
     return back('Your bag could not be read. Refresh the page and try again.');
   }
 
-  const requested = rawLines
-    .map((line) => ({
-      id: String(line.id ?? ''),
-      quantity: Math.max(1, Math.min(99, Number(line.quantity) || 1)),
-    }))
-    .filter((line) => line.id.length > 0);
-
-  if (requested.length === 0) {
+  if (!Array.isArray(parsedLines) || parsedLines.length === 0) {
     return back('Your bag is empty. Add a piece before checking out.');
   }
+
+  const quantitiesById = new Map<string, number>();
+  for (const entry of parsedLines) {
+    if (!entry || typeof entry !== 'object') {
+      return back('Your bag contains an invalid item. Refresh it and try again.');
+    }
+
+    const line = entry as IncomingLine;
+    const id = typeof line.id === 'string' ? line.id.trim() : '';
+    const quantity = Number(line.quantity);
+    if (!id || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+      return back('Your bag contains an invalid quantity. Update it and try again.');
+    }
+
+    const combinedQuantity = (quantitiesById.get(id) ?? 0) + quantity;
+    if (combinedQuantity > 99) {
+      return back('A piece cannot be ordered in a quantity greater than 99.');
+    }
+    quantitiesById.set(id, combinedQuantity);
+  }
+
+  const requested = Array.from(quantitiesById, ([id, quantity]) => ({ id, quantity }));
 
   const fullName = String(formData.get('fullName') ?? '').trim();
   const phone = String(formData.get('phone') ?? '').trim();
@@ -60,7 +74,7 @@ export async function placeOrder(formData: FormData) {
 
   const { data: products, error: productError } = await supabase
     .from('products')
-    .select('id, name, price, images, slug, is_active')
+    .select('id, name, price, images, slug, status, count_in_stock')
     .in(
       'id',
       requested.map((line) => line.id),
@@ -71,26 +85,52 @@ export async function placeOrder(formData: FormData) {
     return back('We could not confirm your pieces. Try again in a moment.');
   }
 
-  const byId = new Map((products ?? []).map((product) => [product.id, product]));
-  const orderItems = requested.flatMap((line) => {
-    const product = byId.get(line.id);
-    if (!product || product.is_active === false) return [];
-    const images = Array.isArray(product.images) ? product.images : [];
-    return [
-      {
-        id: product.id,
-        name: product.name,
-        qty: line.quantity,
-        image: images[0] ?? null,
-        price: Number(product.price) || 0,
-        product: product.slug ? `/product/${product.slug}` : `/product/${product.id}`,
-      },
-    ];
-  });
+  const confirmedProducts = products ?? [];
+  const byId = new Map(confirmedProducts.map((product) => [product.id, product]));
 
-  if (orderItems.length === 0) {
-    return back('These pieces are no longer available. Review your bag and try again.');
+  const unavailable = requested.some((line) => {
+    const product = byId.get(line.id);
+    return !product || product.status !== 'approved';
+  });
+  if (unavailable) {
+    return back('One or more pieces are no longer available. Review your bag and try again.');
   }
+
+  const insufficientStock = requested.find((line) => {
+    const product = byId.get(line.id)!;
+    const available = Number(product.count_in_stock ?? 0);
+    return !Number.isFinite(available) || available < line.quantity;
+  });
+  if (insufficientStock) {
+    const product = byId.get(insufficientStock.id)!;
+    const available = Math.max(0, Number(product.count_in_stock ?? 0) || 0);
+    return back(
+      available === 0
+        ? `${product.name} is out of stock. Remove it from your bag to continue.`
+        : `Only ${available} of ${product.name} remain. Update the quantity to continue.`,
+    );
+  }
+
+  const invalidPrice = requested.some((line) => {
+    const price = Number(byId.get(line.id)!.price);
+    return !Number.isFinite(price) || price < 0;
+  });
+  if (invalidPrice) {
+    return back('A piece has an invalid price. Contact the seller before placing this order.');
+  }
+
+  const orderItems = requested.map((line) => {
+    const product = byId.get(line.id)!;
+    const images = Array.isArray(product.images) ? product.images : [];
+    return {
+      id: product.id,
+      name: product.name,
+      qty: line.quantity,
+      image: images[0] ?? null,
+      price: Number(product.price),
+      product: product.slug ? `/product/${product.slug}` : `/product/${product.id}`,
+    };
+  });
 
   const subtotal = orderItems.reduce((total, item) => total + item.price * item.qty, 0);
   const fee = deliveryFee(subtotal, zone as (typeof DELIVERY_ZONES)[number]['value']);
