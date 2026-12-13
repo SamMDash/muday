@@ -49,7 +49,6 @@ class _RecommendationsSectionState
       return const SizedBox.shrink();
     }
 
-    final isMobile = AppDesignSystem.isMobile(context);
     final horizontalMargin = AppDesignSystem.getResponsiveValue(
       context,
       mobile: AppDesignSystem.spaceLG,
@@ -65,7 +64,7 @@ class _RecommendationsSectionState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeader(context, isMobile),
+          _buildHeader(context),
           const SizedBox(height: AppDesignSystem.spaceMD),
           ProductSection(
             products: _recommendedProducts,
@@ -79,7 +78,7 @@ class _RecommendationsSectionState
     );
   }
 
-  Widget _buildHeader(BuildContext context, bool isMobile) {
+  Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
         Expanded(
