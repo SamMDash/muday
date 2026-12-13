@@ -171,7 +171,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'A confirmation has been sent to your email. Handcrafted with pride.',
+            'Your order details and current payment status are available in your account.',
             style: TextStyle(fontSize: 14, color: AppDesignSystem.onSurfaceSecondary),
             textAlign: TextAlign.center,
           ),
