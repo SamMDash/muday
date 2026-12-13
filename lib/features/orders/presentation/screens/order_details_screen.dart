@@ -326,7 +326,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.6),
+        color: AppDesignSystem.surface.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
       ),
@@ -512,7 +512,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       },
                       icon: Icon(Icons.location_on, size: 16, color: AppDesignSystem.warmGold),
                       label: Text(
-                        'Live Track',
+                        'Track order',
                         style: TextStyle(fontWeight: FontWeight.w800, color: AppDesignSystem.heading, fontSize: 13),
                       ),
                     ),
@@ -547,7 +547,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.5),
+        color: AppDesignSystem.surface.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
       ),
@@ -614,7 +614,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       final deliveredCount = _fulfillments.where((f) => f.status == 'delivered').length;
       deliveredSubtitle = deliveredCount > 0
           ? '$deliveredCount of ${_fulfillments.length} packages delivered'
-          : 'Estimated delivery in 3-5 days';
+          : 'Awaiting delivery confirmation';
     } else {
       deliveredSubtitle = 'Estimated delivery in 3-5 days';
     }
@@ -632,8 +632,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           title: 'Payment Confirmed',
           subtitle:
               _order!.isPaid
-                  ? DateFormat.yMMMd().add_jm().format(_order!.paidAt!)
-                  : 'Pending',
+                  ? (_order!.paidAt != null ? DateFormat.yMMMd().add_jm().format(_order!.paidAt!) : 'Payment recorded')
+                  : 'Awaiting confirmation',
           isComplete: _order!.isPaid,
           icon: Icons.payment,
         ),
@@ -672,7 +672,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     bool isComplete = false,
   }) {
     final textColor = isComplete ? AppDesignSystem.heading : AppDesignSystem.heading.withValues(alpha: 0.4);
-    final indicatorColor = isComplete ? AppDesignSystem.warmGold : Colors.white.withValues(alpha: 0.2);
+    final indicatorColor = isComplete ? AppDesignSystem.warmGold : AppDesignSystem.surfaceVariant.withValues(alpha: 0.55);
 
     return TimelineTile(
       alignment: TimelineAlign.start,
