@@ -40,14 +40,30 @@ class _EmailConfirmationScreenState
   }
 
   Future<void> _resendConfirmation() async {
+    if (_isResending) return;
     setState(() => _isResending = true);
-    final sent = await ref
-        .read(authServiceProvider.notifier)
-        .resendSignupConfirmation(widget.email);
+
+    var sent = false;
+    try {
+      sent = await ref
+          .read(authServiceProvider.notifier)
+          .resendSignupConfirmation(widget.email);
+    } catch (error, stackTrace) {
+      logger.w(
+        'Unable to resend signup confirmation',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isResending = false);
+      }
+    }
+
     if (!mounted) return;
-    setState(() => _isResending = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
         content: Text(
           sent
               ? 'A new verification email has been sent.'
@@ -71,16 +87,16 @@ class _EmailConfirmationScreenState
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
                 decoration: BoxDecoration(
                   color: AppDesignSystem.surface,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(28),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 24,
-                      offset: const Offset(0, 8),
+                      blurRadius: 30,
+                      offset: const Offset(0, 12),
                     ),
                   ],
                   border: Border.all(
-                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.28),
                   ),
                 ),
                 child: SingleChildScrollView(
