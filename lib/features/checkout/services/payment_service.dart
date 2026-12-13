@@ -82,6 +82,12 @@ class PaymentService {
   }) async {
     _ensureProductPaymentsEnabled();
     try {
+      if (PaymentConfig.stripePublishableKey.trim().isEmpty) {
+        throw StateError('STRIPE_PUBLISHABLE_KEY is not configured.');
+      }
+      Stripe.publishableKey = PaymentConfig.stripePublishableKey;
+      await Stripe.instance.applySettings();
+
       // 1. Create payment intent on the server
       final paymentIntentData = await createPaymentIntent(amount, currency, orderId);
       final clientSecret = paymentIntentData['clientSecret']!;
