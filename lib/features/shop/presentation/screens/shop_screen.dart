@@ -540,7 +540,7 @@ class _ShopLimitedAccessBanner extends StatelessWidget {
               color: AppDesignSystem.primary,
               borderRadius: BorderRadius.circular(999),
             ),
-            child: const Icon(Icons.lock_outline, color: Colors.white, size: 18),
+            child: Icon(Icons.lock_outline, color: AppDesignSystem.onPrimary, size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -549,10 +549,9 @@ class _ShopLimitedAccessBanner extends StatelessWidget {
               children: [
                 Text(
                   isPendingFee ? 'Payment required to unlock buying' : 'Browse only mode',
-                  style: const TextStyle(
-                    fontSize: 14,
+                  style: AppDesignSystem.labelLarge.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: Colors.black,
+                    color: AppDesignSystem.heading,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -685,8 +684,8 @@ class _SubCategoryCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: AppDesignSystem.surface,
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
