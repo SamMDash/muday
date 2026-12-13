@@ -71,26 +71,32 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
               )
               .toList();
 
-      // Charge before creating the order: a paid order must never be recorded
-      // without a successful payment (Apple 2.1 / Play payments policy).
       final totalPrice = cartNotifier.cartTotal + checkoutState.taxPrice;
-      Map<String, dynamic>? paymentResult;
-      if (checkoutState.paymentMethod == 'card') {
-        final paymentService = ref.read(paymentServiceProvider);
-        paymentResult = await paymentService.processCardPayment(
-          totalPrice,
-          orderId: 'checkout-${DateTime.now().millisecondsSinceEpoch}',
-        );
-      }
+      final paymentMethod = checkoutState.paymentMethod!;
 
-      // Place the order
+      // Create the order first so every future Stripe PaymentIntent is bound
+      // to a real, persisted order ID. Creating an order never marks it paid.
       final order = await orderNotifier.createOrder(
         orderItems: orderItems,
-        paymentMethod: checkoutState.paymentMethod!,
+        paymentMethod: paymentMethod,
         taxPrice: checkoutState.taxPrice,
         totalPrice: totalPrice,
-        paymentResult: paymentResult,
+        paymentResult: paymentMethod == 'direct'
+            ? {
+                'method': 'direct',
+                'status': 'not_collected',
+                'message': 'Buyer and seller arrange payment directly.',
+              }
+            : null,
       );
+
+      if (order != null && paymentMethod == 'card') {
+        final paymentService = ref.read(paymentServiceProvider);
+        await paymentService.processCardPayment(
+          totalPrice,
+          orderId: order.id,
+        );
+      }
 
       // Handle success
       if (order != null) {
@@ -353,7 +359,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                     child: Icon(
                                       checkoutState.paymentMethod == 'card'
                                           ? Icons.credit_card
-                                          : checkoutState.paymentMethod == 'cash'
+                                          : checkoutState.paymentMethod == 'direct'
                                               ? Icons.money
                                               : Icons.help_outline,
                                       color: Theme.of(context).primaryColor,
@@ -371,7 +377,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                           checkoutState.paymentMethod == 'card'
                                               ? 'Credit / Debit Card'
                                               : checkoutState.paymentMethod == 'cash'
-                                                  ? 'Cash on Delivery'
+                                                  ? 'Arrange with seller'
                                                   : 'Unavailable payment method',
                                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                         ),
