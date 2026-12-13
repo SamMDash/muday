@@ -178,7 +178,7 @@ export default async function OrderDetailPage({
               </section>
             )}
 
-            {fulfillments && fulfillments.length > 0 && (
+            {!cancelledOrder && fulfillments && fulfillments.length > 0 && (
               <section className="order-packages rounded-[var(--radius)] border border-line bg-surface">
                 <div className="border-b border-line-light px-6 py-4">
                   <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
@@ -281,12 +281,19 @@ export default async function OrderDetailPage({
                 Delivering to
               </h2>
               {shippingAddress ? (
-                <address className="mt-3 space-y-0.5 text-sm not-italic text-ink">
+                <>
+                  {!order.shipping_address && (
+                    <p className="mb-3 rounded-[var(--radius-sm)] bg-warning-soft px-3 py-2 text-xs leading-relaxed text-warning">
+                      This older order does not contain a checkout-time address snapshot. The address shown is your current saved default address.
+                    </p>
+                  )}
+                  <address className="mt-3 space-y-0.5 text-sm not-italic text-ink">
                   <p className="font-medium">{shippingAddress.full_name}</p>
                   <p className="text-muted">{shippingAddress.address_line1}</p>
                   <p className="text-muted">{shippingAddress.city}, {shippingAddress.country || 'Ethiopia'}</p>
                   <p className="tnum mt-1 text-muted">{shippingAddress.phone_number}</p>
-                </address>
+                  </address>
+                </>
               ) : (
                 <p className="mt-3 text-sm text-muted">
                   Delivery details are with the seller.
