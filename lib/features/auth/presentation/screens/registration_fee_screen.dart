@@ -152,7 +152,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
 
     final iapState = ref.watch(iapServiceProvider);
     final isBusy = _isProcessing || iapState.isPurchasing;
-    final displayPrice = iapState.yearlyProduct?.price ?? '\$9.99';
+    final displayPrice = iapState.yearlyProduct?.price ?? 'Price unavailable';
     return Scaffold(
       backgroundColor: _surface,
       body: SafeArea(
@@ -321,7 +321,10 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                       ),
                       const SizedBox(height: 4),
                       const SizedBox(height: 16),
-                      _unlockButton(isBusy: isBusy),
+                      _unlockButton(
+                        isBusy: isBusy,
+                        canPurchase: iapState.isAvailable && iapState.yearlyProduct != null,
+                      ),
                       const SizedBox(height: 6),
                       Center(
                         child: TextButton(
@@ -541,7 +544,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
     );
   }
 
-  Widget _unlockButton({bool isBusy = false}) {
+  Widget _unlockButton({bool isBusy = false, bool canPurchase = false}) {
     return SizedBox(
       height: 50,
       width: double.infinity,
@@ -564,7 +567,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: isBusy ? null : _handleUnlockTap,
+            onTap: (isBusy || !canPurchase) ? null : _handleUnlockTap,
             borderRadius: BorderRadius.circular(8),
             child: Center(
               child: isBusy
@@ -576,8 +579,8 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Text(
-                      'Unlock Full Access',
+                  : Text(
+                      canPurchase ? 'Unlock Full Access' : 'Store unavailable',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
