@@ -256,7 +256,7 @@ export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: {
           type="submit"
           className="checkout-submit flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {payment === 'card' ? 'Continue to secure checkout' : 'Place order'} · {money(total, currency)}
+          {canUseCard && payment === 'card' ? 'Continue to secure checkout' : 'Place order'} · {money(total, currency)}
         </button>
 
         <p className="text-xs leading-relaxed text-muted">Review your delivery details and order total before placing the order. Delivery charges shown here are based on the selected delivery area.</p>
