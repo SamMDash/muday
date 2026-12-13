@@ -43,7 +43,12 @@ class ShellNavigation extends ConsumerWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        // Scaffold gives bottomNavigationBar a loose vertical constraint.
+        // A plain Center expands to the available height, reserving the whole
+        // screen for the dock and leaving the page body with zero height.
+        // heightFactor keeps this floating dock at its intrinsic height.
         child: Center(
+          heightFactor: 1,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: ClipRRect(
