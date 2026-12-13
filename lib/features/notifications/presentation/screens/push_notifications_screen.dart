@@ -63,14 +63,14 @@ class _PushNotificationsScreenState
                             decoration: BoxDecoration(
                               color: AppDesignSystem.surface,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.15)),
+                              border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.15)),
                             ),
                             child: Row(
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: (prefs.allowPushNotifications ? AppDesignSystem.accent : AppDesignSystem.heading).withValues(alpha: 0.1),
+                                    color: (prefs.allowPushNotifications ? AppDesignSystem.primary : AppDesignSystem.heading).withValues(alpha: 0.1),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
@@ -78,7 +78,7 @@ class _PushNotificationsScreenState
                                         ? Icons.notifications_active_rounded
                                         : Icons.notifications_off_rounded,
                                     color: prefs.allowPushNotifications
-                                        ? AppDesignSystem.accent
+                                        ? AppDesignSystem.primary
                                         : AppDesignSystem.heading.withValues(alpha: 0.4),
                                     size: 28,
                                   ),
@@ -226,10 +226,10 @@ class _PushNotificationsScreenState
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.1)),
+              border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.1)),
             ),
             child: SwitchListTile(
-              secondary: Icon(icon, color: AppDesignSystem.accent, size: 22),
+              secondary: Icon(icon, color: AppDesignSystem.primary, size: 22),
               title: Text(
                 title,
                 style: TextStyle(
@@ -246,8 +246,8 @@ class _PushNotificationsScreenState
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              activeThumbColor: AppDesignSystem.accent,
-              activeTrackColor: AppDesignSystem.accent.withValues(alpha: 0.2),
+              activeThumbColor: AppDesignSystem.primary,
+              activeTrackColor: AppDesignSystem.primary.withValues(alpha: 0.2),
               inactiveThumbColor: AppDesignSystem.heading.withValues(alpha: 0.2),
               inactiveTrackColor: AppDesignSystem.background,
               value: value,
@@ -268,7 +268,7 @@ class _PushNotificationsScreenState
             color: AppDesignSystem.surface,
             border: Border(
               bottom: BorderSide(
-                color: AppDesignSystem.accent.withValues(alpha: 0.2),
+                color: AppDesignSystem.primary.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
