@@ -279,7 +279,7 @@ class ProductSection extends ConsumerWidget {
               ),
               const SizedBox(height: AppDesignSystem.spaceSM),
               Text(
-                'We couldn\\'t find any items matching your criteria. Try adjusting your filters or search terms.',
+                'We couldn't find any items matching your criteria. Try adjusting your filters or search terms.',
                 style: AppDesignSystem.bodyMedium.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
