@@ -49,7 +49,15 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
-            color: AppDesignSystem.onSurface.withValues(alpha: 0.05),
+            color: AppDesignSystem.surface,
+            border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.7)),
+            boxShadow: [
+              BoxShadow(
+                color: AppDesignSystem.shadowColor.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
           child: TextField(
             controller: widget.controller,
