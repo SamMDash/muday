@@ -567,7 +567,7 @@ class _ProfessionalAnalyticsDashboardState
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: Theme.of(context).colorScheme.onSurface,
@@ -996,7 +996,7 @@ class _ProfessionalAnalyticsDashboardState
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Combined analysis of daily gross revenue vs completed transactions',
             style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
@@ -1214,9 +1214,9 @@ class _ProfessionalAnalyticsDashboardState
                               ? Image.network(
                                   prod.imageUrl,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.image, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                  errorBuilder: (_, __, ___) => Icon(Icons.image, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 )
-                              : const Icon(Icons.shopping_bag_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                              : Icon(Icons.shopping_bag_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1403,7 +1403,7 @@ class _ProfessionalAnalyticsDashboardState
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Daily customer onboarding and platform adoption',
             style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
@@ -1465,7 +1465,7 @@ class _ProfessionalAnalyticsDashboardState
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Distribution of accounts across buyers, merchants, and staff',
             style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
@@ -1780,7 +1780,7 @@ class _ProfessionalAnalyticsDashboardState
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => const Icon(Icons.image, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 )
-                              : const Icon(Icons.inventory_2_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                              : Icon(Icons.inventory_2_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ),
                       const SizedBox(width: 12),
