@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/config/payment_config.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
 class PaymentService {
@@ -9,12 +10,35 @@ class PaymentService {
 
   PaymentService({SupabaseClient? client}) : _client = client ?? Supabase.instance.client;
 
-  /// Fetches available payment methods from Supabase (can be moved to a table or kept hardcoded)
+  /// Product payments are deliberately disabled for the initial MUDAY release.
+  /// Buyers and sellers agree payment terms directly with one another.
   Future<List<Map<String, dynamic>>> getPaymentMethods() async {
-    return [
-      {'id': 'card', 'name': 'Credit Card', 'icon': 'credit_card'},
-      {'id': 'cash', 'name': 'Cash on Delivery', 'icon': 'money'},
+    final methods = <Map<String, dynamic>>[
+      {
+        'id': 'direct',
+        'name': 'Arrange with seller',
+        'icon': 'handshake',
+        'enabled': true,
+      },
     ];
+
+    if (PaymentConfig.canOfferCardPayments) {
+      methods.insert(0, {
+        'id': 'card',
+        'name': 'Credit / debit card',
+        'icon': 'credit_card',
+        'enabled': true,
+      });
+    }
+    return methods;
+  }
+
+  void _ensureProductPaymentsEnabled() {
+    if (!PaymentConfig.canOfferCardPayments) {
+      throw UnsupportedError(
+        'Online product payments are not enabled yet. Please arrange payment directly with the seller.',
+      );
+    }
   }
 
   /// Creates a payment intent via Supabase Edge Function
@@ -23,6 +47,7 @@ class PaymentService {
     String currency,
     String orderId,
   ) async {
+    _ensureProductPaymentsEnabled();
     try {
       final response = await _client.functions.invoke(
         'stripe-payment',
@@ -55,6 +80,7 @@ class PaymentService {
     String currency = 'usd',
     required String orderId,
   }) async {
+    _ensureProductPaymentsEnabled();
     try {
       // 1. Create payment intent on the server
       final paymentIntentData = await createPaymentIntent(amount, currency, orderId);
