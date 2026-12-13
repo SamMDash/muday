@@ -6,10 +6,6 @@ on:
     # Build only on an explicit manual run or a semantic-version tag push.
     # Ordinary commits must never trigger release builds.
     push:
-        branches:
-            - feat/ethiopian-luxe
-        paths:
-            - .apk-build-trigger
         tags:
             - "v*.*.*"
     workflow_dispatch:
