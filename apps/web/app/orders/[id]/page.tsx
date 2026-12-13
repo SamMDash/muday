@@ -74,6 +74,7 @@ export default async function OrderDetailPage({
     full_name?: string | null;
     phone_number?: string | null;
     address_line1?: string | null;
+    delivery_notes?: string | null;
     city?: string | null;
     country?: string | null;
   } | null;
@@ -290,6 +291,9 @@ export default async function OrderDetailPage({
                   <address className="mt-3 space-y-0.5 text-sm not-italic text-ink">
                   <p className="font-medium">{shippingAddress.full_name}</p>
                   <p className="text-muted">{shippingAddress.address_line1}</p>
+                  {shippingAddress.delivery_notes && (
+                    <p className="text-muted">Delivery note: {shippingAddress.delivery_notes}</p>
+                  )}
                   <p className="text-muted">{shippingAddress.city}, {shippingAddress.country || 'Ethiopia'}</p>
                   <p className="tnum mt-1 text-muted">{shippingAddress.phone_number}</p>
                   </address>
