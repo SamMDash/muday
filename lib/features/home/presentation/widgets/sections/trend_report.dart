@@ -29,6 +29,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
   final ProductService _productService = ProductService();
   bool _isLoadingTrends = false;
   List<dynamic> _fetchedTrendingProducts = [];
+  int _requestGeneration = 0;
 
   @override
   void initState() {
@@ -46,6 +47,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
   }
 
   Future<void> _loadTrendingProducts() async {
+    final requestGeneration = ++_requestGeneration;
     setState(() => _isLoadingTrends = true);
     try {
       List<dynamic> candidates = [];
@@ -59,7 +61,9 @@ class _TrendReportState extends ConsumerState<TrendReport> {
         );
       }
 
-      // Rank products using e-commerce momentum & Bayesian ranking (strictly 6)
+      if (!mounted || requestGeneration != _requestGeneration) return;
+
+      // Rank products using the available catalogue signals.
       final ranked = TrendingAlgorithm.rankTrending(
         candidates,
         limit: 6,
@@ -71,8 +75,9 @@ class _TrendReportState extends ConsumerState<TrendReport> {
         _isLoadingTrends = false;
       });
     } catch (e) {
+      if (!mounted || requestGeneration != _requestGeneration) return;
       LoggerService.logError(
-        'TrendReport: Failed to load trending products',
+        'TrendReport: Failed to load featured products',
         error: e,
       );
       setState(() => _isLoadingTrends = false);
