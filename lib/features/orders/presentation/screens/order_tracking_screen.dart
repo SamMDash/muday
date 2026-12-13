@@ -305,7 +305,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       } else if (order.isPaid) {
         summaryText = 'Delivery timing has not been provided';
       } else {
-        summaryText = 'Awaiting payment confirmation';
+        summaryText = 'Awaiting buyer-seller payment arrangement';
       }
     }
 
@@ -874,7 +874,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         status: 'Payment Confirmed',
         description: isPaid
             ? 'Payment verified and secured'
-            : 'Awaiting payment confirmation',
+            : 'Awaiting buyer-seller payment arrangement',
         icon: Icons.check_circle_outline,
         time: order.paidAt,
         isCompleted: isPaid,
@@ -883,7 +883,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         status: 'Processing',
         description: isProcessing
             ? 'Seller is preparing your package'
-            : (isPaid ? 'Awaiting preparation' : 'Pending payment'),
+            : (isPaid ? 'Awaiting preparation' : 'Payment arrangement pending'),
         icon: Icons.inventory_2_outlined,
         time: isProcessing ? (fulfillment?.createdAt ?? order.paidAt) : null,
         isCompleted: isProcessing,
@@ -963,7 +963,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       'Grand Total',
                       PriceDisplay(
                         _order!.totalPrice,
-                        sourceCurrency: 'ETB',
+                        sourceCurrency: _order!.currency,
                         style: AppDesignSystem.labelLarge.copyWith(
                           fontWeight: FontWeight.w900,
                           color: AppDesignSystem.warmGold,
