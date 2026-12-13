@@ -109,8 +109,8 @@ export default async function ProductPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <SiteHeader userEmail={user?.email} />
-      <main id="main">
-        <div className="container-page py-5">
+      <main id="main" className="product-detail-page">
+        <div className="container-page product-detail-breadcrumb py-5">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-2">
             <Link href="/" className="hover:text-accent">Home</Link>
             <span aria-hidden>/</span>
@@ -126,16 +126,16 @@ export default async function ProductPage({
           </nav>
         </div>
 
-        <div className="container-page grid gap-10 pb-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-20">
+        <div className="container-page product-detail-layout grid gap-10 pb-14 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:pb-20">
           <ProductGallery images={gallery} name={product.name} />
 
-          <div className="lg:sticky lg:top-36 lg:self-start">
+          <div className="product-detail-panel lg:sticky lg:top-36 lg:self-start">
             {product.brand && (
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <p className="product-detail-brand text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
                 {prettify(product.brand)}
               </p>
             )}
-            <h1 className="mt-3 font-display text-[30px] leading-[1.12] tracking-tight text-heading sm:text-[38px]">
+            <h1 className="product-detail-title mt-3 font-display text-[30px] leading-[1.12] tracking-tight text-heading sm:text-[38px]">
               {product.name}
             </h1>
 
@@ -148,7 +148,7 @@ export default async function ProductPage({
             ) : null}
 
             <div className="mt-5 flex flex-wrap items-baseline gap-3">
-              <p className="tnum font-display text-[30px] leading-none text-heading">
+              <p className="product-detail-price tnum font-display text-[30px] leading-none text-heading">
                 {money(product.price, product.currency)}
               </p>
               {onSale && product.discount ? (
@@ -169,7 +169,7 @@ export default async function ProductPage({
                 : 'Out of stock'}
             </p>
 
-            <div className="mt-7 border-t border-line-light pt-7">
+            <div className="product-detail-purchase mt-7 border-t border-line-light pt-7">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-[200px] flex-1">
                   <AddToCart
@@ -271,7 +271,7 @@ export default async function ProductPage({
               </Link>
             )}
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="product-detail-promises mt-6 grid gap-3 sm:grid-cols-3">
               {[
                 { icon: TruckIcon, title: '2–4 day delivery', hint: 'Free over 5,000 ETB' },
                 { icon: ShieldIcon, title: 'Verified sellers', hint: 'Every maker checked' },
