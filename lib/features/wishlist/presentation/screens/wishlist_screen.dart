@@ -501,7 +501,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                           color: AppDesignSystem.primary,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.lock_outline,
                           color: AppDesignSystem.onPrimary,
                           size: 18,
