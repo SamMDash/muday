@@ -346,12 +346,25 @@ jobs:
               with:
                   tag_name: ${{ steps.final_version.outputs.tag }}
                   name: Zemen ${{ steps.final_version.outputs.tag }}
+                  # Anchor the release tag to the exact commit that was built,
+                  # including when a release is dispatched from a feature branch.
+                  target_commitish: ${{ github.sha }}
                   body: |
-                      ### Zemen App Release Matrix
+                      ## Zemen App Release
 
-                      This release asset payload was dynamically compiled based on selection.
+                      ### Android APKs
+                      This release includes ABI-specific split APKs when the Android build is enabled:
+                      - **ARM64 (arm64-v8a):** recommended for most modern Android phones.
+                      - **ARMv7 (armeabi-v7a):** for compatible 32-bit ARM devices.
+                      - **x86_64:** for compatible x86-64 devices and emulators.
 
-                      * Compiled Android: `${{ needs.build-android.result == 'success' }}`
-                      * Compiled iOS: `${{ needs.build-ios.result == 'success' }}`
+                      Download the APK matching your device architecture. Do not install multiple ABI variants together.
+
+                      ### Source code
+                      GitHub automatically provides **Source code (zip)** and **Source code (tar.gz)** archives for this release tag. These archives correspond to the exact commit built for this release.
+
+                      ### Build matrix
+                      - Android: `${{ needs.build-android.result }}`
+                      - iOS: `${{ needs.build-ios.result }}`
                   files: release-artifacts/*
                   draft: false
