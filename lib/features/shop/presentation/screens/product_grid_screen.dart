@@ -351,7 +351,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                         fontSize: 12,
                         letterSpacing: 1.0,
                         fontWeight: FontWeight.w600,
-                        color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                        color: AppDesignSystem.heading.withValues(alpha: 0.7),
                       ),
                     ),
                     const Spacer(),
@@ -546,7 +546,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                       size: 16,
                       color: _sort == s
                           ? AppDesignSystem.primary
-                          : Colors.grey,
+                           : AppDesignSystem.onSurfaceVariant,
                     ),
                     const SizedBox(width: 8),
                     Text(
