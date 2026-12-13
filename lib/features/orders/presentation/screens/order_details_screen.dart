@@ -113,28 +113,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Pattern Layer
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
+            child: ColoredBox(color: AppDesignSystem.background),
           ),
 
           Column(
@@ -170,7 +150,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.82),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
