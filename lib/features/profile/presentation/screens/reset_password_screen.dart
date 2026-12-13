@@ -82,26 +82,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          Positioned.fill(child: ColoredBox(color: AppDesignSystem.background)),
           SafeArea(
             child: Column(
               children: [
@@ -123,7 +104,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                   : EdgeInsets.zero,
                               decoration: WebLayout.isDesktopWeb(context)
                                   ? BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.88),
+                                      color: AppDesignSystem.surface,
                                       borderRadius: BorderRadius.circular(24),
                                       boxShadow: [
                                         BoxShadow(
@@ -281,7 +262,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       decoration: InputDecoration(
         labelText: label,
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.6),
+        fillColor: AppDesignSystem.surfaceVariant,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
         ),
