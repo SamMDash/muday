@@ -29,10 +29,10 @@ class ScreenCaptureProtectionDemoScreen extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.08),
+                    color: AppDesignSystem.surfaceContainer,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+                      color: AppDesignSystem.outlineVariant,
                     ),
                   ),
                   child: Column(
@@ -84,7 +84,7 @@ class ScreenCaptureProtectionDemoScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppDesignSystem.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.black12),
         ),
