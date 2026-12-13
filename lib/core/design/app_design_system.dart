@@ -46,10 +46,10 @@ class AppDesignSystem {
   static Color get backgroundVariant => _darkMode ? darkBackgroundVariant : const Color(0xFFF0E9DE);
 
   /// Border and outline colors
-  static Color get outline => _darkMode ? darkOutline : const Color(0xFFE4E1D8);
-  static Color get outlineVariant => _darkMode ? darkOutlineVariant : const Color(0xFFF0EEE7);
-  static Color get border => _darkMode ? darkBorder : const Color(0xFFDDDACF);
-  static Color get borderLight => _darkMode ? darkBorderLight : const Color(0xFFECEAE2);
+  static Color get outline => _darkMode ? darkOutline : const Color(0xFFD4C6B4);
+  static Color get outlineVariant => _darkMode ? darkOutlineVariant : const Color(0xFFEBE2D5);
+  static Color get border => _darkMode ? darkBorder : MudayBrandTokens.stone;
+  static Color get borderLight => _darkMode ? darkBorderLight : const Color(0xFFEBE2D5);
 
   /// Text colors
   static Color get onPrimary => _darkMode ? darkOnPrimary : Colors.white;
