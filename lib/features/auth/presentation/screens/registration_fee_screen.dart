@@ -129,6 +129,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
   Widget build(BuildContext context) {
     ref.listen<IAPState>(iapServiceProvider, (previous, next) {
       if (next.purchaseSuccess && mounted) {
+        ref.read(iapServiceProvider.notifier).consumePurchaseSuccess();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Membership unlocked successfully!'),
