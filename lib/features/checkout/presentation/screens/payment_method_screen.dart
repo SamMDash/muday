@@ -623,7 +623,7 @@ class PaymentSuccessPage extends ConsumerWidget {
                 Text(
                   paymentMethod == 'cash'
                       ? 'Cash on delivery is selected. Payment is due when the order is delivered.'
-                      : 'Your card payment of \${amount.toStringAsFixed(2)} has been confirmed.',
+                      : 'Your card payment of ${amount.toStringAsFixed(2)} USD has been confirmed.',
                   style: TextStyle(fontSize: 16, color: AppDesignSystem.onSurfaceSecondary),
                   textAlign: TextAlign.center,
                 ),
