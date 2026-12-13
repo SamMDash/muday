@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../services/product_draft_service.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 /// Screen to view and manage product drafts
 class DraftsScreen extends StatefulWidget {
@@ -113,7 +114,11 @@ class _DraftsScreenState extends State<DraftsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppDesignSystem.background,
       appBar: AppBar(
+        backgroundColor: AppDesignSystem.surface,
+        foregroundColor: AppDesignSystem.heading,
+        elevation: 0,
         title: const Text('Product Drafts'),
         actions: [
           if (_drafts.isNotEmpty)
@@ -139,20 +144,20 @@ class _DraftsScreenState extends State<DraftsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.drafts_outlined, size: 80, color: Colors.grey[400]),
+          Icon(Icons.drafts_outlined, size: 80, color: AppDesignSystem.onSurfaceVariant),
           const SizedBox(height: 16),
           Text(
             'No Drafts',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Colors.grey[600],
+              color: AppDesignSystem.heading,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Your saved product drafts will appear here',
-            style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+            style: TextStyle(fontSize: 14, color: AppDesignSystem.onSurfaceVariant),
           ),
         ],
       ),
@@ -180,8 +185,12 @@ class _DraftsScreenState extends State<DraftsScreen> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 0,
+      color: AppDesignSystem.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppDesignSystem.outlineVariant.withValues(alpha: 0.55)),
+      ),
       child: InkWell(
         onTap: () {
           // Navigate back with the draft ID to load it
@@ -220,7 +229,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                    icon: const Icon(Icons.delete_outline, color: AppDesignSystem.error),
                     onPressed: () => _deleteDraft(draft.id),
                   ),
                 ],
@@ -233,7 +242,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
                   draft.description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                  style: TextStyle(fontSize: 14, color: AppDesignSystem.onSurfaceVariant),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -244,13 +253,13 @@ class _DraftsScreenState extends State<DraftsScreen> {
                   Expanded(
                     child: LinearProgressIndicator(
                       value: draft.completionPercentage / 100,
-                      backgroundColor: Colors.grey[200],
+                      backgroundColor: AppDesignSystem.surfaceContainer,
                       valueColor: AlwaysStoppedAnimation<Color>(
                         draft.completionPercentage >= 80
-                            ? Colors.green
+                            ? AppDesignSystem.success
                             : draft.completionPercentage >= 50
-                            ? Colors.orange
-                            : Colors.blue,
+                            ? AppDesignSystem.warning
+                            : AppDesignSystem.primary,
                       ),
                     ),
                   ),
@@ -260,7 +269,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey[700],
+                      color: AppDesignSystem.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -298,14 +307,14 @@ class _DraftsScreenState extends State<DraftsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: AppDesignSystem.surfaceContainer,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[300]!),
+        border: Border.all(color: AppDesignSystem.outlineVariant),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: Colors.grey[700]),
+          Icon(icon, size: 14, color: AppDesignSystem.onSurfaceVariant),
           const SizedBox(width: 4),
           Text(
             label,
