@@ -7,7 +7,7 @@ import { money } from '@/lib/catalogue';
 import { useCart } from '@/components/cart-provider';
 import { DELIVERY_ZONES, FREE_DELIVERY_THRESHOLD, deliveryFee } from '@/lib/shop';
 import { placeOrder } from '@/app/checkout/actions';
-import { CheckIcon, ShieldIcon, TruckIcon } from '@/components/icons';
+
 
 type Defaults = {
   fullName: string;
@@ -258,22 +258,12 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
 
         <button
           type="submit"
-          className="checkout-submit flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed"
+          className="checkout-submit flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Place order · {money(total, currency)}
         </button>
 
-        <ul className="grid gap-2 text-xs text-muted sm:grid-cols-3">
-          <li className="flex items-center gap-2">
-            <TruckIcon className="size-4 text-accent" /> 2–4 day delivery
-          </li>
-          <li className="flex items-center gap-2">
-            <ShieldIcon className="size-4 text-accent" /> Verified sellers only
-          </li>
-          <li className="flex items-center gap-2">
-            <CheckIcon className="size-4 text-accent" /> Free returns in 7 days
-          </li>
-        </ul>
+        <p className="text-xs leading-relaxed text-muted">Review your delivery details and order total before placing the order. Delivery charges shown here are based on the selected delivery area.</p>
       </form>
 
       <aside className="checkout-summary lg:sticky lg:top-36 lg:self-start">
