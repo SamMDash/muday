@@ -33,8 +33,8 @@ export default async function SizeGuidePage() {
   return (
     <>
       <SiteHeader userEmail={user?.email ?? null} />
-      <main id="main" className="container-page py-10 lg:py-14">
-        <div className="max-w-2xl">
+      <main id="main" className="container-page py-12 lg:py-16">
+        <header className="max-w-3xl rounded-[var(--radius)] border border-line bg-surface p-6 sm:p-8">
           <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent">
             Fit and care
           </p>
@@ -53,7 +53,7 @@ export default async function SizeGuidePage() {
           <h2 id="dress-sizes" className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
             Dresses & chiffon (cm)
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-[var(--radius)] border border-line">
+          <div className="mt-4 overflow-x-auto rounded-[var(--radius)] border border-line bg-surface shadow-[0_8px_28px_rgba(48,35,24,0.035)]">
             <table className="w-full min-w-[520px] border-collapse text-sm">
               <thead>
                 <tr className="bg-surface-variant text-left text-xs uppercase tracking-wide text-muted">
@@ -86,7 +86,7 @@ export default async function SizeGuidePage() {
           <h2 id="shoe-sizes" className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
             Shoes & leather sandals (EU)
           </h2>
-          <div className="mt-4 max-w-sm overflow-x-auto rounded-[var(--radius)] border border-line">
+          <div className="mt-4 max-w-sm overflow-x-auto rounded-[var(--radius)] border border-line bg-surface shadow-[0_8px_28px_rgba(48,35,24,0.035)]">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-surface-variant text-left text-xs uppercase tracking-wide text-muted">
@@ -122,7 +122,7 @@ export default async function SizeGuidePage() {
               <Link href="/help" className="font-semibold text-accent hover:underline">
                 contact support
               </Link>{' '}
-              and we&apos;ll introduce you.
+              for general guidance.
             </p>
           </div>
         </div>
