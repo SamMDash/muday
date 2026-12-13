@@ -152,13 +152,13 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                             border: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(16),
                                               borderSide: BorderSide(
-                                                color: AppDesignSystem.accent.withValues(alpha: 0.3),
+                                                color: AppDesignSystem.primary.withValues(alpha: 0.3),
                                               ),
                                             ),
                                             enabledBorder: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(16),
                                               borderSide: BorderSide(
-                                                color: AppDesignSystem.accent.withValues(alpha: 0.3),
+                                                color: AppDesignSystem.primary.withValues(alpha: 0.3),
                                               ),
                                             ),
                                             focusedBorder: OutlineInputBorder(
@@ -213,7 +213,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                     color: AppDesignSystem.surface,
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: AppDesignSystem.accent.withValues(alpha: 0.2),
+                                      color: AppDesignSystem.primary.withValues(alpha: 0.2),
                                     ),
                                   ),
                                   child: ListView.separated(
@@ -222,7 +222,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                     itemCount: _filteredFaqs.length,
                                     separatorBuilder: (_, __) => Divider(
                                       height: 1,
-                                      color: AppDesignSystem.accent.withValues(alpha: 0.15),
+                                      color: AppDesignSystem.primary.withValues(alpha: 0.15),
                                     ),
                                     itemBuilder: (context, index) {
                                       final faq = _filteredFaqs[index];
@@ -237,7 +237,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                               fontSize: 15,
                                             ),
                                           ),
-                                          iconColor: AppDesignSystem.accent,
+                                          iconColor: AppDesignSystem.primary,
                                           collapsedIconColor: AppDesignSystem.heading,
                                           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                                           children: [
@@ -267,7 +267,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                   ),
                                   child: Row(
                                     children: [
-                                      Icon(Icons.receipt_long_outlined, color: AppDesignSystem.accent, size: 30),
+                                      Icon(Icons.receipt_long_outlined, color: AppDesignSystem.primary, size: 30),
                                       const SizedBox(width: 16),
                                       Expanded(
                                         child: Column(
@@ -332,7 +332,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
           decoration: BoxDecoration(
             color: AppDesignSystem.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.2)),
+            border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.2)),
           ),
           child: InkWell(
             onTap: item['route'] != null ? () => context.push(item['route'] as String) : null,
@@ -344,7 +344,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.accent.withValues(alpha: 0.15),
+                      color: AppDesignSystem.primary.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(item['icon'] as IconData, color: AppDesignSystem.heading, size: 24),
@@ -391,10 +391,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.15)),
+        border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.15)),
       ),
       child: ListTile(
-        leading: Icon(item['icon'] as IconData, color: AppDesignSystem.accent),
+        leading: Icon(item['icon'] as IconData, color: AppDesignSystem.primary),
         title: Text(
           item['title'] as String,
           style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.bold),
@@ -403,7 +403,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
           item['description'] as String,
           style: TextStyle(color: AppDesignSystem.heading.withValues(alpha: 0.7), fontSize: 12),
         ),
-        trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.accent),
+        trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.primary),
         onTap: item['route'] != null ? () => context.push(item['route'] as String) : null,
       ),
     );
@@ -418,7 +418,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             color: AppDesignSystem.surface,
             border: Border(
               bottom: BorderSide(
-                color: AppDesignSystem.accent.withValues(alpha: 0.2),
+                color: AppDesignSystem.primary.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
