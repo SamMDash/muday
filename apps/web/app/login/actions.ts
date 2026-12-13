@@ -3,11 +3,12 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { safeInternalPath } from '@/lib/safe-redirect';
 
 export async function signIn(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim();
   const password = String(formData.get('password') ?? '');
-  const next = String(formData.get('next') ?? '/account');
+  const next = safeInternalPath(String(formData.get('next') ?? '/account'));
 
   if (!email || !password) {
     redirect(`/login?error=${encodeURIComponent('Enter your email and password.')}`);
@@ -21,7 +22,7 @@ export async function signIn(formData: FormData) {
   }
 
   revalidatePath('/', 'layout');
-  redirect(next.startsWith('/') ? next : '/account');
+  redirect(next);
 }
 
 export async function signOut() {
