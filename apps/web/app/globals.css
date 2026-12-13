@@ -29,9 +29,9 @@
   --outline: #d4c6b4;
 
   /* Brand accent: dark enough for readable controls on ivory */
-  --accent: #8d6537;
-  --accent-hover: #a9783f;
-  --accent-pressed: #704b28;
+  --accent: #8d603b;
+  --accent-hover: #79532f;
+  --accent-pressed: #69472d;
   --accent-soft: #f0e4cf;
   --on-accent: #fffcf7;
 
