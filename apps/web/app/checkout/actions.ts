@@ -101,6 +101,14 @@ export async function placeOrder(formData: FormData) {
     .insert({
       user_id: user.id,
       order_items: orderItems,
+      shipping_address: {
+        full_name: fullName,
+        phone_number: phone,
+        address_line1: addressLine,
+        city,
+        country: 'Ethiopia',
+        delivery_zone: zone,
+      },
       payment_method: paymentMethod,
       total_price: total,
       tax_price: 0,
