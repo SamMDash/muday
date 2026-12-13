@@ -35,7 +35,7 @@ export async function generateMetadata({
   const title = match ? match.label : 'All products';
   return {
     title,
-    description: `Shop ${title.toLowerCase()} from verified Ethiopian makers on MUDAY.`,
+    description: `Discover ${title.toLowerCase()} on MUDAY.`,
   };
 }
 
@@ -91,28 +91,37 @@ export default async function CategoryPage({
     <>
       <SiteHeader userEmail={user?.email} />
       <main id="main">
+        <div aria-hidden="true" className="tibeb-border h-1.5 opacity-75" />
         <div className="catalogue-hero relative overflow-hidden border-b border-line-light bg-surface">
-          <div className="container-page relative py-10 lg:py-14">
+          <div className="container-page relative py-12 sm:py-14 lg:py-16">
             <nav aria-label="Breadcrumb" className="mb-4 text-xs text-muted-2">
               <Link href="/" className="hover:text-accent">Home</Link>
               <span className="mx-2">/</span>
               <span className="text-ink">{match.label}</span>
             </nav>
-            <h1 className="max-w-3xl font-display text-[36px] leading-[1.08] tracking-tight text-heading sm:text-[46px]">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">Browse by craft</p>
+            <h1 className="max-w-3xl font-display text-[38px] leading-[1.04] tracking-[-0.035em] text-heading sm:text-[48px]">
               {match.label}
             </h1>
             <p className="tnum mt-3 text-sm text-muted">
-              {total} {total === 1 ? 'piece' : 'pieces'} from verified makers
+              {total} {total === 1 ? 'piece' : 'pieces'} in this collection
             </p>
           </div>
+          <nav aria-label="Explore other crafts" className="container-page flex flex-wrap gap-2 pb-7">
+            {CATEGORIES.filter((category) => category.slug !== match.slug).map((category) => (
+              <Link key={category.slug} href={`/products/${category.slug}`} className="inline-flex h-9 items-center rounded-full border border-line bg-bg/70 px-4 text-xs font-medium text-ink transition-all hover:-translate-y-0.5 hover:border-accent hover:bg-surface hover:text-accent">
+                {category.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        <div className="container-page py-10 lg:py-14">
-          <div className="catalogue-toolbar mb-6 border-b border-line-light pb-4">
+        <div className="container-page py-10 sm:py-12 lg:py-16">
+          <div className="catalogue-toolbar mb-7 border-b border-line-light pb-5">
             <CatalogueFilters />
           </div>
           {items.length > 0 ? (
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10">
               {items.map((product) => (
                 <li key={product.id}>
                   <ProductTile product={product} />
@@ -160,6 +169,7 @@ export default async function CategoryPage({
             </nav>
           )}
         </div>
+        <div aria-hidden="true" className="tibeb-border mt-16 h-1.5 opacity-65" />
       </main>
       <SiteFooter />
     </>
