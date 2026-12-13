@@ -9,6 +9,7 @@ import { money } from '@/lib/catalogue';
 import { formatDate, parseOrderItems, statusTone } from '@/lib/orders';
 import { ORDER_STATUS_LABELS } from '@/lib/shop';
 import { ChevronIcon } from '@/components/icons';
+import { canAccessFullBuyerExperience } from '@/lib/membership';
 
 export const metadata: Metadata = {
   title: 'Your orders',
@@ -26,6 +27,9 @@ export default async function OrdersPage({
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect('/login?next=/orders');
+  if (!(await canAccessFullBuyerExperience(supabase, user.id))) {
+    redirect('/membership-required?next=/orders');
+  }
 
   const { data: orders } = await supabase
     .from('orders')
