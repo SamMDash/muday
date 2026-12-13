@@ -83,11 +83,11 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
 
       double height;
       if (isMobile) {
-        height = screenWidth * 1.3;
+        height = (screenWidth * 0.98).clamp(320.0, 430.0);
       } else if (isTablet) {
-        height = screenWidth * 0.65;
+        height = (screenWidth * 0.48).clamp(300.0, 400.0);
       } else {
-        height = (screenWidth * 0.35).clamp(360.0, 480.0);
+        height = (screenWidth * 0.27).clamp(320.0, 420.0);
       }
 
       return SizedBox(
@@ -103,7 +103,7 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
       onTap: widget.onTap,
       imageUrl: _backgroundImage,
       backgroundColor: AppDesignSystem.surface,
-      badgeText: 'NEW',
+      badgeText: null,
     );
   }
 
