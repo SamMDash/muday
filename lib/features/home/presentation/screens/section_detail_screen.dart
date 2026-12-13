@@ -332,7 +332,7 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                                           style: AppDesignSystem.bodyMedium
                                               .copyWith(
                                                 color:
-                                                    AppDesignSystem.warmBrown,
+                                                    AppDesignSystem.onSurface,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                         ),
