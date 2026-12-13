@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { CheckoutForm } from '@/components/checkout-form';
+import { canAccessFullBuyerExperience } from '@/lib/membership';
 
 export const metadata: Metadata = {
   title: 'Checkout',
@@ -26,6 +27,9 @@ export default async function CheckoutPage({
 
   if (!user) {
     redirect('/login?next=/checkout');
+  }
+  if (!(await canAccessFullBuyerExperience(supabase, user.id))) {
+    redirect('/membership-required?next=/checkout');
   }
 
   const [{ data: profile }, { data: address }] = await Promise.all([
