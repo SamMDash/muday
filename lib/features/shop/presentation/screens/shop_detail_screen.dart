@@ -25,29 +25,17 @@ class CatalogDetailScreen extends ConsumerStatefulWidget {
 class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(widget.category),
-        backgroundColor: Colors.transparent,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: Colors.white,
       ),
-      body: Stack(
-        children: [
-          // ── Ethiopian pattern background ──────────────────────────────────
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-              color: Colors.white.withValues(alpha: 0.85),
-              colorBlendMode: BlendMode.lighten,
-            ),
-          ),
-
-          // ── Main Content ──────────────────────────────────────────────────
-          SafeArea(
-            child: FutureBuilder<List<CatalogItem>>(
+      body: SafeArea(
+        child: FutureBuilder<List<CatalogItem>>(
               future: NavigationService.getTertiaryCategories(
                 widget.brand,
                 widget.category,
@@ -82,8 +70,6 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
                     : _buildSubcategoryList(subcategories);
               },
             ),
-          ),
-        ],
       ),
     );
   }
@@ -93,13 +79,13 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.category_outlined, size: 64, color: Colors.grey[400]),
+          Icon(Icons.category_outlined, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),
           Text(
             'No subcategories available for ${widget.category}',
             style: Theme.of(
               context,
-            ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
+            ).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -149,7 +135,7 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.6),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: AppDesignSystem.border.withValues(alpha: 0.4),
@@ -179,7 +165,7 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppDesignSystem.heading,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
