@@ -154,8 +154,8 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       itemCount: 5, // Show 5 shimmer placeholders
       itemBuilder:
           (ctx, i) => Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
+            baseColor: AppDesignSystem.surfaceContainerHigh,
+            highlightColor: AppDesignSystem.surfaceContainerLow,
             child: Container(
               margin: const EdgeInsets.only(bottom: 16),
               height: 200,
@@ -293,12 +293,12 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                     children: [
                       GestureDetector(
                         onTap: () => context.go('/'),
-                        child: const Text('Home', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        child: Text('Home', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       ),
-                      const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      Text(' / ', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       GestureDetector(
                         onTap: () => context.go('/profile'),
-                        child: const Text('My Account', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        child: Text('My Account', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       ),
                       const Text(' / ', style: TextStyle(fontSize: 12, color: Colors.grey)),
                       Text(
@@ -619,7 +619,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               ],
               Text(
                 title,
-                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
               ),
             ],
           ),
