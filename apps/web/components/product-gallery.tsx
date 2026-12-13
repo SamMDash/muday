@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function ProductGallery({
   images,
@@ -12,6 +12,7 @@ export function ProductGallery({
 }) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const current = images[active];
 
   const previous = useCallback(() => {
@@ -24,16 +25,35 @@ export function ProductGallery({
 
   useEffect(() => {
     if (!lightboxOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    closeButtonRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setLightboxOpen(false);
       if (event.key === 'ArrowLeft') previous();
       if (event.key === 'ArrowRight') next();
+      if (event.key === 'Tab') {
+        const focusable = document.querySelectorAll<HTMLElement>(
+          '.product-lightbox button:not([disabled])',
+        );
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
     };
   }, [lightboxOpen, next, previous]);
 
@@ -108,7 +128,7 @@ export function ProductGallery({
         >
           <button
             type="button"
-            className="product-lightbox__close absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full text-2xl"
+            ref={closeButtonRef}\n            className="product-lightbox__close absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full text-2xl"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close enlarged photo"
           >
