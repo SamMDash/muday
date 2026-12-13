@@ -30,10 +30,10 @@ class SellerDashboardScreen extends ConsumerWidget {
               ? 'Verification Rejected'
               : 'Verification Pending');
     final verificationSubtitle = isVerified
-        ? 'Your account is verified and customers will see the verification badge.'
+        ? 'Your seller profile is approved. Keep your shop details and product information up to date.'
         : (approvalStatus == 'rejected'
-              ? 'Please contact support to update your documents and try again.'
-              : 'Your seller account is under review. This usually takes 1-2 business days.');
+              ? 'Your application was not approved. Contact support for guidance on the next steps.'
+              : 'Your seller profile is awaiting review. You can continue preparing your shop while you wait.');
     final verificationColor = isVerified
         ? AppDesignSystem.success
         : (approvalStatus == 'rejected'
@@ -45,18 +45,17 @@ class SellerDashboardScreen extends ConsumerWidget {
     final ordersCountStr = summaryAsync.isLoading
         ? '—'
         : (summary?['total_orders']?.toString() ?? '0');
-    final salesStr = summaryAsync.isLoading
+    final salesStr = summaryAsync.isLoading || summary == null || summary['total_revenue'] == null
         ? '—'
-        : (summary?['total_revenue'] != null
-            ? 'ETB ${(summary!['total_revenue'] as num).toStringAsFixed(0)}'
-            : 'ETB 0');
+        : 'ETB ${(summary['total_revenue'] as num).toStringAsFixed(0)}';
     final ratingVal = sellerProfile?['rating'];
-    final ratingStr = ratingVal != null ? ratingVal.toString() : '—';
+    final ratingStr = ratingVal is num && ratingVal > 0 ? ratingVal.toStringAsFixed(1) : '—';
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppDesignSystem.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text('Seller Dashboard', style: AppDesignSystem.headlineSmall),
       ),
@@ -79,15 +78,16 @@ class SellerDashboardScreen extends ConsumerWidget {
                         width: double.infinity,
                         padding: EdgeInsets.all(AppDesignSystem.spaceLG),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppDesignSystem.primary,
-                              AppDesignSystem.primary.withValues(alpha: 0.8),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(AppDesignSystem.space3),
+                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.045),
+                              blurRadius: 22,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,14 +95,18 @@ class SellerDashboardScreen extends ConsumerWidget {
                             Text(
                               'Welcome, ${user?.name ?? 'Seller'}!',
                               style: AppDesignSystem.headlineSmall.copyWith(
-                                color: AppDesignSystem.onPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             SizedBox(height: AppDesignSystem.spaceSM),
                             Text(
-                              'Your seller profile is under review. You can start adding products now.',
+                              isVerified
+                                  ? 'Your shop is approved. Keep your catalogue and business details current.'
+                                  : (approvalStatus == 'rejected'
+                                      ? 'Review your application status below and contact support if you need help.'
+                                      : 'Your seller profile is awaiting review. You can prepare your shop while you wait.'),
                               style: AppDesignSystem.bodyMedium.copyWith(
-                                color: AppDesignSystem.onPrimary.withValues(alpha: 0.9),
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -120,8 +124,8 @@ class SellerDashboardScreen extends ConsumerWidget {
                             child: _buildStatCard(
                               context,
                               icon: Icons.shopping_bag_outlined,
-                              label: 'Products',
-                              value: '—',
+                              label: 'Store status',
+                              value: isVerified ? 'Live' : 'Setup',
                               color: AppDesignSystem.primary,
                             ),
                           ),
@@ -277,14 +281,17 @@ class SellerDashboardScreen extends ConsumerWidget {
     return Container(
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
+        boxShadow: [
+          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.035), blurRadius: 14, offset: const Offset(0, 5)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 32),
+          Icon(icon, color: color, size: 27),
           SizedBox(height: AppDesignSystem.spaceSM),
           Text(
             value,
@@ -310,9 +317,11 @@ class SellerDashboardScreen extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return Card(
-      elevation: AppDesignSystem.cardElevation,
+      elevation: 0,
+      color: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDesignSystem.space2),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppDesignSystem.space2),
