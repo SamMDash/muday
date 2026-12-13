@@ -141,7 +141,7 @@ export function CatalogueFilters() {
                 onChange={(event) => update({ inStock: event.target.checked ? '1' : null })}
                 className="size-4 accent-[var(--accent)]"
               />
-              In stock · ready to ship today
+              In stock
             </label>
           </fieldset>
 
