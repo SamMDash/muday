@@ -11,7 +11,7 @@ import { CatalogueFilters } from '@/components/catalogue-toolbar';
 
 export const metadata: Metadata = {
   title: 'Search',
-  description: 'Search habesha dresses, chiffon, leather and home pieces from verified Ethiopian makers.',
+  description: 'Discover Ethiopian-inspired clothing, accessories and home pieces across the MUDAY marketplace.',
   robots: { index: false, follow: true },
 };
 
@@ -40,11 +40,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       <SiteHeader userEmail={user?.email ?? null} />
       <main id="main">
         <div className="border-b border-line-light bg-surface">
-          <div className="container-page py-8 lg:py-12">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <div className="container-page py-9 lg:py-14">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
               Search MUDAY
             </p>
-            <h1 className="mt-2 font-display text-[30px] leading-tight tracking-tight text-heading sm:text-[40px]">
+            <h1 className="mt-3 max-w-3xl font-display text-[32px] leading-[1.08] tracking-tight text-heading sm:text-[44px] lg:text-[48px]">
               {term ? `Results for “${term}”` : 'Find your next piece'}
             </h1>
             <div className="mt-6 max-w-2xl">
@@ -65,9 +65,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           </div>
         </div>
 
-        <div className="container-page py-10 lg:py-14">
+        <div className="container-page py-9 lg:py-12">
           {!term ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-line bg-surface px-6 py-16 text-center">
+            <div className="rounded-[var(--radius-lg)] border border-line-light bg-surface px-6 py-16 text-center shadow-[var(--shadow-1)]">
               <p className="font-display text-2xl text-heading">Start with a craft</p>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted">
                 Type a name, a craft or a colour. Suggestions appear as you type, so you can
