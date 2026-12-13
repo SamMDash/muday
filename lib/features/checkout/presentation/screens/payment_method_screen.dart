@@ -580,7 +580,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                         ? CircularProgressIndicator(color: AppDesignSystem.onPrimary)
                         : Text(
                           widget.directCheckout
-                              ? 'Pay Now'
+                              ? 'Place Order'
                               : 'Continue to Review',
                           style: TextStyle(
                             fontSize: 16,
