@@ -350,7 +350,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
             ),
             child: Icon(
               Icons.groups_rounded,
-              color: AppDesignSystem.warmBrown,
+              color: Theme.of(context).colorScheme.onSurface,
               size: 24,
             ),
           ),
@@ -363,14 +363,14 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
                   'Manage platform users',
                   style: AppDesignSystem.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.warmBrown,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: AppDesignSystem.spaceXS),
                 Text(
                   'Search by name, email, or phone. Filter by role and buyer payment status.',
                   style: AppDesignSystem.bodyMedium.copyWith(
-                    color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ),
               ],
@@ -383,13 +383,13 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               vertical: AppDesignSystem.spaceSM,
             ),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.45),
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
             ),
             child: Text(
               '${_filteredUsers.length} shown',
               style: AppDesignSystem.labelLarge.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -480,7 +480,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
           Text(
             data.label,
             style: AppDesignSystem.bodySmall.copyWith(
-              color: AppDesignSystem.warmBrown.withValues(alpha: 0.72),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.72),
             ),
           ),
           const SizedBox(height: AppDesignSystem.spaceXS),
@@ -488,7 +488,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
             data.value.toString(),
             style: AppDesignSystem.headlineSmall.copyWith(
               fontWeight: FontWeight.w800,
-              color: AppDesignSystem.warmBrown,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],
@@ -681,7 +681,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.38),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(
               color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
