@@ -311,18 +311,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         title: Text('Search Products', style: AppDesignSystem.titleLarge),
         centerTitle: true,
       ),
-      body: Stack(
-        children: [
-          // ── Ethiopian pattern background ──────────────────────────────────
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-              color: Colors.white.withValues(alpha: 0.85),
-              colorBlendMode: BlendMode.lighten,
-            ),
-          ),
-          SafeArea(
+      body: SafeArea(
             child: WebLayout.isDesktopWeb(context)
                 ? Column(
                     children: [
@@ -382,7 +371,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                                         ? AppDesignSystem.primary
                                                         : AppDesignSystem.outline,
                                               ),
-                                              backgroundColor: Colors.white.withValues(alpha: 0.3),
+                                              backgroundColor: AppDesignSystem.surface,
                                             ),
                                           ),
                                         ),
