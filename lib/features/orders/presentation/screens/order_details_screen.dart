@@ -860,7 +860,9 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               const SizedBox(height: 16),
               _buildInfoRow(
                 title: 'Method',
-                value: _order!.paymentMethod,
+                value: _order!.paymentMethod.toLowerCase() == 'direct'
+                    ? 'Arrange with seller'
+                    : _order!.paymentMethod,
                 icon: _getPaymentIcon(_order!.paymentMethod),
               ),
               const SizedBox(height: 12),
