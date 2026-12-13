@@ -21,6 +21,7 @@ const fieldClass =
 
 export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: { defaults: Defaults; error: string | null; cardPaymentsEnabled?: boolean }) {
   const { lines, subtotal, currency, ready } = useCart();
+  const canUseCard = cardPaymentsEnabled && ['USD', 'EUR', 'GBP', 'CAD'].includes(currency.toUpperCase());
   const [zone, setZone] = useState<'addis' | 'regional'>('addis');
   const [payment, setPayment] = useState<'direct' | 'card'>('direct');
 
@@ -228,7 +229,7 @@ export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: {
                 </span>
               </span>
             </label>
-            {cardPaymentsEnabled && (
+            {canUseCard && (
               <label className={`flex cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border px-4 py-4 transition-colors ${
                 payment === 'card' ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
               }`}>
