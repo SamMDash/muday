@@ -150,6 +150,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
             paymentMethod: _selectedMethod!,
             taxPrice: taxPrice,
             totalPrice: totalPrice,
+            currency: cartItems.first.currency,
             paymentResult: isDirectArrangement
                 ? {
                     'method': 'direct',
