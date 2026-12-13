@@ -147,8 +147,6 @@ class AdminToolsScreen extends ConsumerWidget {
               ],
             ),
           ),
-        ],
-      ),
     );
   }
 
