@@ -42,10 +42,7 @@ export default async function SizeGuidePage() {
             Size guide
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Ethiopian habesha dresses are often cut generously and finished to order,
-            so measurements matter more than the letter on the label. Measure over the
-            underwear you&apos;d wear beneath the piece, keep the tape level and
-            don&apos;t pull it tight.
+            Use this chart as a general measurement reference, not a guaranteed fit across every maker or design. Compare the measurements and sizing notes on the individual product listing before ordering.
           </p>
         </div>
 
@@ -110,15 +107,13 @@ export default async function SizeGuidePage() {
           <div className="rounded-[var(--radius)] border border-line bg-surface p-6">
             <h2 className="text-sm font-semibold text-heading">Between two sizes?</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Size up for hand-woven cotton, which has little stretch. For chiffon,
-              stay with your usual size — it drapes rather than clings.
+              Fit and ease vary by fabric, cut and construction. Compare your measurements with the specific product details rather than relying on a universal size-up rule.
             </p>
           </div>
           <div className="rounded-[var(--radius)] border border-line bg-surface p-6">
             <h2 className="text-sm font-semibold text-heading">Need a custom fit?</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Many makers take custom measurements at no extra cost. Message the shop
-              from the product page before ordering, or{' '}
+              Custom sizing availability and any additional cost depend on the seller and listing. Check the product page and confirm details with the seller before ordering, or{' '}
               <Link href="/help" className="font-semibold text-accent hover:underline">
                 contact support
               </Link>{' '}
