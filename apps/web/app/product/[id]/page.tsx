@@ -258,7 +258,7 @@ export default async function ProductPage({
                     {seller.shop_name}
                     {seller.is_verified && (
                       <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
-                        Verified
+                        Verified seller
                       </span>
                     )}
                   </span>
