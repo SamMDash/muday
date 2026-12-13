@@ -411,7 +411,6 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
             ],
           ),
         ),
-      ),
     );
   }
 
