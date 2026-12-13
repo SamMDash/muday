@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zemen/core/utils/responsive_layout.dart';
+import 'muday_brand_tokens.dart';
 
 /// Central design system and theme configuration for the entire application.
 /// This is the single source of truth for all design tokens, colors, typography,
@@ -18,31 +19,31 @@ class AppDesignSystem {
   static set darkMode(bool value) => _darkMode = value;
 
   // Light-palette constants (referenced by the getters below).
-  static const Color _primaryLight = Color(0xFF0F7B4D);
-  static const Color _primaryVariantLight = Color(0xFF178A5E);
-  static const Color _primaryPressedLight = Color(0xFF0C6340);
-  static const Color _headingLight = Color(0xFF141310);
+  static const Color _primaryLight = MudayBrandTokens.antiqueGold;
+  static const Color _primaryVariantLight = Color(0xFFB88D50);
+  static const Color _primaryPressedLight = Color(0xFF755025);
+  static const Color _headingLight = MudayBrandTokens.ink;
 
-  /// Primary color palette - Clean Marketplace (green accent on warm canvas)
+  /// Primary color palette - Ethiopian contemporary luxury (antique gold on warm ivory)
   static Color get primary => _darkMode ? darkPrimary : _primaryLight;
   static Color get primaryVariant => _darkMode ? darkPrimaryVariant : _primaryVariantLight;
   static Color get primaryPressed => _darkMode ? darkPrimaryVariant : _primaryPressedLight;
-  static const Color secondary = Color(0xFF078930); // Green
-  static const Color tertiary = Color(0xFFDA121A); // Red (Accent)
+  static const Color secondary = MudayBrandTokens.mutedTeal;
+  static const Color tertiary = MudayBrandTokens.copper;
   static const Color calm = Color(0xFF0F47AF); // Blue (Optional)
 
   /// Heading color (stronger than body ink)
   static Color get heading => _darkMode ? darkOnSurface : _headingLight;
 
   /// Surface colors
-  static Color get surface => _darkMode ? darkSurface : Colors.white;
-  static Color get surfaceVariant => _darkMode ? darkSurfaceVariant : const Color(0xFFF3F1EA);
-  static Color get surfaceContainer => _darkMode ? darkSurfaceContainer : const Color(0xFFEFEDE5);
-  static Color get surfaceContainerHigh => _darkMode ? darkSurfaceContainerHigh : const Color(0xFFE7E4DB);
+  static Color get surface => _darkMode ? darkSurface : MudayBrandTokens.porcelain;
+  static Color get surfaceVariant => _darkMode ? darkSurfaceVariant : MudayBrandTokens.sand;
+  static Color get surfaceContainer => _darkMode ? darkSurfaceContainer : const Color(0xFFF0E9DE);
+  static Color get surfaceContainerHigh => _darkMode ? darkSurfaceContainerHigh : MudayBrandTokens.stone;
 
   /// Background colors
-  static Color get background => _darkMode ? darkBackground : const Color(0xFFFAF9F6);
-  static Color get backgroundVariant => _darkMode ? darkBackgroundVariant : const Color(0xFFF5F3ED);
+  static Color get background => _darkMode ? darkBackground : MudayBrandTokens.ivory;
+  static Color get backgroundVariant => _darkMode ? darkBackgroundVariant : const Color(0xFFF0E9DE);
 
   /// Border and outline colors
   static Color get outline => _darkMode ? darkOutline : const Color(0xFFE4E1D8);
@@ -52,10 +53,10 @@ class AppDesignSystem {
 
   /// Text colors
   static Color get onPrimary => _darkMode ? darkOnPrimary : Colors.white;
-  static Color get onSurface => _darkMode ? darkOnSurface : const Color(0xFF1C1B18);
-  static Color get onSurfaceVariant => _darkMode ? darkOnSurfaceVariant : const Color(0xFF6B675F);
+  static Color get onSurface => _darkMode ? darkOnSurface : MudayBrandTokens.ink;
+  static Color get onSurfaceVariant => _darkMode ? darkOnSurfaceVariant : MudayBrandTokens.mutedInk;
   static Color get onSurfaceSecondary => _darkMode ? darkOnSurfaceSecondary : const Color(0xFF8A857B);
-  static Color get onBackground => _darkMode ? darkOnBackground : const Color(0xFF1C1B18);
+  static Color get onBackground => _darkMode ? darkOnBackground : MudayBrandTokens.ink;
 
   /// Semantic colors
   static Color get success => _darkMode ? darkSuccess : const Color(0xFF2E7D32);
@@ -91,33 +92,33 @@ class AppDesignSystem {
   // ===========================================================================
 
   /// Dark theme color palette (Adapted for marketplace theme)
-  static const Color darkPrimary = Color(0xFF5BC89A); // Soft green (dark)
-  static const Color darkPrimaryVariant = Color(0xFF3AA97C);
-  static const Color darkSecondary = Color(0xFF078930);
-  static const Color darkTertiary = Color(0xFFDA121A);
+  static const Color darkPrimary = MudayBrandTokens.champagne;
+  static const Color darkPrimaryVariant = Color(0xFFD2B274);
+  static const Color darkSecondary = MudayBrandTokens.mutedTeal;
+  static const Color darkTertiary = MudayBrandTokens.copper;
 
   /// Dark surface colors
-  static const Color darkSurface = Color(0xFF121212);
-  static const Color darkSurfaceVariant = Color(0xFF1E1E1E);
-  static const Color darkSurfaceContainer = Color(0xFF2A2A2A);
-  static const Color darkSurfaceContainerHigh = Color(0xFF353535);
+  static const Color darkSurface = MudayBrandTokens.darkSurface;
+  static const Color darkSurfaceVariant = MudayBrandTokens.darkElevated;
+  static const Color darkSurfaceContainer = Color(0xFF41362C);
+  static const Color darkSurfaceContainerHigh = MudayBrandTokens.darkRaised;
 
   /// Dark background colors
-  static const Color darkBackground = Color(0xFF0F0F0F);
-  static const Color darkBackgroundVariant = Color(0xFF151515);
+  static const Color darkBackground = MudayBrandTokens.espresso;
+  static const Color darkBackgroundVariant = Color(0xFF29221D);
 
   /// Dark border and outline colors
-  static const Color darkOutline = Color(0xFF404040);
-  static const Color darkOutlineVariant = Color(0xFF2A2A2A);
-  static const Color darkBorder = Color(0xFF353535);
-  static const Color darkBorderLight = Color(0xFF2A2A2A);
+  static const Color darkOutline = Color(0xFF665541);
+  static const Color darkOutlineVariant = Color(0xFF493D32);
+  static const Color darkBorder = Color(0xFF514438);
+  static const Color darkBorderLight = Color(0xFF40352B);
 
   /// Dark text colors
-  static const Color darkOnPrimary = Color(0xFF1A1A1A);
-  static const Color darkOnSurface = Color(0xFFE8E8E8);
-  static const Color darkOnSurfaceVariant = Color(0xFFB0B0B0);
-  static const Color darkOnSurfaceSecondary = Color(0xFF999999);
-  static const Color darkOnBackground = Color(0xFFE8E8E8);
+  static const Color darkOnPrimary = MudayBrandTokens.espresso;
+  static const Color darkOnSurface = MudayBrandTokens.darkText;
+  static const Color darkOnSurfaceVariant = MudayBrandTokens.darkMuted;
+  static const Color darkOnSurfaceSecondary = Color(0xFFA99B8A);
+  static const Color darkOnBackground = MudayBrandTokens.darkText;
 
   /// Dark semantic colors
   static const Color darkSuccess = Color(0xFF4CAF50);
@@ -130,10 +131,10 @@ class AppDesignSystem {
   static const Color darkInfoContainer = Color(0xFF0D47A1);
 
   /// Dark interactive states
-  static const Color darkHover = Color(0xFF2A2A2A);
-  static const Color darkPressed = Color(0xFF353535);
-  static const Color darkFocused = Color(0xFF404040);
-  static const Color darkSelected = Color(0xFF1A2332);
+  static const Color darkHover = Color(0xFF493D32);
+  static const Color darkPressed = Color(0xFF554638);
+  static const Color darkFocused = Color(0xFF665541);
+  static const Color darkSelected = Color(0xFF4B3A27);
   static const Color darkDisabled = Color(0xFF555555);
 
   /// Dark overlay colors
@@ -147,13 +148,13 @@ class AppDesignSystem {
 
   /// Cultural Gradients
   static final LinearGradient ethiopianGradient = LinearGradient(
-    colors: [secondary, primary, tertiary], // Green -> Yellow -> Red
+    colors: [MudayBrandTokens.mutedTeal, MudayBrandTokens.antiqueGold, MudayBrandTokens.copper],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static final LinearGradient ethiopianGradientHorizontal = LinearGradient(
-    colors: [secondary, primary, tertiary],
+    colors: [MudayBrandTokens.mutedTeal, MudayBrandTokens.antiqueGold, MudayBrandTokens.copper],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
@@ -169,16 +170,16 @@ class AppDesignSystem {
   static Color get warmGoldLight => primaryVariant;
   static Color get warmGoldDark => primaryPressed;
 
-  static Color get warmBrown => primary;
-  static Color get warmBrownLight => primaryVariant;
-  static Color get warmBrownDark => primaryPressed;
+  static Color get warmBrown => MudayBrandTokens.bronze;
+  static Color get warmBrownLight => const Color(0xFFB58B62);
+  static Color get warmBrownDark => const Color(0xFF69472D);
 
   static Color get warmCream => background;
-  static const Color warmOcher = Color(0xFF178A5E);
+  static const Color warmOcher = Color(0xFFB88D50);
 
   /// Dark theme warm colors
   static const Color darkWarmBeige = Color(0xFFD4B5A0);
-  static const Color darkWarmGold = darkPrimary;
+  static const Color darkWarmGold = MudayBrandTokens.champagne;
   static const Color darkWarmBrown = Color(0xFFA08860);
   static const Color darkWarmCream = Color(0xFFEBDDCE);
 
