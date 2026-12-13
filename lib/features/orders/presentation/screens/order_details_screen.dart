@@ -600,11 +600,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       final shippedCount = _fulfillments.where((f) => f.status == 'shipped' || f.status == 'delivered').length;
       shippedSubtitle = anyShipped
           ? '$shippedCount of ${_fulfillments.length} packages dispatched'
-          : (_order!.isPaid ? 'Packages being prepared' : 'Waiting for payment');
+          : (_order!.isPaid ? 'Awaiting package status updates' : 'Waiting for payment');
     } else {
       shippedSubtitle = trackingDisplay != null
           ? '${carrierDisplay != null ? '$carrierDisplay: ' : ''}Tracking: $trackingDisplay'
-          : (_order!.isPaid ? 'Preparing package' : 'Waiting for processing');
+          : (_order!.isPaid ? 'Awaiting dispatch details' : 'Waiting for processing');
     }
 
     String deliveredSubtitle;
@@ -616,8 +616,14 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           ? '$deliveredCount of ${_fulfillments.length} packages delivered'
           : 'Awaiting delivery confirmation';
     } else {
-      deliveredSubtitle = 'Estimated delivery in 3-5 days';
+      deliveredSubtitle = 'Awaiting delivery confirmation';
     }
+
+    final isProcessing = _fulfillments.any((f) =>
+            f.status == 'processing' || f.status == 'shipped' || f.status == 'delivered') ||
+        _order!.status == 'processing' ||
+        _order!.status == 'shipped' ||
+        _order!.status == 'delivered';
 
     return Column(
       children: [
@@ -639,11 +645,10 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         ),
         _buildTimelineTile(
           title: 'Processing',
-          subtitle:
-              _order!.isPaid
-                  ? 'Your order is being processed'
-                  : 'Waiting for payment',
-          isComplete: _order!.isPaid,
+          subtitle: isProcessing
+              ? 'Preparation is recorded in the order status'
+              : (_order!.isPaid ? 'Awaiting seller preparation' : 'Waiting for payment'),
+          isComplete: isProcessing,
           icon: Icons.inventory_2_outlined,
         ),
         _buildTimelineTile(
