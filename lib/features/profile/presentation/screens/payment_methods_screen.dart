@@ -34,34 +34,23 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background Pattern Layer
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
+            child: ColoredBox(color: AppDesignSystem.background),
           ),
 
           SafeArea(
             child: Column(
               children: [
                 _buildAppBar(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: Text(
+                    'Saved card details are for reference. Checkout card payments are processed separately.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppDesignSystem.onSurfaceSecondary,
+                    ),
+                  ),
+                ),
                 Expanded(
                   child: paymentState.isLoading && paymentState.paymentMethods.isEmpty
                       ? Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
@@ -82,7 +71,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
         backgroundColor: AppDesignSystem.primary,
         icon: Icon(Icons.add, color: AppDesignSystem.onPrimary),
         label: Text(
-          'Add Payment Method',
+          'Add card details',
           style: TextStyle(
             color: AppDesignSystem.onPrimary,
             fontWeight: FontWeight.w600,
@@ -109,7 +98,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
             ),
             centerTitle: true,
             title: Text(
-              'PAYMENT METHODS',
+              'SAVED PAYMENT DETAILS',
               style: AppDesignSystem.titleMedium.copyWith(
                 color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
@@ -192,14 +181,14 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
             ),
             const SizedBox(height: 24),
             Text(
-              'No Payment Methods',
+              'No saved card details',
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add a payment method for faster and more secure checkout',
+              'Save card details for reference. Card checkout is processed separately through the payment provider.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppDesignSystem.onSurfaceVariant,
@@ -287,7 +276,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 16),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.96),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color:
