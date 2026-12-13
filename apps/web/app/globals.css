@@ -294,3 +294,111 @@
 @utility tnum {
   font-variant-numeric: tabular-nums;
 }
+
+
+/* ==========================================================================
+   Ethiopian contemporary-luxury site header
+   ========================================================================== */
+.site-header {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: 0 8px 28px -24px rgb(43 33 26 / 0.28);
+}
+
+.site-announcement {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface-variant) 56%, transparent);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.site-utility-link {
+  transition: color 180ms var(--ease-out);
+}
+.site-utility-link:hover {
+  color: var(--accent);
+}
+
+.site-main-row {
+  background: transparent;
+}
+
+.site-wordmark {
+  color: var(--heading);
+  transition: color 180ms var(--ease-out);
+}
+.site-wordmark:hover {
+  color: var(--accent);
+}
+.site-wordmark-sub {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.site-icon-action,
+.site-account-action {
+  color: var(--text);
+  transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+}
+.site-icon-action:hover,
+.site-account-action:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.site-category-row {
+  border-top: 1px solid color-mix(in srgb, var(--border-light) 76%, transparent);
+}
+.site-category-link {
+  position: relative;
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.65rem 0.85rem;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+.site-category-link:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.site-tibeb-rule {
+  height: 8px;
+  background-image: var(--tibeb-art);
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: auto 100%;
+  opacity: 0.82;
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    backdrop-filter: blur(16px) saturate(135%);
+  }
+  .site-tibeb-rule {
+    height: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-utility-link,
+  .site-wordmark,
+  .site-icon-action,
+  .site-account-action,
+  .site-category-link {
+    transition: none;
+  }
+}
