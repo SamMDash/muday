@@ -155,7 +155,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       itemBuilder:
           (ctx, i) => Shimmer.fromColors(
             baseColor: AppDesignSystem.surfaceContainerHigh,
-            highlightColor: AppDesignSystem.surfaceContainerLow,
+            highlightColor: AppDesignSystem.surfaceVariant,
             child: Container(
               margin: const EdgeInsets.only(bottom: 16),
               height: 200,
