@@ -310,32 +310,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final searchState = ref.watch(searchProvider);
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
-      body: Stack(
-        children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          // Warm Cream Veil
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          Column(
+      body: Column(
             children: [
               _buildModernHeader(context),
               Expanded(
@@ -717,7 +692,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey[600],
+                      color: AppDesignSystem.onSurfaceVariant,
                     ),
                   ),
                   const Spacer(),
@@ -993,7 +968,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       onTap: () => _performSearch(search),
                       child: Text(
                         search,
-                        style: TextStyle(fontSize: 14, color: Colors.grey[800]),
+                        style: TextStyle(fontSize: 14, color: AppDesignSystem.heading),
                       ),
                     ),
                   ),
