@@ -78,7 +78,7 @@ class CategorySpotlightSection extends ConsumerWidget {
               desktop: AppDesignSystem.space2XL,
             ),
           ),
-          padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceLG),
+          padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceXL),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -462,7 +462,7 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
               ..setTranslationRaw(0.0, _isHovered ? -4.0 : 0.0, 0.0),
         decoration: BoxDecoration(
           color: AppDesignSystem.surface,
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
           border: Border.all(
             color:
                 _isHovered
@@ -476,8 +476,8 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                   _isHovered
                       ? widget.color.withValues(alpha: 0.15)
                       : Colors.black.withValues(alpha: 0.06),
-              blurRadius: _isHovered ? 20 : 12,
-              offset: Offset(0, _isHovered ? 8 : 2),
+              blurRadius: _isHovered ? 22 : 8,
+              offset: Offset(0, _isHovered ? 9 : 3),
             ),
           ],
         ),
@@ -493,7 +493,7 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                 AspectRatio(
                   // Until the image loads, use a stable square placeholder.
                   // Once decoded, the card matches the image's own dimensions.
-                  aspectRatio: _imageAspectRatio ?? 1,
+                  aspectRatio: 0.92,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -508,7 +508,7 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                             imageUrl: normalizeImageUrlForDisplay(
                               widget.imageUrl!,
                             ),
-                            fit: BoxFit.contain,
+                            fit: BoxFit.cover,
                           ),
                         )
                       else
