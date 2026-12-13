@@ -51,37 +51,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
+          Positioned.fill(child: ColoredBox(color: AppDesignSystem.background)),
 
-          // Warm Cream Veil
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          Column(
+                    Column(
             children: [
               _buildAppBar(state),
               _buildFilterSection(state),
               Expanded(
                 child: state.isLoading
-                    ? Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold))
+                    ? Center(child: CircularProgressIndicator(color: AppDesignSystem.accent))
                     : state.notifications.isEmpty
                     ? const _EmptyNotificationsView()
                     : WebLayout.isDesktopWeb(context)
@@ -101,7 +79,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                             if (state.isLoadingMore)
                                               Padding(
                                                 padding: EdgeInsets.symmetric(vertical: 24),
-                                                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
+                                                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.accent)),
                                               ),
                                           ],
                                         ),
@@ -114,7 +92,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             ),
                           )
                         : RefreshIndicator(
-                            color: AppDesignSystem.warmGold,
+                            color: AppDesignSystem.accent,
                             onRefresh: () => ref.read(notificationProvider.notifier).refreshNotifications(),
                             child: ListView.builder(
                               controller: _scrollController,
@@ -124,7 +102,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 if (index == state.notifications.length) {
                                   return Padding(
                                     padding: EdgeInsets.symmetric(vertical: 24),
-                                    child: Center(child: CircularProgressIndicator(color: AppDesignSystem.warmGold)),
+                                    child: Center(child: CircularProgressIndicator(color: AppDesignSystem.accent)),
                                   );
                                 }
 
@@ -148,10 +126,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface,
             border: Border(
               bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                color: AppDesignSystem.accent.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
@@ -162,18 +140,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             title: Text(
               'Notifications',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
               ),
             ),
             leading: IconButton(
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
               onPressed: () => Navigator.of(context).pop(),
             ),
             actions: [
               if (state.unreadCount > 0)
                 IconButton(
-                  icon: Icon(Icons.done_all_rounded, color: AppDesignSystem.warmBrown),
+                  icon: Icon(Icons.done_all_rounded, color: AppDesignSystem.heading),
                   tooltip: 'Mark all as read',
                   onPressed: () async {
                     final messenger = ScaffoldMessenger.of(context);
@@ -197,9 +175,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.2),
+            color: AppDesignSystem.surface,
             border: Border(
-              bottom: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+              bottom: BorderSide(color: AppDesignSystem.accent.withValues(alpha: 0.1)),
             ),
           ),
           child: Row(
@@ -313,18 +291,18 @@ class _FilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: selected ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+          color: selected ? AppDesignSystem.accent : AppDesignSystem.accent.withValues(alpha: 0.1),
           border: Border.all(
-            color: selected ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.2),
+            color: selected ? AppDesignSystem.accent : AppDesignSystem.accent.withValues(alpha: 0.2),
           ),
           boxShadow: selected ? [
-            BoxShadow(color: AppDesignSystem.warmGold.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))
+            BoxShadow(color: AppDesignSystem.accent.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))
           ] : null,
         ),
         child: Text(
           label,
           style: AppDesignSystem.labelMedium.copyWith(
-            color: selected ? Colors.black87 : AppDesignSystem.warmBrown,
+            color: selected ? Colors.black87 : AppDesignSystem.heading,
             fontWeight: FontWeight.w900,
           ),
         ),
@@ -349,26 +327,26 @@ class _EmptyNotificationsView extends StatelessWidget {
               height: 100,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 2),
+                color: AppDesignSystem.accent.withValues(alpha: 0.1),
+                border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.2), width: 2),
               ),
               child: Icon(
                 Icons.notifications_paused_rounded,
-                color: AppDesignSystem.warmGold,
+                color: AppDesignSystem.accent,
                 size: 48,
               ),
             ),
             const SizedBox(height: 24),
             Text(
               "Silence for now",
-              style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.warmBrown),
+              style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
             ),
             const SizedBox(height: 12),
             Text(
               'Your cultural updates and order milestones will appear here once they arrive.',
               textAlign: TextAlign.center,
               style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                color: AppDesignSystem.heading.withValues(alpha: 0.7),
               ),
             ),
           ],
@@ -400,12 +378,12 @@ class _NotificationTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: item.isRead 
-                  ? AppDesignSystem.warmGold.withValues(alpha: 0.1) 
-                  : AppDesignSystem.warmGold.withValues(alpha: 0.4),
+                  ? AppDesignSystem.accent.withValues(alpha: 0.1) 
+                  : AppDesignSystem.accent.withValues(alpha: 0.4),
                 width: item.isRead ? 1 : 1.5,
               ),
               boxShadow: !item.isRead ? [
-                BoxShadow(color: AppDesignSystem.warmGold.withValues(alpha: 0.1), blurRadius: 10)
+                BoxShadow(color: AppDesignSystem.accent.withValues(alpha: 0.1), blurRadius: 10)
               ] : null,
             ),
             child: InkWell(
@@ -422,13 +400,13 @@ class _NotificationTile extends StatelessWidget {
                       margin: const EdgeInsets.only(top: 4),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: item.isRead ? Colors.transparent : AppDesignSystem.warmGold,
+                        color: item.isRead ? Colors.transparent : AppDesignSystem.accent,
                         border: Border.all(
-                          color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
+                          color: AppDesignSystem.accent.withValues(alpha: 0.3),
                           width: 2,
                         ),
                         boxShadow: !item.isRead ? [
-                          BoxShadow(color: AppDesignSystem.warmGold.withValues(alpha: 0.5), blurRadius: 4)
+                          BoxShadow(color: AppDesignSystem.accent.withValues(alpha: 0.5), blurRadius: 4)
                         ] : null,
                       ),
                     ),
@@ -445,7 +423,7 @@ class _NotificationTile extends StatelessWidget {
                                   item.title,
                                   style: AppDesignSystem.bodyMedium.copyWith(
                                     fontWeight: item.isRead ? FontWeight.w700 : FontWeight.w900,
-                                    color: AppDesignSystem.warmBrown,
+                                    color: AppDesignSystem.heading,
                                   ),
                                 ),
                               ),
@@ -456,7 +434,7 @@ class _NotificationTile extends StatelessWidget {
                           Text(
                             item.body,
                             style: AppDesignSystem.bodySmall.copyWith(
-                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                              color: AppDesignSystem.heading.withValues(alpha: 0.7),
                               height: 1.4,
                             ),
                           ),
@@ -464,7 +442,7 @@ class _NotificationTile extends StatelessWidget {
                           Text(
                             relativeTime,
                             style: AppDesignSystem.labelSmall.copyWith(
-                              color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+                              color: AppDesignSystem.heading.withValues(alpha: 0.5),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -493,8 +471,8 @@ class _TypeBadge extends StatelessWidget {
     Color fg;
     switch (type) {
       case 'order':
-        bg = AppDesignSystem.warmGold.withValues(alpha: 0.1);
-        fg = AppDesignSystem.warmBrown;
+        bg = AppDesignSystem.accent.withValues(alpha: 0.1);
+        fg = AppDesignSystem.heading;
         break;
       case 'payment':
         bg = AppDesignSystem.successContainer;
@@ -509,8 +487,8 @@ class _TypeBadge extends StatelessWidget {
         fg = AppDesignSystem.error;
         break;
       default:
-        bg = AppDesignSystem.warmBrown.withValues(alpha: 0.05);
-        fg = AppDesignSystem.warmBrown.withValues(alpha: 0.6);
+        bg = AppDesignSystem.heading.withValues(alpha: 0.05);
+        fg = AppDesignSystem.heading.withValues(alpha: 0.6);
     }
 
     return Container(
