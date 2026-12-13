@@ -837,7 +837,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     return Container(
       width: 64,
       height: 64,
-      color: Colors.white.withValues(alpha: 0.2),
+      color: AppDesignSystem.surface.withValues(alpha: 0.45),
       child: Icon(Icons.image_not_supported_rounded, color: AppDesignSystem.warmGold),
     );
   }
@@ -1045,7 +1045,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         child: Container(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.of(context).padding.bottom),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.5),
+            color: AppDesignSystem.surface.withValues(alpha: 0.92),
             border: Border(
               top: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 1),
             ),
