@@ -463,6 +463,9 @@ serve(async (req) => {
     // ACTION: create-payment-intent
     // =========================================================================
     if (action === "create-payment-intent") {
+      if (order.payment_method !== "card") {
+        return jsonResponse({ error: "This order was not created for card payment." }, 400);
+      }
       if (order.is_paid === true) {
         return jsonResponse({ error: "Order has already been paid." }, 400);
       }
@@ -589,6 +592,9 @@ serve(async (req) => {
     // ACTION: confirm-payment
     // =========================================================================
     if (action === "confirm-payment") {
+      if (order.payment_method !== "card") {
+        return jsonResponse({ error: "This order was not created for card payment." }, 400);
+      }
       if (!paymentIntentId || typeof paymentIntentId !== "string") {
         return jsonResponse({ error: "Missing paymentIntentId." }, 400);
       }
