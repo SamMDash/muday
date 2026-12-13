@@ -96,6 +96,9 @@ serve(async (req) => {
     let latestTransactionId = transactionId.trim();
     let currentPeriodEndsAt: string;
     let autoRenew = true;
+    const runtimeEnvironment = (Deno.env.get("ENVIRONMENT") || "production").trim().toLowerCase();
+    let subscriptionEnvironment: "production" | "sandbox" =
+      runtimeEnvironment === "production" ? "production" : "sandbox";
     let rawVerificationPayload: Record<string, unknown> = {};
 
     if (normalizedPlatform === "ios" || normalizedPlatform === "app_store") {
@@ -119,6 +122,10 @@ serve(async (req) => {
         }
 
         const decodedPayload = sk2Result.verifiedPayload!;
+        if (decodedPayload.environment) {
+          subscriptionEnvironment =
+            decodedPayload.environment.toLowerCase() === "sandbox" ? "sandbox" : "production";
+        }
         originalTransactionId = decodedPayload.originalTransactionId || decodedPayload.transactionId;
         latestTransactionId = decodedPayload.transactionId;
         currentPeriodEndsAt = new Date(Number(decodedPayload.expiresDate)).toISOString();
@@ -261,6 +268,7 @@ serve(async (req) => {
       // latest transaction reference.
       originalTransactionId = purchaseToken;
       latestTransactionId = googleResult.orderId || transactionId.trim();
+      subscriptionEnvironment = googleResult.environment || subscriptionEnvironment;
       if (!googleResult.expiresAt) {
         return json({
           success: false,
@@ -291,7 +299,7 @@ serve(async (req) => {
         p_original_transaction_id: originalTransactionId,
         p_latest_transaction_id: latestTransactionId,
         p_purchase_token: provider === "google" ? verificationData.trim() : null,
-        p_environment: Deno.env.get("ENVIRONMENT") || "production",
+        p_environment: subscriptionEnvironment,
         p_auto_renew: autoRenew,
         p_current_period_starts_at: startsAt,
         p_current_period_ends_at: currentPeriodEndsAt,
