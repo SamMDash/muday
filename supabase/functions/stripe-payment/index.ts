@@ -21,7 +21,25 @@ serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  if (req.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed." }, 405);
+  }
+
   try {
+    // Product payments remain disabled until MUDAY explicitly enables them.
+    // Signed webhooks are still allowed through so existing transactions can
+    // be reconciled if the feature is disabled after launch.
+    const isWebhookRequest = req.headers.has("stripe-signature");
+    const productPaymentsEnabled =
+      Deno.env.get("PRODUCT_PAYMENTS_ENABLED")?.trim().toLowerCase() === "true";
+
+    if (!isWebhookRequest && !productPaymentsEnabled) {
+      return jsonResponse({
+        error: "Online product payments are currently disabled.",
+        code: "PRODUCT_PAYMENTS_DISABLED",
+      }, 503);
+    }
+
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) {
       console.error("STRIPE_SECRET_KEY is not configured.");
