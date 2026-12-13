@@ -59,8 +59,8 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
   const toFreeDelivery = FREE_DELIVERY_THRESHOLD - subtotal;
 
   return (
-    <div className="mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-      <form action={placeOrder} className="space-y-8">
+    <div className="checkout-layout mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+      <form action={placeOrder} className="checkout-form space-y-8">
         <input
           type="hidden"
           name="lines"
@@ -77,7 +77,7 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
           </p>
         )}
 
-        <section aria-labelledby="delivery-heading">
+        <section className="checkout-section" aria-labelledby="delivery-heading">
           <div className="flex items-center gap-3">
             <span className="grid size-7 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
               1
@@ -157,7 +157,7 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
           </div>
         </section>
 
-        <section aria-labelledby="zone-heading">
+        <section className="checkout-section" aria-labelledby="zone-heading">
           <div className="flex items-center gap-3">
             <span className="grid size-7 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
               2
@@ -200,7 +200,7 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
           )}
         </section>
 
-        <section aria-labelledby="payment-heading">
+        <section className="checkout-section" aria-labelledby="payment-heading">
           <div className="flex items-center gap-3">
             <span className="grid size-7 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
               3
@@ -276,8 +276,8 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
         </ul>
       </form>
 
-      <aside className="lg:sticky lg:top-36 lg:self-start">
-        <div className="rounded-[var(--radius)] border border-line bg-surface p-5">
+      <aside className="checkout-summary lg:sticky lg:top-36 lg:self-start">
+        <div className="checkout-summary__card rounded-[var(--radius)] border border-line bg-surface p-5">
           <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
             {lines.length} {lines.length === 1 ? 'piece' : 'pieces'}
           </h2>
