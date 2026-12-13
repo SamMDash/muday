@@ -175,6 +175,11 @@ serve(async (req) => {
             appleData = await appleResponse.json();
           }
 
+          if (typeof appleData.environment === "string") {
+            subscriptionEnvironment =
+              appleData.environment.toLowerCase() === "sandbox" ? "sandbox" : "production";
+          }
+
           const legacyResult = verifyAppleLegacyReceipt(
             appleData,
             productId,
