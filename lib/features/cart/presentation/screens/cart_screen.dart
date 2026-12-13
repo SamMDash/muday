@@ -575,59 +575,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
     );
   }
 
-  Widget _buildFreeShippingMeter(double subtotal) {
-    const threshold = 2500.0;
-    final progress = (subtotal / threshold).clamp(0.0, 1.0);
-    final remaining = (threshold - subtotal).clamp(0.0, threshold);
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppDesignSystem.heading.withValues(alpha: 0.12),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                progress >= 1.0 ? Icons.check_circle : Icons.local_shipping_outlined,
-                size: 18,
-                color: progress >= 1.0 ? Colors.green : AppDesignSystem.heading,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                progress >= 1.0
-                    ? '🎉 YOU UNLOCKED FREE DELIVERY!'
-                    : 'Add ETB ${remaining.toStringAsFixed(0)} more for FREE DELIVERY!',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              backgroundColor: AppDesignSystem.surfaceContainer,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                progress >= 1.0 ? Colors.green : AppDesignSystem.warmGold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildEmptyCartContent(BuildContext context) {
     return Container(
