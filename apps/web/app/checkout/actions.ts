@@ -63,13 +63,13 @@ export async function placeOrder(formData: FormData) {
   const notes = String(formData.get('notes') ?? '').trim();
   const zoneInput = String(formData.get('zone') ?? 'addis');
   const zone = DELIVERY_ZONES.some((entry) => entry.value === zoneInput) ? zoneInput : 'addis';
-  const paymentMethod = String(formData.get('payment') ?? 'cod');
+  const paymentMethod = String(formData.get('payment') ?? 'direct');
 
   if (!fullName || !phone || !addressLine || !city) {
     return back('Add your name, phone, city and street address so the courier can reach you.');
   }
-  if (!['cod', 'bank_transfer'].includes(paymentMethod)) {
-    return back('Choose cash on delivery or bank transfer.');
+  if (paymentMethod !== 'direct') {
+    return back('Online product payments are not enabled. Please arrange payment directly with the seller.');
   }
 
   const { data: products, error: productError } = await supabase
