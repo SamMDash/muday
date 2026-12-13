@@ -88,7 +88,7 @@ export default async function OrderDetailPage({
     <>
       <ClearCartOnMount enabled={Boolean(placed)} />
       <SiteHeader userEmail={user.email ?? null} />
-      <main id="main" className="container-page py-10 lg:py-14">
+      <main id="main" className="container-page order-detail-page py-10 lg:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-muted">
           <Link href="/orders" className="hover:text-accent">
             Orders
@@ -97,7 +97,7 @@ export default async function OrderDetailPage({
           <span className="text-ink">#{order.id.slice(0, 8).toUpperCase()}</span>
         </nav>
 
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+        <div className="order-detail-page__heading mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-[32px] tracking-tight text-heading sm:text-[38px]">
               {placed ? 'Thank you — order placed' : 'Order details'}
