@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../models/admin_dropdown_data.dart';
@@ -28,8 +29,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Admin Dashboard'),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        elevation: 0,
       ),
       body: Row(
         children: [
@@ -39,6 +41,11 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
               setState(() => _selectedIndex = index);
             },
             labelType: NavigationRailLabelType.all,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            selectedIconTheme: IconThemeData(color: Theme.of(context).colorScheme.primary),
+            unselectedIconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            selectedLabelTextStyle: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700),
+            unselectedLabelTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
             destinations: const [
               NavigationRailDestination(
                 icon: Icon(Icons.dashboard),
@@ -94,47 +101,27 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           ),
           const SizedBox(height: 24),
 
-          // Stats Cards
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatCard(
-                  'Total Products',
-                  '1,234',
-                  Icons.inventory,
-                  Colors.blue,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.insights_outlined, color: Theme.of(context).colorScheme.primary, size: 28),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    'Manage the catalogue, organise categories and review platform activity. Live totals are available in Analytics & Reports.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildStatCard(
-                  'Active Categories',
-                  '48',
-                  Icons.category,
-                  Colors.green,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildStatCard(
-                  'Total Orders',
-                  '5,678',
-                  Icons.shopping_cart,
-                  Colors.orange,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildStatCard(
-                  'Revenue',
-                  '\$45,678',
-                  Icons.attach_money,
-                  Colors.purple,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-
           const SizedBox(height: 32),
 
           // Quick Actions
@@ -211,8 +198,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Refresh'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigo,
-                  foregroundColor: Colors.white,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),
             ],
@@ -422,23 +409,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
             ),
           ),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(child: _buildChartCard('Sales Trend', Icons.show_chart)),
-              const SizedBox(width: 16),
-              Expanded(child: _buildChartCard('Revenue', Icons.attach_money)),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(child: _buildChartCard('Top Products', Icons.star)),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildChartCard('Order Volume', Icons.shopping_cart),
-              ),
-            ],
-          ),
+
         ],
       ),
     );
