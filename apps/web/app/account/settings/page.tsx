@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const fieldClass =
-  'h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none';
+  'h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 transition-[border-color,box-shadow] focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/25';
 
 export default async function SettingsPage({
   searchParams,
@@ -41,11 +41,12 @@ export default async function SettingsPage({
           <span aria-hidden="true"> / </span>
           <span className="text-ink">Settings</span>
         </nav>
-        <h1 className="mt-3 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">
+        <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Personal details</p>
+        <h1 className="mt-2 font-display text-[34px] tracking-tight text-heading sm:text-[40px]">
           Account settings
         </h1>
         <p className="mt-2 max-w-xl text-sm text-muted">
-          Keep your name and phone number current so deliveries and order updates reach you.
+          Manage the contact details associated with your MUDAY account and update your sign-in password.
         </p>
 
         {saved && (
@@ -65,7 +66,7 @@ export default async function SettingsPage({
         )}
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <section className="account-panel rounded-[var(--radius)] border border-line bg-surface p-6">
+          <section className="account-panel rounded-[var(--radius)] border border-line bg-surface p-6 shadow-[0_8px_28px_rgba(48,35,24,0.035)]">
             <h2 className="font-display text-xl text-heading">Your details</h2>
             <form action={updateProfile} className="mt-5 space-y-4">
               <label className="block">
@@ -103,17 +104,17 @@ export default async function SettingsPage({
               </label>
               <button
                 type="submit"
-                className="inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+                className="inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 Save details
               </button>
             </form>
           </section>
 
-          <section className="rounded-[var(--radius)] border border-line bg-surface p-6">
+          <section className="rounded-[var(--radius)] border border-line bg-surface p-6 shadow-[0_8px_28px_rgba(48,35,24,0.035)]">
             <h2 className="font-display text-xl text-heading">Password</h2>
             <p className="mt-1 text-sm text-muted">
-              Use at least 8 characters. You stay signed in on this device.
+              Choose a password with at least 8 characters.
             </p>
             <form action={changePassword} className="mt-5 space-y-4">
               <label className="block">
@@ -149,7 +150,7 @@ export default async function SettingsPage({
               </label>
               <button
                 type="submit"
-                className="inline-flex h-11 items-center rounded-full border border-ink px-5 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-bg"
+                className="inline-flex h-11 items-center rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 Update password
               </button>
