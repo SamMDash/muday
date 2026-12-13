@@ -40,19 +40,19 @@ export function CartView() {
   }
 
   return (
-    <div className="container-page py-10 lg:py-14">
-      <h1 className="font-display text-[32px] tracking-tight text-heading sm:text-[38px]">Your bag</h1>
+    <div className="container-page cart-page py-10 lg:py-14">
+      <div className="cart-page__heading"><p className="cart-eyebrow">MUDAY · YOUR SELECTION</p><h1 className="mt-2 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">Your bag</h1></div>
       <p className="tnum mt-1 text-sm text-muted">
         {lines.length} {lines.length === 1 ? 'piece' : 'pieces'}
       </p>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-        <ul className="divide-y divide-line-light border-y border-line-light">
+      <div className="cart-layout mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+        <ul className="cart-lines divide-y divide-line-light border-y border-line-light">
           {lines.map((line) => (
-            <li key={line.id} className="flex gap-4 py-5">
+            <li key={line.id} className="cart-line flex gap-4 py-5">
               <Link
                 href={line.href}
-                className="relative size-24 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface-variant"
+                className="cart-line__image relative size-24 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface-variant"
               >
                 {line.image ? (
                   <Image src={line.image} alt={line.name} fill sizes="96px" className="object-cover" />
@@ -70,7 +70,7 @@ export function CartView() {
                 </div>
 
                 <div className="mt-auto flex items-center gap-3">
-                  <div className="flex h-10 items-center rounded-full border border-line">
+                  <div className="cart-quantity flex h-10 items-center rounded-full border border-line" aria-label={`Quantity for ${line.name}`}>
                     <button
                       type="button"
                       onClick={() => setQuantity(line.id, line.quantity - 1)}
@@ -102,9 +102,9 @@ export function CartView() {
           ))}
         </ul>
 
-        <aside className="lg:sticky lg:top-36 lg:self-start">
-          <div className="rounded-[var(--radius)] border border-line bg-surface p-5">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
+        <aside className="cart-summary lg:sticky lg:top-36 lg:self-start">
+          <div className="cart-summary__card rounded-[var(--radius)] border border-line bg-surface p-5">
+            <h2 className="font-display text-xl tracking-tight text-heading">
               Summary
             </h2>
             <dl className="mt-4 space-y-3 text-sm">
@@ -124,7 +124,7 @@ export function CartView() {
 
             <Link
               href="/checkout"
-              className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent hover:bg-accent-hover"
+              className="cart-checkout-button mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent hover:bg-accent-hover"
             >
               Continue to checkout <ArrowIcon className="size-4" />
             </Link>
