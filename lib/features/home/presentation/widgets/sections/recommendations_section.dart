@@ -138,7 +138,7 @@ class _RecommendationsSectionState
                   ),
                   SizedBox(width: AppDesignSystem.spaceXS),
                   Text(
-                    'RECOMMENDED FOR YOU',
+                    'POPULAR PICKS',
                     style: AppDesignSystem.labelLarge.copyWith(
                       fontWeight: FontWeight.w800,
                       color: AppDesignSystem.tertiary,
@@ -149,7 +149,7 @@ class _RecommendationsSectionState
               ),
               SizedBox(height: AppDesignSystem.spaceXS),
               Text(
-                'Curated picks based on your interests',
+                'A selection of popular products to explore',
                 style: AppDesignSystem.bodySmall.copyWith(
                   color: AppDesignSystem.onSurfaceVariant,
                 ),
@@ -160,7 +160,7 @@ class _RecommendationsSectionState
 
         // View all button
         TextButton(
-          onPressed: () => context.go('/products/recommended'),
+          onPressed: () => context.go('/products'),
           style: TextButton.styleFrom(
             padding: EdgeInsets.symmetric(
               horizontal: AppDesignSystem.spaceMD,
