@@ -1778,7 +1778,7 @@ class _ProfessionalAnalyticsDashboardState
                               ? Image.network(
                                   alert.imageUrl!,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.image, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                  errorBuilder: (_, __, ___) => Icon(Icons.image, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 )
                               : Icon(Icons.inventory_2_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
