@@ -482,7 +482,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                           'Total',
                           PriceDisplay(
                             order.total,
-                            sourceCurrency: 'ETB',
+                            sourceCurrency: order.currency,
                             style: AppDesignSystem.labelLarge.copyWith(
                               fontWeight: FontWeight.w900,
                               color: AppDesignSystem.heading,
