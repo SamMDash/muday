@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const fieldClass =
-  'h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none';
+  'h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15';
 
 export default async function AddressesPage({
   searchParams,
@@ -45,6 +45,7 @@ export default async function AddressesPage({
         <h1 className="mt-3 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">
           Delivery addresses
         </h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">Keep your delivery details organised and choose which address to use by default.</p>
 
         {saved && (
           <p role="status" className="mt-5 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">
@@ -67,14 +68,14 @@ export default async function AddressesPage({
             {!addresses || addresses.length === 0 ? (
               <div className="rounded-[var(--radius)] border border-dashed border-line p-8 text-center">
                 <p className="text-sm text-muted">
-                  No saved addresses yet. Add one and checkout becomes two taps.
+                  No saved addresses yet. Add an address using the form to get started.
                 </p>
               </div>
             ) : (
               addresses.map((address) => (
                 <article
                   key={address.id}
-                  className="address-card rounded-[var(--radius)] border border-line bg-surface p-5"
+                  className="address-card rounded-[var(--radius)] border border-line bg-surface p-5 transition-all duration-200 hover:border-accent/35 hover:shadow-[0_10px_28px_rgba(45,31,20,0.05)]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -98,14 +99,14 @@ export default async function AddressesPage({
                     {!address.is_default && (
                       <form action={makeDefault}>
                         <input type="hidden" name="id" value={address.id} />
-                        <button className="h-9 rounded-full border border-line px-4 text-xs font-semibold text-ink hover:border-ink">
+                        <button className="h-9 rounded-full border border-line px-4 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent">
                           Make default
                         </button>
                       </form>
                     )}
                     <form action={deleteAddress}>
                       <input type="hidden" name="id" value={address.id} />
-                      <button className="h-9 rounded-full border border-line px-4 text-xs font-semibold text-danger hover:border-danger/40 hover:bg-danger-soft">
+                      <button className="h-9 rounded-full border border-line px-4 text-xs font-semibold text-danger transition-colors hover:border-danger/40 hover:bg-danger-soft">
                         Remove
                       </button>
                     </form>
@@ -115,7 +116,7 @@ export default async function AddressesPage({
             )}
           </div>
 
-          <section className="account-panel h-fit rounded-[var(--radius)] border border-line bg-surface p-6">
+          <section className="account-panel h-fit rounded-[var(--radius)] border border-line bg-surface p-6 lg:sticky lg:top-24">
             <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
               Add an address
             </h2>
