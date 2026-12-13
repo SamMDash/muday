@@ -447,7 +447,7 @@ Widget _buildActionCard(
               const SizedBox(height: 8),
               Text(
                 subtitle,
-                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -896,7 +896,7 @@ void _showInventoryAdjustmentDialog(
                                       color:
                                           adjustmentType == 'remove'
                                               ? Colors.red
-                                              : Colors.grey.shade300,
+                                              : Theme.of(context).colorScheme.outlineVariant,
                                       width: adjustmentType == 'remove' ? 2 : 1,
                                     ),
                                     borderRadius: BorderRadius.circular(8),
@@ -914,7 +914,7 @@ void _showInventoryAdjustmentDialog(
                                         color:
                                             adjustmentType == 'remove'
                                                 ? Colors.red
-                                                : Colors.grey,
+                                                : Theme.of(context).colorScheme.onSurfaceVariant,
                                       ),
                                       const SizedBox(width: 8),
                                       const Text('Remove Stock'),
@@ -1276,7 +1276,7 @@ void _showProductApprovalDialog(BuildContext context, _SampleProduct product) {
               children: [
                 Text(
                   'You are about to approve the following product:',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 16),
 
@@ -1419,7 +1419,7 @@ void _showProductRejectionDialog(BuildContext context, _SampleProduct product) {
                       children: [
                         Text(
                           'You are about to reject the following product:',
-                          style: TextStyle(color: Colors.grey.shade600),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                         const SizedBox(height: 16),
 
