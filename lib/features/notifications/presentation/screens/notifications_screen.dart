@@ -59,7 +59,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               _buildFilterSection(state),
               Expanded(
                 child: state.isLoading
-                    ? Center(child: CircularProgressIndicator(color: AppDesignSystem.accent))
+                    ? Center(child: CircularProgressIndicator(color: AppDesignSystem.primary))
                     : state.notifications.isEmpty
                     ? const _EmptyNotificationsView()
                     : WebLayout.isDesktopWeb(context)
@@ -79,7 +79,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                             if (state.isLoadingMore)
                                               Padding(
                                                 padding: EdgeInsets.symmetric(vertical: 24),
-                                                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.accent)),
+                                                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.primary)),
                                               ),
                                           ],
                                         ),
@@ -92,7 +92,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             ),
                           )
                         : RefreshIndicator(
-                            color: AppDesignSystem.accent,
+                            color: AppDesignSystem.primary,
                             onRefresh: () => ref.read(notificationProvider.notifier).refreshNotifications(),
                             child: ListView.builder(
                               controller: _scrollController,
@@ -102,7 +102,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 if (index == state.notifications.length) {
                                   return Padding(
                                     padding: EdgeInsets.symmetric(vertical: 24),
-                                    child: Center(child: CircularProgressIndicator(color: AppDesignSystem.accent)),
+                                    child: Center(child: CircularProgressIndicator(color: AppDesignSystem.primary)),
                                   );
                                 }
 
@@ -129,7 +129,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             color: AppDesignSystem.surface,
             border: Border(
               bottom: BorderSide(
-                color: AppDesignSystem.accent.withValues(alpha: 0.2),
+                color: AppDesignSystem.primary.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
@@ -177,7 +177,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           decoration: BoxDecoration(
             color: AppDesignSystem.surface,
             border: Border(
-              bottom: BorderSide(color: AppDesignSystem.accent.withValues(alpha: 0.1)),
+              bottom: BorderSide(color: AppDesignSystem.primary.withValues(alpha: 0.1)),
             ),
           ),
           child: Row(
@@ -291,12 +291,12 @@ class _FilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: selected ? AppDesignSystem.accent : AppDesignSystem.accent.withValues(alpha: 0.1),
+          color: selected ? AppDesignSystem.primary : AppDesignSystem.primary.withValues(alpha: 0.1),
           border: Border.all(
-            color: selected ? AppDesignSystem.accent : AppDesignSystem.accent.withValues(alpha: 0.2),
+            color: selected ? AppDesignSystem.primary : AppDesignSystem.primary.withValues(alpha: 0.2),
           ),
           boxShadow: selected ? [
-            BoxShadow(color: AppDesignSystem.accent.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))
+            BoxShadow(color: AppDesignSystem.primary.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))
           ] : null,
         ),
         child: Text(
@@ -327,12 +327,12 @@ class _EmptyNotificationsView extends StatelessWidget {
               height: 100,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppDesignSystem.accent.withValues(alpha: 0.1),
-                border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.2), width: 2),
+                color: AppDesignSystem.primary.withValues(alpha: 0.1),
+                border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.2), width: 2),
               ),
               child: Icon(
                 Icons.notifications_paused_rounded,
-                color: AppDesignSystem.accent,
+                color: AppDesignSystem.primary,
                 size: 48,
               ),
             ),
@@ -378,12 +378,12 @@ class _NotificationTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: item.isRead 
-                  ? AppDesignSystem.accent.withValues(alpha: 0.1) 
-                  : AppDesignSystem.accent.withValues(alpha: 0.4),
+                  ? AppDesignSystem.primary.withValues(alpha: 0.1) 
+                  : AppDesignSystem.primary.withValues(alpha: 0.4),
                 width: item.isRead ? 1 : 1.5,
               ),
               boxShadow: !item.isRead ? [
-                BoxShadow(color: AppDesignSystem.accent.withValues(alpha: 0.1), blurRadius: 10)
+                BoxShadow(color: AppDesignSystem.primary.withValues(alpha: 0.1), blurRadius: 10)
               ] : null,
             ),
             child: InkWell(
@@ -400,13 +400,13 @@ class _NotificationTile extends StatelessWidget {
                       margin: const EdgeInsets.only(top: 4),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: item.isRead ? Colors.transparent : AppDesignSystem.accent,
+                        color: item.isRead ? Colors.transparent : AppDesignSystem.primary,
                         border: Border.all(
-                          color: AppDesignSystem.accent.withValues(alpha: 0.3),
+                          color: AppDesignSystem.primary.withValues(alpha: 0.3),
                           width: 2,
                         ),
                         boxShadow: !item.isRead ? [
-                          BoxShadow(color: AppDesignSystem.accent.withValues(alpha: 0.5), blurRadius: 4)
+                          BoxShadow(color: AppDesignSystem.primary.withValues(alpha: 0.5), blurRadius: 4)
                         ] : null,
                       ),
                     ),
@@ -471,7 +471,7 @@ class _TypeBadge extends StatelessWidget {
     Color fg;
     switch (type) {
       case 'order':
-        bg = AppDesignSystem.accent.withValues(alpha: 0.1);
+        bg = AppDesignSystem.primary.withValues(alpha: 0.1);
         fg = AppDesignSystem.heading;
         break;
       case 'payment':
