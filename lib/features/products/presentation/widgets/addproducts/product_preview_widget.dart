@@ -268,7 +268,7 @@ class ProductPreviewWidget extends StatelessWidget {
             ],
             Text(
               _formatPrice(finalPrice),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: AppDesignSystem.heading,
