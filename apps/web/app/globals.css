@@ -661,3 +661,128 @@
     transition: none;
   }
 }
+
+
+/* ==========================================================================
+   Cart and checkout — MUDAY purchase journey
+   ========================================================================== */
+.cart-eyebrow {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.19em;
+}
+.cart-page__heading {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-light);
+}
+.cart-layout {
+  align-items: start;
+}
+.cart-lines {
+  border-color: var(--border-light);
+}
+.cart-line {
+  padding-block: 1.35rem;
+  transition: background-color 160ms var(--ease-out);
+}
+.cart-line__image {
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+}
+.cart-quantity {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.cart-quantity button {
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.cart-quantity button:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.cart-summary__card,
+.checkout-summary__card {
+  border-color: color-mix(in srgb, var(--border) 82%, transparent);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 46%),
+    var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.cart-summary__card h2,
+.checkout-summary__card h2 {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-light);
+}
+.cart-checkout-button,
+.checkout-submit {
+  min-height: 3.15rem;
+  box-shadow: 0 5px 16px -8px color-mix(in srgb, var(--accent) 75%, transparent);
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
+}
+.cart-checkout-button:hover,
+.checkout-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px -10px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+.checkout-layout {
+  align-items: start;
+}
+.checkout-form {
+  min-width: 0;
+}
+.checkout-section {
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  box-shadow: var(--shadow-1);
+}
+.checkout-section > div:first-child {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-light);
+}
+.checkout-form input:not([type='radio']) {
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.checkout-form input:not([type='radio']):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.checkout-form input[type='radio'] {
+  accent-color: var(--accent);
+}
+.checkout-form label:has(input[type='radio']:checked) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.checkout-summary {
+  min-width: 0;
+}
+@media (max-width: 639px) {
+  .cart-line {
+    gap: 0.8rem;
+  }
+  .cart-line__image {
+    width: 5.25rem;
+    height: 6rem;
+  }
+  .cart-summary__card,
+  .checkout-summary__card {
+    border-radius: 16px;
+  }
+  .checkout-section {
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-line,
+  .cart-quantity button,
+  .cart-checkout-button,
+  .checkout-submit,
+  .checkout-form input:not([type='radio']) {
+    transition: none;
+  }
+  .cart-checkout-button:hover,
+  .checkout-submit:hover {
+    transform: none;
+  }
+}
