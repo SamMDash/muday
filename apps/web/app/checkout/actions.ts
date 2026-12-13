@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { DELIVERY_ZONES, deliveryFee } from '@/lib/shop';
+import { canAccessFullBuyerExperience } from '@/lib/membership';
 
 type IncomingLine = {
   id?: unknown;
@@ -18,6 +19,10 @@ export async function placeOrder(formData: FormData) {
 
   if (!user) {
     redirect('/login?next=/checkout&error=' + encodeURIComponent('Sign in to place your order.'));
+  }
+
+  if (!(await canAccessFullBuyerExperience(supabase, user.id))) {
+    redirect('/membership-required?next=/checkout');
   }
 
   const back = (message: string) =>
