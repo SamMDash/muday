@@ -14,6 +14,7 @@ The buyer registration membership unlocks the full buyer experience. The current
 - Lifecycle updates: `apple-iap-webhook` and `google-play-webhook`.
 - Entitlement source of truth: `public.buyer_subscriptions`, synchronized to `public.buyer_profiles` by privileged database functions.
 - Restore purchases: supported through the mobile purchase stream and verified against the signed-in MUDAY account.
+- Web access: Next.js checks the same `has_active_membership` database entitlement. Buyers without an active membership can browse public catalogue pages, but checkout, orders, and wishlist features direct them to complete or restore membership in the mobile app.
 
 Current product identifiers accepted by the code:
 
