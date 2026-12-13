@@ -100,7 +100,7 @@ export default async function LoginPage({
               Back to the shop
             </Link>
           </p>
-        </div>
+        </section>
       </main>
       <SiteFooter />
     </>
