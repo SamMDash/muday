@@ -858,6 +858,22 @@
 .order-detail-page__heading h1 {
   text-wrap: balance;
 }
+
+.order-detail-page section,
+.order-detail-page aside > div { box-shadow: var(--shadow-1); }
+.order-detail-page section {
+  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+.order-detail-page section:hover {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+}
+.order-detail-page address { line-height: 1.65; }
+.order-detail-page button:focus-visible,
+.order-detail-page a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .account-page input:not([type='checkbox']),
 .account-page input:not([type='checkbox']):focus,
 .account-page button {
