@@ -1,18 +1,21 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/profile/data/models/address_model.dart';
+import 'package:zemen/features/profile/presentation/providers/address_provider.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import '../widgets/country_selection_bottom_sheet.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
-class AddNewAddressScreen extends StatefulWidget {
+class AddNewAddressScreen extends ConsumerStatefulWidget {
   const AddNewAddressScreen({super.key});
 
   @override
-  State<AddNewAddressScreen> createState() => _AddNewAddressScreenState();
+  ConsumerState<AddNewAddressScreen> createState() => _AddNewAddressScreenState();
 }
 
-class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
+class _AddNewAddressScreenState extends ConsumerState<AddNewAddressScreen> {
   final _formKey = GlobalKey<FormState>();
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
@@ -20,12 +23,13 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   final _addressController = TextEditingController();
   final _apartmentController = TextEditingController();
   final _cityController = TextEditingController();
+  final _regionController = TextEditingController();
   final _zipCodeController = TextEditingController();
   final _phoneController = TextEditingController();
 
   String _selectedCountry = 'Country/Region';
-  String _selectedState = 'State';
   bool _setAsDefault = false;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -35,6 +39,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     _addressController.dispose();
     _apartmentController.dispose();
     _cityController.dispose();
+    _regionController.dispose();
     _zipCodeController.dispose();
     _phoneController.dispose();
     super.dispose();
@@ -43,33 +48,9 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppDesignSystem.background,
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
           SafeArea(
             child: Column(
               children: [
@@ -93,7 +74,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                     : EdgeInsets.zero,
                                 decoration: WebLayout.isDesktopWeb(context)
                                     ? BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.85),
+                                        color: AppDesignSystem.surface,
                                         borderRadius: BorderRadius.circular(24),
                                         boxShadow: [
                                           BoxShadow(
@@ -145,6 +126,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                           child: _buildTextField(
                                             controller: _firstNameController,
                                             hint: 'First Name',
+                                            required: true,
                                           ),
                                         ),
                                         const SizedBox(width: 16),
@@ -152,6 +134,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                           child: _buildTextField(
                                             controller: _lastNameController,
                                             hint: 'Last Name',
+                                            required: true,
                                           ),
                                         ),
                                       ],
@@ -161,7 +144,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                     _buildTextField(controller: _companyController, hint: 'Company (Optional)'),
                                     const SizedBox(height: 16),
 
-                                    _buildTextField(controller: _addressController, hint: 'Street Address'),
+                                    _buildTextField(controller: _addressController, hint: 'Street Address', required: true),
                                     const SizedBox(height: 16),
 
                                     _buildTextField(
@@ -170,17 +153,18 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                     ),
                                     const SizedBox(height: 16),
 
-                                    _buildTextField(controller: _cityController, hint: 'City'),
+                                    _buildTextField(controller: _cityController, hint: 'City', required: true),
                                     const SizedBox(height: 16),
 
                                     Row(
                                       children: [
                                         Expanded(
                                           child: _buildDropdownField(
-                                            value: _selectedState,
-                                            hint: 'State',
-                                            onTap: () {
-                                              _showStateBottomSheet();
+                                            value: _regionController.text.isEmpty ? 'State / Region' : _regionController.text,
+                                            hint: 'State / Region',
+                                            onTap: () async {
+                                              final value = await _showRegionInput();
+                                              if (value != null && mounted) setState(() => _regionController.text = value);
                                             },
                                           ),
                                         ),
@@ -199,6 +183,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                     _buildTextField(
                                       controller: _phoneController,
                                       hint: 'Phone Number',
+                                      required: true,
                                       keyboardType: TextInputType.phone,
                                     ),
                                     const SizedBox(height: 24),
@@ -250,7 +235,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                       width: double.infinity,
                                       height: 54,
                                       child: ElevatedButton(
-                                        onPressed: _saveAddress,
+                                        onPressed: _isSaving ? null : _saveAddress,
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppDesignSystem.heading,
                                           foregroundColor: Colors.white,
@@ -259,7 +244,9 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                             borderRadius: BorderRadius.circular(14),
                                           ),
                                         ),
-                                        child: const Text(
+                                        child: _isSaving
+                                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                            : const Text(
                                           'SAVE ADDRESS',
                                           style: TextStyle(
                                             fontSize: 14,
@@ -295,6 +282,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     required TextEditingController controller,
     required String hint,
     TextInputType? keyboardType,
+    bool required = false,
   }) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -302,13 +290,14 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
         filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.35),
+            color: AppDesignSystem.surfaceVariant,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
           ),
           child: TextFormField(
             controller: controller,
             keyboardType: keyboardType,
+            validator: required ? (value) => value == null || value.trim().isEmpty ? '$hint is required' : null : null,
             style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w600),
             decoration: InputDecoration(
               hintText: hint,
@@ -386,64 +375,60 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     );
   }
 
-  void _showStateBottomSheet() {
-    showModalBottomSheet(
+  Future<String?> _showRegionInput() async {
+    final controller = TextEditingController(text: _regionController.text);
+    return showDialog<String>(
       context: context,
-      backgroundColor: AppDesignSystem.surface,
-      constraints: const BoxConstraints(maxWidth: 540),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppDesignSystem.surface,
+        title: const Text('State / Region'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(hintText: 'Enter state, region or province'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Apply')),
+        ],
       ),
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Select State',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 20),
-              // Sample states - you can expand this list
-              ...['California', 'Texas', 'New York', 'Florida', 'Illinois'].map(
-                (state) => ListTile(
-                  title: Text(state),
-                  onTap: () {
-                    setState(() {
-                      _selectedState = state;
-                    });
-                    Navigator.pop(context);
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 
-  void _saveAddress() {
-    if (_formKey.currentState!.validate()) {
-      // Here you would typically save the address to your backend
-      // For now, we'll just show a success message and go back
+  Future<void> _saveAddress() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_selectedCountry == 'Country/Region') {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Address saved successfully!'),
-          backgroundColor: AppDesignSystem.success,
-        ),
+        const SnackBar(content: Text('Please select a country or region.')),
       );
-      Navigator.pop(context);
+      return;
+    }
+    setState(() => _isSaving = true);
+    final now = DateTime.now();
+    final address = AddressModel(
+      id: '',
+      userId: '',
+      fullName: '${_firstNameController.text.trim()} ${_lastNameController.text.trim()}',
+      phoneNumber: _phoneController.text.trim(),
+      addressLine1: _addressController.text.trim(),
+      addressLine2: _apartmentController.text.trim().isEmpty ? null : _apartmentController.text.trim(),
+      city: _cityController.text.trim(),
+      state: _regionController.text.trim(),
+      postalCode: _zipCodeController.text.trim(),
+      country: _selectedCountry,
+      isDefault: _setAsDefault,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final success = await ref.read(addressProvider.notifier).createAddress(address);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Address added successfully')));
+      Navigator.pop(context, true);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save the address. Please try again.')));
     }
   }
 
@@ -453,10 +438,10 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.background,
             border: Border(
               bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                color: AppDesignSystem.border,
                 width: 1,
               ),
             ),
