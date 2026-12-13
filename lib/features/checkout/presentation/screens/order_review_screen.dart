@@ -181,21 +181,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
             'Review & Confirm Order',
             style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.heading, fontSize: 18),
           ),
-          actions: [
-            Padding(
-              padding: EdgeInsets.only(right: 24),
-              child: Row(
-                children: [
-                  Icon(Icons.verified_user_outlined, size: 16, color: AppDesignSystem.success),
-                  SizedBox(width: 6),
-                  Text(
-                    'Buyer Protection Guarantee',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppDesignSystem.success),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          actions: const [],
         ),
         body: SingleChildScrollView(
           child: Column(
@@ -232,7 +218,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: AppDesignSystem.onPrimary,
+                                color: AppDesignSystem.surface,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(color: AppDesignSystem.border),
                                 boxShadow: [
@@ -254,7 +240,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                                       ),
                                       Text(
-                                        'Authentic Ethiopian Heritage',
+                                        'Your selected pieces',
                                         style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12),
                                       ),
                                     ],
@@ -367,13 +353,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                     child: Icon(
                                       checkoutState.paymentMethod == 'card'
                                           ? Icons.credit_card
-                                          : checkoutState.paymentMethod == 'paypal'
-                                              ? Icons.paypal
-                                              : checkoutState.paymentMethod == 'apple_pay'
-                                                  ? Icons.apple
-                                                  : checkoutState.paymentMethod == 'google_pay'
-                                                      ? Icons.g_mobiledata
-                                                      : Icons.money,
+                                          : checkoutState.paymentMethod == 'cash'
+                                              ? Icons.money
+                                              : Icons.help_outline,
                                       color: Theme.of(context).primaryColor,
                                       size: 28,
                                     ),
@@ -388,13 +370,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         Text(
                                           checkoutState.paymentMethod == 'card'
                                               ? 'Credit / Debit Card'
-                                              : checkoutState.paymentMethod == 'paypal'
-                                                  ? 'PayPal Account'
-                                                  : checkoutState.paymentMethod == 'apple_pay'
-                                                      ? 'Apple Pay'
-                                                      : checkoutState.paymentMethod == 'google_pay'
-                                                          ? 'Google Pay'
-                                                          : 'Cash on Delivery',
+                                              : checkoutState.paymentMethod == 'cash'
+                                                  ? 'Cash on Delivery'
+                                                  : 'Unavailable payment method',
                                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                         ),
                                       ],
@@ -419,7 +397,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: AppDesignSystem.onPrimary,
+                            color: AppDesignSystem.surface,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: AppDesignSystem.border),
                             boxShadow: [
@@ -648,32 +626,18 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                   Icon(
                                     checkoutState.paymentMethod == 'card'
                                         ? Icons.credit_card
-                                        : checkoutState.paymentMethod ==
-                                            'paypal'
-                                        ? Icons.paypal
-                                        : checkoutState.paymentMethod ==
-                                            'apple_pay'
-                                        ? Icons.apple
-                                        : checkoutState.paymentMethod ==
-                                            'google_pay'
-                                        ? Icons.g_mobiledata
-                                        : Icons.money,
+                                        : checkoutState.paymentMethod == 'cash'
+                                            ? Icons.money
+                                            : Icons.help_outline,
                                     color: Theme.of(context).primaryColor,
                                   ),
                                   const SizedBox(width: 12),
                                   Text(
                                     checkoutState.paymentMethod == 'card'
                                         ? 'Credit/Debit Card'
-                                        : checkoutState.paymentMethod ==
-                                            'paypal'
-                                        ? 'PayPal'
-                                        : checkoutState.paymentMethod ==
-                                            'apple_pay'
-                                        ? 'Apple Pay'
-                                        : checkoutState.paymentMethod ==
-                                            'google_pay'
-                                        ? 'Google Pay'
-                                        : 'Cash on Delivery',
+                                        : checkoutState.paymentMethod == 'cash'
+                                            ? 'Cash on Delivery'
+                                            : 'Unavailable payment method',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                     ),
