@@ -88,7 +88,7 @@ export function AddToCart(props: Props) {
         {justAdded && inCart > 0 ? `Added to bag — ${inCart} in your bag. ` : null}
         {props.stockCount != null && props.stockCount > 0 && props.stockCount <= 5
           ? `Only ${props.stockCount} left from this maker.`
-          : 'Free returns within 7 days.'}
+          : 'Adjust the quantity before adding this item to your bag.'}
       </p>
     </div>
   );
