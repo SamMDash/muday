@@ -19,6 +19,7 @@ class OrderFulfillmentModel {
   final String? orderStatus;
   final bool isPaid;
   final String currency;
+  final String paymentMethod;
   final String? buyerName;
   final String? buyerDisplayName;
 
@@ -40,6 +41,7 @@ class OrderFulfillmentModel {
     this.orderStatus,
     this.isPaid = false,
     this.currency = 'ETB',
+    this.paymentMethod = 'unknown',
     this.buyerName,
     this.buyerDisplayName,
   });
@@ -58,7 +60,9 @@ class OrderFulfillmentModel {
   String get statusDisplay {
     switch (status.toLowerCase()) {
       case 'pending':
-        return 'Awaiting Seller Confirmation';
+        return paymentMethod.toLowerCase() == 'direct' || isPaid
+            ? 'Awaiting Seller Confirmation'
+            : 'Awaiting Payment';
       case 'processing':
         return 'Processing';
       case 'shipped':
@@ -128,6 +132,7 @@ class OrderFulfillmentModel {
       orderStatus: json['order_status']?.toString(),
       isPaid: json['is_paid'] == true || json['is_paid'] == 'true',
       currency: json['currency']?.toString() ?? 'ETB',
+      paymentMethod: json['payment_method']?.toString() ?? 'unknown',
       buyerName: json['buyer_name']?.toString(),
       buyerDisplayName: json['buyer_display_name']?.toString(),
     );
