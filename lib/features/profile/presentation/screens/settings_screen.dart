@@ -500,11 +500,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.1)),
+              border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.1)),
             ),
             child: Row(
               children: [
-                Icon(Icons.security_outlined, color: AppDesignSystem.accent),
+                Icon(Icons.security_outlined, color: AppDesignSystem.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -535,7 +535,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       _isSavingPrivacyPreference
                           ? null
                           : _updatePrivacyPreference,
-                  activeThumbColor: AppDesignSystem.accent,
+                  activeThumbColor: AppDesignSystem.primary,
                 ),
               ],
             ),
@@ -569,8 +569,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Color? iconBgColor,
     Color? titleColor,
   }) {
-    final effectiveIconColor = iconColor ?? AppDesignSystem.accent;
-    final effectiveIconBgColor = iconBgColor ?? AppDesignSystem.accent.withValues(alpha: 0.05);
+    final effectiveIconColor = iconColor ?? AppDesignSystem.primary;
+    final effectiveIconBgColor = iconBgColor ?? AppDesignSystem.primary.withValues(alpha: 0.05);
     final effectiveTitleColor = titleColor ?? AppDesignSystem.heading;
 
     return InkWell(
@@ -580,7 +580,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: AppDesignSystem.accent.withValues(alpha: 0.1), 
+              color: AppDesignSystem.primary.withValues(alpha: 0.1), 
               width: 1,
             ),
           ),
