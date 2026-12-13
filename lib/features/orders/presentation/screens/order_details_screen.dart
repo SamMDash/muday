@@ -596,7 +596,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       final shippedCount = _fulfillments.where((f) => f.status == 'shipped' || f.status == 'delivered').length;
       shippedSubtitle = anyShipped
           ? '$shippedCount of ${_fulfillments.length} packages dispatched'
-          : (_order!.isPaid ? 'Awaiting package status updates' : 'Waiting for payment');
+          : (_order!.isPaid ? 'Awaiting package status updates' : 'Awaiting seller confirmation');
     } else {
       shippedSubtitle = trackingDisplay != null
           ? '${carrierDisplay != null ? '$carrierDisplay: ' : ''}Tracking: $trackingDisplay'
@@ -643,7 +643,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           title: 'Processing',
           subtitle: isProcessing
               ? 'Preparation is recorded in the order status'
-              : (_order!.isPaid ? 'Awaiting seller preparation' : 'Waiting for payment'),
+              : (_order!.isPaid ? 'Awaiting seller preparation' : 'Awaiting seller confirmation'),
           isComplete: isProcessing,
           icon: Icons.inventory_2_outlined,
         ),
@@ -866,7 +866,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               const SizedBox(height: 12),
               _buildInfoRow(
                 title: 'Status',
-                value: _order!.isPaid ? 'Settled' : 'Pending',
+                value: _order!.isPaid
+                    ? 'Settled'
+                    : (_order!.paymentMethod.toLowerCase() == 'direct'
+                        ? 'Handled directly between buyer and seller'
+                        : 'Pending'),
                 valueColor: _order!.isPaid ? Colors.green : AppDesignSystem.warmGold,
                 icon: _order!.isPaid ? Icons.verified_rounded : Icons.pending_actions_rounded,
               ),
