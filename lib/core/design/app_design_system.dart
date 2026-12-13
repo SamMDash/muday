@@ -19,7 +19,7 @@ class AppDesignSystem {
   static set darkMode(bool value) => _darkMode = value;
 
   // Light-palette constants (referenced by the getters below).
-  static const Color _primaryLight = MudayBrandTokens.antiqueGold;
+  static const Color _primaryLight = MudayBrandTokens.bronze;
   static const Color _primaryVariantLight = Color(0xFFB88D50);
   static const Color _primaryPressedLight = Color(0xFF755025);
   static const Color _headingLight = MudayBrandTokens.ink;
