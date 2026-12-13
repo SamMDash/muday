@@ -30,6 +30,7 @@
 
   /* Brand accent: dark enough for readable controls on ivory */
   --accent: #8d603b;
+  --accent-variant: #b88d50;
   --accent-hover: #79532f;
   --accent-pressed: #69472d;
   --accent-soft: #f0e4cf;
@@ -88,6 +89,7 @@
   --outline: #665541;
 
   --accent: #e5ce9b;
+  --accent-variant: #d2b274;
   --accent-hover: #f0dfb8;
   --accent-pressed: #d2b274;
   --accent-soft: #493d2c;
@@ -191,6 +193,7 @@
   --color-outline: var(--outline);
 
   --color-accent: var(--accent);
+  --color-accent-variant: var(--accent-variant);
   --color-accent-hover: var(--accent-hover);
   --color-accent-pressed: var(--accent-pressed);
   --color-accent-soft: var(--accent-soft);
