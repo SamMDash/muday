@@ -69,6 +69,13 @@ serve(async (req) => {
     const stripeSignature = req.headers.get("stripe-signature");
     const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
 
+    if (stripeSignature && !webhookSecret) {
+      return jsonResponse({
+        error: "Stripe webhook verification is not configured.",
+        code: "STRIPE_WEBHOOK_UNCONFIGURED",
+      }, 503);
+    }
+
     if (stripeSignature && webhookSecret) {
       const rawBody = await req.text();
       let event: Stripe.Event;
@@ -370,6 +377,8 @@ serve(async (req) => {
         }
       }
 
+      const checkoutAttempt =
+        Math.max(0, Number(existingPaymentResult?.checkoutAttempt ?? 0)) + 1;
       const session = await stripe.checkout.sessions.create(
         {
           mode: "payment",
@@ -401,7 +410,7 @@ serve(async (req) => {
           cancel_url: `${baseUrl.origin}/orders/${order.id}?payment=cancelled`,
         },
         {
-          idempotencyKey: `create_checkout_${order.id}_${amountInCents}`,
+          idempotencyKey: `create_checkout_${order.id}_${amountInCents}_${checkoutAttempt}`,
         },
       );
 
@@ -417,6 +426,7 @@ serve(async (req) => {
           payment_result: {
             ...(existingPaymentResult ?? {}),
             checkoutSessionId: session.id,
+            checkoutAttempt,
             status: session.status,
             amount: authoritativeTotal,
             currency: orderCurrency,
