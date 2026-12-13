@@ -306,7 +306,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       onPressed: () => context.push('/orders'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppDesignSystem.warmGold,
-                        foregroundColor: Colors.black,
+                        foregroundColor: AppDesignSystem.onPrimary,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 20,
                           vertical: 14,
@@ -566,7 +566,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onPressed: () => context.push('/login'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppDesignSystem.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppDesignSystem.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -952,7 +952,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.35),
+                  color: AppDesignSystem.surface.withValues(alpha: 0.82),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
                     color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
@@ -1233,10 +1233,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.85),
+              color: AppDesignSystem.primary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.lock_outline, color: Colors.white, size: 18),
+            child: Icon(Icons.lock_outline, color: AppDesignSystem.onPrimary, size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1287,7 +1287,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.25),
+            color: AppDesignSystem.surface.withValues(alpha: 0.78),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
           ),
