@@ -268,9 +268,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppDesignSystem.surface,
         elevation: 0,
         titleSpacing: 0,
         title: Column(
@@ -287,14 +286,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       body: Stack(
         children: [
           // ── Ethiopian pattern background ──────────────────────────────────
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-              color: Colors.white.withValues(alpha: 0.85),
-              colorBlendMode: BlendMode.lighten,
-            ),
-          ),
+
 
           // ── Main Content ──────────────────────────────────────────────────
           SafeArea(
@@ -377,7 +369,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
             ),
           ),
           Divider(
-            color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+            color: AppDesignSystem.outlineVariant,
             height: 1,
           ),
           // 2-Column Catalog
@@ -410,7 +402,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                                     (WebLayout.gridColumnCount(context) - 1).clamp(2, 4),
                                 crossAxisSpacing: 18,
                                 mainAxisSpacing: 24,
-                                childAspectRatio: 0.62,
+                                childAspectRatio: 0.66,
                               ),
                               itemCount: _visibleProducts.length,
                               itemBuilder: (context, index) {
@@ -453,7 +445,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
@@ -771,7 +763,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.05),
+        color: AppDesignSystem.surfaceVariant,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
       ),
@@ -780,7 +772,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.85),
+              color: AppDesignSystem.primary,
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.lock_outline, color: Colors.white, size: 18),
