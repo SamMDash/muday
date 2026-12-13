@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 class CategoryFilterBar extends StatefulWidget {
   final TextStyle? selectedStyle;
@@ -68,11 +69,11 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
           category,
           style:
               isSelected
-                  ? widget.selectedStyle?.copyWith(color: Colors.white) ??
+                  ? widget.selectedStyle?.copyWith(color: AppDesignSystem.onPrimary) ??
                       TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: Colors.white,
+                        color: AppDesignSystem.onPrimary,
                       )
                   : widget.unselectedStyle ??
                       TextStyle(
@@ -82,8 +83,8 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
         ),
         selected: isSelected,
         onSelected: (_) => _handleCategorySelect(category),
-        backgroundColor: theme.cardColor,
-        selectedColor: theme.primaryColor,
+        backgroundColor: AppDesignSystem.surface,
+        selectedColor: AppDesignSystem.primary,
         shape: StadiumBorder(
           side: BorderSide(
             color:
@@ -108,13 +109,13 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black12,
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.08),
                   blurRadius: 4,
                   offset: Offset(0, 2),
                 ),
               ],
             ),
-            child: Icon(Icons.chevron_left, color: theme.primaryColor),
+            child: Icon(Icons.chevron_left, color: AppDesignSystem.primary),
           ),
           onPressed:
               () => _scrollController.animateTo(
@@ -158,9 +159,9 @@ class CategoryFilterBarState extends State<CategoryFilterBar> {
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
+        color: AppDesignSystem.surface,
         boxShadow: [
-          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(color: AppDesignSystem.shadow.withValues(alpha: 0.06), blurRadius: 8, offset: Offset(0, 2)),
         ],
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
