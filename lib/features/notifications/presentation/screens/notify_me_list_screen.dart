@@ -30,12 +30,8 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
     final isDesktop = WebLayout.isDesktopWeb(context);
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: [
-          Positioned.fill(child: ColoredBox(color: AppDesignSystem.background)),
-
-          SafeArea(
+      backgroundColor: AppDesignSystem.background,
+      body: SafeArea(
             child: Column(
               children: [
                 _buildAppBar(context),
@@ -81,7 +77,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                                                 style: AppDesignSystem.titleMedium.copyWith(
                                                   fontWeight: FontWeight.w900,
                                                   letterSpacing: 1.5,
-                                                  color: AppDesignSystem.warmBrown,
+                                                  color: AppDesignSystem.heading,
                                                 ),
                                               ),
                                               const SizedBox(height: 20),
@@ -116,8 +112,6 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
               ],
             ),
           ),
-        ],
-      ),
     );
   }
 
