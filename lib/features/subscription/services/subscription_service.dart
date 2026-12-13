@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/subscription/data/models/subscription_model.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/services/logger_service.dart';
-import 'package:zemen/core/services/api/api_service.dart';
-import 'package:zemen/app/config/config.dart';
 
-/// State class for subscription management
+/// State class for subscription management.
 class SubscriptionState {
   final SubscriptionModel? subscription;
   final bool isLoading;
@@ -17,13 +16,9 @@ class SubscriptionState {
     this.errorMessage,
   });
 
-  /// Check if user is in preview mode (not subscribed or not authenticated)
-  bool get isPreviewMode {
-    if (subscription == null) return true;
-    return !subscription!.hasFullAccess;
-  }
+  bool get isPreviewMode =>
+      subscription == null || !subscription!.hasFullAccess;
 
-  /// Check if user has full access to the app
   bool get hasFullAccess => subscription?.hasFullAccess ?? false;
 
   SubscriptionState copyWith({
@@ -34,164 +29,171 @@ class SubscriptionState {
     return SubscriptionState(
       subscription: subscription ?? this.subscription,
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: errorMessage,
     );
   }
 }
 
-/// Provider for subscription service
 final subscriptionServiceProvider =
     StateNotifierProvider<SubscriptionService, SubscriptionState>((ref) {
-      final authState = ref.watch(authServiceProvider);
-      return SubscriptionService(ref, authState.isAuthenticated);
-    });
+  final authState = ref.watch(authServiceProvider);
+  return SubscriptionService(ref, authState.isAuthenticated);
+});
 
-/// Service for managing user subscriptions
+/// Reads the authoritative subscription records written by the verified
+/// Apple/Google purchase and webhook functions. This deliberately avoids the
+/// legacy /subscriptions/me REST endpoint, which is not part of this
+/// Supabase-backed project.
 class SubscriptionService extends StateNotifier<SubscriptionState> {
   final Ref ref;
   final bool isAuthenticated;
+  final SupabaseClient _supabase = Supabase.instance.client;
 
   SubscriptionService(this.ref, this.isAuthenticated)
-    : super(const SubscriptionState()) {
+      : super(const SubscriptionState()) {
     _initialize();
   }
 
-  /// Initialize subscription state based on authentication
+  static const Map<String, bool> _memberFeatures = {
+    'limited_products': false,
+    'limited_search': false,
+    'checkout_enabled': true,
+    'orders_enabled': true,
+    'wishlist_enabled': true,
+    'messaging_enabled': true,
+    'full_catalogue': true,
+  };
+
   Future<void> _initialize() async {
+    state = state.copyWith(isLoading: true, errorMessage: null);
     try {
-      state = state.copyWith(isLoading: true);
-
       if (!isAuthenticated) {
-        // Not authenticated - use preview/free subscription
         state = SubscriptionState(
           subscription: SubscriptionModel.preview(),
-          isLoading: false,
         );
         return;
       }
 
-      // Check if user has pending registration fee
       final authState = ref.read(authServiceProvider);
-      if (authState.pendingRegistrationFee) {
-        // Has pending fee - still in preview mode
+      final userId = authState.user?.id;
+      if (userId == null || userId.isEmpty || authState.pendingRegistrationFee) {
         state = SubscriptionState(
           subscription: SubscriptionModel.preview(),
-          isLoading: false,
         );
         return;
       }
 
-      // Authenticated and no pending fees - fetch subscription from backend
-      await _fetchSubscription();
-    } catch (e, stack) {
-      LoggerService.logError(
-        'SubscriptionService: Failed to initialize',
-        error: e,
-        stackTrace: stack,
+      // The RPC is the authoritative entitlement check and includes the
+      // supported grace-period and legacy membership rules.
+      final activeResult = await _supabase.rpc(
+        'has_active_membership',
+        params: {'p_user_id': userId},
       );
+      final hasActiveMembership = activeResult == true;
+
+      final rows = await _supabase
+          .from('buyer_subscriptions')
+          .select(
+            'id, status, current_period_starts_at, current_period_ends_at, '
+            'grace_period_ends_at, revoked_at, provider, product_id',
+          )
+          .eq('user_id', userId)
+          .order('current_period_ends_at', ascending: false)
+          .limit(1);
+
+      if (rows.isNotEmpty) {
+        final row = Map<String, dynamic>.from(rows.first);
+        final status = (row['status'] ?? '').toString();
+        final periodEnd = _parseDate(row['current_period_ends_at']);
+        final graceEnd = _parseDate(row['grace_period_ends_at']);
+        final notRevoked = row['revoked_at'] == null;
+        final periodValid = periodEnd != null && periodEnd.isAfter(DateTime.now());
+        final graceValid = status == 'in_grace_period' &&
+            (graceEnd == null || graceEnd.isAfter(DateTime.now()));
+        final lifecycleActive = notRevoked &&
+            ((status == 'active' || status == 'cancelled') && periodValid ||
+                graceValid);
+
+        state = SubscriptionState(
+          subscription: SubscriptionModel(
+            id: (row['id'] ?? '').toString(),
+            userId: userId,
+            tier: SubscriptionTier.basic,
+            startDate: _parseDate(row['current_period_starts_at']),
+            expiryDate: periodEnd ?? graceEnd,
+            isActive: hasActiveMembership && lifecycleActive,
+            features: hasActiveMembership && lifecycleActive
+                ? _memberFeatures
+                : SubscriptionModel.preview().features,
+          ),
+        );
+        return;
+      }
+
+      // Backward compatibility for buyers whose membership predates the
+      // buyer_subscriptions table. The RPC has already verified entitlement.
+      if (hasActiveMembership) {
+        final profile = await _supabase
+            .from('buyer_profiles')
+            .select('membership_expires_at')
+            .eq('id', userId)
+            .maybeSingle();
+
+        state = SubscriptionState(
+          subscription: SubscriptionModel(
+            id: 'legacy-membership-$userId',
+            userId: userId,
+            tier: SubscriptionTier.basic,
+            expiryDate: _parseDate(profile?['membership_expires_at']),
+            isActive: true,
+            features: _memberFeatures,
+          ),
+        );
+        return;
+      }
+
       state = SubscriptionState(
         subscription: SubscriptionModel.preview(),
-        isLoading: false,
-        errorMessage: 'Failed to load subscription',
       );
-    }
-  }
-
-  /// Fetch subscription from backend
-  Future<void> _fetchSubscription() async {
-    try {
-      final authState = ref.read(authServiceProvider);
-
-      if (authState.user == null) {
-        state = SubscriptionState(
-          subscription: SubscriptionModel.preview(),
-          isLoading: false,
-        );
-        return;
-      }
-
-      // Call backend API to get subscription for current user
-      final api = ref.read(apiServiceProvider);
-      final url = ApiConfig.getUrl('/subscriptions/me');
-      final response = await api.get(url);
-
-      if (response.statusCode == 200) {
-        dynamic payload = response.data;
-        Map<String, dynamic> data;
-
-        if (payload is Map && payload.containsKey('data')) {
-          data = Map<String, dynamic>.from(payload['data'] as Map);
-        } else if (payload is Map && payload.containsKey('subscription')) {
-          data = Map<String, dynamic>.from(payload['subscription'] as Map);
-        } else if (payload is Map) {
-          data = Map<String, dynamic>.from(payload);
-        } else {
-          throw Exception('Unexpected subscription response format');
-        }
-
-        try {
-          final subscription = SubscriptionModel.fromJson(data);
-          state = SubscriptionState(subscription: subscription, isLoading: false);
-        } catch (e, stack) {
-          LoggerService.logError('Failed to parse subscription', error: e, stackTrace: stack);
-          state = SubscriptionState(subscription: SubscriptionModel.preview(), isLoading: false, errorMessage: 'Failed to parse subscription');
-        }
-      } else {
-        throw Exception('Failed to fetch subscription: ${response.statusCode}');
-      }
     } catch (e, stack) {
       LoggerService.logError(
-        'SubscriptionService: Failed to fetch subscription',
+        'SubscriptionService: Failed to load verified membership',
         error: e,
         stackTrace: stack,
       );
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load subscription',
+      // Fail closed: a backend/network error never grants full access.
+      state = SubscriptionState(
+        subscription: SubscriptionModel.preview(),
+        errorMessage: 'Unable to verify membership. Please try again.',
       );
     }
   }
 
-  /// Refresh subscription status
-  Future<void> refresh() async {
-    await _initialize();
+  DateTime? _parseDate(dynamic value) {
+    if (value == null) return null;
+    try {
+      return DateTime.parse(value.toString()).toLocal();
+    } catch (_) {
+      return null;
+    }
   }
 
-  /// Check if a specific feature is available
-  bool hasFeature(String featureName) {
-    return state.subscription?.features[featureName] ?? false;
-  }
+  Future<void> refresh() => _initialize();
 
-  /// Get product limit for current subscription
-  int? getProductLimit() {
-    if (state.hasFullAccess) return null; // Unlimited
-    return 6; // Preview mode limit
-  }
+  bool hasFeature(String featureName) =>
+      state.subscription?.features[featureName] ?? false;
 
-  /// Check if user can access checkout
-  bool canCheckout() {
-    return hasFeature('checkout_enabled');
-  }
+  int? getProductLimit() => state.hasFullAccess ? null : 6;
 
-  /// Check if user can view orders
-  bool canViewOrders() {
-    return hasFeature('orders_enabled');
-  }
-
-  /// Check if user can use wishlist
-  bool canUseWishlist() {
-    return hasFeature('wishlist_enabled');
-  }
+  bool canCheckout() => hasFeature('checkout_enabled');
+  bool canViewOrders() => hasFeature('orders_enabled');
+  bool canUseWishlist() => hasFeature('wishlist_enabled');
 }
 
-/// Convenience provider to check if user is in preview mode
 final isPreviewModeProvider = Provider<bool>((ref) {
-  final subscriptionState = ref.watch(subscriptionServiceProvider);
-  return subscriptionState.isPreviewMode;
+  return ref.watch(subscriptionServiceProvider).isPreviewMode;
 });
 
-/// Convenience provider to check if user has full access
 final hasFullAccessProvider = Provider<bool>((ref) {
-  final subscriptionState = ref.watch(subscriptionServiceProvider);
-  return subscriptionState.hasFullAccess;
+  return ref.watch(subscriptionServiceProvider).hasFullAccess;
 });
