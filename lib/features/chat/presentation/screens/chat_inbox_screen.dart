@@ -127,33 +127,8 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     final unreadCount = ref.watch(chatProvider).unreadCount;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          Column(
+      backgroundColor: AppDesignSystem.background,
+      body: Column(
             children: [
               _buildAppBar(unreadCount),
               Expanded(
@@ -164,8 +139,6 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
               ),
             ],
           ),
-        ],
-      ),
     );
   }
 
@@ -176,7 +149,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.88),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -193,7 +166,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                 Text(
                   'Messages',
                   style: AppDesignSystem.titleMedium.copyWith(
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
                   ),
@@ -221,7 +194,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
             child: Container(
               padding: const EdgeInsets.all(AppDesignSystem.space2XL),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: AppDesignSystem.surface.withValues(alpha: 0.88),
                 borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
                 border: Border.all(
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.25),
@@ -247,7 +220,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                   Text(
                     'Sign in to view your chats',
                     style: AppDesignSystem.titleLarge.copyWith(
-                      color: AppDesignSystem.warmBrown,
+                      color: AppDesignSystem.heading,
                       fontWeight: FontWeight.w800,
                     ),
                     textAlign: TextAlign.center,
@@ -315,7 +288,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
             Text(
               _error!,
               style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
               ),
             ),
             const SizedBox(height: 10),
@@ -326,7 +299,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
               ),
               child: Text(
                 'Retry',
-                style: TextStyle(color: AppDesignSystem.warmBrown),
+                style: TextStyle(color: AppDesignSystem.heading),
               ),
             ),
           ],
@@ -348,7 +321,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
             Text(
               'No conversations yet',
               style: AppDesignSystem.bodyLarge.copyWith(
-                color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                color: AppDesignSystem.heading.withValues(alpha: 0.7),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -404,7 +377,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                           style: AppDesignSystem.titleMedium.copyWith(
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.5,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -455,7 +428,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
           filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: AppDesignSystem.surface.withValues(alpha: 0.88),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color:
@@ -501,7 +474,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                             item.unreadCount > 0
                                 ? FontWeight.w800
                                 : FontWeight.w600,
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                       ),
                     ),
                   ),
@@ -509,7 +482,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                   Text(
                     _formatTimestamp(item.lastMessageCreatedAt),
                     style: AppDesignSystem.bodySmall.copyWith(
-                      color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                      color: AppDesignSystem.heading.withValues(alpha: 0.6),
                       fontSize: 11,
                     ),
                   ),
@@ -543,7 +516,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppDesignSystem.bodyMedium.copyWith(
-                            color: AppDesignSystem.warmBrown.withValues(
+                            color: AppDesignSystem.heading.withValues(
                               alpha: item.unreadCount > 0 ? 0.9 : 0.6,
                             ),
                             fontWeight:
@@ -615,7 +588,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
           name.isNotEmpty ? name[0].toUpperCase() : 'U',
           style: TextStyle(
             fontWeight: FontWeight.w900,
-            color: AppDesignSystem.warmBrown,
+            color: AppDesignSystem.heading,
           ),
         ),
       ),
