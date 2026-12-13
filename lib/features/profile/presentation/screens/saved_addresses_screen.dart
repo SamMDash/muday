@@ -30,33 +30,10 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
     final addressState = ref.watch(addressProvider);
 
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
           SafeArea(
             child: Column(
               children: [
@@ -298,13 +275,12 @@ class _SavedAddressesScreenState extends ConsumerState<SavedAddressesScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 16),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color:
-                  address.isDefault
-                      ? AppDesignSystem.warmGold
-                      : AppDesignSystem.warmGold.withValues(alpha: 0.1),
+              color: address.isDefault
+                  ? AppDesignSystem.warmGold
+                  : Theme.of(context).colorScheme.outlineVariant,
               width: address.isDefault ? 1.5 : 1,
             ),
           ),
