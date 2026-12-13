@@ -33,10 +33,11 @@ class OrderService {
         'payment_method': paymentMethod,
         'tax_price': taxPrice,
         'total_price': totalPrice,
-        'status': paymentResult != null ? 'processing' : 'pending',
+        // Creating an order never means that money has been collected.
+        // Only a verified provider webhook/RPC may mark an order as paid.
+        'status': 'pending',
+        'is_paid': false,
         if (paymentResult != null) 'payment_result': paymentResult,
-        if (paymentResult != null) 'is_paid': true,
-        if (paymentResult != null) 'paid_at': DateTime.now().toIso8601String(),
       };
 
       final response = await _client.from('orders').insert(orderData).select().single();
