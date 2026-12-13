@@ -49,11 +49,13 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
         return db.compareTo(da);
       });
 
+      if (!mounted) return;
       setState(() {
         _product = pool.isNotEmpty ? pool.first : selection.product;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
