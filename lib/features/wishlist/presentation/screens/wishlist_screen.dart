@@ -124,7 +124,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                           '${wishlistState.items.length} items saved for later',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.7),
+                            color: AppDesignSystem.heading.withValues(alpha: 0.7),
                           ),
                         ),
                       ],
@@ -150,9 +150,9 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                         icon: const Icon(Icons.share_outlined, size: 16),
                         label: const Text('Share Wishlist'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppDesignSystem.warmBrown,
+                          foregroundColor: AppDesignSystem.heading,
                           side: BorderSide(
-                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.3),
+                            color: AppDesignSystem.heading.withValues(alpha: 0.3),
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -187,7 +187,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
             ),
           ),
           Divider(
-            color: AppDesignSystem.warmBrown.withValues(alpha: 0.15),
+            color: AppDesignSystem.heading.withValues(alpha: 0.15),
             height: 1,
           ),
           // Content
@@ -522,7 +522,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                             Text(
                               'You can save items, but moving them to bag requires payment.',
                               style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.75),
+                                color: AppDesignSystem.heading.withValues(alpha: 0.75),
                               ),
                             ),
                           ],
