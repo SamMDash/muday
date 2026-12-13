@@ -94,6 +94,7 @@ serve(async (req) => {
     let provider: "apple" | "google";
     let originalTransactionId = transactionId.trim();
     let latestTransactionId = transactionId.trim();
+    let verifiedPurchaseToken: string | null = null;
     let currentPeriodEndsAt: string;
     let autoRenew = true;
     const runtimeEnvironment = (Deno.env.get("ENVIRONMENT") || "production").trim().toLowerCase();
@@ -250,6 +251,8 @@ serve(async (req) => {
         }
       }
 
+      verifiedPurchaseToken = purchaseToken;
+
       const packageName = (typeof body.packageName === "string" && body.packageName.trim())
         ? body.packageName.trim()
         : "com.hibir.zemen";
@@ -303,7 +306,7 @@ serve(async (req) => {
         p_status: "active",
         p_original_transaction_id: originalTransactionId,
         p_latest_transaction_id: latestTransactionId,
-        p_purchase_token: provider === "google" ? verificationData.trim() : null,
+        p_purchase_token: provider === "google" ? verifiedPurchaseToken : null,
         p_environment: subscriptionEnvironment,
         p_auto_renew: autoRenew,
         p_current_period_starts_at: startsAt,
