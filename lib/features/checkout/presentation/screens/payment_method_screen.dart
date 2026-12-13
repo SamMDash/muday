@@ -242,7 +242,6 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
             'Select Payment Method',
             style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.heading, fontSize: 18),
           ),
-          actions: const [],
         ),
         body: SingleChildScrollView(
           child: Column(
@@ -328,6 +327,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                     final isSelected = method['id'] == _selectedMethod;
 
                                     return Card(
+                                      color: AppDesignSystem.surface,
                                       margin: const EdgeInsets.only(bottom: 14),
                                       elevation: isSelected ? 3 : 0,
                                       shape: RoundedRectangleBorder(
@@ -458,6 +458,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                 final isSelected = method['id'] == _selectedMethod;
 
                 return Card(
+                  color: AppDesignSystem.surface,
                   margin: const EdgeInsets.only(bottom: 12),
                   elevation: isSelected ? 3 : 1,
                   shape: RoundedRectangleBorder(
