@@ -392,7 +392,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                       Text(
                         'Access detailed business analytics, sales trends, user insights, and inventory reports',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                       ),
                     ],
@@ -400,7 +400,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                   ),
                   const Icon(
                     Icons.arrow_forward_ios,
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ],
                 ),
@@ -447,7 +447,7 @@ Widget _buildActionCard(
               const SizedBox(height: 8),
               Text(
                 subtitle,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -783,7 +783,7 @@ void _showInventoryAdjustmentDialog(
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
+                            color: Theme.of(context).colorScheme.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -850,7 +850,7 @@ void _showInventoryAdjustmentDialog(
                                       color:
                                           adjustmentType == 'add'
                                               ? Colors.green
-                                              : Colors.grey.shade300,
+                                              : Theme.of(context).colorScheme.outlineVariant,
                                       width: adjustmentType == 'add' ? 2 : 1,
                                     ),
                                     borderRadius: BorderRadius.circular(8),
@@ -868,7 +868,7 @@ void _showInventoryAdjustmentDialog(
                                         color:
                                             adjustmentType == 'add'
                                                 ? Colors.green
-                                                : Colors.grey,
+                                                 : Theme.of(context).colorScheme.onSurfaceVariant,
                                       ),
                                       const SizedBox(width: 8),
                                       const Text('Add Stock'),
