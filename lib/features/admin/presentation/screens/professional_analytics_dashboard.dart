@@ -143,10 +143,10 @@ class _ProfessionalAnalyticsDashboardState
         sellerCount: summary['sellerCount'] is int ? summary['sellerCount'] : 0,
         verifiedSellerCount: summary['verifiedSellerCount'] is int ? summary['verifiedSellerCount'] : 0,
         adminCount: summary['adminCount'] is int ? summary['adminCount'] : 0,
-        retentionRate: 78.5,
-        userGrowth: 14.2,
-        bounceRate: 26.4,
-        averageSessionDuration: const Duration(minutes: 4, seconds: 35),
+        retentionRate: 0.0,
+        userGrowth: 0.0,
+        bounceRate: 0.0,
+        averageSessionDuration: Duration.zero,
         engagementData: userEngagementList,
         trafficSources: trafficSources,
       );
@@ -213,17 +213,16 @@ class _ProfessionalAnalyticsDashboardState
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      title: const Text(
+      title: Text(
         'Analytics & Reports',
-        style: TextStyle(
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
-          fontSize: 20,
-          color: Colors.black,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
-      backgroundColor: Colors.white,
-      elevation: 0.5,
-      iconTheme: const IconThemeData(color: Colors.black),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      elevation: 0,
+      iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh_rounded),
