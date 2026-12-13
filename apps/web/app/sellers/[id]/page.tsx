@@ -61,7 +61,7 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
                 </h1>
                 {seller.is_verified && (
                   <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-accent">
-                    Verified maker
+                    Verified seller
                   </span>
                 )}
               </div>
