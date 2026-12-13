@@ -283,7 +283,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -449,10 +449,10 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                 Container(
                   padding: EdgeInsets.all(AppDesignSystem.spaceSM),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: AppDesignSystem.surface,
                     border: Border(
                       top: BorderSide(
-                        color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                        color: AppDesignSystem.outline.withValues(alpha: 0.35),
                         width: 1,
                       ),
                     ),
