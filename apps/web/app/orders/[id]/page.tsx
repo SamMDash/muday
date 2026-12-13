@@ -44,7 +44,7 @@ export default async function OrderDetailPage({
   const { data: order } = await supabase
     .from('orders')
     .select(
-      'id, order_items, total_price, tax_price, status, is_paid, payment_method, tracking_number, created_at',
+      'id, order_items, shipping_address, total_price, tax_price, status, is_paid, payment_method, tracking_number, created_at',
     )
     .eq('id', id)
     .eq('user_id', user.id)
@@ -52,12 +52,31 @@ export default async function OrderDetailPage({
 
   if (!order) notFound();
 
-  const { data: address } = await supabase
-    .from('addresses')
-    .select('full_name, phone_number, address_line1, city')
-    .eq('user_id', user.id)
-    .eq('is_default', true)
-    .maybeSingle();
+  const [{ data: address }, { data: fulfillments }] = await Promise.all([
+    supabase
+      .from('addresses')
+      .select('full_name, phone_number, address_line1, city')
+      .eq('user_id', user.id)
+      .eq('is_default', true)
+      .maybeSingle(),
+    supabase
+      .from('order_fulfillments')
+      .select('id, status, tracking_number, shipping_carrier, shipped_at, delivered_at, created_at')
+      .eq('order_id', order.id)
+      .order('created_at', { ascending: true }),
+  ]);
+
+  const shippingAddress = (
+    order.shipping_address && typeof order.shipping_address === 'object'
+      ? order.shipping_address
+      : address
+  ) as {
+    full_name?: string | null;
+    phone_number?: string | null;
+    address_line1?: string | null;
+    city?: string | null;
+    country?: string | null;
+  } | null;
 
   const items = parseOrderItems(order.order_items);
   const subtotal = items.reduce((total, item) => total + item.price * item.qty, 0);
@@ -159,6 +178,35 @@ export default async function OrderDetailPage({
               </section>
             )}
 
+            {fulfillments && fulfillments.length > 0 && (
+              <section className="order-packages rounded-[var(--radius)] border border-line bg-surface">
+                <div className="border-b border-line-light px-6 py-4">
+                  <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
+                    Shipment tracking
+                  </h2>
+                  <p className="mt-1 text-xs text-muted">
+                    Pieces from different makers may arrive in separate packages.
+                  </p>
+                </div>
+                <ul className="divide-y divide-line-light">
+                  {fulfillments.map((fulfillment, index) => (
+                    <li key={fulfillment.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                      <div>
+                        <p className="text-sm font-semibold text-heading">Package {index + 1}</p>
+                        <p className="mt-1 text-xs text-muted">
+                          {fulfillment.shipping_carrier || 'Delivery partner'}
+                          {fulfillment.tracking_number ? ` · ${fulfillment.tracking_number}` : ' · Tracking details pending'}
+                        </p>
+                      </div>
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase ${statusTone(fulfillment.status)}`}>
+                        {ORDER_STATUS_LABELS[fulfillment.status ?? 'pending'] ?? 'Processing'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <section className="rounded-[var(--radius)] border border-line bg-surface">
               <h2 className="border-b border-line-light px-6 py-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
                 {items.length} {items.length === 1 ? 'piece' : 'pieces'}
@@ -232,12 +280,12 @@ export default async function OrderDetailPage({
               <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
                 Delivering to
               </h2>
-              {address ? (
+              {shippingAddress ? (
                 <address className="mt-3 space-y-0.5 text-sm not-italic text-ink">
-                  <p className="font-medium">{address.full_name}</p>
-                  <p className="text-muted">{address.address_line1}</p>
-                  <p className="text-muted">{address.city}, Ethiopia</p>
-                  <p className="tnum mt-1 text-muted">{address.phone_number}</p>
+                  <p className="font-medium">{shippingAddress.full_name}</p>
+                  <p className="text-muted">{shippingAddress.address_line1}</p>
+                  <p className="text-muted">{shippingAddress.city}, {shippingAddress.country || 'Ethiopia'}</p>
+                  <p className="tnum mt-1 text-muted">{shippingAddress.phone_number}</p>
                 </address>
               ) : (
                 <p className="mt-3 text-sm text-muted">
