@@ -34,8 +34,10 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
   Future<void> _loadContent() async {
     try {
       final text = await rootBundle.loadString(widget.assetPath);
+      if (!mounted) return;
       setState(() => _content = text);
     } catch (e) {
+      if (!mounted) return;
       setState(() => _content = 'Unable to load document.');
     }
   }
@@ -47,10 +49,10 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
       appBar: AppBar(
-        title: Text(widget.title, style: AppDesignSystem.titleSmall.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.bold)),
-        backgroundColor: AppDesignSystem.surface.withValues(alpha: 0.7),
+        title: Text(widget.title, style: AppDesignSystem.titleSmall.copyWith(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold)),
+        backgroundColor: AppDesignSystem.background,
         elevation: 1,
-        iconTheme: IconThemeData(color: AppDesignSystem.warmBrown),
+        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
         actions: [
           IconButton(
             icon: const Icon(Icons.arrow_upward_rounded),
@@ -78,7 +80,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
                             child: Container(
                               padding: EdgeInsets.all(isDesktop ? 36.0 : 20.0),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppDesignSystem.surface,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
                                 boxShadow: [
@@ -93,11 +95,11 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
                                 data: _content,
                                 selectable: true,
                                 styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-                                  p: TextStyle(color: AppDesignSystem.warmBrown, height: 1.6, fontSize: 15),
-                                  h1: AppDesignSystem.titleLarge.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w800),
-                                  h2: AppDesignSystem.titleMedium.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w700),
-                                  h3: AppDesignSystem.titleSmall.copyWith(color: AppDesignSystem.warmBrown, fontWeight: FontWeight.w600),
-                                  a: const TextStyle(color: Color(0xFF1B65A4), decoration: TextDecoration.underline),
+                                  p: TextStyle(color: Theme.of(context).colorScheme.onSurface, height: 1.7, fontSize: 15),
+                                  h1: AppDesignSystem.titleLarge.copyWith(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w800),
+                                  h2: AppDesignSystem.titleMedium.copyWith(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w700),
+                                  h3: AppDesignSystem.titleSmall.copyWith(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
+                                  a: TextStyle(color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline),
                                 ),
                               ),
                             ),
