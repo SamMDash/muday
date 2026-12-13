@@ -404,29 +404,9 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     }
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppDesignSystem.background,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: WebLayout.isDesktopWeb(context)
                 ? WebLayout.constrain(
@@ -449,23 +429,20 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                   ),
           ),
           if (_isLoading && _products.isNotEmpty)
-            BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-              child: Container(
-                color: Colors.black.withValues(alpha: 0.3),
-                child: Center(
-                  child: Card(
-                    elevation: 4,
-                    child: Padding(
-                      padding: EdgeInsets.all(AppDesignSystem.spaceXL),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(color: AppDesignSystem.warmGold),
-                          SizedBox(height: 16),
-                          Text('Processing...'),
-                        ],
-                      ),
+            ColoredBox(
+              color: Colors.black.withValues(alpha: 0.28),
+              child: Center(
+                child: Card(
+                  color: AppDesignSystem.surface,
+                  child: Padding(
+                    padding: EdgeInsets.all(AppDesignSystem.spaceXL),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(color: AppDesignSystem.primary),
+                        SizedBox(height: 16),
+                        Text('Processing...'),
+                      ],
                     ),
                   ),
                 ),
@@ -487,7 +464,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             horizontal: AppDesignSystem.spaceLG,
           ),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.94),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -498,17 +475,17 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           child: Row(
             children: [
               IconButton(
-                icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+                icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
               ),
               Expanded(
                 child: Text(
                   'Manage Products',
-                  style: AppDesignSystem.titleLarge.copyWith(color: AppDesignSystem.warmBrown),
+                  style: AppDesignSystem.titleLarge.copyWith(color: AppDesignSystem.heading),
                 ),
               ),
               IconButton(
-                icon: Icon(Icons.refresh, color: AppDesignSystem.warmBrown),
+                icon: Icon(Icons.refresh, color: AppDesignSystem.heading),
                 onPressed: _loadProducts,
                 tooltip: 'Refresh',
               ),
@@ -539,7 +516,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           decoration: InputDecoration(
             hintText: 'Search products...',
             hintStyle: TextStyle(color: AppDesignSystem.onSurfaceVariant),
-            prefixIcon: Icon(Icons.search, color: AppDesignSystem.warmBrown),
+            prefixIcon: Icon(Icons.search, color: AppDesignSystem.heading),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
               borderSide: BorderSide.none,
@@ -571,14 +548,14 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface.withValues(alpha: 0.6),
+              color: AppDesignSystem.surface.withValues(alpha: 0.96),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildSummaryItemClickable('All', 'all', allCount, AppDesignSystem.warmBrown),
+                _buildSummaryItemClickable('All', 'all', allCount, AppDesignSystem.heading),
                 _buildSummaryItemClickable('Pending', 'pending', pendingCount, AppDesignSystem.warning),
                 _buildSummaryItemClickable('Approved', 'approved', approvedCount, AppDesignSystem.success),
                 _buildSummaryItemClickable('Rejected', 'rejected', rejectedCount, AppDesignSystem.error),
@@ -639,7 +616,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             FilledButton(
               onPressed: _loadProducts,
               style: FilledButton.styleFrom(
-                backgroundColor: AppDesignSystem.warmBrown,
+                backgroundColor: AppDesignSystem.heading,
                 foregroundColor: Colors.white,
               ),
               child: const Text('Retry'),
@@ -657,7 +634,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
           padding: const EdgeInsets.all(40),
           children: [
             SizedBox(height: 60),
-            Icon(Icons.inventory_2_outlined, size: 120, color: AppDesignSystem.warmBrown.withValues(alpha: 0.4)),
+            Icon(Icons.inventory_2_outlined, size: 120, color: AppDesignSystem.heading.withValues(alpha: 0.4)),
             const SizedBox(height: 24),
             Center(
               child: Text(
@@ -679,7 +656,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                 icon: const Icon(Icons.add),
                 label: const Text('Add Your First Product'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppDesignSystem.warmBrown,
+                  backgroundColor: AppDesignSystem.heading,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                 ),
@@ -693,8 +670,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                   _loadProducts();
                 },
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: AppDesignSystem.warmBrown),
-                  foregroundColor: AppDesignSystem.warmBrown,
+                  side: BorderSide(color: AppDesignSystem.heading),
+                  foregroundColor: AppDesignSystem.heading,
                   padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                 ),
                 child: const Text('Show All Products'),
@@ -784,12 +761,12 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) => Container(
                                     color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                    child: Center(child: Icon(Icons.broken_image, color: AppDesignSystem.warmBrown, size: 40)),
+                                    child: Center(child: Icon(Icons.broken_image, color: AppDesignSystem.heading, size: 40)),
                                   ),
                                 )
                               : Container(
                                   color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                  child: Center(child: Icon(Icons.image, color: AppDesignSystem.warmBrown, size: 40)),
+                                  child: Center(child: Icon(Icons.image, color: AppDesignSystem.heading, size: 40)),
                                 ),
                         ),
                       ),
@@ -805,7 +782,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                                   child: Text(
                                     product.name,
                                     style: AppDesignSystem.titleMedium.copyWith(
-                                      color: AppDesignSystem.warmBrown,
+                                      color: AppDesignSystem.heading,
                                       fontWeight: FontWeight.w800,
                                     ),
                                     overflow: TextOverflow.ellipsis,
@@ -840,7 +817,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: AppDesignSystem.bodyMedium.copyWith(
-                                color: AppDesignSystem.warmBrown.withValues(alpha: 0.8),
+                                color: AppDesignSystem.heading.withValues(alpha: 0.8),
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -882,7 +859,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          icon: Icon(Icons.edit, color: AppDesignSystem.warmBrown, size: 24),
+          icon: Icon(Icons.edit, color: AppDesignSystem.heading, size: 24),
           tooltip: 'Edit',
           onPressed: () {
             context.pushNamed('editProduct', pathParameters: {'id': product.id});
@@ -954,7 +931,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
         onPressed: () {
           context.pushNamed('addProduct');
         },
-        backgroundColor: AppDesignSystem.warmBrown,
+        backgroundColor: AppDesignSystem.heading,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text('Add Product', style: TextStyle(fontWeight: FontWeight.w700)),
