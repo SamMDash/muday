@@ -219,7 +219,7 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
               {
                 value: 'bank_transfer' as const,
                 label: 'Bank transfer',
-                hint: 'We email account details right after you order.',
+                hint: 'Payment is not collected on this screen; the order remains awaiting payment confirmation.',
               },
             ].map((option) => (
               <label
