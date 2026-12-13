@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import '../../../../../core/design/app_design_system.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'banner_base.dart';
 
@@ -65,11 +64,13 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
         }
       }
 
+      if (!mounted) return;
       setState(() {
         _backgroundImage = image;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
