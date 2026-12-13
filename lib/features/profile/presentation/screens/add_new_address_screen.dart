@@ -377,7 +377,7 @@ class _AddNewAddressScreenState extends ConsumerState<AddNewAddressScreen> {
 
   Future<String?> _showRegionInput() async {
     final controller = TextEditingController(text: _regionController.text);
-    return showDialog<String>(
+    final value = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppDesignSystem.surface,
@@ -394,6 +394,8 @@ class _AddNewAddressScreenState extends ConsumerState<AddNewAddressScreen> {
         ],
       ),
     );
+    controller.dispose();
+    return value;
   }
 
   Future<void> _saveAddress() async {
