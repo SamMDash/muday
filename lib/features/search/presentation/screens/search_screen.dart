@@ -520,11 +520,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
           ),
-        ],
-      ),
     );
   }
-
   Widget _buildSearchResults() {
     if (_isLoading) {
       return Center(
