@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'app_design_system.dart';
 
-/// Reusable combinations of Tibeb-inspired geometric patterns.
-/// These can be used as subtle background accents, borders, or dividers.
+/// Legacy abstract geometric painter retained for existing call sites.
+/// This is not a documented traditional Tibeb motif and must not be presented
+/// as an authentic textile reproduction. Use TibebPatternStrip for the new
+/// evidence-informed woven-border artwork.
 class TibebPatternPainter extends CustomPainter {
   final Color patternColor;
   final double strokeWidth;
@@ -23,8 +25,8 @@ class TibebPatternPainter extends CustomPainter {
       ..color = patternColor.withValues(alpha: 0.05)
       ..style = PaintingStyle.fill;
 
-    // A more authentic pattern inspired by intricate Ethiopian Tibeb weaving
-    // Consists of repeating Ethiopian Crosses (Masqal) with interlocking diamonds
+    // Legacy abstract stepped geometry. These shapes are intentionally not
+    // assigned religious or regional symbolism.
     double stepSize = 36.0;
     double r = stepSize / 2;
     double w = stepSize / 6;
