@@ -176,7 +176,7 @@ class AdminToolsScreen extends ConsumerWidget {
             title: Text(
               isAdmin ? 'Admin Tools' : 'Seller Tools',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.heading,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -195,7 +195,7 @@ class AdminToolsScreen extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.96),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -261,7 +261,7 @@ class AdminToolsScreen extends ConsumerWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w900,
-          color: AppDesignSystem.heading.withValues(alpha: 0.5),
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           letterSpacing: 1.2,
         ),
       ),
@@ -287,7 +287,7 @@ class AdminToolsScreen extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.96),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
@@ -323,7 +323,7 @@ class AdminToolsScreen extends ConsumerWidget {
                           description,
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppDesignSystem.heading.withValues(alpha: 0.6),
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w500,
                             height: 1.3,
                           ),
@@ -336,7 +336,7 @@ class AdminToolsScreen extends ConsumerWidget {
                   Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 14,
-                    color: AppDesignSystem.heading.withValues(alpha: 0.3),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),
