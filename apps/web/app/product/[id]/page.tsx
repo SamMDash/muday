@@ -21,7 +21,7 @@ import { RecentlyViewed } from '@/components/recently-viewed';
 import { ReviewsSection } from '@/components/reviews-section';
 import { getProductReviews } from '@/lib/data/reviews';
 import { getSeller } from '@/lib/data/sellers';
-import { ArrowIcon, ShieldIcon, StarIcon, TruckIcon } from '@/components/icons';
+import { ArrowIcon, StarIcon } from '@/components/icons';
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<{ reviewed?: string; reviewError?: string }>;
@@ -165,7 +165,7 @@ export default async function ProductPage({
               {inStock
                 ? product.count_in_stock && product.count_in_stock <= 5
                   ? `Only ${product.count_in_stock} left`
-                  : 'In stock, ships in 48h'
+                  : 'In stock'
                 : 'Out of stock'}
             </p>
 
@@ -264,26 +264,16 @@ export default async function ProductPage({
                   </span>
                   <span className="mt-0.5 block text-xs text-muted">
                     {seller.rating ? `${Number(seller.rating).toFixed(1)} rating · ` : ''}
-                    {seller.total_sales ?? 0} sales · View shop
+                    {seller.total_sales != null && seller.total_sales > 0 ? `${seller.total_sales} sales · ` : ''}View shop
                   </span>
                 </span>
                 <ArrowIcon className="size-4 text-muted" />
               </Link>
             )}
 
-            <div className="product-detail-promises mt-6 grid gap-3 sm:grid-cols-3">
-              {[
-                { icon: TruckIcon, title: '2–4 day delivery', hint: 'Free over 5,000 ETB' },
-                { icon: ShieldIcon, title: 'Verified sellers', hint: 'Every maker checked' },
-                { icon: StarIcon, title: '7-day returns', hint: 'Unworn, tags on' },
-              ].map((entry) => (
-                <div key={entry.title} className="rounded-[var(--radius-sm)] bg-surface-variant p-3.5">
-                  <entry.icon className="size-4 text-accent" />
-                  <p className="mt-2 text-xs font-semibold text-heading">{entry.title}</p>
-                  <p className="text-[11px] text-muted">{entry.hint}</p>
-                </div>
-              ))}
-            </div>
+            <p className="product-detail-note mt-6 text-sm text-muted">
+              Delivery options and timing can be confirmed with the seller.
+            </p>
 
             <p className="mt-4 text-xs text-muted">
               Not sure of your size?{' '}
