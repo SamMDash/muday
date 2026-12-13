@@ -360,7 +360,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                       checkoutState.paymentMethod == 'card'
                                           ? Icons.credit_card
                                           : checkoutState.paymentMethod == 'direct'
-                                              ? Icons.money
+                                              ? Icons.handshake_outlined
                                               : Icons.help_outline,
                                       color: Theme.of(context).primaryColor,
                                       size: 28,
@@ -376,7 +376,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         Text(
                                           checkoutState.paymentMethod == 'card'
                                               ? 'Credit / Debit Card'
-                                              : checkoutState.paymentMethod == 'cash'
+                                              : checkoutState.paymentMethod == 'direct'
                                                   ? 'Arrange with seller'
                                                   : 'Unavailable payment method',
                                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
@@ -632,8 +632,8 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                   Icon(
                                     checkoutState.paymentMethod == 'card'
                                         ? Icons.credit_card
-                                        : checkoutState.paymentMethod == 'cash'
-                                            ? Icons.money
+                                        : checkoutState.paymentMethod == 'direct'
+                                            ? Icons.handshake_outlined
                                             : Icons.help_outline,
                                     color: Theme.of(context).primaryColor,
                                   ),
@@ -641,8 +641,8 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                   Text(
                                     checkoutState.paymentMethod == 'card'
                                         ? 'Credit/Debit Card'
-                                        : checkoutState.paymentMethod == 'cash'
-                                            ? 'Cash on Delivery'
+                                        : checkoutState.paymentMethod == 'direct'
+                                            ? 'Arrange with seller'
                                             : 'Unavailable payment method',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
