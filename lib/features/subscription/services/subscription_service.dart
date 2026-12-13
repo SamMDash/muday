@@ -76,7 +76,29 @@ class SubscriptionService extends StateNotifier<SubscriptionState> {
 
       final authState = ref.read(authServiceProvider);
       final userId = authState.user?.id;
-      if (userId == null || userId.isEmpty || authState.pendingRegistrationFee) {
+      if (userId == null || userId.isEmpty) {
+        state = SubscriptionState(
+          subscription: SubscriptionModel.preview(),
+        );
+        return;
+      }
+
+      // The registration membership is a buyer-only requirement. Sellers and
+      // administrators retain their role access without a buyer subscription.
+      if (authState.user!.role.toLowerCase() != 'buyer') {
+        state = SubscriptionState(
+          subscription: SubscriptionModel(
+            id: 'role-access-$userId',
+            userId: userId,
+            tier: SubscriptionTier.enterprise,
+            isActive: true,
+            features: _memberFeatures,
+          ),
+        );
+        return;
+      }
+
+      if (authState.pendingRegistrationFee) {
         state = SubscriptionState(
           subscription: SubscriptionModel.preview(),
         );
