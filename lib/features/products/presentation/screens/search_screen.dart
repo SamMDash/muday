@@ -524,7 +524,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                     filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: AppDesignSystem.surface.withValues(alpha: 0.94),
                         border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
                       ),
                       child: ListTile(
@@ -840,7 +840,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.35),
+              color: AppDesignSystem.surface.withValues(alpha: 0.96),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
             ),
@@ -863,7 +863,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                       child: Container(
                         width: 90,
                         height: 90,
-                        color: AppDesignSystem.warmCream.withValues(alpha: 0.5),
+                        color: AppDesignSystem.surfaceVariant,
                         child: imageUrl != null && imageUrl.isNotEmpty
                             ? CachedNetworkImage(
                                 imageUrl: normalizeImageUrlForDisplay(imageUrl),
