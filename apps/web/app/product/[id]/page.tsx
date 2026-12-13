@@ -139,7 +139,7 @@ export default async function ProductPage({
               {product.name}
             </h1>
 
-            {product.rating ? (
+            {product.rating && product.num_reviews ? (
               <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
                 <StarIcon className="size-4 text-gold" />
                 <span className="tnum font-medium text-ink">{product.rating.toFixed(1)}</span>
