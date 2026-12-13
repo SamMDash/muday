@@ -44,7 +44,7 @@ export default async function OrderDetailPage({
   const { data: order } = await supabase
     .from('orders')
     .select(
-      'id, order_items, shipping_address, total_price, tax_price, status, is_paid, payment_method, tracking_number, created_at',
+      'id, order_items, shipping_address, total_price, tax_price, currency, status, is_paid, payment_method, tracking_number, created_at',
     )
     .eq('id', id)
     .eq('user_id', user.id)
@@ -228,11 +228,11 @@ export default async function OrderDetailPage({
                         <p className="text-sm font-medium text-ink">{item.name}</p>
                       )}
                       <p className="tnum mt-1 text-xs text-muted">
-                        Qty {item.qty} · {money(item.price, 'ETB')} each
+                        Qty {item.qty} · {money(item.price, order.currency ?? 'ETB')} each
                       </p>
                     </div>
                     <p className="tnum shrink-0 text-sm font-semibold text-heading">
-                      {money(item.price * item.qty, 'ETB')}
+                      {money(item.price * item.qty, order.currency ?? 'ETB')}
                     </p>
                   </li>
                 ))}
@@ -248,22 +248,22 @@ export default async function OrderDetailPage({
               <dl className="mt-4 space-y-3 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-muted">Subtotal</dt>
-                  <dd className="tnum font-medium text-ink">{money(subtotal, 'ETB')}</dd>
+                  <dd className="tnum font-medium text-ink">{money(subtotal, order.currency ?? 'ETB')}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted">Tax</dt>
-                  <dd className="tnum font-medium text-ink">{money(tax, 'ETB')}</dd>
+                  <dd className="tnum font-medium text-ink">{money(tax, order.currency ?? 'ETB')}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted">Delivery / other charges</dt>
                   <dd className="tnum font-medium text-ink">
-                    {delivery > 0 ? money(delivery, 'ETB') : 'Not itemized'}
+                    {delivery > 0 ? money(delivery, order.currency ?? 'ETB') : 'Not itemized'}
                   </dd>
                 </div>
                 <div className="flex justify-between border-t border-line-light pt-3">
                   <dt className="font-semibold text-heading">Total</dt>
                   <dd className="tnum font-semibold text-heading">
-                    {money(Number(order.total_price), 'ETB')}
+                    {money(Number(order.total_price), order.currency ?? 'ETB')}
                   </dd>
                 </div>
                 <div className="flex justify-between text-xs text-muted">
