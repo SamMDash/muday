@@ -74,7 +74,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final inputDecoration = InputDecoration(
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.50),
+      fillColor: AppDesignSystem.surface,
       labelStyle: TextStyle(color: _warmBrown),
       hintStyle: TextStyle(color: _warmBrown.withValues(alpha: 0.50)),
       prefixIcon: Icon(Icons.email_outlined, color: _warmBrown),
@@ -101,36 +101,11 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
 
     return Scaffold(
-      backgroundColor: _warmCream,
+      backgroundColor: AppDesignSystem.background,
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
-          // ── Background Pattern ──
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-            ),
-          ),
-          // ── Warm Veil Gradient ──
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    _warmCream.withValues(alpha: 0.72),
-                    _warmCream.withValues(alpha: 0.30),
-                    _warmCream.withValues(alpha: 0.55),
-                    _warmCream.withValues(alpha: 0.88),
-                  ],
-                  stops: const [0.0, 0.25, 0.60, 1.0],
-                ),
-              ),
-            ),
-          ),
+          Positioned.fill(child: ColoredBox(color: AppDesignSystem.background)),
 
           // ── Foreground Content ──
           SafeArea(
@@ -150,7 +125,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.70),
+                              color: AppDesignSystem.surface,
                               boxShadow: [
                                 BoxShadow(
                                   color: _warmBrown.withValues(alpha: 0.1),
