@@ -53,7 +53,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
             border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.7)),
             boxShadow: [
               BoxShadow(
-                color: AppDesignSystem.shadowColor.withValues(alpha: 0.04),
+                color: AppDesignSystem.heading.withValues(alpha: 0.04),
                 blurRadius: 12,
                 offset: const Offset(0, 3),
               ),
