@@ -88,13 +88,10 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
+            child: const SizedBox.shrink(),
           ),
           Positioned.fill(
-            child: Container(color: Colors.white.withValues(alpha: 0.9)),
+            child: Container(color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94)),
           ),
           Center(
             child: Padding(
@@ -188,13 +185,10 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
+            child: const SizedBox.shrink(),
           ),
           Positioned.fill(
-            child: Container(color: Colors.white.withValues(alpha: 0.9)),
+            child: Container(color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94)),
           ),
           Center(
             child: Padding(
@@ -573,25 +567,12 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Icon(
-                              Icons.star_rounded,
-                              size: 16,
-                              color: AppDesignSystem.warmGold,
-                            ),
-                            Text(
-                              seller.rating.toStringAsFixed(1),
-                              style: AppDesignSystem.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: AppDesignSystem.heading,
-                              ),
-                            ),
-                            Text(
-                              '',
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.warmGold,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                            if (seller.rating > 0) ...[
+                              Icon(Icons.star_rounded, size: 16, color: AppDesignSystem.warmGold),
+                              Text(seller.rating.toStringAsFixed(1), style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppDesignSystem.heading)),
+                            ],
+                            if (seller.totalSales > 0)
+                              Text('${seller.totalSales} sales', style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant)),
                             if (seller.registrationType == 'self-registered' &&
                                 seller.approvalStatus != 'approved')
                               Container(
