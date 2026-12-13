@@ -163,3 +163,12 @@ Deploy the Edge Functions after applying all database migrations:
 The migrations `20261213000002_scope_membership_rpc.sql`, `20261213000003_allow_direct_settlement_fulfillment.sql`, `20261213000004_add_payment_method_to_seller_fulfillment_view.sql`, and `20261213000005_payment_state_server_only.sql` must be applied before release. They protect paid-order and membership state, scope membership checks to the authenticated account, allow sellers to process direct-settlement orders without falsely marking them paid, and expose the payment method safely to seller fulfillment views.
 
 Before any store release, test on real iOS and Android store sandbox/test tracks. Source-level checks alone do not prove store verification, signing, webhooks, settlement, or app-store review readiness.
+
+## Source-level verification
+
+The branch includes a manually triggered GitHub Actions workflow named **Verify MUDAY**. Run it from the Actions tab on the feature branch after a coherent implementation phase is complete. It can run:
+
+- The Flutter unit/widget test suite (`flutter test`).
+- The Next.js TypeScript check (`npm run typecheck` in `apps/web`).
+
+The workflow is intentionally not triggered by ordinary pushes, so incremental implementation commits do not create repeated CI runs. A successful run verifies compilation/type-level and automated test behavior only; it does not replace Supabase migration validation, Apple/Google store sandbox transactions, webhook delivery tests, or payment-provider merchant onboarding.
