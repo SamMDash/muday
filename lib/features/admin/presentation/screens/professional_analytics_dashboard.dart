@@ -789,7 +789,7 @@ class _ProfessionalAnalyticsDashboardState
           Row(
             children: [
               const Text(
-                'Live Activity Stream',
+                'Recent Activity',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const Spacer(),
