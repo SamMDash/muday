@@ -264,7 +264,7 @@ class _ProfessionalAnalyticsDashboardState
             TabBar(
               controller: _tabController,
               labelColor: AppDesignSystem.warmGold,
-              unselectedLabelColor: Colors.grey[600],
+              unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
               indicatorColor: AppDesignSystem.warmGold,
               indicatorWeight: 3,
               labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
@@ -293,13 +293,13 @@ class _ProfessionalAnalyticsDashboardState
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.black : Colors.grey[200],
+            color: isSelected ? Colors.black : Theme.of(context).colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.black87,
+              color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               fontSize: 12,
             ),
@@ -319,13 +319,13 @@ class _ProfessionalAnalyticsDashboardState
           ),
           SizedBox(height: 16),
           Text(
-            'Aggregating live business intelligence...',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black87),
+            'Preparing analytics report...',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Theme.of(context).colorScheme.onSurface),
           ),
           SizedBox(height: 6),
           Text(
-            'Analyzing orders, products, and customer profiles',
-            style: TextStyle(fontSize: 13, color: Colors.grey),
+            'Loading orders, products and customer metrics',
+            style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -349,7 +349,7 @@ class _ProfessionalAnalyticsDashboardState
             Text(
               _errorMessage ?? 'An unexpected error occurred while loading data.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.grey, fontSize: 14),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
@@ -357,8 +357,8 @@ class _ProfessionalAnalyticsDashboardState
               icon: const Icon(Icons.refresh),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white,
+                backgroundColor: AppDesignSystem.primary,
+                foregroundColor: AppDesignSystem.onPrimary,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -407,34 +407,20 @@ class _ProfessionalAnalyticsDashboardState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.calendar_today_rounded, size: 16, color: Colors.grey[700]),
+                  Icon(Icons.calendar_today_rounded, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   const SizedBox(width: 8),
                   Text(
                     'Reporting Window: ${_getTimeRangeLabel(_selectedTimeRange)}',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.grey[800]),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.green.shade50,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      'LIVE SYNC',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green.shade700,
-                      ),
-                    ),
-                  ),
+
                 ],
               ),
             ),
@@ -515,7 +501,7 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -524,7 +510,7 @@ class _ProfessionalAnalyticsDashboardState
             offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -575,7 +561,7 @@ class _ProfessionalAnalyticsDashboardState
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Colors.grey[600],
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 4),
@@ -584,7 +570,7 @@ class _ProfessionalAnalyticsDashboardState
             style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: Colors.black87,
+              color: Theme.of(context).colorScheme.onSurface,
               letterSpacing: -0.5,
             ),
           ),
@@ -597,9 +583,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -623,7 +609,7 @@ class _ProfessionalAnalyticsDashboardState
                   SizedBox(height: 2),
                   Text(
                     'Daily sales volume and transaction cadence',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -656,17 +642,17 @@ class _ProfessionalAnalyticsDashboardState
                     primaryXAxis: DateTimeAxis(
                       majorGridLines: const MajorGridLines(width: 0),
                       dateFormat: DateFormat('MM/dd'),
-                      labelStyle: const TextStyle(fontSize: 10, color: Colors.grey),
+                      labelStyle: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     primaryYAxis: NumericAxis(
                       numberFormat: NumberFormat.compactSimpleCurrency(),
                       axisLine: const AxisLine(width: 0),
                       majorTickLines: const MajorTickLines(size: 0),
                       majorGridLines: MajorGridLines(
-                        color: Colors.grey.shade100,
+                        color: Theme.of(context).colorScheme.outlineVariant,
                         dashArray: const <double>[4, 4],
                       ),
-                      labelStyle: const TextStyle(fontSize: 10, color: Colors.grey),
+                      labelStyle: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     tooltipBehavior: TooltipBehavior(
                       enable: true,
@@ -707,9 +693,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -781,7 +767,7 @@ class _ProfessionalAnalyticsDashboardState
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
-              color: Colors.grey[600],
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -793,9 +779,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -809,7 +795,7 @@ class _ProfessionalAnalyticsDashboardState
               const Spacer(),
               Text(
                 '${_recentActivity.length} events',
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -824,7 +810,7 @@ class _ProfessionalAnalyticsDashboardState
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: _recentActivity.length,
-              separatorBuilder: (context, index) => Divider(height: 1, color: Colors.grey.shade100),
+              separatorBuilder: (context, index) => Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
               itemBuilder: (context, index) {
                 final act = _recentActivity[index];
                 final type = act['type']?.toString() ?? 'order';
@@ -860,7 +846,7 @@ class _ProfessionalAnalyticsDashboardState
                       const SizedBox(width: 8),
                       Text(
                         _formatRelativeTime(time),
-                        style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -960,9 +946,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
@@ -978,12 +964,12 @@ class _ProfessionalAnalyticsDashboardState
               children: [
                 Text(
                   title,
-                  style: TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500),
+                  style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -998,9 +984,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1012,7 +998,7 @@ class _ProfessionalAnalyticsDashboardState
           const SizedBox(height: 4),
           const Text(
             'Combined analysis of daily gross revenue vs completed transactions',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -1033,7 +1019,7 @@ class _ProfessionalAnalyticsDashboardState
                       name: 'RevenueAxis',
                       numberFormat: NumberFormat.compactSimpleCurrency(),
                       majorGridLines: MajorGridLines(
-                        color: Colors.grey.shade100,
+                        color: Theme.of(context).colorScheme.outlineVariant,
                         dashArray: const [4, 4],
                       ),
                     ),
@@ -1080,9 +1066,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1096,7 +1082,7 @@ class _ProfessionalAnalyticsDashboardState
               const Spacer(),
               Text(
                 '${categories.length} segments',
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -1149,7 +1135,7 @@ class _ProfessionalAnalyticsDashboardState
                       alignment: Alignment.centerRight,
                       child: Text(
                         '${cat.percentage.toStringAsFixed(1)}%',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ),
                   ],
@@ -1166,9 +1152,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1182,7 +1168,7 @@ class _ProfessionalAnalyticsDashboardState
               const Spacer(),
               Text(
                 'By Gross Sales',
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -1197,7 +1183,7 @@ class _ProfessionalAnalyticsDashboardState
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: _topProducts.length,
-              separatorBuilder: (context, index) => Divider(height: 1, color: Colors.grey.shade100),
+              separatorBuilder: (context, index) => Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
               itemBuilder: (context, index) {
                 final prod = _topProducts[index];
                 final rank = index + 1;
@@ -1213,7 +1199,7 @@ class _ProfessionalAnalyticsDashboardState
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: rank <= 3 ? AppDesignSystem.warmGold : Colors.grey,
+                            color: rank <= 3 ? AppDesignSystem.warmGold : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -1223,14 +1209,14 @@ class _ProfessionalAnalyticsDashboardState
                         child: Container(
                           width: 40,
                           height: 40,
-                          color: Colors.grey[100],
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
                           child: prod.imageUrl.isNotEmpty
                               ? Image.network(
                                   prod.imageUrl,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.image, color: Colors.grey),
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.image, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 )
-                              : const Icon(Icons.shopping_bag_outlined, color: Colors.grey),
+                              : const Icon(Icons.shopping_bag_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1247,7 +1233,7 @@ class _ProfessionalAnalyticsDashboardState
                             const SizedBox(height: 2),
                             Text(
                               '${prod.unitsSold} units sold • ⭐ ${prod.averageRating.toStringAsFixed(1)}',
-                              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -1271,9 +1257,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1304,7 +1290,7 @@ class _ProfessionalAnalyticsDashboardState
                       ),
                       Text(
                         '${pm.count} txns',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(width: 12),
                       Text(
@@ -1405,9 +1391,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1419,7 +1405,7 @@ class _ProfessionalAnalyticsDashboardState
           const SizedBox(height: 4),
           const Text(
             'Daily customer onboarding and platform adoption',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -1436,7 +1422,7 @@ class _ProfessionalAnalyticsDashboardState
                 axisLine: const AxisLine(width: 0),
                 majorTickLines: const MajorTickLines(size: 0),
                 majorGridLines: MajorGridLines(
-                  color: Colors.grey.shade100,
+                  color: Theme.of(context).colorScheme.outlineVariant,
                   dashArray: const <double>[4, 4],
                 ),
               ),
@@ -1467,9 +1453,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1481,7 +1467,7 @@ class _ProfessionalAnalyticsDashboardState
           const SizedBox(height: 4),
           const Text(
             'Distribution of accounts across buyers, merchants, and staff',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
           _buildRoleBar('Buyers & Shoppers', user.buyerCount, buyerPct, Colors.blue),
@@ -1504,7 +1490,7 @@ class _ProfessionalAnalyticsDashboardState
             Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             Text(
               '$count accounts (${percentage.toStringAsFixed(1)}%)',
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -1513,7 +1499,7 @@ class _ProfessionalAnalyticsDashboardState
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
             value: (percentage / 100).clamp(0.01, 1.0),
-            backgroundColor: Colors.grey[100],
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
             valueColor: AlwaysStoppedAnimation<Color>(color),
             minHeight: 8,
           ),
@@ -1526,9 +1512,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1556,7 +1542,7 @@ class _ProfessionalAnalyticsDashboardState
                     ),
                     Text(
                       '${integerFormatter.format(source.users)} visits',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(width: 12),
                     Text(
@@ -1689,9 +1675,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         children: [
@@ -1708,7 +1694,7 @@ class _ProfessionalAnalyticsDashboardState
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
         ],
@@ -1721,9 +1707,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1772,7 +1758,7 @@ class _ProfessionalAnalyticsDashboardState
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: alerts.length.clamp(0, 10),
-              separatorBuilder: (context, index) => Divider(height: 1, color: Colors.grey.shade100),
+              separatorBuilder: (context, index) => Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
               itemBuilder: (context, index) {
                 final alert = alerts[index];
                 final isOut = alert.currentStock == 0;
@@ -1787,14 +1773,14 @@ class _ProfessionalAnalyticsDashboardState
                         child: Container(
                           width: 38,
                           height: 38,
-                          color: Colors.grey[100],
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
                           child: alert.imageUrl != null && alert.imageUrl!.isNotEmpty
                               ? Image.network(
                                   alert.imageUrl!,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.image, color: Colors.grey),
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.image, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 )
-                              : const Icon(Icons.inventory_2_outlined, color: Colors.grey),
+                              : const Icon(Icons.inventory_2_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1811,7 +1797,7 @@ class _ProfessionalAnalyticsDashboardState
                             const SizedBox(height: 2),
                             Text(
                               'Unit Price: \$${alert.price.toStringAsFixed(2)} • Min Level: ${alert.reorderLevel}',
-                              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -1848,9 +1834,9 @@ class _ProfessionalAnalyticsDashboardState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1867,7 +1853,7 @@ class _ProfessionalAnalyticsDashboardState
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: movements.length,
-              separatorBuilder: (context, index) => Divider(height: 1, color: Colors.grey.shade100),
+              separatorBuilder: (context, index) => Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
               itemBuilder: (context, index) {
                 final m = movements[index];
                 final isPositive = m.quantity > 0;
@@ -1893,7 +1879,7 @@ class _ProfessionalAnalyticsDashboardState
                             ),
                             Text(
                               m.type.name.toUpperCase(),
-                              style: TextStyle(fontSize: 10, color: Colors.grey[600]),
+                              style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -2000,16 +1986,16 @@ class _ProfessionalAnalyticsDashboardState
               const SizedBox(height: 8),
               Text(
                 'Share or download the executive summary for ${_getTimeRangeLabel(_selectedTimeRange)}.',
-                style: const TextStyle(color: Colors.grey, fontSize: 13),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
               ),
               const SizedBox(height: 16),
               Container(
                 height: 180,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.grey[100],
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 child: SingleChildScrollView(
                   child: Text(
@@ -2055,8 +2041,8 @@ class _ProfessionalAnalyticsDashboardState
                       icon: const Icon(Icons.share_rounded),
                       label: const Text('Share Report'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppDesignSystem.primary,
+                        foregroundColor: AppDesignSystem.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
