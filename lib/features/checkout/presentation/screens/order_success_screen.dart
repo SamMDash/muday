@@ -127,20 +127,20 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
 
     final contentCard = Container(
       padding: EdgeInsets.all(isDesktop ? 40.0 : 24.0),
-      decoration: isDesktop
-          ? BoxDecoration(
-              color: AppDesignSystem.onPrimary,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppDesignSystem.border),
-              boxShadow: [
-                BoxShadow(
-                  color: AppDesignSystem.border,
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            )
-          : null,
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(isDesktop ? 22 : 18),
+        border: Border.all(
+          color: AppDesignSystem.border.withValues(alpha: 0.75),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: isDesktop ? 0.12 : 0.07),
+            blurRadius: isDesktop ? 24 : 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
