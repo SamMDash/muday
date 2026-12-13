@@ -476,27 +476,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       backgroundColor: AppDesignSystem.background,
       body: Stack(
         children: [
-          // Background pattern for the main content area
+          // A quiet, theme-aware canvas lets authentic product photography
+          // and the restrained Tibeb details carry the visual identity.
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          // Gradient Veil for readability - reverted to match other screens
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
+            child: ColoredBox(color: AppDesignSystem.background),
           ),
           // Main content
           NestedScrollView(
@@ -817,7 +800,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 },
                               ),
                             ),
-                            SocialProofSection(products: brandProducts),
+  
                             _buildTeaserSection(
                               title: 'Hero deal',
                               isLimitedAccess: isLimitedAccess,
@@ -868,7 +851,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               },
                             ),
                           ),
-                          SocialProofSection(products: brandProducts),
+
                           _buildTeaserSection(
                             title: 'Hero deal',
                             isLimitedAccess: isLimitedAccess,
