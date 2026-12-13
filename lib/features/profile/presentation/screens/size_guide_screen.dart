@@ -257,7 +257,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppDesignSystem.surface,
                 borderRadius: BorderRadius.circular(16),
               ),
               padding: const EdgeInsets.all(12),
@@ -323,19 +323,8 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
     final chartTitle = isMale ? "Men's Size Guide Chart" : "Women's Size Guide Chart";
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppDesignSystem.warmCream.withValues(alpha: 0.95),
-              AppDesignSystem.warmCream.withValues(alpha: 0.99),
-            ],
-          ),
-        ),
-        child: SafeArea(
+      backgroundColor: AppDesignSystem.background,
+      body: SafeArea(
           child: Column(
             children: [
               _buildAppBar(context),
@@ -484,7 +473,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -656,7 +645,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                     margin: const EdgeInsets.all(12),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.65),
+                      color: AppDesignSystem.onSurface.withValues(alpha: 0.88),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Row(
@@ -876,11 +865,11 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: TextStyle(fontSize: 12, color: Colors.grey[700]),
+          labelStyle: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary),
           suffixText: unit,
           suffixStyle: TextStyle(fontWeight: FontWeight.w600, color: AppDesignSystem.heading),
           filled: true,
-          fillColor: Colors.grey[50],
+          fillColor: AppDesignSystem.surfaceVariant,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
