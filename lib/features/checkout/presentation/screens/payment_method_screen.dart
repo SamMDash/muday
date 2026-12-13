@@ -42,13 +42,13 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
       'id': 'card',
       'name': 'Credit/Debit Card',
       'icon': Icons.credit_card,
-      'description': 'Pay using your credit or debit card',
+      'description': 'Pay by card through the Stripe payment sheet',
     },
     {
       'id': 'cash',
       'name': 'Cash on Delivery',
       'icon': Icons.money,
-      'description': 'Pay when you receive your order',
+      'description': 'Pay when your order is delivered',
     },
   ];
 
@@ -101,9 +101,10 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
     });
 
     try {
-      final amount = widget.amount!;
-
-      await Future.delayed(const Duration(seconds: 2));
+      final amount = widget.amount;
+      if (amount == null || amount <= 0) {
+        throw Exception('The payment amount is unavailable. Return to checkout and try again.');
+      }
 
       final cartState = ref.read(cartProviderNotifier);
       final cartItems = cartState.items;
@@ -241,21 +242,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
             'Select Payment Method',
             style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.heading, fontSize: 18),
           ),
-          actions: [
-            Padding(
-              padding: EdgeInsets.only(right: 24),
-              child: Row(
-                children: [
-                  Icon(Icons.shield_outlined, size: 16, color: AppDesignSystem.success),
-                  SizedBox(width: 6),
-                  Text(
-                    'PCI-DSS Compliant & Secured',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppDesignSystem.success),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          actions: const [],
         ),
         body: SingleChildScrollView(
           child: Column(
@@ -308,7 +295,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                           Container(
                             padding: const EdgeInsets.all(28),
                             decoration: BoxDecoration(
-                              color: AppDesignSystem.onPrimary,
+                              color: AppDesignSystem.surface,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: AppDesignSystem.border),
                               boxShadow: [
@@ -328,7 +315,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Select your preferred payment channel for authentic handcrafted pieces',
+                                  'Choose one of the payment methods currently available for this checkout.',
                                   style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 13),
                                 ),
                                 const SizedBox(height: 24),
@@ -537,7 +524,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppDesignSystem.onPrimary,
+              color: AppDesignSystem.surface,
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.onSurfaceSecondary.withValues(alpha: 0.3),
@@ -599,8 +586,11 @@ class PaymentSuccessPage extends ConsumerWidget {
       canPop: false,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Payment Successful'),
+          title: Text(paymentMethod == 'cash' ? 'Order placed' : 'Payment confirmed'),
           automaticallyImplyLeading: false,
+          backgroundColor: AppDesignSystem.surface,
+          foregroundColor: AppDesignSystem.heading,
+          elevation: 0,
         ),
         body: Center(
           child: SingleChildScrollView(
@@ -625,13 +615,15 @@ class PaymentSuccessPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 32),
                 Text(
-                  'Payment Successful!',
+                  paymentMethod == 'cash' ? 'Your order is placed' : 'Payment successful',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Your transaction of \$${amount.toStringAsFixed(2)} using $paymentMethod has been completed.',
-                  style: const TextStyle(fontSize: 16),
+                  paymentMethod == 'cash'
+                      ? 'Cash on delivery is selected. Payment is due when the order is delivered.'
+                      : 'Your card payment of \${amount.toStringAsFixed(2)} has been confirmed.',
+                  style: TextStyle(fontSize: 16, color: AppDesignSystem.onSurfaceSecondary),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
