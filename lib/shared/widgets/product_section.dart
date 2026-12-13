@@ -150,7 +150,7 @@ class ProductSection extends ConsumerWidget {
             aspectRatio: 0.48,
           )
         else if (data != null && data.isEmpty)
-          _buildEmptyState()
+          _buildEmptyState(context)
         else
           RepaintBoundary(
             child: ProductGrid(
@@ -237,7 +237,9 @@ class ProductSection extends ConsumerWidget {
   // Empty / error states
   // ---------------------------------------------------------------------------
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -247,45 +249,43 @@ class ProductSection extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.all(AppDesignSystem.spaceXL),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            color: colors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            border: Border.all(color: colors.outlineVariant),
           ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.inventory_2_outlined,
-                      size: 48,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: AppDesignSystem.spaceLG),
-                  Text(
-                    emptyMessage ?? 'No products found',
-                    style: AppDesignSystem.titleMedium.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDesignSystem.spaceSM),
-                  Text(
-                    'We couldn\'t find any items matching your criteria. Try adjusting your filters or search terms.',
-                    style: AppDesignSystem.bodyMedium.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.inventory_2_outlined,
+                  size: 40,
+                  color: colors.onPrimaryContainer,
+                ),
               ),
-            ),
+              const SizedBox(height: AppDesignSystem.spaceLG),
+              Text(
+                emptyMessage ?? 'No products found',
+                style: AppDesignSystem.titleMedium.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppDesignSystem.spaceSM),
+              Text(
+                'We couldn\\'t find any items matching your criteria. Try adjusting your filters or search terms.',
+                style: AppDesignSystem.bodyMedium.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
       ),
