@@ -336,7 +336,7 @@ class CategorySpotlightSection extends ConsumerWidget {
           SectionNavigator.navigateToSection(
             context,
             title: name,
-            subtitle: '$productCount products in $name',
+            subtitle: 'Explore products in $name',
             products: categoryProducts,
           );
         } catch (e, stack) {
@@ -619,7 +619,7 @@ class _CategoryCardWidgetState extends State<_CategoryCardWidget> {
                           ),
                           SizedBox(width: AppDesignSystem.spaceXS),
                           Text(
-                            '${widget.productCount} products',
+                            '${widget.productCount} in this selection',
                             style: AppDesignSystem.bodySmall.copyWith(
                               color: AppDesignSystem.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
