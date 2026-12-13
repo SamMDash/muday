@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
@@ -6,8 +8,9 @@ import 'package:zemen/features/shell/presentation/providers/navigation_provider.
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 
-/// Navigation component that handles the bottom tab bar
+/// Floating, theme-aware navigation dock for the primary app destinations.
 class ShellNavigation extends ConsumerWidget {
   const ShellNavigation({super.key});
 
@@ -28,67 +31,101 @@ class ShellNavigation extends ConsumerWidget {
 
     final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
     final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
-
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      elevation: 8.0,
-      color: isDark 
-          ? AppDesignSystem.darkSurface.withValues(alpha: 0.9) 
-          : Colors.white.withValues(alpha: 0.9),
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          Positioned.fill(
-            child: Image.asset('assets/images/ethiopattern.png', fit: BoxFit.cover),
-          ),
-          SafeArea(
-            child: SizedBox(
-              height: 60.0, // Increased by 25% (from 72.0)
-              child: Row(
-                children: [
-                  _NavItem(
-                    activeIcon: Icons.home,
-                    inactiveIcon: Icons.home_outlined,
-                    label: 'Home',
-                    isSelected: selectedIndex == 0,
-                    onTap: () => _selectTab(context, ref, 0),
+    final dockFill = isDark
+        ? MudayBrandTokens.darkElevated.withValues(alpha: 0.88)
+        : MudayBrandTokens.porcelain.withValues(alpha: 0.88);
+    final borderColor = isDark
+        ? MudayBrandTokens.champagne.withValues(alpha: 0.18)
+        : MudayBrandTokens.bronze.withValues(alpha: 0.16);
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: dockFill,
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: borderColor, width: 1),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.10),
+                        blurRadius: 24,
+                        spreadRadius: 1,
+                        offset: const Offset(0, 8),
+                      ),
+                      if (!isDark)
+                        BoxShadow(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          blurRadius: 1,
+                          offset: const Offset(0, 1),
+                        ),
+                    ],
                   ),
-                  _NavItem(
-                    activeIcon: Icons.storefront,
-                    inactiveIcon: Icons.storefront_outlined,
-                    label: 'Shop',
-                    isSelected: selectedIndex == 1,
-                    onTap: () => _selectTab(context, ref, 1),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _NavItem(
+                          activeIcon: Icons.home_rounded,
+                          inactiveIcon: Icons.home_outlined,
+                          label: 'Home',
+                          isSelected: selectedIndex == 0,
+                          isDark: isDark,
+                          onTap: () => _selectTab(context, ref, 0),
+                        ),
+                        _NavItem(
+                          activeIcon: Icons.storefront_rounded,
+                          inactiveIcon: Icons.storefront_outlined,
+                          label: 'Shop',
+                          isSelected: selectedIndex == 1,
+                          isDark: isDark,
+                          onTap: () => _selectTab(context, ref, 1),
+                        ),
+                        _NavItem(
+                          activeIcon: Icons.shopping_bag_rounded,
+                          inactiveIcon: Icons.shopping_bag_outlined,
+                          label: 'Bag',
+                          isSelected: selectedIndex == 2,
+                          isDark: isDark,
+                          badgeCount: cartItemsCount,
+                          onTap: () => _selectTab(context, ref, 2),
+                        ),
+                        _NavItem(
+                          activeIcon: Icons.favorite_rounded,
+                          inactiveIcon: Icons.favorite_border_rounded,
+                          label: 'Wishlist',
+                          isSelected: selectedIndex == 3,
+                          isDark: isDark,
+                          badgeCount: wishlistItemsCount,
+                          onTap: () => _selectTab(context, ref, 3),
+                        ),
+                        _NavItem(
+                          activeIcon: Icons.person_rounded,
+                          inactiveIcon: Icons.person_outline_rounded,
+                          label: 'Me',
+                          isSelected: selectedIndex == 4,
+                          isDark: isDark,
+                          onTap: () => _selectTab(context, ref, 4),
+                        ),
+                      ],
+                    ),
                   ),
-                  _NavItem(
-                    activeIcon: Icons.shopping_bag,
-                    inactiveIcon: Icons.shopping_bag_outlined,
-                    label: 'Bag',
-                    isSelected: selectedIndex == 2,
-                    badgeCount: cartItemsCount,
-                    onTap: () => _selectTab(context, ref, 2),
-                  ),
-                  _NavItem(
-                    activeIcon: Icons.favorite,
-                    inactiveIcon: Icons.favorite_border,
-                    label: 'Wishlist',
-                    isSelected: selectedIndex == 3,
-                    badgeCount: wishlistItemsCount,
-                    onTap: () => _selectTab(context, ref, 3),
-                  ),
-                  _NavItem(
-                    activeIcon: Icons.person,
-                    inactiveIcon: Icons.person_outline,
-                    label: 'Me',
-                    isSelected: selectedIndex == 4,
-                    onTap: () => _selectTab(context, ref, 4),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -100,13 +137,13 @@ class ShellNavigation extends ConsumerWidget {
   }
 }
 
-/// Individual navigation item widget
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.activeIcon,
     required this.inactiveIcon,
     required this.label,
     required this.isSelected,
+    required this.isDark,
     required this.onTap,
     this.badgeCount,
   });
@@ -115,17 +152,21 @@ class _NavItem extends StatelessWidget {
   final IconData inactiveIcon;
   final String label;
   final bool isSelected;
+  final bool isDark;
   final VoidCallback onTap;
   final int? badgeCount;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    // Unselected items should always be white per design request.
-    final iconColor = isSelected ? AppDesignSystem.primary : Colors.white;
-    final textColor = isSelected ? AppDesignSystem.primary : Colors.white;
+    final inactiveColor = isDark
+        ? MudayBrandTokens.darkMuted
+        : MudayBrandTokens.mutedInk;
+    final activeColor = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.bronze;
+    final selectedFill = isDark
+        ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+        : MudayBrandTokens.antiqueGold.withValues(alpha: 0.12);
 
     return Expanded(
       child: Semantics(
@@ -133,40 +174,56 @@ class _NavItem extends StatelessWidget {
         selected: isSelected,
         button: true,
         hint: 'Double tap to open $label tab',
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isSelected ? Colors.transparent : (isDark ? Colors.black.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.2)),
-                      borderRadius: BorderRadius.circular(20),
+        child: Tooltip(
+          message: label,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(24),
+              splashColor: activeColor.withValues(alpha: 0.12),
+              highlightColor: activeColor.withValues(alpha: 0.06),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                constraints: const BoxConstraints(minHeight: 54),
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+                decoration: BoxDecoration(
+                  color: isSelected ? selectedFill : Colors.transparent,
+                  borderRadius: BorderRadius.circular(23),
+                  border: isSelected
+                      ? Border.all(color: activeColor.withValues(alpha: 0.20))
+                      : null,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedScale(
+                      scale: isSelected ? 1.06 : 1,
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      child: _buildIconWithBadge(
+                        isSelected ? activeColor : inactiveColor,
+                      ),
                     ),
-                    child: _buildIconWithBadge(iconColor),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                      color: textColor,
-                      shadows: [
-                        Shadow(
-                          color: textColor == Colors.white ? Colors.black : Colors.white,
-                          offset: const Offset(0.5, 0.5),
-                          blurRadius: 1.0,
-                        ),
-                      ],
+                    const SizedBox(height: 3),
+                    AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      style: TextStyle(
+                        fontSize: 10,
+                        height: 1.1,
+                        letterSpacing: 0.1,
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected ? activeColor : inactiveColor,
+                      ),
+                      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+            ),
           ),
         ),
       ),
@@ -177,35 +234,40 @@ class _NavItem extends StatelessWidget {
     final icon = Icon(
       isSelected ? activeIcon : inactiveIcon,
       color: iconColor,
-      size: 22,
+      size: 21,
     );
 
-    if (badgeCount == null || badgeCount! <= 0) {
-      return icon;
-    }
+    if (badgeCount == null || badgeCount! <= 0) return icon;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         icon,
         Positioned(
-          right: -6,
-          top: -6,
+          right: -9,
+          top: -7,
           child: Container(
-            padding: const EdgeInsets.all(4),
-            decoration: const BoxDecoration(
-              color: AppDesignSystem.tertiary, // Red badge
-              shape: BoxShape.circle,
+            constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+            decoration: BoxDecoration(
+              color: MudayBrandTokens.copper,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isDark
+                    ? MudayBrandTokens.darkElevated
+                    : MudayBrandTokens.porcelain,
+                width: 1.5,
+              ),
             ),
-            constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
             child: Text(
               badgeCount! > 99 ? '99+' : badgeCount.toString(),
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 9,
-                fontWeight: FontWeight.w600,
+                fontSize: 8,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
               ),
-              textAlign: TextAlign.center,
             ),
           ),
         ),
