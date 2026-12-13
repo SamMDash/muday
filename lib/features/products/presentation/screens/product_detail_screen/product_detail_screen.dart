@@ -816,7 +816,7 @@ class _GalleryState extends State<_Gallery> {
                 ),
                 child: CachedNetworkImage(
                   imageUrl: images[i],
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   placeholder: (_, _) => Container(
                     color: AppDesignSystem.surfaceVariant,
                   ),
@@ -950,7 +950,8 @@ class _HeadlineBlock extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
+          if (product.numReviews > 0 && product.rating > 0)
+            Row(
             children: [
               Icon(Icons.star_rounded, size: 18, color: const Color(0xFFF5A623)),
               const SizedBox(width: 4),
@@ -1082,8 +1083,8 @@ class _TrustStrip extends StatelessWidget {
             Container(width: 1, height: 24, color: AppDesignSystem.border),
             Expanded(
               child: _TrustItem(
-                icon: Icons.local_shipping_outlined,
-                label: '2–5 days',
+                icon: Icons.chat_bubble_outline,
+                label: 'Contact seller',
               ),
             ),
           ],
@@ -1415,72 +1416,41 @@ class _DeliveryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final steps = [
-      (Icons.inventory_outlined, 'Packed by the seller', 'Within 24 hours'),
-      (
-        Icons.local_shipping_outlined,
-        'Door delivery',
-        '2–5 working days in Addis Ababa'
-      ),
-      (Icons.task_alt_outlined, 'Pay on arrival', 'Cash or card at the door'),
-    ];
-
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
         border: Border.all(color: AppDesignSystem.border),
       ),
-      child: Column(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < steps.length; i++) ...[
-            Row(
+          Icon(Icons.local_shipping_outlined,
+              size: 20, color: AppDesignSystem.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.primary.withValues(alpha: 0.1),
-                    borderRadius:
-                        BorderRadius.circular(AppDesignSystem.radiusSM),
+                Text(
+                  'Confirm delivery with the seller',
+                  style: AppDesignSystem.titleSmall.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppDesignSystem.heading,
                   ),
-                  child: Icon(steps[i].$1,
-                      size: 18, color: AppDesignSystem.primary),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        steps[i].$2,
-                        style: AppDesignSystem.titleSmall.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppDesignSystem.heading,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        steps[i].$3,
-                        style: AppDesignSystem.bodySmall.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 4),
+                Text(
+                  'Delivery availability, timing and charges may vary by location. Contact the seller before placing your order.',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                    height: 1.5,
                   ),
                 ),
               ],
             ),
-            if (i < steps.length - 1)
-              Container(
-                margin: const EdgeInsets.only(left: 17, top: 4, bottom: 4),
-                width: 2,
-                height: 14,
-                color: AppDesignSystem.border,
-              ),
-          ],
+          ),
         ],
       ),
     );
@@ -1537,7 +1507,7 @@ class _BuyBar extends ConsumerWidget {
                     ),
                     Text(
                       product.countInStock > 0
-                          ? 'In stock · 2–5 days'
+                          ? 'In stock'
                           : 'Out of stock',
                       style: AppDesignSystem.bodySmall.copyWith(
                         color: product.countInStock > 0
@@ -1868,7 +1838,7 @@ class _DesktopGalleryState extends State<_DesktopGallery> {
                             BorderRadius.circular(AppDesignSystem.radiusXL),
                         child: CachedNetworkImage(
                           imageUrl: images[_index.clamp(0, images.length - 1)],
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           placeholder: (_, _) => Container(
                             color: AppDesignSystem.surfaceVariant,
                           ),
@@ -2004,7 +1974,8 @@ class _DesktopBuyPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
+        if (product.numReviews > 0 && product.rating > 0)
+          Row(
           children: [
             Icon(Icons.star_rounded, size: 18, color: const Color(0xFFF5A623)),
             const SizedBox(width: 4),
@@ -2060,18 +2031,14 @@ class _DesktopBuyPanel extends StatelessWidget {
                     : 'Out of stock',
                 color: inStock ? AppDesignSystem.primary : AppDesignSystem.error,
               ),
-              SizedBox(height: 10),
-              _BuyPanelRow(
-                icon: Icons.local_shipping_outlined,
-                text: 'Delivery in 2–5 working days',
-                color: AppDesignSystem.primary,
-              ),
-              SizedBox(height: 10),
-              _BuyPanelRow(
-                icon: Icons.task_alt_outlined,
-                text: 'Pay on delivery — cash or card',
-                color: AppDesignSystem.primary,
-              ),
+              if (product.isVerifiedSeller) ...[
+                const SizedBox(height: 10),
+                _BuyPanelRow(
+                  icon: Icons.verified_outlined,
+                  text: 'Verified seller',
+                  color: AppDesignSystem.primary,
+                ),
+              ],
             ],
           ),
         ),
