@@ -172,8 +172,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       if (!canManageProduct) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('You can only edit your own products'),
+            SnackBar(
+              content: const Text('You can only edit your own products'),
               backgroundColor: AppDesignSystem.error,
             ),
           );
@@ -474,8 +474,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Draft recovered successfully!'),
+        SnackBar(
+          content: const Text('Draft recovered successfully!'),
           backgroundColor: AppDesignSystem.success,
         ),
       );
