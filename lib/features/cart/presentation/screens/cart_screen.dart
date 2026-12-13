@@ -201,12 +201,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
               bottom: 0,
               left: 0,
               right: 0,
-              child: StickyCheckoutBar(
-                total: cartState.total,
-                subtotal: cartState.subtotal,
-                discountAmount: cartState.discountAmount,
-                onCheckout: () => _handleCheckout(context),
-              ),
+              child: const StickyCheckoutBar(),
             ),
         ],
       ),
