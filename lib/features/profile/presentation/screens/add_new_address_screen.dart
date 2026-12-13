@@ -19,7 +19,6 @@ class _AddNewAddressScreenState extends ConsumerState<AddNewAddressScreen> {
   final _formKey = GlobalKey<FormState>();
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
-  final _companyController = TextEditingController();
   final _addressController = TextEditingController();
   final _apartmentController = TextEditingController();
   final _cityController = TextEditingController();
@@ -35,7 +34,6 @@ class _AddNewAddressScreenState extends ConsumerState<AddNewAddressScreen> {
   void dispose() {
     _firstNameController.dispose();
     _lastNameController.dispose();
-    _companyController.dispose();
     _addressController.dispose();
     _apartmentController.dispose();
     _cityController.dispose();
@@ -139,9 +137,6 @@ class _AddNewAddressScreenState extends ConsumerState<AddNewAddressScreen> {
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 16),
-
-                                    _buildTextField(controller: _companyController, hint: 'Company (Optional)'),
                                     const SizedBox(height: 16),
 
                                     _buildTextField(controller: _addressController, hint: 'Street Address', required: true),
