@@ -438,3 +438,104 @@
   }
 }
 
+/* ==========================================================================
+   Product catalogue and editorial product cards
+   ========================================================================== */
+.catalogue-hero {
+  background:
+    radial-gradient(ellipse at 88% 18%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%),
+    linear-gradient(135deg, color-mix(in srgb, var(--surface) 92%, var(--bg)), var(--surface));
+}
+
+.catalogue-hero::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 7px;
+  background-image: var(--tibeb-art);
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: auto 100%;
+  opacity: 0.56;
+  pointer-events: none;
+}
+
+.product-tile__media {
+  background: var(--surface-variant);
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  box-shadow: 0 2px 8px -6px rgb(43 33 26 / 0.22);
+  isolation: isolate;
+}
+
+.product-tile__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.product-tile__tag {
+  z-index: 2;
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 91%, transparent);
+  padding: 0.35rem 0.65rem;
+  color: var(--heading);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.product-tile__tag--sale {
+  border-color: color-mix(in srgb, var(--copper) 45%, transparent);
+  background: color-mix(in srgb, var(--copper) 88%, transparent);
+  color: #fffaf4;
+}
+
+.product-tile__quick-view {
+  transform: translateY(8px);
+}
+
+.catalogue-toolbar select,
+.catalogue-toolbar button,
+.catalogue-toolbar input {
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+.catalogue-toolbar :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-tile__media img {
+    will-change: transform;
+  }
+}
+
+@media (max-width: 639px) {
+  .catalogue-hero::after {
+    height: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-tile__media img,
+  .product-tile__quick-view,
+  .catalogue-toolbar select,
+  .catalogue-toolbar button,
+  .catalogue-toolbar input {
+    transition: none;
+    will-change: auto;
+  }
+}
+
