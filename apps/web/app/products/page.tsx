@@ -74,21 +74,23 @@ export default async function AllProductsPage({
     <>
       <SiteHeader userEmail={user?.email} />
       <main id="main">
+        <div aria-hidden="true" className="tibeb-border h-1.5 opacity-75" />
         <div className="catalogue-hero relative overflow-hidden border-b border-line-light bg-surface">
-          <div className="container-page relative py-10 lg:py-14">
+          <div className="container-page relative py-12 sm:py-14 lg:py-16">
             <nav aria-label="Breadcrumb" className="mb-4 text-xs text-muted-2">
               <Link href="/" className="hover:text-accent">Home</Link>
               <span className="mx-2">/</span>
               <span className="text-ink">{q ? `Search “${q}”` : 'All products'}</span>
             </nav>
-            <h1 className="max-w-3xl font-display text-[36px] leading-[1.08] tracking-tight text-heading sm:text-[46px]">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">The MUDAY catalogue</p>
+            <h1 className="max-w-3xl font-display text-[38px] leading-[1.04] tracking-[-0.035em] text-heading sm:text-[48px]">
               {q ? `Results for “${q}”` : 'Everything on MUDAY'}
             </h1>
             <p className="tnum mt-3 text-sm text-muted">
               {total} {total === 1 ? 'piece' : 'pieces'}
             </p>
 
-            <nav aria-label="Filter by craft" className="mt-6 flex flex-wrap gap-2">
+            <nav aria-label="Filter by craft" className="mt-7 flex flex-wrap gap-2">
               {CATEGORIES.map((category) => (
                 <Link
                   key={category.slug}
@@ -102,12 +104,12 @@ export default async function AllProductsPage({
           </div>
         </div>
 
-        <div className="container-page py-10 lg:py-14">
-          <div className="catalogue-toolbar mb-6 border-b border-line-light pb-4">
+        <div className="container-page py-10 sm:py-12 lg:py-16">
+          <div className="catalogue-toolbar mb-7 border-b border-line-light pb-5">
             <CatalogueFilters />
           </div>
           {items.length > 0 ? (
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10">
               {items.map((product) => (
                 <li key={product.id}>
                   <ProductTile product={product} />
@@ -156,6 +158,7 @@ export default async function AllProductsPage({
             </nav>
           )}
         </div>
+        <div aria-hidden="true" className="tibeb-border mt-16 h-1.5 opacity-65" />
       </main>
       <SiteFooter />
     </>
