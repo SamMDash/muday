@@ -9,9 +9,8 @@ import { getViewer } from '@/lib/auth';
 import { StarIcon } from '@/components/icons';
 
 export const metadata: Metadata = {
-  title: 'Our makers',
-  description:
-    'Meet the verified Ethiopian makers and shops selling on MUDAY — habesha dresses, chiffon, leather and home goods.',
+  title: 'Discover shops',
+  description: 'Explore independent shops and the people behind their collections on MUDAY.',
 };
 
 export default async function SellersPage({
@@ -29,16 +28,10 @@ export default async function SellersPage({
     <>
       <SiteHeader userEmail={user?.email ?? null} />
       <main id="main" className="container-page py-10 lg:py-14">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent">
-          Verified makers
-        </p>
-        <h1 className="mt-2 max-w-2xl font-display text-[32px] leading-tight tracking-tight text-heading sm:text-[42px]">
-          The people behind every piece
-        </h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-          Every shop on MUDAY is reviewed by hand before it opens. Browse their
-          work, see their ratings and buy straight from the maker.
-        </p>
+        <div className="mb-4 h-px w-20 bg-[var(--color-accent)]" aria-hidden="true" />
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">The MUDAY marketplace</p>
+        <h1 className="mt-3 max-w-2xl font-display text-[34px] leading-[1.08] tracking-tight text-heading sm:text-[48px]">Discover the shops behind the craft.</h1>
+        <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted">Explore independent storefronts, learn about each shop and browse the pieces in its collection.</p>
 
         {featured && (
           <Link
@@ -69,12 +62,11 @@ export default async function SellersPage({
                     <span>·</span>
                   </>
                 ) : null}
-                <span className="tnum">{featured.total_sales ?? 0} sales</span>
                 {featured.specialties?.[0] ? <span>· {featured.specialties[0]}</span> : null}
               </span>
             </span>
-            <span className="inline-flex h-11 items-center rounded-full bg-accent-pressed px-5 text-sm font-semibold text-on-accent group-hover:bg-accent">
-              Visit shop
+            <span className="inline-flex h-11 items-center rounded-full border border-line bg-surface-variant px-5 text-sm font-semibold text-heading transition-colors group-hover:border-accent group-hover:text-accent">
+              Explore shop <span aria-hidden="true" className="ml-2">→</span>
             </span>
           </Link>
         )}
@@ -125,7 +117,7 @@ export default async function SellersPage({
                             <span>·</span>
                           </>
                         ) : null}
-                        <span className="tnum">{seller.total_sales ?? 0} sales</span>
+
                       </p>
                     </div>
                   </div>
@@ -155,7 +147,7 @@ export default async function SellersPage({
         <div className="mt-12 rounded-[var(--radius)] bg-accent-soft p-8 text-center">
           <h2 className="font-display text-2xl text-heading">Make something worth selling?</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-            Open your shop in a few minutes. No listing fees for your first month.
+            Share your work with shoppers and manage your own storefront on MUDAY.
           </p>
           <Link
             href="/seller"
