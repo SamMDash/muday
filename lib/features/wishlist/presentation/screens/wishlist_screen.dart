@@ -42,16 +42,15 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
 
     if (isDesktop) {
       return Scaffold(
-        backgroundColor: AppDesignSystem.lightTheme.scaffoldBackgroundColor,
+        backgroundColor: AppDesignSystem.background,
         body: _buildDesktopWishlist(wishlistState),
       );
     }
 
     return Scaffold(
       backgroundColor: AppDesignSystem.lightTheme.scaffoldBackgroundColor,
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppDesignSystem.background,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
@@ -81,20 +80,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
           ),
         ],
       ),
-      body: Stack(
-        children: [
-          // ── Ethiopian pattern background ──────────────────────────────────
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-              color: Colors.white.withValues(alpha: 0.85),
-              colorBlendMode: BlendMode.lighten,
-            ),
-          ),
-          SafeArea(child: _buildBody(wishlistState)),
-        ],
-      ),
+      body: SafeArea(child: _buildBody(wishlistState)),
     );
   }
 
@@ -130,7 +116,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.2,
-                            color: AppDesignSystem.warmBrown,
+                            color: AppDesignSystem.heading,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -266,7 +252,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: AppDesignSystem.surfaceContainer,
                   borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
                   border: Border.all(
                     color: AppDesignSystem.primary.withValues(alpha: 0.1),
@@ -501,10 +487,10 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: AppDesignSystem.surfaceContainer,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: Colors.black.withValues(alpha: 0.08),
+                      color: AppDesignSystem.outlineVariant,
                     ),
                   ),
                   child: Row(
@@ -512,12 +498,12 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.85),
+                          color: AppDesignSystem.primary,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.lock_outline,
-                          color: Colors.white,
+                          color: AppDesignSystem.onPrimary,
                           size: 18,
                         ),
                       ),
