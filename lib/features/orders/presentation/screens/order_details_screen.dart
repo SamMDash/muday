@@ -357,8 +357,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                _order!.paymentMethod.toLowerCase() == 'cash'
-                    ? 'Cash payment is due when the order is delivered.'
+                _order!.paymentMethod.toLowerCase() == 'direct'
+                    ? 'Arrange payment directly with the seller. MUDAY does not collect product payments.'
                     : 'Payment has not yet been confirmed for this order.',
                 style: AppDesignSystem.bodySmall.copyWith(
                   color: AppDesignSystem.onSurfaceSecondary,
@@ -418,7 +418,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     'Total',
                     PriceDisplay(
                       _order!.totalPrice,
-                      sourceCurrency: 'ETB',
+                      sourceCurrency: _order!.currency,
                       style: AppDesignSystem.labelLarge.copyWith(
                         fontWeight: FontWeight.w900,
                         color: AppDesignSystem.heading,
@@ -808,12 +808,12 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                         children: [
                           PriceDisplay(
                             item.price,
-                            sourceCurrency: 'ETB',
+                            sourceCurrency: _order!.currency,
                             style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'ETB ${item.price * item.qty}',
+                            '${_order!.currency} ${item.price * item.qty}',
                             style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w600),
                           ),
                         ],
@@ -909,7 +909,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                   ),
                   PriceDisplay(
                     _order!.totalPrice,
-                    sourceCurrency: 'ETB',
+                    sourceCurrency: _order!.currency,
                     style: AppDesignSystem.titleLarge.copyWith(
                       fontWeight: FontWeight.w900,
                       color: AppDesignSystem.warmGold,
@@ -935,7 +935,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             ? Text('Complimentary', style: AppDesignSystem.bodyMedium.copyWith(color: Colors.green, fontWeight: FontWeight.w700))
             : PriceDisplay(
                 amount,
-                sourceCurrency: 'ETB',
+                sourceCurrency: _order!.currency,
                 style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading),
               ),
         ],
@@ -1001,6 +1001,8 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       return Icons.apple;
     } else if (methodLower.contains('google')) {
       return Icons.g_mobiledata;
+    } else if (methodLower.contains('direct')) {
+      return Icons.handshake_outlined;
     } else if (methodLower.contains('cash')) {
       return Icons.money;
     }
@@ -1090,7 +1092,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                     child: Text(
-                      _order!.paymentMethod.toLowerCase() == 'cash'
+                      _order!.paymentMethod.toLowerCase() == 'direct'
                           ? 'Cash payment is due when the order is delivered.'
                           : 'Payment has not yet been confirmed for this order.',
                       textAlign: TextAlign.center,
