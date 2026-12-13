@@ -16,6 +16,9 @@ export default async function CheckoutPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const cardPaymentsEnabled =
+    process.env.PRODUCT_PAYMENTS_ENABLED === 'true' &&
+    process.env.STRIPE_ENABLED === 'true';
   const supabase = await createClient();
   const {
     data: { user },
@@ -46,6 +49,7 @@ export default async function CheckoutPage({
           Signed in as {user.email}. We&apos;ll keep your details for next time.
         </p>
         <CheckoutForm
+          cardPaymentsEnabled={cardPaymentsEnabled}
           error={error ?? null}
           defaults={{
             fullName: address?.full_name ?? profile?.name ?? '',
