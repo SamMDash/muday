@@ -42,9 +42,9 @@ class SellerDashboardScreen extends ConsumerWidget {
 
     final summaryAsync = ref.watch(sellerFulfillmentSummaryProvider);
     final summary = summaryAsync.asData?.value;
-    final ordersCountStr = summaryAsync.isLoading
+    final ordersCountStr = summaryAsync.isLoading || summary == null || summary['total_orders'] == null
         ? '—'
-        : (summary?['total_orders']?.toString() ?? '0');
+        : summary['total_orders'].toString();
     final salesStr = summaryAsync.isLoading || summary == null || summary['total_revenue'] == null
         ? '—'
         : 'ETB ${(summary['total_revenue'] as num).toStringAsFixed(0)}';
