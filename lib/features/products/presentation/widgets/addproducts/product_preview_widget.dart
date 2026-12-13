@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
@@ -12,7 +11,7 @@ import 'package:zemen/core/design/app_design_system.dart';
 /// - Price with discount calculation
 /// - Stock status indicator
 /// - Rating skeleton (for consistency with marketplace UI)
-class ProductPreviewWidget extends ConsumerWidget {
+class ProductPreviewWidget extends StatelessWidget {
   /// Product name to display
   final String productName;
 
@@ -70,7 +69,7 @@ class ProductPreviewWidget extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final stockStatus = _getStockStatus();
     final isMobile = MediaQuery.of(context).size.width < 600;
 
@@ -111,11 +110,7 @@ class ProductPreviewWidget extends ConsumerWidget {
                 // Product Title
                 Text(
                   productName.isEmpty ? 'Product Name' : productName,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    height: 1.3,
-                  ),
+                  style: AppDesignSystem.titleLarge.copyWith(height: 1.3, color: AppDesignSystem.heading),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -131,7 +126,7 @@ class ProductPreviewWidget extends ConsumerWidget {
                           child: Icon(
                             Icons.star_outline,
                             size: 14,
-                            color: Colors.grey[400],
+                            color: AppDesignSystem.onSurfaceVariant,
                           ),
                         );
                       }),
@@ -139,7 +134,7 @@ class ProductPreviewWidget extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Text(
                       'No reviews yet',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -177,19 +172,19 @@ class ProductPreviewWidget extends ConsumerWidget {
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: stockCount == 0 ? null : () {},
+                    onPressed: null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppDesignSystem.primary,
-                      disabledBackgroundColor: Colors.grey[300],
+                      disabledBackgroundColor: AppDesignSystem.surfaceContainer,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     child: Text(
-                      stockCount == 0 ? 'Out of Stock' : 'Add to Cart',
+                      stockCount == 0 ? 'Out of Stock' : 'Preview Only',
                       style: TextStyle(
                         color:
-                            stockCount == 0 ? Colors.grey[600] : Colors.white,
+                            AppDesignSystem.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
@@ -201,7 +196,7 @@ class ProductPreviewWidget extends ConsumerWidget {
                   'This is a preview. Settings can still be edited.',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.grey[600],
+                    color: AppDesignSystem.onSurfaceVariant,
                     fontStyle: FontStyle.italic,
                   ),
                   textAlign: TextAlign.center,
@@ -220,7 +215,7 @@ class ProductPreviewWidget extends ConsumerWidget {
       return Container(
         width: double.infinity,
         height: isMobile ? 300 : 400,
-        color: Colors.grey[200],
+        color: AppDesignSystem.surfaceContainer,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -232,7 +227,7 @@ class ProductPreviewWidget extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(
               'No images added yet',
-              style: TextStyle(color: Colors.grey[600], fontSize: 14),
+              style: TextStyle(color: AppDesignSystem.onSurfaceVariant, fontSize: 14),
             ),
           ],
         ),
@@ -242,7 +237,7 @@ class ProductPreviewWidget extends ConsumerWidget {
     return Container(
       width: double.infinity,
       height: isMobile ? 300 : 400,
-      color: Colors.grey[100],
+      color: AppDesignSystem.surface,
       child: PageView.builder(
         itemCount: images.length,
         itemBuilder: (context, index) {
@@ -276,7 +271,7 @@ class ProductPreviewWidget extends ConsumerWidget {
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: AppDesignSystem.heading,
               ),
             ),
             if (discountPercentage > 0) ...[
