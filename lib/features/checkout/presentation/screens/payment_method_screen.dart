@@ -177,13 +177,26 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
 
         try {
           final analyticsService = await AnalyticsService.getInstance();
-          await analyticsService.logPurchase(
-            orderId: orderResult.id,
-            value: totalPrice,
-            currency: 'USD',
-            itemCount: orderItems.length,
-            tax: taxPrice,
-          );
+          if (_selectedMethod == 'card') {
+            await analyticsService.logPurchase(
+              orderId: orderResult.id,
+              value: totalPrice,
+              currency: cartItems.first.currency,
+              itemCount: orderItems.length,
+              tax: taxPrice,
+            );
+          } else {
+            // An order placed for direct seller settlement is not a completed
+            // purchase and must not be reported as revenue.
+            await analyticsService.logEvent(
+              'order_placed',
+              parameters: {
+                'order_id': orderResult.id,
+                'payment_method': 'direct',
+                'item_count': orderItems.length,
+              },
+            );
+          }
         } catch (e, stackTrace) {
           AppLogger.error('Analytics error', e, stackTrace);
         }
