@@ -359,6 +359,7 @@ export interface GooglePlayVerificationResult {
   productId?: string;
   orderId?: string;
   expiresAt?: string; // ISO 8601
+  environment?: "production" | "sandbox";
   autoRenewing?: boolean;
   needsAcknowledgement?: boolean;
   acknowledged?: boolean;
@@ -471,6 +472,7 @@ export async function verifyGooglePlaySubscription(
       productId: lineItem.productId,
       orderId: subV2.latestOrderId,
       expiresAt,
+      environment: subV2.testPurchase ? "sandbox" : "production",
       autoRenewing: lineItem.autoRenewingPlan?.autoRenewEnabled ?? true,
       acknowledged,
     };
@@ -528,6 +530,7 @@ export async function verifyGooglePlaySubscription(
         productId,
         orderId: subV1.orderId,
         expiresAt: new Date(expiryMs).toISOString(),
+        environment: subV1.purchaseType === 0 ? "sandbox" : "production",
         autoRenewing: subV1.autoRenewing ?? true,
         acknowledged,
       };
