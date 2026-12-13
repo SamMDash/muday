@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/subscription/services/subscription_service.dart';
 
@@ -297,6 +298,10 @@ class IAPService extends StateNotifier<IAPState> {
           'transactionId': purchaseDetails.purchaseID,
           'verificationData': purchaseDetails.verificationData.serverVerificationData,
           'source': purchaseDetails.verificationData.source,
+          if (Platform.isAndroid)
+            'packageName': AppConfig.environment == 'development'
+                ? SupabaseConfig.androidPackageNameDebug
+                : SupabaseConfig.androidPackageNameRelease,
         },
       );
 
