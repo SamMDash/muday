@@ -384,7 +384,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         child: Container(
           padding: const EdgeInsets.all(16.0),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.78),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
           ),
@@ -486,7 +486,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         child: Container(
           padding: const EdgeInsets.all(16.0),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.78),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
           ),
@@ -745,7 +745,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         child: Container(
           padding: const EdgeInsets.all(16.0),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.78),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
           ),
@@ -845,7 +845,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         child: Container(
           padding: const EdgeInsets.all(16.0),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.78),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
           ),
@@ -884,7 +884,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         child: Container(
           padding: const EdgeInsets.all(16.0),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.78),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
           ),
