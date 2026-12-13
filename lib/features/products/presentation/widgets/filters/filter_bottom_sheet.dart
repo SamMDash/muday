@@ -113,8 +113,8 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
     return Container(
       height: mediaQuery.size.height * 0.85,
       decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        color: AppDesignSystem.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,6 +128,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 Text(
                   'Filter Products',
                   style: theme.textTheme.titleLarge?.copyWith(
+                    color: AppDesignSystem.heading,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -244,10 +245,11 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               bottom: 16 + bottomPadding,
             ),
             decoration: BoxDecoration(
-              color: theme.scaffoldBackgroundColor,
+              color: AppDesignSystem.surface,
+              border: Border(top: BorderSide(color: AppDesignSystem.outlineVariant)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withAlpha((0.05 * 255).round()),
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.08),
                   blurRadius: 10,
                   offset: const Offset(0, -5),
                 ),
@@ -297,6 +299,7 @@ void showFilterBottomSheet(BuildContext context) {
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 540),
     backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.48),
     builder: (context) => const FilterBottomSheet(),
   );
 }
