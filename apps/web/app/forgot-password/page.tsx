@@ -75,7 +75,7 @@ export default async function ForgotPasswordPage({
               Back to sign in
             </Link>
           </p>
-        </div>
+        </section>
       </main>
       <SiteFooter />
     </>
