@@ -32,8 +32,10 @@ serve(async (req) => {
     const isWebhookRequest = req.headers.has("stripe-signature");
     const productPaymentsEnabled =
       Deno.env.get("PRODUCT_PAYMENTS_ENABLED")?.trim().toLowerCase() === "true";
+    const stripeEnabled =
+      Deno.env.get("STRIPE_ENABLED")?.trim().toLowerCase() === "true";
 
-    if (!isWebhookRequest && !productPaymentsEnabled) {
+    if (!isWebhookRequest && (!productPaymentsEnabled || !stripeEnabled)) {
       return jsonResponse({
         error: "Online product payments are currently disabled.",
         code: "PRODUCT_PAYMENTS_DISABLED",
