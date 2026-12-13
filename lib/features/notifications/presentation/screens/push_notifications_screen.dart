@@ -101,7 +101,7 @@ class _PushNotificationsScreenState
                                       const SizedBox(height: 4),
                                       Text(
                                         prefs.allowPushNotifications
-                                            ? "You're opted in to receive cultural updates"
+                                            ? "You're set to receive the notification types enabled below."
                                             : "Turn on notifications to stay updated",
                                         style: TextStyle(
                                           fontSize: 12,
