@@ -33,7 +33,7 @@ class TibebPatternStrip extends StatelessWidget {
         width: width,
         child: ExcludeSemantics(
           child: Opacity(
-            opacity: opacity.clamp(0.0, 1.0),
+            opacity: opacity.clamp(0.0, 1.0).toDouble(),
             child: SvgPicture.asset(
               asset,
               fit: fit,
