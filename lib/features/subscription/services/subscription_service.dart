@@ -120,21 +120,20 @@ class SubscriptionService extends StateNotifier<SubscriptionState> {
             'grace_period_ends_at, revoked_at, provider, product_id',
           )
           .eq('user_id', userId)
-          .order('current_period_ends_at', ascending: false)
-          .limit(1);
+          .order('current_period_ends_at', ascending: false);
 
-      if (rows.isNotEmpty) {
-        final row = Map<String, dynamic>.from(rows.first);
-        final status = (row['status'] ?? '').toString();
+      final activeRows = rows
+          .map((row) => Map<String, dynamic>.from(row))
+          .where(_isCurrentEntitlement)
+          .toList();
+
+      if (hasActiveMembership && activeRows.isNotEmpty) {
+        // More than one provider can be linked to an account. Select a valid
+        // current entitlement rather than letting an expired/revoked row from
+        // another store hide an active membership.
+        final row = activeRows.first;
         final periodEnd = _parseDate(row['current_period_ends_at']);
         final graceEnd = _parseDate(row['grace_period_ends_at']);
-        final notRevoked = row['revoked_at'] == null;
-        final periodValid = periodEnd != null && periodEnd.isAfter(DateTime.now());
-        final graceValid = status == 'in_grace_period' &&
-            (graceEnd == null || graceEnd.isAfter(DateTime.now()));
-        final lifecycleActive = notRevoked &&
-            ((status == 'active' || status == 'cancelled') && periodValid ||
-                graceValid);
 
         state = SubscriptionState(
           subscription: SubscriptionModel(
@@ -143,10 +142,8 @@ class SubscriptionService extends StateNotifier<SubscriptionState> {
             tier: SubscriptionTier.basic,
             startDate: _parseDate(row['current_period_starts_at']),
             expiryDate: periodEnd ?? graceEnd,
-            isActive: hasActiveMembership && lifecycleActive,
-            features: hasActiveMembership && lifecycleActive
-                ? _memberFeatures
-                : SubscriptionModel.preview().features,
+            isActive: true,
+            features: _memberFeatures,
           ),
         );
         return;
@@ -189,6 +186,21 @@ class SubscriptionService extends StateNotifier<SubscriptionState> {
         errorMessage: 'Unable to verify membership. Please try again.',
       );
     }
+  }
+
+  bool _isCurrentEntitlement(Map<String, dynamic> row) {
+    final status = (row['status'] ?? '').toString();
+    if (row['revoked_at'] != null) return false;
+
+    final now = DateTime.now();
+    final periodEnd = _parseDate(row['current_period_ends_at']);
+    final graceEnd = _parseDate(row['grace_period_ends_at']);
+    final periodValid = periodEnd != null && periodEnd.isAfter(now);
+    final graceValid = status == 'in_grace_period' &&
+        (graceEnd == null || graceEnd.isAfter(now));
+
+    return ((status == 'active' || status == 'cancelled') && periodValid) ||
+        graceValid;
   }
 
   DateTime? _parseDate(dynamic value) {
