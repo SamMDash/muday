@@ -55,7 +55,7 @@ class AppDesignSystem {
   static Color get onPrimary => _darkMode ? darkOnPrimary : Colors.white;
   static Color get onSurface => _darkMode ? darkOnSurface : MudayBrandTokens.ink;
   static Color get onSurfaceVariant => _darkMode ? darkOnSurfaceVariant : MudayBrandTokens.mutedInk;
-  static Color get onSurfaceSecondary => _darkMode ? darkOnSurfaceSecondary : const Color(0xFF8A857B);
+  static Color get onSurfaceSecondary => _darkMode ? darkOnSurfaceSecondary : const Color(0xFF8B7C6C);
   static Color get onBackground => _darkMode ? darkOnBackground : MudayBrandTokens.ink;
 
   /// Semantic colors
