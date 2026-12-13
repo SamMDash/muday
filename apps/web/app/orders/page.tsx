@@ -56,7 +56,7 @@ export default async function OrdersPage({
             role="status"
             className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success"
           >
-            Order placed. We&apos;ve emailed a confirmation and the seller is getting it ready.
+            Your order has been placed. You can view its details and current status below.
           </p>
         )}
 
@@ -64,8 +64,7 @@ export default async function OrdersPage({
           <div className="mt-10 rounded-[var(--radius)] border border-line bg-surface p-12 text-center">
             <h2 className="font-display text-2xl text-heading">No orders yet</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-              When you order, every delivery update lands here — from the maker packing
-              it to the courier at your door.
+              Your orders will appear here after you complete a purchase. Open an order to review its details and status.
             </p>
             <Link
               href="/products"
@@ -84,7 +83,7 @@ export default async function OrdersPage({
                 <li key={order.id}>
                   <Link
                     href={`/orders/${order.id}`}
-                    className="order-card group grid gap-5 rounded-[var(--radius)] border border-line bg-surface p-5 transition-colors hover:border-ink/30 sm:grid-cols-[auto_1fr_auto] sm:items-center"
+                    className="order-card group grid gap-5 rounded-[var(--radius)] border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_32px_rgba(45,31,20,0.06)] sm:grid-cols-[auto_1fr_auto] sm:items-center"
                   >
                     <div className="flex -space-x-4">
                       {thumbnails.length === 0 && (
