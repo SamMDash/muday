@@ -751,6 +751,17 @@
 .checkout-form input[type='radio'] {
   accent-color: var(--accent);
 }
+.checkout-section label:has(input[type='radio']) {
+  min-height: 3.6rem;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.checkout-section label:has(input[type='radio']:checked) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.checkout-section label:has(input[type='radio']:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .checkout-form label:has(input[type='radio']:checked) {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
 }
