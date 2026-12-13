@@ -58,7 +58,7 @@ class OrderFulfillmentModel {
   String get statusDisplay {
     switch (status.toLowerCase()) {
       case 'pending':
-        return 'Pending Payment';
+        return 'Awaiting Seller Confirmation';
       case 'processing':
         return 'Processing';
       case 'shipped':
