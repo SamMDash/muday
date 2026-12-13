@@ -222,7 +222,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'PAYMENT METHODS (${methods.length})',
+                              'SAVED CARD DETAILS (${methods.length})',
                               style: AppDesignSystem.titleMedium.copyWith(
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.5,
