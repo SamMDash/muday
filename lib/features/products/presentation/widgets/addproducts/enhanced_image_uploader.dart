@@ -133,13 +133,13 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.blue.withValues(alpha: 0.2),
+                      color: AppDesignSystem.primaryContainer,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       '${_images.length}/${widget.maxImages}',
                       style: AppDesignSystem.bodySmall.copyWith(
-                        color: Colors.blue,
+                        color: AppDesignSystem.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -193,7 +193,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
             child: Text(
               'Drag images to reorder • Tap X to remove',
               style: AppDesignSystem.bodySmall.copyWith(
-                color: Colors.grey[600],
+                color: AppDesignSystem.onSurfaceVariant,
               ),
             ),
           ),
@@ -205,10 +205,10 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(12),
+        color: AppDesignSystem.surfaceContainer,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: Colors.grey[300]!,
+          color: AppDesignSystem.outlineVariant,
           width: 2,
           style: BorderStyle.solid,
         ),
@@ -219,7 +219,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
           Icon(
             Icons.image_not_supported_outlined,
             size: 48,
-            color: Colors.grey[400],
+            color: AppDesignSystem.onSurfaceVariant,
           ),
           const SizedBox(height: 12),
           Text(
@@ -232,7 +232,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
           const SizedBox(height: 8),
           Text(
             'Add at least one product image to continue',
-            style: AppDesignSystem.bodySmall.copyWith(color: Colors.grey[500]),
+            style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
           if (canAddMore) ...[
@@ -266,7 +266,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
 
   Widget _buildImagePreview(int index, {double size = 100}) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(14),
       child: FutureBuilder<Uint8List>(
         future: _images[index].readAsBytes(),
         builder: (context, snapshot) {
@@ -281,7 +281,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
           return Container(
             width: size,
             height: size,
-            color: Colors.grey[300],
+            color: AppDesignSystem.surfaceContainerHigh,
             child: const Center(child: CircularProgressIndicator()),
           );
         },
@@ -310,7 +310,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
                   );
                 }
                 return Container(
-                  color: Colors.grey[200],
+                  color: AppDesignSystem.surfaceContainer,
                   child: const Center(child: CircularProgressIndicator()),
                 );
               },
@@ -360,7 +360,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.red,
+                    color: AppDesignSystem.error,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -381,7 +381,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.grey[700],
+                  color: AppDesignSystem.heading,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
