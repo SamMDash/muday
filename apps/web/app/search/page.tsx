@@ -38,7 +38,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   return (
     <>
       <SiteHeader userEmail={user?.email ?? null} />
-      <main id="main">\n        <div aria-hidden="true" className="site-tibeb-rule" />
+      <main id="main">
+        <div aria-hidden="true" className="site-tibeb-rule" />
         <div className="border-b border-line-light bg-surface">
           <div className="container-page py-9 lg:py-14">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
