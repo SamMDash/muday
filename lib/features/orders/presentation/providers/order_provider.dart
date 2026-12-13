@@ -114,6 +114,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
     required String paymentMethod,
     required double taxPrice,
     required double totalPrice,
+    String currency = 'ETB',
     Map<String, dynamic>? paymentResult,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
@@ -124,6 +125,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
         paymentMethod: paymentMethod,
         taxPrice: taxPrice,
         totalPrice: totalPrice,
+        currency: currency,
         paymentResult: paymentResult,
       );
 
