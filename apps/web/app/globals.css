@@ -901,3 +901,49 @@
     transform: none;
   }
 }
+
+/* Product detail: refined editorial composition and clearer purchase hierarchy. */
+.product-detail-breadcrumb {
+  padding-top: clamp(1rem, 2vw, 1.5rem);
+  padding-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+.product-detail-layout {
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+}
+.product-detail-panel {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--border) 82%, transparent);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 42%),
+    var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.product-detail-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--champagne), transparent 82%);
+  opacity: 0.75;
+}
+.product-detail-note {
+  border-left: 2px solid var(--accent-variant);
+  padding: 0.2rem 0 0.2rem 0.85rem;
+}
+.product-gallery__stage {
+  min-height: 320px;
+}
+.product-gallery__thumbnail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .product-detail-panel {
+    border-radius: var(--radius);
+    padding: 1.1rem;
+  }
+  .product-detail-title {
+    max-width: 100%;
+  }
+}
