@@ -316,7 +316,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'Qty: ${item.qty} × ETB ${item.price.toStringAsFixed(2)}',
+                          'Qty: ${item.qty} × ${f.currency} ${item.price.toStringAsFixed(2)}',
                           style: AppDesignSystem.labelSmall.copyWith(
                             color: AppDesignSystem.heading.withValues(alpha: 0.6),
                           ),
@@ -325,7 +325,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                     ),
                   ),
                   Text(
-                    'ETB ${(item.price * item.qty).toStringAsFixed(2)}',
+                    '${f.currency} ${(item.price * item.qty).toStringAsFixed(2)}',
                     style: AppDesignSystem.labelMedium.copyWith(
                       fontWeight: FontWeight.w700,
                       color: AppDesignSystem.heading,
