@@ -1093,7 +1093,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                     child: Text(
                       _order!.paymentMethod.toLowerCase() == 'direct'
-                          ? 'Cash payment is due when the order is delivered.'
+                          ? 'Arrange payment directly with the seller. MUDAY does not collect product payments.'
                           : 'Payment has not yet been confirmed for this order.',
                       textAlign: TextAlign.center,
                       style: AppDesignSystem.bodySmall.copyWith(
