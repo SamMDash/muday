@@ -14,14 +14,16 @@ export async function cancelOrder(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) redirect('/login?next=/orders');
 
-  const { error } = await supabase
+  const { data: cancelledOrder, error } = await supabase
     .from('orders')
     .update({ status: 'cancelled' })
     .eq('id', orderId)
     .eq('user_id', user.id)
-    .eq('status', 'pending');
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle();
 
-  if (error) {
+  if (error || !cancelledOrder) {
     console.error('cancel order failed:', error.message);
     redirect(`/orders/${orderId}?error=${encodeURIComponent('We could not cancel this order. Contact support.')}`);
   }
