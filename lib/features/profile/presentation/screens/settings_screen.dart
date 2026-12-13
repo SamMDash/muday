@@ -156,31 +156,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
+          Positioned.fill(child: ColoredBox(color: AppDesignSystem.background)),
 
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
+                    SafeArea(
             child: Column(
               children: [
                 _buildAppBar(context),
@@ -520,13 +498,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
+              border: Border.all(color: AppDesignSystem.accent.withValues(alpha: 0.1)),
             ),
             child: Row(
               children: [
-                Icon(Icons.security_outlined, color: AppDesignSystem.warmGold),
+                Icon(Icons.security_outlined, color: AppDesignSystem.accent),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -557,7 +535,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       _isSavingPrivacyPreference
                           ? null
                           : _updatePrivacyPreference,
-                  activeThumbColor: AppDesignSystem.warmGold,
+                  activeThumbColor: AppDesignSystem.accent,
                 ),
               ],
             ),
@@ -591,8 +569,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Color? iconBgColor,
     Color? titleColor,
   }) {
-    final effectiveIconColor = iconColor ?? AppDesignSystem.warmGold;
-    final effectiveIconBgColor = iconBgColor ?? AppDesignSystem.warmGold.withValues(alpha: 0.05);
+    final effectiveIconColor = iconColor ?? AppDesignSystem.accent;
+    final effectiveIconBgColor = iconBgColor ?? AppDesignSystem.accent.withValues(alpha: 0.05);
     final effectiveTitleColor = titleColor ?? AppDesignSystem.heading;
 
     return InkWell(
@@ -602,7 +580,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.1), 
+              color: AppDesignSystem.accent.withValues(alpha: 0.1), 
               width: 1,
             ),
           ),
