@@ -148,7 +148,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                             width: 100,
                             height: 100,
                             color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                            child: Icon(Icons.image_outlined, color: AppDesignSystem.warmBrown, size: 40),
+                            child: Icon(Icons.image_outlined, color: AppDesignSystem.heading, size: 40),
                           );
                         },
                       )
@@ -156,7 +156,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                         width: 100,
                         height: 100,
                         color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                        child: Icon(Icons.image_outlined, color: AppDesignSystem.warmBrown, size: 40),
+                        child: Icon(Icons.image_outlined, color: AppDesignSystem.heading, size: 40),
                       ),
               ),
               Expanded(
@@ -170,7 +170,7 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
-                          color: AppDesignSystem.warmBrown,
+                          color: AppDesignSystem.heading,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -187,14 +187,14 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
                         Text(
                           'Size: ${item.size}',
                           style: TextStyle(
-                            color: AppDesignSystem.warmBrown.withValues(alpha: 0.6),
+                            color: AppDesignSystem.heading.withValues(alpha: 0.6),
                             fontSize: 12,
                           ),
                         ),
                       Text(
                         'Requested on $formattedDate',
                         style: TextStyle(
-                          color: AppDesignSystem.warmBrown.withValues(alpha: 0.5),
+                          color: AppDesignSystem.heading.withValues(alpha: 0.5),
                           fontSize: 11,
                         ),
                       ),
@@ -237,13 +237,13 @@ class _NotifyMeListScreenState extends ConsumerState<NotifyMeListScreen> {
             elevation: 0,
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.warmBrown, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
             ),
             centerTitle: true,
             title: Text(
               'NOTIFY ME',
               style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.warmBrown,
+                color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2.0,
               ),
