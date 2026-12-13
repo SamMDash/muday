@@ -570,7 +570,7 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
                             if (seller.rating > 0) ...[
                               Icon(
                                 Icons.star_rounded,
-                                color: AppDesignSystem.champagne,
+                                color: AppDesignSystem.warmGoldLight,
                                 size: 14,
                               ),
                               const SizedBox(width: 3),
