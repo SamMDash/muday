@@ -35,7 +35,7 @@ export default async function SettingsPage({
   return (
     <>
       <SiteHeader userEmail={user.email ?? null} />
-      <main id="main" className="container-page py-10 lg:py-14">
+      <main id="main" className="account-page container-page py-10 lg:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-muted">
           <Link href="/account" className="hover:text-accent">Account</Link>
           <span aria-hidden="true"> / </span>
@@ -65,7 +65,7 @@ export default async function SettingsPage({
         )}
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <section className="rounded-[var(--radius)] border border-line bg-surface p-6">
+          <section className="account-panel rounded-[var(--radius)] border border-line bg-surface p-6">
             <h2 className="font-display text-xl text-heading">Your details</h2>
             <form action={updateProfile} className="mt-5 space-y-4">
               <label className="block">
