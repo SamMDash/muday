@@ -543,7 +543,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
               Text(
                 title,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : AppDesignSystem.heading,
+                  color: isSelected ? AppDesignSystem.onPrimary : AppDesignSystem.heading,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -678,7 +678,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -909,7 +909,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
       ),
