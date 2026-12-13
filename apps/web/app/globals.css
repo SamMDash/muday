@@ -786,3 +786,8 @@
     transform: none;
   }
 }
+
+.checkout-page__title {
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border-light);
+}
