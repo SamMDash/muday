@@ -22,7 +22,7 @@ const fieldClass =
 export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: string | null }) {
   const { lines, subtotal, currency, ready } = useCart();
   const [zone, setZone] = useState<'addis' | 'regional'>('addis');
-  const [payment, setPayment] = useState<'cod' | 'bank_transfer'>('cod');
+  const [payment] = useState<'direct'>('direct');
 
   if (!ready) {
     return (
@@ -209,50 +209,13 @@ export function CheckoutForm({ defaults, error }: { defaults: Defaults; error: s
               Payment
             </h2>
           </div>
-          <div className="mt-4 space-y-3">
-            {[
-              {
-                value: 'cod' as const,
-                label: 'Cash on delivery',
-                hint: 'Pay the courier when your order arrives.',
-              },
-              {
-                value: 'bank_transfer' as const,
-                label: 'Bank transfer',
-                hint: 'Payment is not collected on this screen; the order remains awaiting payment confirmation.',
-              },
-            ].map((option) => (
-              <label
-                key={option.value}
-                className={`flex cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border px-4 py-3.5 transition-colors ${
-                  payment === option.value
-                    ? 'border-accent bg-accent-soft'
-                    : 'border-line bg-surface hover:border-ink/40'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  value={option.value}
-                  checked={payment === option.value}
-                  onChange={() => setPayment(option.value)}
-                  className="mt-0.5 accent-[var(--accent)]"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-ink">{option.label}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{option.hint}</span>
-                </span>
-              </label>
-            ))}
-            <label className="flex cursor-not-allowed items-start gap-3 rounded-[var(--radius-sm)] border border-dashed border-line px-4 py-3.5 opacity-60">
-              <input type="radio" disabled className="mt-0.5" />
-              <span>
-                <span className="block text-sm font-medium text-ink">Card</span>
-                <span className="mt-0.5 block text-xs text-muted">
-                  Card checkout is available in the MUDAY mobile app.
-                </span>
-              </span>
-            </label>
+          <div className="mt-4 rounded-[var(--radius-sm)] border border-accent/30 bg-accent-soft px-4 py-4">
+            <input type="hidden" name="payment" value={payment} />
+            <p className="text-sm font-semibold text-heading">Arrange payment directly with the seller</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              MUDAY records your order but does not collect product payments at this time.
+              The buyer and seller will agree on the payment method and settlement directly.
+            </p>
           </div>
         </section>
 
