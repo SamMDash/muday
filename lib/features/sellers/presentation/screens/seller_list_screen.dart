@@ -28,30 +28,6 @@ class SellerListScreen extends ConsumerWidget {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
           Column(
             children: [
               _buildAppBar(context),
@@ -199,12 +175,12 @@ class SellerListScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${sellers.length} Elite Brands',
+                    '${sellers.length} shops',
                     style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Hand-picked specialists in $categoryDisplayName',
+                    'Explore shops listed in $categoryDisplayName',
                     style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
                   ),
                 ],
@@ -266,7 +242,7 @@ class SellerListScreen extends ConsumerWidget {
           filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.45),
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
             ),
@@ -333,21 +309,12 @@ class SellerListScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Icon(Icons.star_rounded, size: 14, color: AppDesignSystem.warmGold),
-                              const SizedBox(width: 2),
-                              Text(
-                                seller.rating.toStringAsFixed(1),
-                                style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w900),
-                              ),
+                          if (seller.rating > 0 || seller.totalSales > 0)
+                            Row(children: [
+                              if (seller.rating > 0) ...[Icon(Icons.star_rounded, size: 14, color: AppDesignSystem.warmGold), const SizedBox(width: 3), Text(seller.rating.toStringAsFixed(1), style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w800))],
                               const Spacer(),
-                              Text(
-                                '${seller.totalSales} items sold',
-                                style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.5)),
-                              ),
-                            ],
-                          ),
+                              if (seller.totalSales > 0) Text('${seller.totalSales} sold', style: AppDesignSystem.labelSmall.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                            ]),
                           const Spacer(),
                           if (seller.specialties.isNotEmpty)
                             Text(
