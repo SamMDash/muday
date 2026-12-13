@@ -335,7 +335,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: AppDesignSystem.surface.withValues(alpha: 0.45),
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
                         color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
@@ -344,7 +344,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                     child: Text(
                       _formatDateLabel(message.createdAt),
                       style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -421,7 +421,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                     ? AppDesignSystem.warmGold.withValues(
                                       alpha: 0.9,
                                     )
-                                    : Colors.white.withValues(alpha: 0.5)),
+                                    : AppDesignSystem.surface.withValues(alpha: 0.92)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color:
@@ -453,7 +453,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                 color:
                                     isMe
                                         ? AppDesignSystem.heading
-                                        : AppDesignSystem.warmBrown,
+                                        : AppDesignSystem.heading,
                                 fontWeight:
                                     isMe ? FontWeight.w600 : FontWeight.normal,
                               ),
@@ -509,33 +509,8 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     final currentUserId = authState.user?.id;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          Column(
+      backgroundColor: AppDesignSystem.background,
+      body: Column(
             children: [
               _buildAppBar(title, titleName),
               Expanded(
@@ -565,7 +540,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                             _error!,
                                             style: AppDesignSystem.bodyMedium
                                                 .copyWith(
-                                                  color: AppDesignSystem.warmBrown,
+                                                  color: AppDesignSystem.heading,
                                                 ),
                                             textAlign: TextAlign.center,
                                           ),
@@ -581,7 +556,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                             child: Text(
                                               'Retry',
                                               style: TextStyle(
-                                                color: AppDesignSystem.warmBrown,
+                                                color: AppDesignSystem.heading,
                                               ),
                                             ),
                                           ),
@@ -616,8 +591,6 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
               ),
             ],
           ),
-        ],
-      ),
     );
   }
 
@@ -628,7 +601,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: AppDesignSystem.surface.withValues(alpha: 0.88),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -645,7 +618,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                 Text(
                   title,
                   style: AppDesignSystem.titleMedium.copyWith(
-                    color: AppDesignSystem.warmBrown,
+                    color: AppDesignSystem.heading,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -664,14 +637,14 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                 onPressed: () => context.push('/chats'),
                 icon: Icon(
                   Icons.forum_outlined,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                 ),
                 tooltip: 'All chats',
               ),
               PopupMenuButton<String>(
                 icon: Icon(
                   Icons.more_vert,
-                  color: AppDesignSystem.warmBrown,
+                  color: AppDesignSystem.heading,
                 ),
                 tooltip: 'Chat Options',
                 onSelected: (value) async {
@@ -745,7 +718,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: AppDesignSystem.surface.withValues(alpha: 0.92),
                 borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
                 border: Border.all(
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -760,7 +733,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                       maxLines: 4,
                       maxLength: 2000,
                       style: AppDesignSystem.bodyMedium.copyWith(
-                        color: AppDesignSystem.warmBrown,
+                        color: AppDesignSystem.heading,
                       ),
                       decoration: InputDecoration(
                         hintText:
@@ -768,7 +741,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                 ? 'Ask about this product...'
                                 : 'Write a message...',
                         hintStyle: TextStyle(
-                          color: AppDesignSystem.warmBrown.withValues(
+                          color: AppDesignSystem.heading.withValues(
                             alpha: 0.4,
                           ),
                         ),
