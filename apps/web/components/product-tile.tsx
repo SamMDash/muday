@@ -8,35 +8,46 @@ import { WishlistButton } from '@/components/wishlist-button';
 export function ProductTile({ product }: { product: ProductCard }) {
   const image = productImage(product);
   const onSale = product.is_on_sale || (product.discount ?? 0) > 0;
+  const outOfStock = product.count_in_stock !== null && product.count_in_stock <= 0;
 
   return (
-    <div className="group block">
-      <div className="relative overflow-hidden rounded-[var(--radius)] bg-surface-variant">
-        <Link href={productHref(product)} aria-label={product.name} className="block">
-          <div className="relative aspect-[4/5]">
+    <article className="product-tile group min-w-0">
+      <div className="product-tile__media relative overflow-hidden rounded-[var(--radius-lg)]">
+        <Link
+          href={productHref(product)}
+          aria-label={product.name}
+          className="block"
+        >
+          <div className="relative aspect-[4/5] overflow-hidden bg-surface-variant">
             {image ? (
               <Image
                 src={image}
                 alt={product.name}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                className="object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
+                className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.045]"
               />
             ) : (
-              <div className="grid h-full place-items-center px-4 text-center text-xs text-muted-2">
-                No image
+              <div className="grid h-full place-items-center bg-[linear-gradient(145deg,var(--surface-variant),var(--surface))] px-4 text-center">
+                <span className="font-display text-lg text-muted-2">MUDAY</span>
               </div>
             )}
+            {outOfStock && (
+              <span className="absolute inset-0 grid place-items-center bg-[rgba(33,28,24,0.42)]">
+                <span className="rounded-full border border-white/45 bg-[rgba(33,28,24,0.72)] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur">
+                  Currently unavailable
+                </span>
+              </span>
+            )}
           </div>
-
           {onSale && (
-            <span className="absolute left-3 top-3 rounded-full bg-brand-red px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-              Sale
+            <span className="product-tile__tag product-tile__tag--sale absolute left-3 top-3">
+              Special price
             </span>
           )}
           {!onSale && product.is_new_arrival && (
-            <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink backdrop-blur">
-              New
+            <span className="product-tile__tag absolute left-3 top-3">
+              New arrival
             </span>
           )}
         </Link>
@@ -51,30 +62,41 @@ export function ProductTile({ product }: { product: ProductCard }) {
             image={image}
           />
         </div>
+        <Link
+          href={productHref(product)}
+          className="product-tile__quick-view absolute inset-x-3 bottom-3 hidden min-h-10 items-center justify-center rounded-full border border-white/55 bg-[rgba(255,252,247,0.9)] px-4 text-xs font-semibold text-[#2b211a] opacity-0 shadow-sm backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 sm:flex"
+        >
+          View piece
+        </Link>
       </div>
 
-      <Link href={productHref(product)} className="mt-3 block space-y-1">
+      <Link href={productHref(product)} className="mt-3 block space-y-1.5">
         {product.category && (
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-2">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-2">
             {prettify(product.category)}
           </p>
         )}
-        <h3 className="font-sans text-[15px] font-medium leading-snug tracking-normal text-ink group-hover:text-accent">
+        <h3 className="line-clamp-2 font-sans text-[14px] font-medium leading-snug tracking-normal text-ink transition-colors group-hover:text-accent sm:text-[15px]">
           {product.name}
         </h3>
-        <div className="flex items-center gap-2">
+        <div className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
           <p className="tnum text-sm font-semibold text-heading">
             {money(product.price, product.currency)}
           </p>
           {product.rating ? (
-            <span className="flex items-center gap-1 text-xs text-muted-2">
+            <span className="flex items-center gap-1 text-[11px] text-muted-2">
               <StarIcon className="size-3 text-gold" />
-              <span className="tnum">{product.rating.toFixed(1)}</span>
+              <span className="tnum font-medium">{product.rating.toFixed(1)}</span>
               {product.num_reviews ? <span>({product.num_reviews})</span> : null}
             </span>
           ) : null}
         </div>
+        {product.count_in_stock !== null && product.count_in_stock > 0 && product.count_in_stock <= 3 && (
+          <p className="text-[10px] font-medium tracking-wide text-copper">
+            Only {product.count_in_stock} left
+          </p>
+        )}
       </Link>
-    </div>
+    </article>
   );
 }
