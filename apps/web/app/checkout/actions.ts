@@ -64,17 +64,23 @@ export async function placeOrder(formData: FormData) {
   const zoneInput = String(formData.get('zone') ?? 'addis');
   const zone = DELIVERY_ZONES.some((entry) => entry.value === zoneInput) ? zoneInput : 'addis';
   const paymentMethod = String(formData.get('payment') ?? 'direct');
+  const productPaymentsEnabled =
+    process.env.PRODUCT_PAYMENTS_ENABLED === 'true' &&
+    process.env.STRIPE_ENABLED === 'true';
 
   if (!fullName || !phone || !addressLine || !city) {
     return back('Add your name, phone, city and street address so the courier can reach you.');
   }
-  if (paymentMethod !== 'direct') {
+  if (!['direct', 'card'].includes(paymentMethod)) {
+    return back('Choose direct seller-arranged payment or an available online payment method.');
+  }
+  if (paymentMethod === 'card' && !productPaymentsEnabled) {
     return back('Online product payments are not enabled. Please arrange payment directly with the seller.');
   }
 
   const { data: products, error: productError } = await supabase
     .from('products')
-    .select('id, name, price, images, slug, status, count_in_stock')
+    .select('id, name, price, currency, images, slug, status, count_in_stock')
     .in(
       'id',
       requested.map((line) => line.id),
@@ -87,6 +93,19 @@ export async function placeOrder(formData: FormData) {
 
   const confirmedProducts = products ?? [];
   const byId = new Map(confirmedProducts.map((product) => [product.id, product]));
+  const orderCurrency = String(confirmedProducts[0]?.currency ?? 'ETB').toUpperCase();
+  const hasMixedCurrencies = confirmedProducts.some(
+    (product) => String(product.currency ?? 'ETB').toUpperCase() !== orderCurrency,
+  );
+  if (hasMixedCurrencies) {
+    return back('Your bag contains products priced in different currencies. Place separate orders for each currency.');
+  }
+  if (
+    paymentMethod === 'card' &&
+    !['USD', 'EUR', 'GBP', 'CAD'].includes(orderCurrency)
+  ) {
+    return back('Card checkout currently supports USD, EUR, GBP and CAD only. Choose direct seller-arranged payment for this order.');
+  }
 
   const unavailable = requested.some((line) => {
     const product = byId.get(line.id);
@@ -128,6 +147,7 @@ export async function placeOrder(formData: FormData) {
       qty: line.quantity,
       image: images[0] ?? null,
       price: Number(product.price),
+      currency: orderCurrency,
       product: product.slug ? `/product/${product.slug}` : `/product/${product.id}`,
     };
   });
@@ -151,6 +171,7 @@ export async function placeOrder(formData: FormData) {
         delivery_zone: zone,
       },
       payment_method: paymentMethod,
+      currency: orderCurrency,
       total_price: total,
       tax_price: 0,
       is_paid: false,
@@ -187,6 +208,22 @@ export async function placeOrder(formData: FormData) {
     await supabase.from('addresses').update(addressRecord).eq('id', existingAddress.id);
   } else {
     await supabase.from('addresses').insert(addressRecord);
+  }
+
+  if (paymentMethod === 'card') {
+    const { data: checkout, error: checkoutError } = await supabase.functions.invoke(
+      'stripe-payment',
+      { body: { action: 'create-checkout-session', orderId: order.id } },
+    );
+
+    const checkoutUrl =
+      checkout && typeof checkout.url === 'string' ? checkout.url : null;
+    if (checkoutError || !checkoutUrl || !/^https:\/\/checkout\.stripe\.com\//.test(checkoutUrl)) {
+      console.error('Stripe Checkout session creation failed:', checkoutError?.message);
+      return back('We could not start secure card checkout. Your order is still unpaid; please retry or arrange payment directly with the seller.');
+    }
+
+    redirect(checkoutUrl);
   }
 
   revalidatePath('/orders');
