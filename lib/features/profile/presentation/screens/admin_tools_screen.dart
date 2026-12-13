@@ -18,34 +18,8 @@ class AdminToolsScreen extends ConsumerWidget {
     final isSeller = authState.user?.isSeller == true;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: [
-          // Background Pattern Layer
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: SafeArea(
             child: Column(
               children: [
                 _buildAppBar(context, isAdmin),
@@ -157,8 +131,6 @@ class AdminToolsScreen extends ConsumerWidget {
                                   ],
 
                                   // Quick Stats Section
-                                  _buildQuickStatsSection(context),
-                                  const SizedBox(height: 32),
                                 ],
                               ),
                             ),
@@ -186,7 +158,7 @@ class AdminToolsScreen extends ConsumerWidget {
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -199,7 +171,7 @@ class AdminToolsScreen extends ConsumerWidget {
             elevation: 0,
             leading: IconButton(
               onPressed: () => context.pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: Theme.of(context).colorScheme.onSurface, size: 20),
             ),
             title: Text(
               isAdmin ? 'Admin Tools' : 'Seller Tools',
@@ -267,7 +239,7 @@ class AdminToolsScreen extends ConsumerWidget {
                           : 'Manage your store and inventory',
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppDesignSystem.heading.withValues(alpha: 0.6),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -375,83 +347,5 @@ class AdminToolsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildQuickStatsSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle(context, 'Quick Stats'),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatCard(
-                context,
-                label: 'Active Tools',
-                value: '4',
-                icon: Icons.build_circle_outlined,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildStatCard(
-                context,
-                label: 'Last Updated',
-                value: 'Today',
-                icon: Icons.schedule_outlined,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 
-  Widget _buildStatCard(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required IconData icon,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-              width: 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: AppDesignSystem.warmGold, size: 24),
-              const SizedBox(height: 12),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: AppDesignSystem.heading,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppDesignSystem.heading.withValues(alpha: 0.6),
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
