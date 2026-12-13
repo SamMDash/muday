@@ -703,10 +703,8 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    '${seller.totalSales}+ Sales',
-                                    style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
-                                  ),
+                                  if (seller.totalSales > 0)
+                                    Text('${seller.totalSales} sales', style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                   if (seller.rating > 0)
                                     Row(
                                       children: [
