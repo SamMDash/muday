@@ -68,28 +68,8 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background Pattern Layer
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopian_pattern_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Gradient Veil for readability
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppDesignSystem.warmCream.withValues(alpha: 0.85),
-                    AppDesignSystem.warmCream.withValues(alpha: 0.95),
-                  ],
-                ),
-              ),
-            ),
+            child: ColoredBox(color: AppDesignSystem.background),
           ),
 
           SafeArea(
