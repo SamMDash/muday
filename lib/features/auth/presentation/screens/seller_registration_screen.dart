@@ -621,10 +621,11 @@ class _SellerRegistrationScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        backgroundColor: AppDesignSystem.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text('Become a Seller', style: AppDesignSystem.headlineSmall),
         leading: IconButton(
@@ -668,10 +669,10 @@ class _SellerRegistrationScreenState
     return Container(
       padding: EdgeInsets.all(AppDesignSystem.spaceMD),
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
+        color: Theme.of(context).colorScheme.surface,
         border: Border(
           bottom: BorderSide(
-            color: AppDesignSystem.outline.withValues(alpha: 0.2),
+            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7),
           ),
         ),
       ),
@@ -691,8 +692,8 @@ class _SellerRegistrationScreenState
                   decoration: BoxDecoration(
                     color:
                         isCompleted || isActive
-                            ? AppDesignSystem.primary
-                            : AppDesignSystem.outline.withValues(alpha: 0.2),
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -700,11 +701,11 @@ class _SellerRegistrationScreenState
             }),
           ),
           SizedBox(height: AppDesignSystem.spaceSM),
-          Text(_getStepTitle(_currentStep), style: AppDesignSystem.titleMedium),
+          Text(_getStepTitle(_currentStep), style: AppDesignSystem.titleMedium.copyWith(color: Theme.of(context).colorScheme.onSurface)),
           Text(
             'Step ${_currentStep + 1} of 5',
             style: AppDesignSystem.bodySmall.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
