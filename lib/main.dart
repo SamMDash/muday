@@ -1223,7 +1223,25 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           };
 
           final routedChild = child ?? const SizedBox.shrink();
-          return kIsWeb ? WebsiteFrame(router: router, child: routedChild) : (child ?? const ManualSplashScreen());
+          final theme = Theme.of(context);
+          final isDark = theme.brightness == Brightness.dark;
+          final overlayStyle = SystemUiOverlayStyle(
+            statusBarColor: theme.scaffoldBackgroundColor,
+            statusBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+            statusBarBrightness:
+                isDark ? Brightness.dark : Brightness.light,
+            systemNavigationBarColor: theme.scaffoldBackgroundColor,
+            systemNavigationBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+          );
+
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: overlayStyle,
+            child: kIsWeb
+                ? WebsiteFrame(router: router, child: routedChild)
+                : (child ?? const ManualSplashScreen()),
+          );
         },
       );
     } catch (e) {
