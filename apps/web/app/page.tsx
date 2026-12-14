@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { getCategoryCounts, getFeaturedProducts } from '@/lib/data/products';
+import { getSellers } from '@/lib/data/sellers';
 import { CATEGORIES } from '@/lib/catalogue';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -32,9 +33,10 @@ export default async function HomePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [products, counts] = await Promise.all([
+  const [products, counts, sellers] = await Promise.all([
     getFeaturedProducts(8),
     getCategoryCounts(),
+    getSellers(4),
   ]);
 
   return (
@@ -236,23 +238,98 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Seller discovery links directly to the live seller directory. */}
-        <section className="bg-surface py-10 sm:py-14">
+        {/* Live seller discovery: real approved shops, not a generic promotional banner. */}
+        <section className="bg-surface py-12 sm:py-16">
           <div className="container-page">
-            <Link href="/sellers"
-              className="group grid overflow-hidden rounded-[var(--radius-lg)] border border-line-light bg-bg sm:grid-cols-[0.9fr_1.1fr]">
-              <div className="relative min-h-[190px] sm:min-h-[230px]">
-                <Image src="/images/mesob.png" alt="Ethiopian craft and maker details" fill
-                  sizes="(max-width: 640px) 100vw, 45vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.035]" />
+            <div className="mb-7 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
+                  Meet the people behind the pieces
+                </p>
+                <h2 className="mt-2 font-display text-3xl leading-tight text-heading sm:text-4xl">
+                  Shop by maker
+                </h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
+                  Discover independent Ethiopian shops and explore the collections they bring to MUDAY.
+                </p>
               </div>
-              <div className="flex flex-col items-start justify-center p-6 sm:p-9">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">Meet the people behind the pieces</span>
-                <h2 className="mt-3 max-w-[15ch] font-display text-3xl leading-[1.08] text-heading sm:text-4xl">Discover Ethiopian makers and shops.</h2>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent">
-                  Explore sellers <ArrowIcon className="size-3.5 transition-transform group-hover:translate-x-1" />
-                </span>
+              <Link
+                href="/sellers"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line px-4 text-xs font-semibold text-heading transition-colors hover:border-accent hover:text-accent sm:px-5 sm:text-sm"
+              >
+                All shops <ArrowIcon className="size-3.5" />
+              </Link>
+            </div>
+
+            {sellers.length > 0 ? (
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                {sellers.map((seller) => (
+                  <li key={seller.id}>
+                    <Link
+                      href={`/sellers/${seller.id}`}
+                      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-bg transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-2"
+                    >
+                      <div className="relative flex aspect-[1.35/1] items-center justify-center overflow-hidden bg-accent-soft">
+                        {seller.logo_url ? (
+                          <Image
+                            src={seller.logo_url}
+                            alt={`${seller.shop_name} shop logo`}
+                            fill
+                            sizes="(max-width: 640px) 46vw, 24vw"
+                            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                          />
+                        ) : (
+                          <span className="font-display text-5xl text-accent/70">
+                            {seller.shop_name.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        {seller.is_verified && (
+                          <span className="absolute right-3 top-3 rounded-full bg-bg/95 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-accent shadow-sm">
+                            Verified
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                        <h3 className="line-clamp-1 text-sm font-semibold text-heading transition-colors group-hover:text-accent sm:text-[15px]">
+                          {seller.shop_name}
+                        </h3>
+                        {seller.name && seller.name !== seller.shop_name && (
+                          <p className="mt-1 line-clamp-1 text-[11px] text-muted">
+                            by {seller.name}
+                          </p>
+                        )}
+                        {seller.specialties && seller.specialties.length > 0 && (
+                          <p className="mt-2 line-clamp-1 text-[11px] text-muted">
+                            {seller.specialties.slice(0, 2).join(' · ')}
+                          </p>
+                        )}
+                        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                          {seller.rating && seller.rating > 0 ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-ink">
+                              <StarIcon className="size-3.5 text-gold" />
+                              {Number(seller.rating).toFixed(1)}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-muted">Discover this shop</span>
+                          )}
+                          <span className="text-[11px] font-semibold text-accent">
+                            Visit shop <span aria-hidden="true">→</span>
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="rounded-[var(--radius)] border border-dashed border-line bg-bg px-6 py-10 text-center">
+                <p className="font-display text-xl text-heading">New shops are joining the marketplace</p>
+                <p className="mt-2 text-sm text-muted">Explore the seller directory to discover available shops.</p>
+                <Link href="/sellers" className="mt-4 inline-flex h-10 items-center rounded-full bg-accent px-5 text-xs font-semibold text-on-accent">
+                  Explore all shops
+                </Link>
               </div>
-            </Link>
+            )}
           </div>
         </section>
 
