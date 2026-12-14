@@ -283,6 +283,17 @@ export default async function HomePage() {
                             {seller.shop_name.charAt(0).toUpperCase()}
                           </span>
                         )}
+                        {seller.photo_url && (
+                          <span className="absolute bottom-3 left-3 size-10 overflow-hidden rounded-full border-2 border-white/90 bg-bg shadow-md">
+                            <Image
+                              src={seller.photo_url}
+                              alt={`${seller.name} profile`}
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                            />
+                          </span>
+                        )}
                         {seller.is_verified && (
                           <span className="absolute right-3 top-3 rounded-full bg-bg/95 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-accent shadow-sm">
                             Verified
