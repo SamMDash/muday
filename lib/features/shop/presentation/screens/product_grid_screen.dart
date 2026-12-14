@@ -623,7 +623,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               crossAxisCount: crossAxisCount,
               crossAxisSpacing: 14,
               mainAxisSpacing: 18,
-              childAspectRatio: 0.62,
+              childAspectRatio: crossAxisCount >= 4 ? 0.67 : 0.62,
             ),
             delegate: SliverChildBuilderDelegate(
               (context, index) {
