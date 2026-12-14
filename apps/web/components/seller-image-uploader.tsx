@@ -74,8 +74,8 @@ export function SellerImageUploader({
           throw new Error(result.error?.message || 'Cloudinary could not upload this photo.');
         }
         uploaded.push(result.secure_url);
+        setUrls((current) => maxFiles === 1 ? [result.secure_url!] : [...current, result.secure_url!]);
       }
-      setUrls((current) => maxFiles === 1 ? uploaded : [...current, ...uploaded]);
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : 'Photo upload failed. Please try again.');
     } finally {
