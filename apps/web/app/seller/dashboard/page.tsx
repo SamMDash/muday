@@ -45,10 +45,11 @@ export default async function SellerDashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login?next=/seller/dashboard');
 
-  const [{ data: profile }, { data: shop, error: shopError }, { data: products, error: productsError }, { data: fulfillments, error: fulfillmentError }] = await Promise.all([
+  const [{ data: profile }, { data: shop, error: shopError }, { data: products, error: productsError }, { count: productCount, error: productCountError }, { data: fulfillments, error: fulfillmentError }] = await Promise.all([
     supabase.from('profiles').select('name, role').eq('id', user.id).maybeSingle(),
     supabase.from('seller_profiles').select('shop_name, approval_status, is_verified, rating, total_sales').eq('id', user.id).maybeSingle(),
     supabase.from('products').select('id, name, price, currency, status, count_in_stock, thumbnail_url, created_at').eq('seller_id', user.id).order('created_at', { ascending: false }).limit(8),
+    supabase.from('products').select('id', { count: 'exact', head: true }).eq('seller_id', user.id),
     supabase.from('seller_order_fulfillments_view').select('fulfillment_id, order_id, fulfillment_status, subtotal, currency, created_at, is_paid, payment_method, tracking_number, items').order('created_at', { ascending: false }).limit(8),
   ]);
 
@@ -59,7 +60,7 @@ export default async function SellerDashboardPage() {
   const totalOrders = orderRows.length;
   const activeOrders = orderRows.filter((row) => ['processing', 'shipped'].includes(row.fulfillment_status)).length;
   const revenue = orderRows.filter((row) => ['processing', 'shipped', 'delivered'].includes(row.fulfillment_status)).reduce((sum, row) => sum + Number(row.subtotal || 0), 0);
-  const hasQueryError = Boolean(shopError || productsError || fulfillmentError);
+  const hasQueryError = Boolean(shopError || productsError || productCountError || fulfillmentError);
 
   return (
     <>
@@ -102,9 +103,9 @@ export default async function SellerDashboardPage() {
 
         <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
-            ['Products listed', String(products?.length ?? 0), 'Latest 8 shown below'],
+            ['Products listed', String(productCount ?? products?.length ?? 0), 'Latest 8 shown below'],
             ['Recent orders', String(totalOrders), 'Latest 8 fulfillment packages'],
-            ['Active fulfillment', String(activeOrders), 'Processing or shipped'],
+            ['Active fulfillment', String(activeOrders), 'Processing or shipped · latest 8'],
             ['Recent sales', money(revenue, 'ETB'), 'Based on recent packages'],
           ].map(([label, value, hint]) => (
             <div key={label} className="rounded-[var(--radius)] border border-line bg-surface p-5">
