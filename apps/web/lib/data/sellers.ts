@@ -32,7 +32,24 @@ export async function getSellers(limit = 24): Promise<SellerPreview[]> {
     console.error('getSellers failed:', error.message);
     return [];
   }
-  return (data ?? []) as SellerPreview[];
+  const shops = data ?? [];
+  if (shops.length === 0) return [];
+
+  const { data: profiles } = await supabase
+    .from('public_profiles')
+    .select('id,name,display_name,photo_url')
+    .in('id', shops.map((shop) => shop.id))
+    .eq('role', 'seller');
+  const byId = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+
+  return shops.map((shop) => {
+    const profile = byId.get(shop.id);
+    return {
+      ...(shop as Omit<SellerPreview, 'name' | 'photo_url'>),
+      name: profile?.display_name?.trim() || profile?.name?.trim() || shop.shop_name,
+      photo_url: profile?.photo_url || shop.logo_url || null,
+    } as SellerPreview;
+  });
 }
 
 export async function getSeller(id: string): Promise<SellerPreview | null> {
