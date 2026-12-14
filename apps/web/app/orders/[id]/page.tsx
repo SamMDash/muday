@@ -59,7 +59,7 @@ export default async function OrderDetailPage({
   const [{ data: address }, { data: fulfillments }] = await Promise.all([
     supabase
       .from('addresses')
-      .select('full_name, phone_number, address_line1, address_line2, city, postal_code')
+      .select('full_name, phone_number, address_line1, address_line2, city, state, postal_code, country')
       .eq('user_id', user.id)
       .eq('is_default', true)
       .maybeSingle(),
@@ -82,6 +82,7 @@ export default async function OrderDetailPage({
     postal_code?: string | null;
     delivery_notes?: string | null;
     city?: string | null;
+    state?: string | null;
     country?: string | null;
   } | null;
 
@@ -309,7 +310,7 @@ export default async function OrderDetailPage({
                   {shippingAddress.delivery_notes && (
                     <p className="text-muted">Delivery note: {shippingAddress.delivery_notes}</p>
                   )}
-                  <p className="text-muted">{shippingAddress.city}, {shippingAddress.country || 'Ethiopia'}</p>
+                  <p className="text-muted">{shippingAddress.city}{shippingAddress.state ? `, ${shippingAddress.state}` : ''}, {shippingAddress.country || 'Ethiopia'}</p>
                   <p className="tnum mt-1 text-muted">{shippingAddress.phone_number}</p>
                   </address>
                 </>
