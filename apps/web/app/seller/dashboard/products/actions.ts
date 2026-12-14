@@ -11,7 +11,7 @@ const fail = (message: string): never =>
 function isCloudinaryImageUrl(value: string) {
   try {
     const url = new URL(value);
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
     return url.protocol === 'https:' &&
       url.hostname === 'res.cloudinary.com' &&
       url.pathname.startsWith(`/${cloudName}/image/upload/`);
