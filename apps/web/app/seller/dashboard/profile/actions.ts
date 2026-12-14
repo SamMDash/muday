@@ -8,29 +8,16 @@ import { createClient } from '@/lib/supabase/server';
 const fail = (message: string): never =>
   redirect('/seller/dashboard/profile?error=' + encodeURIComponent(message));
 
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
-
-async function uploadSellerImage(file: File, folder: string): Promise<string> {
-  if (!file.size || file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type)) {
-    throw new Error('Images must be JPG, PNG, WebP or AVIF and no larger than 4 MB each.');
+function isCloudinaryImageUrl(value: string) {
+  try {
+    const url = new URL(value);
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
+    return url.protocol === 'https:' &&
+      url.hostname === 'res.cloudinary.com' &&
+      url.pathname.startsWith(`/${cloudName}/image/upload/`);
+  } catch {
+    return false;
   }
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
-  const uploadPreset = process.env.CLOUDINARY_AVATAR_PRESET ?? 'zemen_avatars';
-  const payload = new FormData();
-  payload.set('file', file);
-  payload.set('upload_preset', uploadPreset);
-  payload.set('folder', `muday/sellers/${folder}`);
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-    method: 'POST',
-    body: payload,
-    cache: 'no-store',
-  });
-  const result = await response.json() as { secure_url?: string; error?: { message?: string } };
-  if (!response.ok || !result.secure_url) {
-    throw new Error(result.error?.message || 'A shop image could not be uploaded.');
-  }
-  return result.secure_url;
 }
 
 export async function updateSellerProfile(formData: FormData) {
@@ -45,18 +32,16 @@ export async function updateSellerProfile(formData: FormData) {
   const instagram = String(formData.get('instagram') ?? '').trim();
   const facebook = String(formData.get('facebook') ?? '').trim();
   const telegram = String(formData.get('telegram') ?? '').trim();
+  const uploadedLogoUrl = String(formData.get('logoUrl') ?? '').trim();
+  const newImages = formData.getAll('businessImageUrls').map(String).filter(Boolean);
   const establishedRaw = String(formData.get('establishedYear') ?? '').trim();
   const establishedYear = establishedRaw ? Number(establishedRaw) : null;
   const specialties = String(formData.get('specialties') ?? '')
     .split(',').map((value) => value.trim()).filter(Boolean).slice(0, 8);
-  const logoFile = formData.get('logoImage');
-  const galleryFiles = formData.getAll('businessImages').filter(
-    (value): value is File => value instanceof File && value.size > 0,
-  );
   const removeImages = new Set(formData.getAll('removeBusinessImages').map(String));
 
-  if (!shopName || shopName.length > 80 || !businessCategory || !businessDescription || businessDescription.length < 30 || !phone || !city || !region) {
-    fail('Complete all required shop details. The description must contain at least 30 characters.');
+  if (!shopName || shopName.length > 80 || !businessCategory || !businessDescription || businessDescription.length < 30 || businessDescription.length > 1200 || !phone || !city || !region) {
+    fail('Complete all required shop details. The description must contain 30 to 1,200 characters.');
   }
   if (!CATEGORIES.some((category) => category.code === businessCategory)) {
     fail('Choose a valid shop category.');
@@ -65,7 +50,9 @@ export async function updateSellerProfile(formData: FormData) {
     fail('Enter a valid establishment year.');
   }
   if (website && !/^https?:\/\//i.test(website)) fail('Enter a website URL beginning with http:// or https://.');
-  if (galleryFiles.length > 5) fail('Upload no more than five new shop photos at a time.');
+  if (newImages.length > 5 || (uploadedLogoUrl && !isCloudinaryImageUrl(uploadedLogoUrl)) || newImages.some((url) => !isCloudinaryImageUrl(url))) {
+    fail('Shop photos must be uploaded through the MUDAY image uploader.');
+  }
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -81,21 +68,11 @@ export async function updateSellerProfile(formData: FormData) {
     ? shop.business_images.filter((value): value is string => typeof value === 'string')
     : [];
   const keptImages = currentImages.filter((url) => !removeImages.has(url));
-  if (keptImages.length + galleryFiles.length > 6) {
+  if (keptImages.length + newImages.length > 6) {
     fail('A shop can display up to six gallery photos. Remove an existing photo before adding more.');
   }
 
-  let logoUrl = shop.logo_url ?? null;
-  let newImages: string[] = [];
-  try {
-    if (logoFile instanceof File && logoFile.size > 0) {
-      logoUrl = await uploadSellerImage(logoFile, 'logos');
-    }
-    newImages = await Promise.all(galleryFiles.map((file) => uploadSellerImage(file, 'gallery')));
-  } catch (error) {
-    fail(error instanceof Error ? error.message : 'Shop image upload failed.');
-  }
-
+  const logoUrl = uploadedLogoUrl || shop.logo_url || null;
   const { error } = await supabase.from('seller_profiles').update({
     shop_name: shopName,
     business_name: shopName,
