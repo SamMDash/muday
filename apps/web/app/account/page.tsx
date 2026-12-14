@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { ChevronIcon, HeartIcon, TruckIcon, UserIcon } from '@/components/icons';
+import { BellIcon, ChevronIcon, HeartIcon, TruckIcon, UserIcon } from '@/components/icons';
 import { statusTone } from '@/lib/orders';
 import { ORDER_STATUS_LABELS } from '@/lib/shop';
 import { signOut } from './actions';
@@ -26,7 +26,7 @@ export default async function AccountPage({
   } = await supabase.auth.getUser();
   if (!user) redirect('/login?next=/account');
 
-  const [{ data: profile }, { data: recentOrders }, { data: address }] = await Promise.all([
+  const [{ data: profile }, { data: recentOrders }, { data: address }, { count: unreadCount }] = await Promise.all([
     supabase.from('profiles').select('name, phone, role').eq('id', user.id).maybeSingle(),
     supabase
       .from('orders')
@@ -40,6 +40,8 @@ export default async function AccountPage({
       .eq('user_id', user.id)
       .eq('is_default', true)
       .maybeSingle(),
+    supabase.from('notifications').select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id).eq('is_read', false),
   ]);
 
   const name = profile?.name || user.email?.split('@')[0] || 'there';
@@ -80,11 +82,12 @@ export default async function AccountPage({
           </p>
         )}
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {[
             { href: '/orders', label: 'Orders', hint: 'Track and manage deliveries', icon: TruckIcon },
             { href: '/wishlist', label: 'Saved pieces', hint: 'Your wishlist', icon: HeartIcon },
             { href: '/account/addresses', label: 'Addresses', hint: 'Where we deliver', icon: UserIcon },
+            { href: '/account/notifications', label: 'Notifications', hint: `${unreadCount ?? 0} unread updates`, icon: BellIcon },
             { href: '/account/settings', label: 'Settings', hint: 'Your details and password', icon: UserIcon },
           ].map((entry) => (
             <Link
