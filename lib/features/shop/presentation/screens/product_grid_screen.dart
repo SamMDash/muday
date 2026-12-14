@@ -168,7 +168,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         });
         break;
       case _ShopSort.popular:
-        filtered.sort((a, b) => b.numReviews.compareTo(a.numReviews));
+        // Use the catalogue's demand/trust/recency score rather than review
+        // count alone, which unfairly hides newer products with fewer reviews.
+        filtered.sort((a, b) => b.trendingScore.compareTo(a.trendingScore));
         break;
       case _ShopSort.rating:
         filtered.sort((a, b) => b.rating.compareTo(a.rating));
