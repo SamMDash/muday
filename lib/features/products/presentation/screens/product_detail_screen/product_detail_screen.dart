@@ -2634,7 +2634,6 @@ class ReviewSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (product.id.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const _Section(eyebrow: 'Reviews', title: 'What buyers are saying', child: SizedBox.shrink()),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
         child: ReviewsSection(productId: product.id, compact: true)),
       const SizedBox(height: 12),
