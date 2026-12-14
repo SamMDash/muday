@@ -407,8 +407,8 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                 child: Center(
                   child: Text(
                     f.status == 'pending'
-                        ? (f.paymentMethod.toLowerCase() == 'direct' || f.isPaid
-                            ? 'Awaiting seller confirmation'
+                        ? (f.isPaid
+                            ? 'Payment recorded · awaiting processing'
                             : 'Waiting for payment confirmation')
                         : f.status == 'delivered'
                             ? 'Package Delivered (${f.formattedDeliveredAt})'
