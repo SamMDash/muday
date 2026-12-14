@@ -205,9 +205,9 @@ class ShopByBrandSection extends ConsumerWidget {
                 )
                 .toList();
 
-    // If filtered list is empty, use global top sellers as fallback
-    final displaySellersList =
-        filteredSellers.isEmpty ? sellers : filteredSellers;
+    // Never show unrelated global sellers when a category is selected.
+    // An honest empty state is more useful than silently breaking the category context.
+    final displaySellersList = filteredSellers;
 
     if (displaySellersList.isEmpty) {
       return Padding(
@@ -421,7 +421,11 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
   @override
   Widget build(BuildContext context) {
     final seller = widget.seller;
-    final sellerImage = seller.primaryImageUrl;
+    final sellerImage =
+        seller.businessImages.isNotEmpty
+            ? seller.businessImages.first
+            : seller.primaryImageUrl;
+    final sellerAvatar = seller.primaryImageUrl;
 
     return MouseRegion(
       onEnter: (_) {
@@ -459,7 +463,7 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
                     color: AppDesignSystem.surfaceVariant,
                     child: Image.network(
                       normalizeImageUrlForDisplay(sellerImage),
-                      fit: BoxFit.contain,
+                      fit: BoxFit.cover,
                       loadingBuilder: (context, child, loadingProgress) {
                         if (loadingProgress == null) return child;
                         return Center(
@@ -514,6 +518,48 @@ class _SellerCardWidgetState extends State<_SellerCardWidget>
                         ],
                         stops: const [0.0, 0.4, 0.8, 1.0],
                       ),
+                    ),
+                  ),
+                ),
+
+                // Seller identity is kept distinct from the shop-cover image.
+                Positioned(
+                  top: AppDesignSystem.spaceMD,
+                  left: AppDesignSystem.spaceMD,
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppDesignSystem.surface,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        width: 2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.18),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: sellerAvatar != null && sellerAvatar.isNotEmpty
+                          ? Image.network(
+                              normalizeImageUrlForDisplay(sellerAvatar),
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.storefront_rounded,
+                                color: AppDesignSystem.primary,
+                                size: 20,
+                              ),
+                            )
+                          : Icon(
+                              Icons.storefront_rounded,
+                              color: AppDesignSystem.primary,
+                              size: 20,
+                            ),
                     ),
                   ),
                 ),
