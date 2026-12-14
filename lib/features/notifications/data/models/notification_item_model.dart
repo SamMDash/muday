@@ -32,11 +32,13 @@ class NotificationItemModel {
       channel: json['channel'] ?? 'in_app',
       priority: json['priority'] ?? 'normal',
       data: Map<String, dynamic>.from(json['data'] ?? {}),
-      isRead: json['isRead'] == true,
-      readAt: json['readAt'] != null ? DateTime.tryParse(json['readAt']) : null,
+      isRead: json['isRead'] == true || json['is_read'] == true,
+      readAt: (json['readAt'] ?? json['read_at']) != null
+          ? DateTime.tryParse((json['readAt'] ?? json['read_at']).toString())
+          : null,
       createdAt:
-          json['createdAt'] != null
-              ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
+          (json['createdAt'] ?? json['created_at']) != null
+              ? DateTime.tryParse((json['createdAt'] ?? json['created_at']).toString()) ?? DateTime.now()
               : DateTime.now(),
     );
   }
