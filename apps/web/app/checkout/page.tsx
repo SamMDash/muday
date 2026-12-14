@@ -36,7 +36,7 @@ export default async function CheckoutPage({
     supabase.from('profiles').select('name, phone').eq('id', user.id).maybeSingle(),
     supabase
       .from('addresses')
-      .select('id, full_name, phone_number, address_line1, address_line2, city, postal_code, is_default')
+      .select('id, full_name, phone_number, address_line1, address_line2, city, state, postal_code, is_default')
       .eq('user_id', user.id)
       .order('is_default', { ascending: false })
       .order('created_at', { ascending: true }),
@@ -64,6 +64,7 @@ export default async function CheckoutPage({
             address2: defaultAddress?.address_line2 ?? '',
             postalCode: defaultAddress?.postal_code ?? '',
             city: defaultAddress?.city ?? 'Addis Ababa',
+            region: defaultAddress?.state ?? '',
           }}
           addresses={savedAddresses}
         />
