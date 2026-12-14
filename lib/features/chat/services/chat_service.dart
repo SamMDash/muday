@@ -242,12 +242,11 @@ class ChatService {
     if (user == null) return Stream.value([]);
 
     final query = _client.from('chat_messages').stream(primaryKey: ['id']);
-    final stream = productId == null
-        ? query.isFilter('product_id', null).order('created_at')
-        : query.eq('product_id', productId).order('created_at');
+    final stream = query.order('created_at');
 
     return stream.map((data) {
       final visibleData = data.where((item) {
+        if (item['product_id']?.toString() != productId) return false;
         final senderId = item['sender_id']?.toString();
         final receiverId = item['receiver_id']?.toString();
         if (sellerId != null && buyerId != null) {
