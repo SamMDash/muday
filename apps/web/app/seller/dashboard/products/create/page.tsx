@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { CATEGORIES } from '@/lib/catalogue';
+import { CATEGORIES, PRODUCT_SUBCATEGORIES } from '@/lib/catalogue';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { createSellerProduct } from './actions';
@@ -13,13 +13,7 @@ export const metadata: Metadata = {
 };
 
 const fieldClass = 'mt-1.5 h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20';
-const subcategories = [
-  "MEN'S HABESHA WEAR", 'CASUAL HABESHA DRESS', 'WEDDING HABESHA DRESS', 'MODERN HABESHA DRESS',
-  'DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR',
-  'JACKET', 'BAGS', 'SHOES', 'LEATHER ACCESSORIES',
-  'NECKLACE', 'BRACELET', 'RINGS', 'EARRING',
-  'ARTS', 'BOOKS', 'HOME DECOR', 'MISCELLANEOUS',
-];
+
 
 export default async function CreateSellerProductPage({
   searchParams,
@@ -70,7 +64,7 @@ export default async function CreateSellerProductPage({
               </label>
               <label className="block text-sm font-medium text-ink">Subcategory *
                 <input name="category" required list="muday-product-subcategories" maxLength={80} placeholder="Choose or enter a subcategory" className={fieldClass} />
-                <datalist id="muday-product-subcategories">{subcategories.map((item) => <option key={item} value={item} />)}</datalist>
+                <datalist id="muday-product-subcategories">{Object.values(PRODUCT_SUBCATEGORIES).flat().map((item) => <option key={item} value={item} />)}</datalist>
               </label>
               <label className="block text-sm font-medium text-ink">Maker / manufacturer
                 <input name="manufacturer" maxLength={120} placeholder="Your shop or maker name" className={fieldClass} />
