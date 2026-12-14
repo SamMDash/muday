@@ -533,6 +533,17 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
   }
 
   Future<void> _submit() async {
+    if (_selectedStatus == 'shipped') {
+      if (_carrierController.text.trim().isEmpty ||
+          _trackingController.text.trim().isEmpty) {
+        setState(() {
+          _errorMessage =
+              'Enter the shipping carrier and tracking number before dispatch.';
+        });
+        return;
+      }
+    }
+
     setState(() {
       _isSaving = true;
       _errorMessage = null;
