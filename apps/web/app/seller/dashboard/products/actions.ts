@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/server';
 const fail = (message: string): never =>
   redirect('/seller/dashboard/products?error=' + encodeURIComponent(message));
 
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
 async function uploadProductImage(file: File): Promise<string> {
