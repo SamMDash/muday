@@ -133,7 +133,7 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
               <option value="">All categories</option>
               {categories.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
-            <select name="sort" defaultValue={sort} aria-label="Sort products" className="h-10 rounded-full border border-line bg-bg px-3 text-sm text-ink outline-none focus:border-accent">
+            <select name="sort" defaultValue={sort} aria-label="Sort products" className="h-9 rounded-full border border-line bg-bg px-3 text-xs text-ink outline-none focus:border-accent">
               <option value="newest">Newest</option>
               <option value="rating">Top rated</option>
               <option value="price-low">Price: low to high</option>
