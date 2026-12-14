@@ -25,12 +25,25 @@ export async function generateMetadata({
   };
 }
 
-export default async function SellerPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SellerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ q?: string; category?: string; sort?: string }> }) {
   const { id } = await params;
+  const { q = '', category = '', sort = 'newest' } = await searchParams;
   const [user, seller] = await Promise.all([getViewer(), getSeller(id)]);
   if (!seller) notFound();
 
-  const products = await getSellerProducts(seller.id);
+  const allProducts = await getSellerProducts(seller.id);
+  const categories = [...new Set(allProducts.map((product) => product.brand).filter((value): value is string => Boolean(value?.trim())))].sort((a, b) => a.localeCompare(b));
+  const query = q.trim().toLocaleLowerCase();
+  const filteredProducts = allProducts.filter((product) => {
+    const matchesQuery = !query || [product.name, product.category ?? '', product.brand ?? ''].some((value) => value.toLocaleLowerCase().includes(query));
+    return matchesQuery && (!category || product.brand === category);
+  });
+  const products = [...filteredProducts].sort((a, b) => {
+    if (sort === 'price-low') return a.price - b.price;
+    if (sort === 'price-high') return b.price - a.price;
+    if (sort === 'rating') return (b.rating ?? 0) - (a.rating ?? 0);
+    return (b.created_at ?? '').localeCompare(a.created_at ?? '');
+  });
 
   return (
     <>
@@ -55,6 +68,14 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
               )}
             </span>
             <div>
+              <div className="mb-2 flex items-center gap-2">
+                {seller.photo_url && (
+                  <span className="relative size-7 overflow-hidden rounded-full border border-line bg-bg">
+                    <Image src={seller.photo_url} alt={`${seller.name} profile`} fill sizes="28px" className="object-cover" />
+                  </span>
+                )}
+                <span className="text-xs text-muted">By <span className="font-medium text-heading">{seller.name}</span></span>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-[30px] leading-tight tracking-tight text-heading sm:text-[38px]">
                   {seller.shop_name}
@@ -99,22 +120,35 @@ export default async function SellerPage({ params }: { params: Promise<{ id: str
         )}
 
         <section className="mt-10" aria-labelledby="shop-products">
-          <h2 id="shop-products" className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
-            In this shop
-          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="shop-products" className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">In this shop</h2>
+              <p className="mt-1 text-xs text-muted">{filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} shown</p>
+            </div>
+          </div>
+          <form action={`/sellers/${seller.id}`} method="get" className="mt-4 grid gap-2 rounded-[var(--radius)] border border-line bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_minmax(140px,0.65fr)_minmax(130px,0.55fr)_auto] sm:items-center">
+            <input name="q" defaultValue={q} placeholder="Search this shop" aria-label="Search this shop" className="h-10 min-w-0 rounded-full border border-line bg-bg px-4 text-sm text-ink outline-none focus:border-accent" />
+            <select name="category" defaultValue={category} aria-label="Filter by category" className="h-10 rounded-full border border-line bg-bg px-3 text-sm text-ink outline-none focus:border-accent">
+              <option value="">All categories</option>
+              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+            <select name="sort" defaultValue={sort} aria-label="Sort products" className="h-10 rounded-full border border-line bg-bg px-3 text-sm text-ink outline-none focus:border-accent">
+              <option value="newest">Newest</option>
+              <option value="rating">Top rated</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+            </select>
+            <button type="submit" className="h-10 rounded-full bg-accent px-5 text-xs font-semibold text-on-accent hover:bg-accent-hover">Apply</button>
+          </form>
           {products.length === 0 ? (
             <div className="mt-5 rounded-[var(--radius)] border border-dashed border-line p-10 text-center">
-              <p className="text-sm text-muted">
-                This maker hasn&apos;t listed anything yet. Check back soon.
-              </p>
+              <p className="font-display text-xl text-heading">{allProducts.length === 0 ? 'This shop is preparing its collection' : 'No products match your search'}</p>
+              <p className="mt-2 text-sm text-muted">{allProducts.length === 0 ? 'Check back soon to discover new pieces.' : 'Try a different search or category.'}</p>
+              {allProducts.length > 0 && <Link href={`/sellers/${seller.id}`} className="mt-4 inline-flex h-10 items-center rounded-full border border-line px-5 text-xs font-semibold text-heading">Clear filters</Link>}
             </div>
           ) : (
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
-              {products.map((product) => (
-                <li key={product.id}>
-                  <ProductTile product={product} />
-                </li>
-              ))}
+              {products.map((product) => <li key={product.id}><ProductTile product={product} /></li>)}
             </ul>
           )}
         </section>
