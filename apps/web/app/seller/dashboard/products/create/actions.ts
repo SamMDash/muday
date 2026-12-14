@@ -14,7 +14,7 @@ const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avi
 
 async function uploadProductImage(file: File): Promise<string> {
   if (!file.size || file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type)) {
-    throw new Error('Product photos must be JPG, PNG, WebP or AVIF and no larger than 8 MB each.');
+    throw new Error('Product photos must be JPG, PNG, WebP or AVIF and no larger than 3 MB each.');
   }
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
   const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET ?? 'zemen_products';
@@ -67,7 +67,7 @@ export async function createSellerProduct(formData: FormData) {
   if (!['ETB', 'USD'].includes(currency)) fail('Choose ETB or USD as the product currency.');
   if (files.length < 1 || files.length > 8) fail('Add between one and eight product photos.');
   if (files.some((file) => file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type))) {
-    fail('Product photos must be JPG, PNG, WebP or AVIF and no larger than 8 MB each.');
+    fail('Product photos must be JPG, PNG, WebP or AVIF and no larger than 3 MB each.');
   }
 
   const supabase = await createClient();
