@@ -27,7 +27,7 @@ export default async function AccountPage({
   if (!user) redirect('/login?next=/account');
 
   const [{ data: profile }, { data: recentOrders }, { data: address }, { count: unreadCount }] = await Promise.all([
-    supabase.from('profiles').select('name, phone, role').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('name, phone_number, role').eq('id', user.id).maybeSingle(),
     supabase
       .from('orders')
       .select('id, status, total_price, created_at')
