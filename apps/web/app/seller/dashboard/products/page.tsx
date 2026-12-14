@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SellerImageUploader } from '@/components/seller-image-uploader';
 import { CATEGORIES, PRODUCT_SUBCATEGORIES } from '@/lib/catalogue';
 import { updateSellerProduct } from './actions';
 
@@ -89,7 +90,7 @@ export default async function SellerProductsPage({
                   </div>
                   <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase ${statusClass(product.status ?? 'pending')}`}>{product.status ?? 'pending'}</span>
                 </div>
-                <form action={updateSellerProduct} encType="multipart/form-data" className="space-y-4">
+                <form action={updateSellerProduct} className="space-y-4">
                   <input type="hidden" name="productId" value={product.id} />
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="text-xs font-semibold text-muted sm:col-span-2">Product name
@@ -133,10 +134,15 @@ export default async function SellerProductsPage({
                       </div>
                     </div>
                   )}
-                  <label className="block text-xs font-semibold text-muted">Add or replace product photos
-                    <input name="images" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="mt-2 block w-full text-sm font-normal text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2 file:text-xs file:font-semibold file:text-accent" />
-                    <span className="mt-1 block text-[11px] font-normal text-muted-2">Up to 8 total photos · JPG, PNG, WebP or AVIF · 3 MB maximum each.</span>
-                  </label>
+                  <SellerImageUploader
+                    name="imageUrls"
+                    title="Add replacement or additional photos"
+                    description="Up to eight new photos per save · JPG, PNG, WebP or AVIF · 3 MB maximum each."
+                    folder="products"
+                    preset="product"
+                    maxFiles={8}
+                    maxFileSizeMb={3}
+                  />
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-3">
                     <p className="text-xs text-muted-2">{Number(product.count_in_stock ?? 0) === 0 ? 'Out of stock' : `${Number(product.count_in_stock)} available`} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
                     <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Save product</button>
