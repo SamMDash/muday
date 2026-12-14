@@ -22,7 +22,7 @@ const statusClass = (status: string) => ({
 export default async function SellerProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; updated?: string }>;
+  searchParams: Promise<{ error?: string; updated?: string; created?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -52,10 +52,14 @@ export default async function SellerProductsPage({
             <h1 className="mt-2 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">Product management</h1>
             <p className="mt-2 text-sm text-muted">Update product titles, prices and available stock.</p>
           </div>
-          <Link href="/seller/dashboard" className="text-sm font-semibold text-accent hover:underline">Back to dashboard</Link>
+          <div className="flex items-center gap-4">
+            <Link href="/seller/dashboard" className="text-sm font-semibold text-accent hover:underline">Back to dashboard</Link>
+            {shop.approval_status === 'approved' && <Link href="/seller/dashboard/products/create" className="inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover">Add product</Link>}
+          </div>
         </div>
 
         {params.updated && <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">Product details saved successfully.</p>}
+        {params.created && <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">Your product was submitted for review. It will appear in the public catalogue after approval.</p>}
         {params.error && <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">{params.error}</p>}
         {error && <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">Your products could not be loaded. Refresh the page or contact seller support.</p>}
 
@@ -68,7 +72,8 @@ export default async function SellerProductsPage({
         {!products?.length ? (
           <section className="mt-8 rounded-[var(--radius)] border border-line bg-surface px-6 py-14 text-center">
             <h2 className="font-display text-2xl text-heading">No products yet</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">Create your first product listing in the MUDAY app. Your web catalogue management will show it here.</p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">Create your first product listing with photos, pricing and inventory details.</p>
+            {shop.approval_status === 'approved' && <Link href="/seller/dashboard/products/create" className="mt-5 inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover">Create your first product</Link>}
           </section>
         ) : (
           <div className="mt-8 space-y-4">
@@ -99,7 +104,7 @@ export default async function SellerProductsPage({
             ))}
           </div>
         )}
-        <p className="mt-6 text-xs leading-5 text-muted-2">Product creation, image uploads and full catalogue editing remain available in the MUDAY app; this web screen currently supports secure updates to title, price and stock.</p>
+        <p className="mt-6 text-xs leading-5 text-muted-2">Product descriptions, category and photography are set when a listing is created. Existing listings can be updated here for title, price and stock; image replacement and full listing edits are still being expanded.</p>
       </main>
       <SiteFooter />
     </>
