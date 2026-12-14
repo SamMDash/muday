@@ -68,6 +68,7 @@ export async function placeOrder(formData: FormData) {
   const postalCode = String(formData.get('postalCode') ?? '').trim();
   const addressId = String(formData.get('addressId') ?? '').trim();
   const city = String(formData.get('city') ?? '').trim();
+  const region = String(formData.get('region') ?? '').trim();
   const notes = String(formData.get('notes') ?? '').trim();
   const zoneInput = String(formData.get('zone') ?? 'addis');
   const zone = DELIVERY_ZONES.some((entry) => entry.value === zoneInput) ? zoneInput : 'addis';
@@ -76,8 +77,8 @@ export async function placeOrder(formData: FormData) {
     process.env.PRODUCT_PAYMENTS_ENABLED === 'true' &&
     process.env.STRIPE_ENABLED === 'true';
 
-  if (!fullName || !phone || !addressLine || !city) {
-    return back('Add your name, phone, city and street address so the courier can reach you.');
+  if (!fullName || !phone || !addressLine || !city || !region) {
+    return back('Add your name, phone, city, region and street address so the courier can reach you.');
   }
   if (!['direct', 'card'].includes(paymentMethod)) {
     return back('Choose direct seller-arranged payment or an available online payment method.');
@@ -176,6 +177,7 @@ export async function placeOrder(formData: FormData) {
         address_line2: addressLine2 || null,
         delivery_notes: notes || null,
         city,
+        state: region,
         postal_code: postalCode || '0000',
         country: 'Ethiopia',
         delivery_zone: zone,
@@ -202,7 +204,7 @@ export async function placeOrder(formData: FormData) {
     address_line1: addressLine,
     address_line2: addressLine2 || null,
     city,
-    state: city,
+    state: region,
     postal_code: postalCode || null,
     country: 'Ethiopia',
   };
