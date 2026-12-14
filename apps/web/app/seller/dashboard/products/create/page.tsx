@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { CATEGORIES, PRODUCT_SUBCATEGORIES } from '@/lib/catalogue';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SellerImageUploader } from '@/components/seller-image-uploader';
 import { createSellerProduct } from './actions';
 
 export const metadata: Metadata = {
@@ -93,10 +94,17 @@ export default async function CreateSellerProductPage({
           <section className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-7">
             <h2 className="font-display text-xl text-heading">Product photography</h2>
             <p className="mt-2 text-sm leading-6 text-muted">Upload one to eight clear product photos. The first photo becomes the main catalogue image.</p>
-            <label className="mt-5 block text-sm font-medium text-ink">Product photos *
-              <input name="images" type="file" required multiple accept="image/jpeg,image/png,image/webp,image/avif" className="mt-2 block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
-              <span className="mt-1.5 block text-xs text-muted-2">JPG, PNG, WebP or AVIF · up to 3 MB each · maximum 8 photos.</span>
-            </label>
+            <div className="mt-5">
+              <SellerImageUploader
+                name="imageUrls"
+                title="Product photos *"
+                description="JPG, PNG, WebP or AVIF · up to 3 MB each · maximum 8 photos. The first photo becomes the main catalogue image."
+                folder="products"
+                preset="product"
+                maxFiles={8}
+                maxFileSizeMb={3}
+              />
+            </div>
           </section>
 
           <div className="rounded-[var(--radius-sm)] bg-warning-soft p-4 text-sm leading-6 text-warning">
