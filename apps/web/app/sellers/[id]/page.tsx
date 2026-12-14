@@ -32,11 +32,11 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
   if (!seller) notFound();
 
   const allProducts = await getSellerProducts(seller.id);
-  const categories = [...new Set(allProducts.map((product) => product.brand).filter((value): value is string => Boolean(value?.trim())))].sort((a, b) => a.localeCompare(b));
+  const categories = [...new Set(allProducts.map((product) => product.category).filter((value): value is string => Boolean(value?.trim())))].sort((a, b) => a.localeCompare(b));
   const query = q.trim().toLocaleLowerCase();
   const filteredProducts = allProducts.filter((product) => {
     const matchesQuery = !query || [product.name, product.category ?? '', product.brand ?? ''].some((value) => value.toLocaleLowerCase().includes(query));
-    return matchesQuery && (!category || product.brand === category);
+    return matchesQuery && (!category || product.category === category);
   });
   const products = [...filteredProducts].sort((a, b) => {
     if (sort === 'price-low') return a.price - b.price;
