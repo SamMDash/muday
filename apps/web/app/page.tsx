@@ -9,7 +9,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SectionHeading } from '@/components/section-heading';
 import { ProductTile } from '@/components/product-tile';
-import { ArrowIcon } from '@/components/icons';
+import { ArrowIcon, StarIcon } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'MUDAY — Ethiopian craft, thoughtfully found',
