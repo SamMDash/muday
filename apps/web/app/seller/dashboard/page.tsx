@@ -87,9 +87,12 @@ export default async function SellerDashboardPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Your storefront</p>
               <h2 className="mt-1 font-display text-2xl text-heading">{shop.shop_name}</h2>
             </div>
-            <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${verified ? 'bg-success-soft text-success' : approval === 'rejected' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning'}`}>
-              {verified ? 'Verified seller' : approval === 'rejected' ? 'Application needs attention' : 'Pending review'}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/seller/dashboard/profile" className="rounded-full border border-line px-4 py-2 text-xs font-semibold text-heading transition-colors hover:border-accent hover:text-accent">Edit shop profile</Link>
+              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${verified ? 'bg-success-soft text-success' : approval === 'rejected' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning'}`}>
+                {verified ? 'Verified seller' : approval === 'rejected' ? 'Application needs attention' : 'Pending review'}
+              </span>
+            </div>
           </div>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
             {verified
@@ -180,7 +183,7 @@ export default async function SellerDashboardPage() {
         </div>
 
         <p className="mt-6 text-xs leading-5 text-muted-2">
-          This dashboard is an overview. Product editing and fulfillment updates remain available in the MUDAY app while the web management tools are being completed.
+          This dashboard is an overview. You can manage your shop profile, update product details and fulfill orders from this dashboard. Product creation and image uploads for product listings are still handled in the MUDAY app.
         </p>
       </main>
       <SiteFooter />
