@@ -33,7 +33,7 @@ export default async function CheckoutPage({
   }
 
   const [{ data: profile }, { data: addresses }] = await Promise.all([
-    supabase.from('profiles').select('name, phone').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('name, phone_number').eq('id', user.id).maybeSingle(),
     supabase
       .from('addresses')
       .select('id, full_name, phone_number, address_line1, address_line2, city, state, postal_code, is_default')
