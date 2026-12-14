@@ -4,6 +4,7 @@ import type { ProductCard } from '@/lib/data/products';
 export type SellerPreview = {
   id: string;
   shop_name: string;
+  business_category: string | null;
   name: string;
   photo_url: string | null;
   logo_url: string | null;
@@ -17,7 +18,7 @@ export type SellerPreview = {
 };
 
 const SELLER_FIELDS =
-  'id,shop_name,logo_url,rating,total_sales,is_verified,specialties,business_description,established_year,followers_count';
+  'id,shop_name,business_category,logo_url,rating,total_sales,is_verified,specialties,business_description,established_year,followers_count';
 
 export async function getSellers(limit = 24): Promise<SellerPreview[]> {
   const supabase = await createClient();
