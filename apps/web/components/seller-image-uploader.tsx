@@ -56,7 +56,6 @@ export function SellerImageUploader({
 
     setError('');
     setUploading(true);
-    const uploaded: string[] = [];
     try {
       for (let index = 0; index < selected.length; index++) {
         setProgress(`Uploading photo ${index + 1} of ${selected.length}…`);
@@ -73,7 +72,6 @@ export function SellerImageUploader({
         if (!response.ok || !result.secure_url) {
           throw new Error(result.error?.message || 'Cloudinary could not upload this photo.');
         }
-        uploaded.push(result.secure_url);
         setUrls((current) => maxFiles === 1 ? [result.secure_url!] : [...current, result.secure_url!]);
       }
     } catch (uploadError) {
