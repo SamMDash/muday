@@ -54,6 +54,7 @@ class Product {
   // Removed seller/trust related fields (kept model lean and server-aligned)
   // Reintroduce optional seller/trust fields for UI compatibility
   final String? sellerName;
+  final String? sellerAvatarUrl;
   final bool isVerifiedSeller;
 
   /// Backwards-compatible `isNew` (maps to `isNewArrival`)
@@ -292,6 +293,7 @@ class Product {
     this.isBestseller = false,
     this.isOnSale = false,
     this.sellerName,
+    this.sellerAvatarUrl,
     this.isVerifiedSeller = false,
   });
 
@@ -315,7 +317,7 @@ class Product {
               : (sellerJson is Map
                   ? Map<String, dynamic>.from(sellerJson)
                   : null);
-      final sellerProfile = sellerMap?['sellerProfile'];
+      final sellerProfile = json['sellerProfile'] ?? sellerMap?['sellerProfile'];
       final sellerProfileMap =
           sellerProfile is Map<String, dynamic>
               ? sellerProfile
@@ -433,9 +435,22 @@ class Product {
         sellerName:
             json['sellerName']?.toString() ??
             json['seller_name']?.toString() ??
+            sellerMap?['display_name']?.toString() ??
+            sellerMap?['displayName']?.toString() ??
             sellerMap?['name']?.toString() ??
-          sellerMap?['shopName']?.toString(),
-        isVerifiedSeller: sellerProfileMap?['isVerified'] == true,
+            sellerProfileMap?['shop_name']?.toString() ??
+            sellerProfileMap?['business_name']?.toString() ??
+            sellerProfileMap?['shopName']?.toString(),
+        sellerAvatarUrl:
+            json['sellerAvatarUrl']?.toString() ??
+            sellerMap?['photo_url']?.toString() ??
+            sellerMap?['photoUrl']?.toString() ??
+            sellerMap?['avatar_url']?.toString() ??
+            sellerMap?['avatarUrl']?.toString() ??
+            sellerProfileMap?['logo_url']?.toString() ??
+            sellerProfileMap?['logoUrl']?.toString(),
+        isVerifiedSeller: sellerProfileMap?['is_verified'] == true ||
+            sellerProfileMap?['isVerified'] == true,
       );
     } catch (e) {
       log('Error parsing Product from JSON: $e');

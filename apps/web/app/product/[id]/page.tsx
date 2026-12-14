@@ -130,12 +130,34 @@ export default async function ProductPage({
           <ProductGallery images={gallery} name={product.name} />
 
           <div className="product-detail-panel lg:sticky lg:top-36 lg:self-start">
+            {seller && (
+              <Link href={`/sellers/${seller.id}`}
+                className="mb-4 flex items-center gap-3 border-b border-line-light pb-4 transition-colors hover:opacity-80">
+                <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-accent-soft ring-1 ring-line">
+                  {seller.photo_url ? (
+                    <Image src={seller.photo_url} alt={seller.name} fill sizes="40px" className="object-cover" />
+                  ) : (
+                    <span className="grid h-full place-items-center font-display text-base text-accent">
+                      {seller.name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-heading">
+                    {seller.name}
+                    {seller.is_verified && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-accent">Verified</span>}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] text-muted">{seller.shop_name} · View shop</span>
+                </span>
+                <ArrowIcon className="size-3.5 text-muted" />
+              </Link>
+            )}
             {product.brand && (
               <p className="product-detail-brand text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
                 {prettify(product.brand)}
               </p>
             )}
-            <h1 className="product-detail-title mt-3 font-display text-[30px] leading-[1.12] tracking-tight text-heading sm:text-[38px]">
+            <h1 className="product-detail-title mt-2 font-display text-[26px] leading-[1.14] tracking-tight text-heading sm:text-[32px]">
               {product.name}
             </h1>
 
@@ -147,8 +169,8 @@ export default async function ProductPage({
               </p>
             ) : null}
 
-            <div className="mt-5 flex flex-wrap items-baseline gap-3">
-              <p className="product-detail-price tnum font-display text-[30px] leading-none text-heading">
+            <div className="mt-4 flex flex-wrap items-baseline gap-3">
+              <p className="product-detail-price tnum font-display text-[27px] leading-none text-heading">
                 {money(product.price, product.currency)}
               </p>
               {onSale && product.discount ? (
@@ -169,7 +191,7 @@ export default async function ProductPage({
                 : 'Out of stock'}
             </p>
 
-            <div className="product-detail-purchase mt-7 border-t border-line-light pt-7">
+            <div className="product-detail-purchase mt-5 border-t border-line-light pt-5">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-[200px] flex-1">
                   <AddToCart
@@ -197,11 +219,11 @@ export default async function ProductPage({
             </div>
 
             {product.description && (
-              <section className="mt-8 border-t border-line-light pt-7">
+              <section className="mt-6 border-t border-line-light pt-5">
                 <h2 className="font-sans text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
                   About this piece
                 </h2>
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-muted">
+                <p className="mt-3 whitespace-pre-line text-[14px] leading-[1.7] text-muted">
                   {product.description}
                 </p>
               </section>
@@ -212,9 +234,9 @@ export default async function ProductPage({
                 <h2 className="font-sans text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
                   Details
                 </h2>
-                <dl className="mt-3 divide-y divide-line-light text-sm">
+                <dl className="mt-2 divide-y divide-line-light text-[13px]">
                   {specs.map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-6 py-2.5">
+                    <div key={label} className="flex justify-between gap-6 py-2">
                       <dt className="text-muted">{label}</dt>
                       <dd className="text-right font-medium text-ink">{value}</dd>
                     </div>
@@ -239,37 +261,7 @@ export default async function ProductPage({
               </section>
             )}
 
-            {seller && (
-              <Link
-                href={`/sellers/${seller.id}`}
-                className="mt-8 flex items-center gap-4 rounded-[var(--radius)] border border-line bg-surface p-4 transition-colors hover:border-ink/30"
-              >
-                <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-accent-soft">
-                  {seller.logo_url ? (
-                    <Image src={seller.logo_url} alt={seller.shop_name} fill sizes="48px" className="object-cover" />
-                  ) : (
-                    <span className="grid h-full place-items-center font-display text-lg text-accent">
-                      {seller.shop_name.charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-heading">
-                    {seller.shop_name}
-                    {seller.is_verified && (
-                      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
-                        Verified seller
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-muted">
-                    {seller.rating ? `${Number(seller.rating).toFixed(1)} rating · ` : ''}
-                    {seller.total_sales != null && seller.total_sales > 0 ? `${seller.total_sales} sales · ` : ''}View shop
-                  </span>
-                </span>
-                <ArrowIcon className="size-4 text-muted" />
-              </Link>
-            )}
+}
 
             <p className="product-detail-note mt-6 text-sm text-muted">
               Delivery options and timing can be confirmed with the seller.
@@ -286,10 +278,10 @@ export default async function ProductPage({
         </div>
 
         {related.length > 0 && (
-          <section className="border-t border-line-light bg-surface py-14 lg:py-16">
+          <section className="border-t border-line-light bg-surface py-10 lg:py-12">
             <div className="container-page">
-              <div className="mb-8 flex items-end justify-between gap-4">
-                <h2 className="font-display text-[26px] leading-tight tracking-tight text-heading sm:text-[30px]">
+              <div className="mb-6 flex items-end justify-between gap-4">
+                <h2 className="font-display text-[23px] leading-tight tracking-tight text-heading sm:text-[27px]">
                   More from this craft
                 </h2>
                 <Link

@@ -4,6 +4,8 @@ import type { ProductCard } from '@/lib/data/products';
 export type SellerPreview = {
   id: string;
   shop_name: string;
+  name: string;
+  photo_url: string | null;
   logo_url: string | null;
   rating: number | null;
   total_sales: number | null;
@@ -35,18 +37,26 @@ export async function getSellers(limit = 24): Promise<SellerPreview[]> {
 
 export async function getSeller(id: string): Promise<SellerPreview | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from('seller_profiles')
-    .select(SELLER_FIELDS)
-    .eq('id', id)
-    .eq('approval_status', 'approved')
-    .maybeSingle();
+  const [sellerResult, profileResult] = await Promise.all([
+    supabase.from('seller_profiles').select(SELLER_FIELDS)
+      .eq('id', id).eq('approval_status', 'approved').maybeSingle(),
+    supabase.from('public_profiles').select('id,name,display_name,photo_url')
+      .eq('id', id).eq('role', 'seller').maybeSingle(),
+  ]);
 
-  if (error) {
-    console.error('getSeller failed:', error.message);
+  if (sellerResult.error) {
+    console.error('getSeller failed:', sellerResult.error.message);
     return null;
   }
-  return (data as SellerPreview | null) ?? null;
+  if (!sellerResult.data) return null;
+
+  const shop = sellerResult.data;
+  const profile = profileResult.data;
+  return {
+    ...(shop as Omit<SellerPreview, 'name' | 'photo_url'>),
+    name: profile?.display_name?.trim() || profile?.name?.trim() || shop.shop_name,
+    photo_url: profile?.photo_url || shop.logo_url || null,
+  } as SellerPreview;
 }
 
 export async function getSellerProducts(sellerId: string): Promise<ProductCard[]> {

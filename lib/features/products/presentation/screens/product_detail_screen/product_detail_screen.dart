@@ -712,16 +712,13 @@ class _MobileDetail extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        _SellerCard(product: product,
+                          onOpenShop: () => onOpenShop(product, isLimitedAccess: false)),
                         _HeadlineBlock(product: product),
                         _TrustStrip(product: product),
                         _ContactRow(
                           onChat: () => onChat(product, isLimitedAccess: false),
                           onCall: () => onCall(product, isLimitedAccess: false),
-                        ),
-                        _SellerCard(
-                          product: product,
-                          onOpenShop: () =>
-                              onOpenShop(product, isLimitedAccess: false),
                         ),
                         _AboutBlock(product: product),
                         _SpecsBlock(product: product),
@@ -943,7 +940,7 @@ class _HeadlineBlock extends StatelessWidget {
           Text(
             product.name,
             style: AppDesignSystem.headlineLarge.copyWith(
-              fontSize: 26,
+              fontSize: 24,
               fontWeight: FontWeight.w700,
               color: AppDesignSystem.heading,
               height: 1.2,
@@ -979,7 +976,7 @@ class _HeadlineBlock extends StatelessWidget {
                   product.finalPrice,
                   sourceCurrency: product.currency,
                   style: AppDesignSystem.headlineLarge.copyWith(
-                    fontSize: 30,
+                    fontSize: 27,
                     fontWeight: FontWeight.w800,
                     color: AppDesignSystem.heading,
                   ),
@@ -1144,7 +1141,7 @@ class _ContactRow extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onChat,
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 46),
+                minimumSize: const Size(0, 42),
                 side: BorderSide(color: AppDesignSystem.border),
                 foregroundColor: AppDesignSystem.heading,
                 shape: RoundedRectangleBorder(
@@ -1184,76 +1181,43 @@ class _ContactRow extends StatelessWidget {
 class _SellerCard extends StatelessWidget {
   final Product product;
   final VoidCallback onOpenShop;
-
   const _SellerCard({required this.product, required this.onOpenShop});
 
   @override
   Widget build(BuildContext context) {
+    final name = product.sellerName?.trim().isNotEmpty == true ? product.sellerName!.trim() : 'Seller';
+    final avatar = product.sellerAvatarUrl?.trim();
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Material(
         color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        borderRadius: BorderRadius.circular(13),
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          onTap: onOpenShop,
+          borderRadius: BorderRadius.circular(13), onTap: onOpenShop,
           child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor:
-                      AppDesignSystem.primary.withValues(alpha: 0.12),
-                  child: Text(
-                    (product.sellerName?.trim().isNotEmpty ?? false)
-                        ? product.sellerName!.trim()[0].toUpperCase()
-                        : 'S',
-                    style: AppDesignSystem.titleMedium.copyWith(
-                      color: AppDesignSystem.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              product.sellerName ?? 'MUDAY Seller',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppDesignSystem.titleSmall.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppDesignSystem.heading,
-                              ),
-                            ),
-                          ),
-                          if (product.isVerifiedSeller) ...[
-                            const SizedBox(width: 4),
-                            Icon(Icons.verified,
-                                size: 15, color: AppDesignSystem.primary),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Visit the shop for more from this seller',
-                        style: AppDesignSystem.bodySmall.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right,
-                    color: AppDesignSystem.onSurfaceVariant),
-              ],
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(children: [
+              CircleAvatar(radius: 19,
+                backgroundColor: AppDesignSystem.primary.withValues(alpha: .10),
+                backgroundImage: avatar != null && avatar.isNotEmpty ? CachedNetworkImageProvider(avatar) : null,
+                child: avatar == null || avatar.isEmpty ? Text(name[0].toUpperCase(),
+                  style: AppDesignSystem.labelLarge.copyWith(color: AppDesignSystem.primary, fontWeight: FontWeight.w700)) : null),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading))),
+                  if (product.isVerifiedSeller) ...[
+                    const SizedBox(width: 4),
+                    Icon(Icons.verified_rounded, size: 14, color: AppDesignSystem.primary),
+                  ],
+                ]),
+                const SizedBox(height: 1),
+                Text('Seller · View profile and shop',
+                  style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.onSurfaceVariant)),
+              ])),
+              Icon(Icons.arrow_forward_ios_rounded, size: 13, color: AppDesignSystem.onSurfaceVariant),
+            ]),
           ),
         ),
       ),
@@ -1969,6 +1933,8 @@ class _DesktopBuyPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+        _SellerCard(product: product, onOpenShop: onOpenShop),
+        const SizedBox(height: 8),
         Text(
           product.category.toUpperCase(),
           style: AppDesignSystem.labelMedium.copyWith(
@@ -2102,72 +2068,6 @@ class _DesktopBuyPanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        Material(
-          color: AppDesignSystem.surface,
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            onTap: onOpenShop,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor:
-                        AppDesignSystem.primary.withValues(alpha: 0.12),
-                    child: Text(
-                      (product.sellerName?.trim().isNotEmpty ?? false)
-                          ? product.sellerName!.trim()[0].toUpperCase()
-                          : 'S',
-                      style: AppDesignSystem.titleMedium.copyWith(
-                        color: AppDesignSystem.primary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                product.sellerName ?? 'MUDAY Seller',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppDesignSystem.titleSmall.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppDesignSystem.heading,
-                                ),
-                              ),
-                            ),
-                            if (product.isVerifiedSeller) ...[
-                              const SizedBox(width: 4),
-                              Icon(Icons.verified,
-                                  size: 15, color: AppDesignSystem.primary),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Visit the shop for more from this seller',
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right,
-                      color: AppDesignSystem.onSurfaceVariant),
-                ],
-              ),
-            ),
-          ),
-        ),
       ],
       ),
     );
