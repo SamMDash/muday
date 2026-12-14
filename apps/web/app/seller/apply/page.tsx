@@ -68,12 +68,12 @@ export default async function SellerApplyPage({
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-ink">Shop logo <span className="font-normal text-muted-2">(optional)</span></span>
                 <input name="logoImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
-                <span className="mt-1.5 block text-xs text-muted-2">JPG, PNG, WebP or AVIF · up to 5 MB.</span>
+                <span className="mt-1.5 block text-xs text-muted-2">JPG, PNG, WebP or AVIF · up to 4 MB.</span>
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-ink">Shop photos <span className="font-normal text-muted-2">(up to 5)</span></span>
                 <input name="businessImages" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
-                <span className="mt-1.5 block text-xs text-muted-2">Select up to five photos, each no larger than 5 MB.</span>
+                <span className="mt-1.5 block text-xs text-muted-2">Select up to five photos, each no larger than 4 MB.</span>
               </label>
             </div>
           </section>
