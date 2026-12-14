@@ -148,7 +148,6 @@ export default async function SellerProductsPage({
                     <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Save product</button>
                   </div>
                 </form>
-                <p className="mt-3 text-xs text-muted-2">{Number(product.count_in_stock ?? 0) === 0 ? 'Out of stock' : `${Number(product.count_in_stock)} available`} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
               </article>
             ))}
           </div>
