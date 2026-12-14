@@ -550,10 +550,9 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
               right: 0,
               height: topPadding,
               child: ColoredBox(
-                color: (Theme.of(context).brightness == Brightness.dark
-                        ? AppDesignSystem.darkBackground
-                        : AppDesignSystem.warmBrownDark)
-                    .withValues(alpha: 0.96),
+                color: Theme.of(context)
+                  .scaffoldBackgroundColor
+                  .withValues(alpha: 0.96),
               ),
             ),
           Positioned(
