@@ -12,7 +12,10 @@ class SellerFulfillmentService {
       : _client = client ?? Supabase.instance.client;
 
   /// Fetches fulfillment packages belonging strictly to the authenticated seller
-  Future<List<OrderFulfillmentModel>> getSellerFulfillments({String? status}) async {
+  Future<List<OrderFulfillmentModel>> getSellerFulfillments({
+    String? status,
+    String? orderId,
+  }) async {
     try {
       final user = _client.auth.currentUser;
       if (user == null) throw ApiException('Not authenticated');
@@ -21,6 +24,9 @@ class SellerFulfillmentService {
 
       if (status != null && status.toLowerCase() != 'all') {
         query = query.eq('fulfillment_status', status.toLowerCase());
+      }
+      if (orderId != null && orderId.trim().isNotEmpty) {
+        query = query.eq('order_id', orderId.trim());
       }
 
       final response = await query
