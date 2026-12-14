@@ -25,5 +25,5 @@ final sellerFulfillmentsProvider = FutureProvider<List<OrderFulfillmentModel>>((
 /// Single order fulfillment packages provider for buyer tracking
 final orderFulfillmentsProvider = FutureProvider.family<List<OrderFulfillmentModel>, String>((ref, orderId) async {
   final service = ref.watch(sellerFulfillmentServiceProvider);
-  return service.getSellerFulfillments();
+  return service.getSellerFulfillments(orderId: orderId);
 });
