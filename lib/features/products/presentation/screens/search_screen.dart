@@ -36,6 +36,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   Timer? _debounceTimer;
 
   String? _loadError;
+  int _suggestionRequestVersion = 0;
 
   // Tab controller for category tabs - will be initialized dynamically
   TabController? _tabController;
@@ -78,6 +79,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     try {
       final rawCategories = await _productService.getCategories();
       final brands = _buildTabsFromServerCategories(rawCategories);
+      if (!mounted) return;
 
       setState(() {
         _brandNames = brands;
@@ -100,6 +102,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         _tabController!.addListener(_onTabChanged);
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _loadError = e.toString();
       });
@@ -222,6 +225,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     // Cancel previous debounce timer
     _debounceTimer?.cancel();
 
+    // Invalidate any in-flight suggestion request immediately. Otherwise,
+    // a slower response for the previous query can replace newer suggestions.
+    _suggestionRequestVersion++;
+
     if (query.isNotEmpty) {
       setState(() {
         _showSearchPreview = true;
@@ -236,18 +243,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       ref.read(searchProvider.notifier).updateQuery('');
       setState(() {
         _searchSuggestions = [];
+        _isLoadingSuggestions = false;
       });
     }
   }
 
   Future<void> _fetchSearchSuggestions(String query) async {
+    final requestVersion = ++_suggestionRequestVersion;
     if (query.isEmpty) return;
 
     // Don't fetch for very short queries
     if (query.length < 2) {
-      setState(() {
-        _searchSuggestions = [];
-      });
+      if (mounted && requestVersion == _suggestionRequestVersion) {
+        setState(() {
+          _searchSuggestions = [];
+          _isLoadingSuggestions = false;
+        });
+      }
       return;
     }
 
@@ -257,7 +269,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
     try {
       final suggestions = await _productService.getSearchSuggestions(query);
-      if (mounted) {
+      if (mounted && requestVersion == _suggestionRequestVersion) {
         setState(() {
           _searchSuggestions = suggestions;
           _isLoadingSuggestions = false;
@@ -265,7 +277,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       }
     } catch (e) {
       AppLogger.error('Error fetching search suggestions', e);
-      if (mounted) {
+      if (mounted && requestVersion == _suggestionRequestVersion) {
         setState(() {
           _isLoadingSuggestions = false;
         });
