@@ -656,12 +656,12 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   Widget _buildTableOfContentsHeader() {
     return Container(
       color: AppDesignSystem.surface,
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            height: 48,
+            height: 42,
             decoration: BoxDecoration(
               color: AppDesignSystem.onSurface.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
@@ -671,10 +671,10 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               onChanged: (_) => setState(_applyLocalFilters),
               decoration: InputDecoration(
                 hintText: 'Find by name, brand, category, section, tag',
-                hintStyle: AppDesignSystem.bodyMedium.copyWith(
+                hintStyle: AppDesignSystem.bodySmall.copyWith(
                   color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.6),
                 ),
-                prefixIcon: Icon(Icons.search, color: AppDesignSystem.onSurfaceVariant),
+                prefixIcon: Icon(Icons.search, size: 19, color: AppDesignSystem.onSurfaceVariant),
                 suffixIcon:
                     _searchController.text.isNotEmpty
                         ? IconButton(
@@ -690,13 +690,13 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 focusedBorder: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
-              style: AppDesignSystem.bodyMedium,
+              style: AppDesignSystem.bodySmall,
             ),
           ),
-          SizedBox(height: AppDesignSystem.spaceSM),
+          const SizedBox(height: 9),
           Wrap(
-            spacing: AppDesignSystem.spaceSM,
-            runSpacing: AppDesignSystem.spaceXS,
+            spacing: 7,
+            runSpacing: 6,
             children: [
               _browseChip('All', _BrowseView.all),
               _browseChip('On Sale', _BrowseView.onSale),
@@ -705,16 +705,16 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               _browseChip('In Stock', _BrowseView.inStock),
             ],
           ),
-          SizedBox(height: AppDesignSystem.spaceSM),
+          const SizedBox(height: 7),
           Row(
             children: [
               Text(
                 'Sort',
-                style: AppDesignSystem.labelLarge.copyWith(
+                style: AppDesignSystem.labelSmall.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              SizedBox(width: AppDesignSystem.spaceSM),
+              const SizedBox(width: 8),
               PopupMenuButton<_ShopSort>(
                 onSelected:
                     (value) => setState(() {
@@ -749,8 +749,15 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                       ),
                     ],
                 child: Chip(
-                  avatar: const Icon(Icons.sort, size: 16),
-                  label: Text(_sortLabel(_sort)),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0),
+                  labelPadding: const EdgeInsets.only(left: 2, right: 5),
+                  avatar: const Icon(Icons.sort, size: 14),
+                  label: Text(
+                    _sortLabel(_sort),
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
             ],
@@ -807,15 +814,33 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   Widget _browseChip(String label, _BrowseView view) {
+    final selected = _browseView == view;
     return ChoiceChip(
       label: Text(label),
-      selected: _browseView == view,
+      selected: selected,
       onSelected: (_) {
         setState(() {
           _browseView = view;
           _applyLocalFilters();
         });
       },
+      labelStyle: TextStyle(
+        fontSize: 11.5,
+        height: 1.1,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        color: selected
+            ? AppDesignSystem.onPrimary
+            : AppDesignSystem.onSurfaceVariant,
+      ),
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+      side: BorderSide(
+        color: selected
+            ? AppDesignSystem.primary.withValues(alpha: 0.45)
+            : AppDesignSystem.outline.withValues(alpha: 0.55),
+      ),
+      shape: const StadiumBorder(),
     );
   }
 
