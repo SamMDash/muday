@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { CATEGORIES } from '@/lib/catalogue';
+import { CATEGORIES, PRODUCT_SUBCATEGORIES } from '@/lib/catalogue';
 import { createClient } from '@/lib/supabase/server';
 
 const fail = (message: string): never =>
@@ -61,7 +61,10 @@ export async function createSellerProduct(formData: FormData) {
     fail('Enter a product name and a description between 20 and 5,000 characters.');
   }
   if (!CATEGORIES.some((item) => item.code === brand)) fail('Choose a valid product category.');
-  if (!category || category.length > 80) fail('Enter the product subcategory.');
+  const validSubcategories = PRODUCT_SUBCATEGORIES[brand as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
+  if (!validSubcategories.some((value) => value === category)) {
+    fail('Choose a subcategory that belongs to the selected main category.');
+  }
   if (!priceRaw || !Number.isFinite(price) || price <= 0) fail('Enter a valid price greater than zero.');
   if (!stockRaw || !Number.isSafeInteger(stock) || stock < 0) fail('Stock must be a whole number equal to or greater than zero.');
   if (!['ETB', 'USD'].includes(currency)) fail('Choose ETB or USD as the product currency.');
