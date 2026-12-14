@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { CATEGORIES } from '@/lib/catalogue';
+import { CATEGORIES, PRODUCT_SUBCATEGORIES } from '@/lib/catalogue';
 import { createClient } from '@/lib/supabase/server';
 
 const fail = (message: string): never =>
@@ -52,7 +52,10 @@ export async function updateSellerProduct(formData: FormData) {
   if (!productId || !name || name.length > 200) fail('Enter a product name of up to 200 characters.');
   if (description.length < 20 || description.length > 5000) fail('The product description must be between 20 and 5,000 characters.');
   if (!CATEGORIES.some((item) => item.code === brand)) fail('Choose a valid product category.');
-  if (!category || category.length > 80) fail('Enter a valid product subcategory.');
+  const validSubcategories = PRODUCT_SUBCATEGORIES[brand as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
+  if (!validSubcategories.some((value) => value === category)) {
+    fail('Choose a subcategory that belongs to the selected main category.');
+  }
   if (!priceRaw || !Number.isFinite(price) || price <= 0) fail('Enter a valid price greater than zero.');
   if (!stockRaw || !Number.isSafeInteger(stock) || stock < 0) {
     fail('Stock must be a whole number equal to or greater than zero.');
