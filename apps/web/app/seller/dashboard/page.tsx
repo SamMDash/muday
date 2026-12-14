@@ -123,7 +123,7 @@ export default async function SellerDashboardPage() {
                 <h2 className="font-semibold text-heading">Your products</h2>
                 <p className="mt-0.5 text-xs text-muted">Most recently updated listings</p>
               </div>
-              <span className="text-xs text-muted">{products?.length ?? 0} shown</span>
+              <Link href="/seller/dashboard/products" className="text-xs font-semibold text-accent hover:underline">Manage products</Link>
             </div>
             {!products?.length ? (
               <div className="px-5 py-10 text-center">
@@ -153,7 +153,7 @@ export default async function SellerDashboardPage() {
                 <h2 className="font-semibold text-heading">Recent orders</h2>
                 <p className="mt-0.5 text-xs text-muted">Your seller fulfillment packages</p>
               </div>
-              <span className="text-xs text-muted">{totalOrders} shown</span>
+              <Link href="/seller/dashboard/orders" className="text-xs font-semibold text-accent hover:underline">Manage orders</Link>
             </div>
             {!orderRows.length ? (
               <div className="px-5 py-10 text-center">
