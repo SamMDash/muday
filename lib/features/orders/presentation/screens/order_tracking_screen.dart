@@ -32,6 +32,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   Timer? _pollingTimer;
+  bool _isPolling = false;
 
   @override
   void initState() {
@@ -81,10 +82,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
 
   void _startOrderTracking() {
     _pollingTimer = Timer.periodic(const Duration(seconds: 25), (timer) async {
-      if (!mounted) {
+      if (!mounted || _order?.isDelivered == true) {
         timer.cancel();
         return;
       }
+      // Avoid overlapping network requests when a refresh takes longer than
+      // the polling interval or the user manually refreshes at the same time.
+      if (_isPolling) return;
+      _isPolling = true;
       try {
         final updatedOrder = await ref
             .read(orderProvider.notifier)
@@ -98,8 +103,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             _order = updatedOrder;
             _fulfillments = updatedFulfillments;
           });
+          if (updatedOrder.isDelivered) timer.cancel();
         }
-      } catch (_) {}
+      } catch (_) {
+        // Keep tracking active; the next interval can recover from transient
+        // connectivity or server errors.
+      } finally {
+        _isPolling = false;
+      }
     });
   }
 
