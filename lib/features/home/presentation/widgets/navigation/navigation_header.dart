@@ -138,10 +138,8 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
       );
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final headerGround = isDark
-        ? AppDesignSystem.darkBackground
-        : AppDesignSystem.warmBrownDark;
+    // The header and catalogue canvas share one surface in both themes.
+    final headerGround = Theme.of(context).scaffoldBackgroundColor;
 
     return Container(
       color: headerGround,
