@@ -16,6 +16,7 @@ type Defaults = {
   address2: string;
   postalCode: string;
   city: string;
+  region: string;
 };
 
 type SavedAddress = {
@@ -25,6 +26,7 @@ type SavedAddress = {
   address_line1: string;
   address_line2: string | null;
   city: string;
+  state: string | null;
   postal_code: string | null;
   is_default: boolean;
 };
@@ -123,7 +125,8 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
                     address2: address.address_line2 ?? '',
                     postalCode: address.postal_code ?? '',
                     city: address.city,
-                  } : { ...defaults, address: '', address2: '', postalCode: '' });
+                    region: address.state ?? '',
+                  } : { ...defaults, address: '', address2: '', postalCode: '', region: '' });
                 }}
                 className={fieldClass}
               >
@@ -178,6 +181,21 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
                 value={deliveryDetails.city}
                 onChange={(event) => setDeliveryDetails((current) => ({ ...current, city: event.target.value }))}
                 autoComplete="address-level2"
+                required
+                className={fieldClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="region" className="mb-1.5 block text-[13px] font-medium text-ink">
+                Region
+              </label>
+              <input
+                id="region"
+                name="region"
+                value={deliveryDetails.region}
+                onChange={(event) => setDeliveryDetails((current) => ({ ...current, region: event.target.value }))}
+                autoComplete="address-level1"
+                placeholder="e.g. Amhara"
                 required
                 className={fieldClass}
               />
