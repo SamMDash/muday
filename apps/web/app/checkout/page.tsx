@@ -62,6 +62,7 @@ export default async function CheckoutPage({
             phone: defaultAddress?.phone_number ?? profile?.phone ?? '',
             address: defaultAddress?.address_line1 ?? '',
             address2: defaultAddress?.address_line2 ?? '',
+            postalCode: defaultAddress?.postal_code ?? '',
             city: defaultAddress?.city ?? 'Addis Ababa',
           }}
           addresses={savedAddresses}
