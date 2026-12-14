@@ -700,24 +700,20 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
         children: [
           Positioned.fill(
             child: ColoredBox(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? AppDesignSystem.darkBackground
-                  : AppDesignSystem.warmBrownDark,
+              color: Theme.of(context).scaffoldBackgroundColor,
             ),
           ),
           Positioned(
-            right: 72,
-            top: 2,
-            width: 58,
-            height: 96,
+            right: 180,
+            top: 0,
+            width: 42,
+            height: 55,
             child: IgnorePointer(
-              child: Opacity(
-                opacity: 0.98,
-                child: SvgPicture.asset(
-                  'assets/images/brand/tibeb-drape.svg',
-                  fit: BoxFit.contain,
-                  alignment: Alignment.topCenter,
-                ),
+              child: Image.asset(
+                'assets/images/brand/tibeb-drape-01.png',
+                fit: BoxFit.contain,
+                alignment: Alignment.topCenter,
+                filterQuality: FilterQuality.high,
               ),
             ),
           ),
