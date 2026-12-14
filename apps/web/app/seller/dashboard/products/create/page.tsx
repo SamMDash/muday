@@ -101,7 +101,7 @@ export default async function CreateSellerProductPage({
             <p className="mt-2 text-sm leading-6 text-muted">Upload one to eight clear product photos. The first photo becomes the main catalogue image.</p>
             <label className="mt-5 block text-sm font-medium text-ink">Product photos *
               <input name="images" type="file" required multiple accept="image/jpeg,image/png,image/webp,image/avif" className="mt-2 block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
-              <span className="mt-1.5 block text-xs text-muted-2">JPG, PNG, WebP or AVIF · up to 8 MB each · maximum 8 photos.</span>
+              <span className="mt-1.5 block text-xs text-muted-2">JPG, PNG, WebP or AVIF · up to 3 MB each · maximum 8 photos.</span>
             </label>
           </section>
 
