@@ -32,15 +32,17 @@ export default async function CheckoutPage({
     redirect('/membership-required?next=/checkout');
   }
 
-  const [{ data: profile }, { data: address }] = await Promise.all([
+  const [{ data: profile }, { data: addresses }] = await Promise.all([
     supabase.from('profiles').select('name, phone').eq('id', user.id).maybeSingle(),
     supabase
       .from('addresses')
-      .select('full_name, phone_number, address_line1, city')
+      .select('id, full_name, phone_number, address_line1, address_line2, city, postal_code, is_default')
       .eq('user_id', user.id)
-      .eq('is_default', true)
-      .maybeSingle(),
+      .order('is_default', { ascending: false })
+      .order('created_at', { ascending: true }),
   ]);
+  const savedAddresses = addresses ?? [];
+  const defaultAddress = savedAddresses.find((address) => address.is_default) ?? savedAddresses[0] ?? null;
 
   return (
     <>
@@ -56,11 +58,13 @@ export default async function CheckoutPage({
           cardPaymentsEnabled={cardPaymentsEnabled}
           error={error ?? null}
           defaults={{
-            fullName: address?.full_name ?? profile?.name ?? '',
-            phone: address?.phone_number ?? profile?.phone ?? '',
-            address: address?.address_line1 ?? '',
-            city: address?.city ?? 'Addis Ababa',
+            fullName: defaultAddress?.full_name ?? profile?.name ?? '',
+            phone: defaultAddress?.phone_number ?? profile?.phone ?? '',
+            address: defaultAddress?.address_line1 ?? '',
+            address2: defaultAddress?.address_line2 ?? '',
+            city: defaultAddress?.city ?? 'Addis Ababa',
           }}
+          addresses={savedAddresses}
         />
       </main>
       <SiteFooter />
