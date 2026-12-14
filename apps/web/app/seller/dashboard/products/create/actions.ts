@@ -36,7 +36,7 @@ async function uploadProductImage(file: File): Promise<string> {
 
 function makeSlug(value: string) {
   const base = value.toLowerCase().normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
   return `${base || 'product'}-${randomUUID().slice(0, 8)}`;
 }
