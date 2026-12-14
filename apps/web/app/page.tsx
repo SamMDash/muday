@@ -170,6 +170,29 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* Direct route into newest products — the entire feature is a link. */}
+        <section className="bg-bg pb-12 sm:pb-16">
+          <div className="container-page">
+            <Link href="/products?sort=newest"
+              className="group relative grid min-h-[220px] overflow-hidden rounded-[var(--radius-lg)] bg-[#241b16] sm:min-h-[250px] lg:grid-cols-[1.05fr_0.95fr]">
+              {products[0] && productImage(products[0]) && (
+                <div className="absolute inset-0 lg:inset-y-0 lg:left-[42%] lg:right-0">
+                  <Image src={productImage(products[0])!} alt={products[0].name} fill
+                    sizes="(max-width: 1024px) 100vw, 55vw"
+                    className="object-cover opacity-65 transition-transform duration-700 group-hover:scale-[1.035]" />
+                </div>
+              )}
+              <div className="relative z-10 flex flex-col items-start justify-center p-6 sm:p-9 lg:col-start-1 lg:row-start-1 lg:bg-gradient-to-r lg:from-[#241b16] lg:via-[#241b16] lg:to-transparent">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e5bd79]">Fresh from the marketplace</span>
+                <h2 className="mt-3 max-w-[15ch] font-display text-3xl leading-[1.08] text-white sm:text-4xl">New finds, worth discovering.</h2>
+                <span className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#e5bd79] px-5 text-xs font-semibold text-[#241b16]">
+                  Explore new arrivals <ArrowIcon className="size-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+          </div>
+        </section>
+
         {/* Product discovery */}
         <section className="border-y border-line-light bg-surface py-14 sm:py-16 lg:py-20">
           <div className="container-page">
@@ -210,6 +233,26 @@ export default async function HomePage() {
                 </Link>
               </div>
             )}
+          </div>
+        </section>
+
+        {/* Seller discovery links directly to the live seller directory. */}
+        <section className="bg-surface py-10 sm:py-14">
+          <div className="container-page">
+            <Link href="/sellers"
+              className="group grid overflow-hidden rounded-[var(--radius-lg)] border border-line-light bg-bg sm:grid-cols-[0.9fr_1.1fr]">
+              <div className="relative min-h-[190px] sm:min-h-[230px]">
+                <Image src="/images/mesob.png" alt="Ethiopian craft and maker details" fill
+                  sizes="(max-width: 640px) 100vw, 45vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.035]" />
+              </div>
+              <div className="flex flex-col items-start justify-center p-6 sm:p-9">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">Meet the people behind the pieces</span>
+                <h2 className="mt-3 max-w-[15ch] font-display text-3xl leading-[1.08] text-heading sm:text-4xl">Discover Ethiopian makers and shops.</h2>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                  Explore sellers <ArrowIcon className="size-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
           </div>
         </section>
 

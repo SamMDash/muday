@@ -42,11 +42,11 @@ class BannerBase extends StatelessWidget {
     // Calculate responsive height to ensure visibility (increased by 30%)
     double bannerHeight;
     if (isMobile) {
-      bannerHeight = (screenWidth * 0.98).clamp(320.0, 430.0);
+      bannerHeight = (screenWidth * 0.68).clamp(220.0, 280.0);
     } else if (isTablet) {
-      bannerHeight = (screenWidth * 0.48).clamp(300.0, 400.0);
+      bannerHeight = (screenWidth * 0.32).clamp(250.0, 310.0);
     } else {
-      bannerHeight = (screenWidth * 0.27).clamp(320.0, 420.0);
+      bannerHeight = (screenWidth * 0.22).clamp(280.0, 340.0);
     }
 
     // isMobile handled inside _BannerContent where needed

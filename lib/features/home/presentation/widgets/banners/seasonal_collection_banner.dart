@@ -37,6 +37,14 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
     _loadBackgroundImage();
   }
 
+  @override
+  void didUpdateWidget(covariant SeasonalCollectionBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activePrimaryCategory != widget.activePrimaryCategory) {
+      _loadBackgroundImage();
+    }
+  }
+
   Future<void> _loadBackgroundImage() async {
     setState(() => _isLoading = true);
     try {
@@ -84,11 +92,11 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
 
       double height;
       if (isMobile) {
-        height = (screenWidth * 0.98).clamp(320.0, 430.0);
+        height = (screenWidth * 0.68).clamp(220.0, 280.0);
       } else if (isTablet) {
-        height = (screenWidth * 0.48).clamp(300.0, 400.0);
+        height = (screenWidth * 0.32).clamp(250.0, 310.0);
       } else {
-        height = (screenWidth * 0.27).clamp(320.0, 420.0);
+        height = (screenWidth * 0.22).clamp(280.0, 340.0);
       }
 
       return SizedBox(

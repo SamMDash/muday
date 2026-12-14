@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'banner_base.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -29,6 +30,14 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
   void initState() {
     super.initState();
     _loadTopDeal();
+  }
+
+  @override
+  void didUpdateWidget(covariant HeroDealBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activePrimaryCategory != widget.activePrimaryCategory) {
+      _loadTopDeal();
+    }
   }
 
   Future<void> _loadTopDeal() async {
@@ -68,11 +77,11 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
 
     double height;
     if (isMobile) {
-      height = (screenWidth * 0.98).clamp(320.0, 430.0);
+      height = (screenWidth * 0.68).clamp(220.0, 280.0);
     } else if (isTablet) {
-      height = (screenWidth * 0.48).clamp(300.0, 400.0);
+      height = (screenWidth * 0.32).clamp(250.0, 310.0);
     } else {
-      height = (screenWidth * 0.27).clamp(320.0, 420.0);
+      height = (screenWidth * 0.22).clamp(280.0, 340.0);
     }
 
     if (_isLoading) {
@@ -87,8 +96,8 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
             ? _product.images.first
             : null;
 
-    final title = _product?.name ?? '';
-    final subtitle = _product?.category ?? _product?.brand ?? '';
+    final title = _product?.name ?? 'Discover today’s finds';
+    final subtitle = _product?.category ?? _product?.brand ?? 'Fresh picks from Ethiopian makers';
     final badgeText =
         (_product != null && (_product.discount ?? 0) > 0)
             ? '${_product.discount}% OFF'
@@ -102,12 +111,17 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
     return BannerBase(
       title: title,
       subtitle: subtitle,
-      buttonText: buttonText,
+      buttonText: _product == null ? 'Explore collection' : buttonText,
       onTap: () {
-        if (_product != null && _product.id != null) {
-          Navigator.of(context).pushNamed('/product/${_product.id}');
+        if (widget.onTap != null) {
+          widget.onTap!();
+          return;
+        }
+        final productId = _product?.id ?? _product?.sId;
+        if (productId != null && productId.toString().isNotEmpty) {
+          context.push('/product/$productId');
         } else {
-          widget.onTap?.call();
+          context.push('/products/flash-sales');
         }
       },
       imageUrl: image,

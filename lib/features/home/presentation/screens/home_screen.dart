@@ -263,12 +263,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       brandName,
     );
     if (brandProducts.length >= _homeMaxItems) {
-      SectionNavigator.navigateToSection(
-        context,
-        title: 'Shop the Latest',
-        products: state.products,
-        createCartItemCallback: ProductGrid.createDefaultCartItem,
-      );
+      context.push('/products/new-arrivals');
       return;
     }
 
@@ -888,12 +883,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
               // Vacation banner moved below Shop by Brand
               SliverToBoxAdapter(
-                child: SeasonalCollectionBanner(
-                  title: '${brand.name} Collection',
-                  subtitle: 'Discover the latest ${brand.name} trends',
-                  buttonText: 'Explore ${brand.name}',
-                  onTap: () => context.push('/products'),
-                  activePrimaryCategory: brand.name,
+                child: _buildTeaserSection(
+                  title: 'Collection',
+                  isLimitedAccess: isLimitedAccess,
+                  child: SeasonalCollectionBanner(
+                    title: '${brand.name} Collection',
+                    subtitle: 'Explore pieces selected from ${brand.name}',
+                    buttonText: 'Shop collection',
+                    onTap: () {
+                      if (isPreview) {
+                        _openRegistrationFeeGate();
+                        return;
+                      }
+                      SectionNavigator.navigateToSection(
+                        context,
+                        title: '${brand.name} Collection',
+                        products: brandProducts,
+                        categories: categories,
+                        createCartItemCallback: ProductGrid.createDefaultCartItem,
+                      );
+                    },
+                    activePrimaryCategory: brand.name,
+                  ),
                 ),
               ),
 
@@ -936,19 +947,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                   );
                                 }
                                 : () {
-                                  SectionNavigator.navigateToSection(
-                                    context,
-                                    title: "Shop the Latest",
-                                    products: shopDisplayProducts,
-                                    categories: categories,
-                                    createCartItemCallback:
-                                        ProductGrid.createDefaultCartItem,
-                                  );
+                                  context.push('/products/new-arrivals');
                                 },
                         child: Row(
                           children: [
                             Text(
-                              isPreview ? 'Preview' : 'See All',
+                              isPreview ? 'Unlock all' : 'View all',
                               style: AppDesignSystem.labelLarge.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: AppDesignSystem.primary,
@@ -1119,7 +1123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
               // Unified banner already shown above in main content
               // Only show "Load more" button for subscribed users with more products
-              if (!isPreview)
+              if (!isPreview && (shopProductState.hasMore || _isLoadingMore))
                 SliverToBoxAdapter(
                   child: Center(
                     child: Padding(
