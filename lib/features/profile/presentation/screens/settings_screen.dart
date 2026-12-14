@@ -225,7 +225,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           ),
                                         ],
 
-_buildSectionLabel(context, 'Appearance'),
+                                        _buildSectionLabel(context, 'Appearance'),
                                         Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 12),
                                           child: ThemeModeSelector(
