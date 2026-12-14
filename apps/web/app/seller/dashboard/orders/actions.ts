@@ -1,0 +1,58 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+
+const fail = (message: string): never =>
+  redirect('/seller/dashboard/orders?error=' + encodeURIComponent(message));
+
+export async function updateSellerFulfillment(formData: FormData) {
+  const fulfillmentId = String(formData.get('fulfillmentId') ?? '').trim();
+  const status = String(formData.get('status') ?? '').trim().toLowerCase();
+  const trackingNumber = String(formData.get('trackingNumber') ?? '').trim();
+  const shippingCarrier = String(formData.get('shippingCarrier') ?? '').trim();
+  const notes = String(formData.get('notes') ?? '').trim();
+
+  if (!fulfillmentId || !['shipped', 'delivered'].includes(status)) {
+    fail('Choose a valid fulfillment update.');
+  }
+  if (status === 'shipped' && (!trackingNumber || !shippingCarrier)) {
+    fail('Enter both the delivery carrier and tracking number before marking an order as shipped.');
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=%2Fseller%2Fdashboard%2Forders');
+
+  const { data: fulfillment, error: lookupError } = await supabase
+    .from('seller_order_fulfillments_view')
+    .select('fulfillment_id, seller_id, fulfillment_status')
+    .eq('fulfillment_id', fulfillmentId)
+    .maybeSingle();
+
+  if (lookupError || !fulfillment || fulfillment.seller_id !== user.id) {
+    fail('That order could not be found in your seller account.');
+  }
+  if (
+    (status === 'shipped' && fulfillment.fulfillment_status !== 'processing') ||
+    (status === 'delivered' && fulfillment.fulfillment_status !== 'shipped')
+  ) {
+    fail('This order has changed or cannot make that status transition. Refresh and try again.');
+  }
+
+  const { error } = await supabase.rpc('update_seller_fulfillment_status', {
+    p_fulfillment_id: fulfillmentId,
+    p_status: status,
+    ...(trackingNumber ? { p_tracking_number: trackingNumber } : {}),
+    ...(shippingCarrier ? { p_shipping_carrier: shippingCarrier } : {}),
+    ...(notes ? { p_notes: notes } : {}),
+  });
+
+  if (error) fail(error.message || 'The fulfillment update could not be saved.');
+
+  revalidatePath('/seller/dashboard');
+  revalidatePath('/seller/dashboard/orders');
+  revalidatePath('/orders');
+  redirect('/seller/dashboard/orders?updated=1');
+}
