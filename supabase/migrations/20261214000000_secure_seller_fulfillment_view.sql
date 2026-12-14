@@ -33,8 +33,7 @@ LEFT JOIN public.profiles p ON p.id = o.user_id
 WHERE
     f.seller_id = auth.uid()
     OR o.user_id = auth.uid()
-    OR public.is_admin(auth.uid())
-    OR auth.role() = 'service_role';
+    OR public.is_admin(auth.uid());
 
 REVOKE ALL ON public.seller_order_fulfillments_view FROM PUBLIC, anon;
 GRANT SELECT ON public.seller_order_fulfillments_view TO authenticated;
