@@ -4,10 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { money } from '@/lib/catalogue';
 import { useCart } from '@/components/cart-provider';
+import { useWishlist } from '@/components/wishlist-provider';
 import { ArrowIcon } from '@/components/icons';
 
 export function CartView() {
-  const { lines, subtotal, currency, setQuantity, remove, ready } = useCart();
+  const { lines, count, subtotal, currency, setQuantity, remove, ready } = useCart();
+  const { has: isWishlisted, toggle: toggleWishlist } = useWishlist();
 
   if (!ready) {
     return (
@@ -43,7 +45,7 @@ export function CartView() {
     <div className="container-page cart-page py-10 lg:py-14">
       <div className="cart-page__heading"><p className="cart-eyebrow">MUDAY · YOUR SELECTION</p><h1 className="mt-2 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">Your bag</h1><p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">Review each piece, adjust quantities, or save something for another time.</p></div>
       <p className="tnum mt-1 text-sm text-muted">
-        {lines.length} {lines.length === 1 ? 'piece' : 'pieces'}
+        {count} {count === 1 ? 'piece' : 'pieces'}
       </p>
 
       <div className="cart-layout mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
@@ -96,6 +98,26 @@ export function CartView() {
                     className="text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
                   >
                     Remove
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isWishlisted(line.id)) {
+                        toggleWishlist({
+                          id: line.id,
+                          name: line.name,
+                          href: line.href,
+                          price: line.price,
+                          currency: line.currency,
+                          image: line.image,
+                        });
+                      }
+                      remove(line.id);
+                    }}
+                    aria-label={`Save ${line.name} for later`}
+                    className="text-xs font-medium text-accent underline-offset-4 hover:underline"
+                  >
+                    {isWishlisted(line.id) ? 'Already saved · remove from bag' : 'Save for later'}
                   </button>
                 </div>
               </div>
