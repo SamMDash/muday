@@ -171,9 +171,9 @@ export default async function SellerOrdersPage({
                   )}
                   {order.fulfillment_status === 'pending' && (
                     <p className="mt-4 rounded-lg bg-warning-soft px-4 py-3 text-xs leading-5 text-warning">
-                      {order.payment_method?.toLowerCase() === 'direct' || order.is_paid
-                        ? 'This order is awaiting seller confirmation. The fulfillment service will enable dispatch when its status is ready.'
-                        : 'Payment has not been confirmed. Dispatch actions are unavailable until the order is eligible for fulfillment.'}
+                      {order.is_paid
+                        ? 'Payment is recorded, but the fulfillment package is not yet ready for dispatch. Refresh later or contact seller support if it remains pending.'
+                        : 'Payment confirmation is required before dispatch actions become available.'}
                     </p>
                   )}
                 </article>
