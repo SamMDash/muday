@@ -62,7 +62,7 @@ export default async function SellerPage() {
 
           <p className="mt-4 text-xs text-muted-2">
             Already selling?{' '}
-            <Link href="/login" className="underline underline-offset-4 hover:text-accent">
+            <Link href="/login?next=%2Fseller%2Fdashboard" className="underline underline-offset-4 hover:text-accent">
               Sign in to your seller dashboard
             </Link>
             .
