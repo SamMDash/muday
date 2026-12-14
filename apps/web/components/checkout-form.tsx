@@ -40,7 +40,6 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
     addresses.find((address) => address.is_default)?.id ?? addresses[0]?.id ?? '',
   );
   const [deliveryDetails, setDeliveryDetails] = useState(defaults);
-  const selectedAddress = addresses.find((address) => address.id === selectedAddressId);
 
   if (!ready) {
     return (
@@ -144,7 +143,8 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
               <input
                 id="fullName"
                 name="fullName"
-                value={deliveryDetails.fullName}\n                onChange={(event) => setDeliveryDetails((current) => ({ ...current, fullName: event.target.value }))}
+                value={deliveryDetails.fullName}
+                onChange={(event) => setDeliveryDetails((current) => ({ ...current, fullName: event.target.value }))}
                 autoComplete="name"
                 required
                 className={fieldClass}
@@ -158,7 +158,8 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
                 id="phone"
                 name="phone"
                 type="tel"
-                value={deliveryDetails.phone}\n                onChange={(event) => setDeliveryDetails((current) => ({ ...current, phone: event.target.value }))}
+                value={deliveryDetails.phone}
+                onChange={(event) => setDeliveryDetails((current) => ({ ...current, phone: event.target.value }))}
                 placeholder="+251 9xx xxx xxx"
                 autoComplete="tel"
                 required
@@ -172,7 +173,8 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
               <input
                 id="city"
                 name="city"
-                value={deliveryDetails.city}\n                onChange={(event) => setDeliveryDetails((current) => ({ ...current, city: event.target.value }))}
+                value={deliveryDetails.city}
+                onChange={(event) => setDeliveryDetails((current) => ({ ...current, city: event.target.value }))}
                 autoComplete="address-level2"
                 required
                 className={fieldClass}
@@ -185,7 +187,8 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
               <input
                 id="address"
                 name="address"
-                value={deliveryDetails.address}\n                onChange={(event) => setDeliveryDetails((current) => ({ ...current, address: event.target.value }))}
+                value={deliveryDetails.address}
+                onChange={(event) => setDeliveryDetails((current) => ({ ...current, address: event.target.value }))}
                 placeholder="Building, street, landmark"
                 autoComplete="street-address"
                 required
