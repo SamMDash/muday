@@ -49,12 +49,16 @@ export default async function SellerPage() {
             ))}
           </ol>
 
-          <a
-            href="mailto:sellers@muday.et?subject=Applying%20to%20sell%20on%20MUDAY"
+          <Link
+            href="/seller/apply"
             className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
           >
-            Contact MUDAY about selling <ArrowIcon className="size-4" />
-          </a>
+            Apply to become a seller <ArrowIcon className="size-4" />
+          </Link>
+          <p className="mt-3 max-w-lg text-xs leading-relaxed text-muted-2">
+            Seller applications are reviewed by MUDAY. New shops remain unpublished until approved.
+            If you already have a buyer account, contact sellers@muday.et for account conversion.
+          </p>
 
           <p className="mt-4 text-xs text-muted-2">
             Already selling?{' '}
