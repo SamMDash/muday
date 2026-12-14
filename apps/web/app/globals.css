@@ -401,13 +401,9 @@
 
 
 @media (max-width: 767px) {
-  .site-header {
-    -webkit-backdrop-filter: blur(16px) saturate(135%);
-    backdrop-filter: blur(16px) saturate(135%);
-  }
   .site-header__tibeb {
     top: 14px;
-    right: 0.75rem;
+    right: 4.5rem;
     width: 54px;
     height: 132px;
     opacity: 0.88;

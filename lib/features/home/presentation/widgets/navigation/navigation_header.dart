@@ -144,8 +144,6 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
         : AppDesignSystem.warmBrownDark;
 
     return Container(
-      // FIXED: Root background container color is now fully transparent.
-      // This allows the crisp background pattern from the status bar area to bleed through seamlessly.
       color: headerGround,
       child: SafeArea(
         bottom: false,
@@ -169,7 +167,7 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
                 ),
               ),
             ),
-            // The brand category text section below uses its natural background tint
+            // Keep the category row on the same uninterrupted header ground.
             Container(
               height: 40,
               color: headerGround,
@@ -268,8 +266,6 @@ class CustomSliverAppBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurfaceColor =
         isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
-
-    final statusBarHeight = MediaQuery.of(context).padding.top;
 
     return SliverAppBar(
       systemOverlayStyle: const SystemUiOverlayStyle(
