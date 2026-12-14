@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../../core/design/app_design_system.dart';
-import '../../../../../core/design/tibeb_pattern_strip.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../shared/widgets/app_logo.dart';
 
 /// A minimalist search bar component with modern black and white design
@@ -139,11 +139,14 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final headerGround = isDark
+        ? AppDesignSystem.darkBackground
+        : AppDesignSystem.warmBrownDark;
 
     return Container(
       // FIXED: Root background container color is now fully transparent.
       // This allows the crisp background pattern from the status bar area to bleed through seamlessly.
-      color: Colors.transparent,
+      color: headerGround,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -169,10 +172,7 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
             // The brand category text section below uses its natural background tint
             Container(
               height: 40,
-              color:
-                  isDark
-                      ? AppDesignSystem.darkSurface
-                      : AppDesignSystem.warmCream,
+              color: headerGround,
               child: NavigationSection(
                 tabController: tabController,
                 onTabChanged: onTabChanged,
@@ -280,7 +280,7 @@ class CustomSliverAppBar extends StatelessWidget {
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      toolbarHeight: 52,
+      toolbarHeight: 76,
       flexibleSpace: Stack(
         fit: StackFit.expand,
         children: [
@@ -292,24 +292,21 @@ class CustomSliverAppBar extends StatelessWidget {
                   : AppDesignSystem.warmBrownDark,
             ),
           ),
-          if (statusBarHeight > 0)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: statusBarHeight,
-              child: ColoredBox(
-                color: (isDark
-                        ? AppDesignSystem.darkBackground
-                        : AppDesignSystem.warmBrownDark)
-                    .withValues(alpha: 0.96),
+          Positioned(
+            right: 72,
+            top: 2,
+            width: 58,
+            height: 96,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.98,
+                child: SvgPicture.asset(
+                  'assets/images/brand/tibeb-drape.svg',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.topCenter,
+                ),
               ),
             ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: TibebPatternStrip(height: 22),
           ),
         ],
       ),
@@ -573,11 +570,21 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
                     .withValues(alpha: 0.96),
               ),
             ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: TibebPatternStrip(height: 18),
+          Positioned(
+            right: 72,
+            top: 2,
+            width: 58,
+            height: 96,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.98,
+                child: SvgPicture.asset(
+                  'assets/images/brand/tibeb-drape.svg',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.topCenter,
+                ),
+              ),
+            ),
           ),
           Padding(
             padding: EdgeInsets.only(
@@ -715,11 +722,21 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                   : AppDesignSystem.warmBrownDark,
             ),
           ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: TibebPatternStrip(height: 14),
+          Positioned(
+            right: 72,
+            top: 2,
+            width: 58,
+            height: 96,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.98,
+                child: SvgPicture.asset(
+                  'assets/images/brand/tibeb-drape.svg',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.topCenter,
+                ),
+              ),
+            ),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXL),
@@ -749,10 +766,9 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                               brands
                                   .map((brand) => Tab(text: brand.name))
                                   .toList(),
-                          labelColor: AppDesignSystem.onSurface,
-                          unselectedLabelColor:
-                              AppDesignSystem.onSurfaceVariant,
-                          indicatorColor: AppDesignSystem.primary,
+                          labelColor: Colors.white,
+                          unselectedLabelColor: Colors.white70,
+                          indicatorColor: AppDesignSystem.darkPrimary,
                           dividerColor: Colors.transparent,
                           indicatorSize: TabBarIndicatorSize.label,
                           isScrollable: true,
@@ -1015,7 +1031,7 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
           Theme.of(context).brightness == Brightness.dark
               ? AppDesignSystem.darkOnSurfaceVariant
               : AppDesignSystem.onSurfaceVariant,
-      indicatorColor: AppDesignSystem.primary,
+      indicatorColor: AppDesignSystem.darkPrimary,
       dividerColor: Colors.transparent,
       indicatorSize: TabBarIndicatorSize.label,
       isScrollable: true,

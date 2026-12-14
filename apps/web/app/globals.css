@@ -44,6 +44,7 @@
   --woven-teal: #648477;
   --woven-blue: #718a9b;
   --tibeb-art: url('/brand/tibeb-border-light.svg');
+  --header-ground: #3a281f;
 
   /* Semantic colors remain independent of the brand palette */
   --success: #2e7d32;
@@ -102,6 +103,7 @@
   --woven-teal: #86a99a;
   --woven-blue: #91a8b8;
   --tibeb-art: url('/brand/tibeb-border-dark.svg');
+  --header-ground: #211c18;
 
   --success: #81c784;
   --success-soft: #1e3825;
@@ -300,17 +302,38 @@
    Ethiopian contemporary-luxury site header
    ========================================================================== */
 .site-header {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
-  backdrop-filter: blur(20px) saturate(145%);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--header-ground);
+  color: #fff8ed;
+  border-bottom: 1px solid rgb(255 248 237 / 0.12);
   box-shadow: 0 8px 28px -24px rgb(43 33 26 / 0.28);
 }
 
+.site-header__tibeb {
+  position: absolute;
+  z-index: 0;
+  top: 7px;
+  right: clamp(5.5rem, 12vw, 11rem);
+  width: 76px;
+  height: 158px;
+  background: url('/brand/tibeb-drape.svg') center top / contain no-repeat;
+  pointer-events: none;
+  opacity: 0.96;
+}
+
+.site-announcement,
+.site-main-row,
+.site-category-row {
+  position: relative;
+  z-index: 1;
+}
+
 .site-announcement {
-  color: var(--muted);
-  background: color-mix(in srgb, var(--surface-variant) 56%, transparent);
-  border-bottom: 1px solid var(--border-light);
+  color: rgb(255 248 237 / 0.72);
+  background: transparent;
+  border-bottom: 1px solid rgb(255 248 237 / 0.1);
 }
 
 .site-utility-link {
@@ -325,14 +348,14 @@
 }
 
 .site-wordmark {
-  color: var(--heading);
+  color: #fff8ed;
   transition: color 180ms var(--ease-out);
 }
 .site-wordmark:hover {
   color: var(--accent);
 }
 .site-wordmark-sub {
-  color: var(--accent);
+  color: #e5ce9b;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -342,7 +365,7 @@
 
 .site-icon-action,
 .site-account-action {
-  color: var(--text);
+  color: #fff8ed;
   transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
 }
 .site-icon-action:hover,
@@ -351,8 +374,9 @@
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-.site-category-row {
-  border-top: 1px solid color-mix(in srgb, var(--border-light) 76%, transparent);
+ .site-category-row {
+  background: transparent;
+  border-top: 1px solid rgb(255 248 237 / 0.1);
 }
 .site-category-link {
   position: relative;
@@ -362,7 +386,7 @@
   white-space: nowrap;
   border-radius: 999px;
   padding: 0.65rem 0.85rem;
-  color: var(--muted);
+  color: rgb(255 248 237 / 0.78);
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.105em;
@@ -374,22 +398,19 @@
   background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
 
-.site-tibeb-rule {
-  height: 8px;
-  background-image: var(--tibeb-art);
-  background-repeat: repeat-x;
-  background-position: center;
-  background-size: auto 100%;
-  opacity: 0.82;
-}
+
 
 @media (max-width: 767px) {
   .site-header {
     -webkit-backdrop-filter: blur(16px) saturate(135%);
     backdrop-filter: blur(16px) saturate(135%);
   }
-  .site-tibeb-rule {
-    height: 6px;
+  .site-header__tibeb {
+    top: 14px;
+    right: 0.75rem;
+    width: 54px;
+    height: 132px;
+    opacity: 0.88;
   }
 }
 

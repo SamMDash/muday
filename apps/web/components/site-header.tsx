@@ -11,6 +11,7 @@ type Props = { userEmail?: string | null };
 export function SiteHeader({ userEmail }: Props) {
   return (
     <header className="site-header sticky top-0 z-40">
+      <div className="site-header__tibeb" aria-hidden="true" />
       <div className="site-announcement">
         <div className="container-page flex h-9 items-center justify-between text-[11px] tracking-wide">
           <p>Ethiopian style, thoughtfully brought together.</p>
@@ -70,7 +71,6 @@ export function SiteHeader({ userEmail }: Props) {
           </nav>
         </div>
       </div>
-      <div className="site-tibeb-rule" aria-hidden="true" />
     </header>
   );
 }
