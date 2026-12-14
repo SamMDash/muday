@@ -4,13 +4,22 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { money } from '@/lib/catalogue';
+import { money, CATEGORIES } from '@/lib/catalogue';
 import { updateSellerProduct } from './actions';
 
 export const metadata: Metadata = {
   title: 'Manage seller products',
   robots: { index: false, follow: false },
 };
+
+const fieldClass = 'mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent';
+const subcategories = [
+  "MEN'S HABESHA WEAR", 'CASUAL HABESHA DRESS', 'WEDDING HABESHA DRESS', 'MODERN HABESHA DRESS',
+  'DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR',
+  'JACKET', 'BAGS', 'SHOES', 'LEATHER ACCESSORIES',
+  'NECKLACE', 'BRACELET', 'RINGS', 'EARRING',
+  'ARTS', 'BOOKS', 'HOME DECOR', 'MISCELLANEOUS',
+];
 
 const statusClass = (status: string) => ({
   approved: 'bg-success-soft text-success',
@@ -37,7 +46,7 @@ export default async function SellerProductsPage({
 
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, name, price, currency, status, count_in_stock, created_at')
+    .select('id, name, description, brand, category, manufacturer, price, currency, status, count_in_stock, images, created_at')
     .eq('seller_id', user.id)
     .order('created_at', { ascending: false })
     .limit(100);
@@ -50,7 +59,7 @@ export default async function SellerProductsPage({
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">SELLER SPACE</p>
             <h1 className="mt-2 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">Product management</h1>
-            <p className="mt-2 text-sm text-muted">Update product titles, prices and available stock.</p>
+            <p className="mt-2 text-sm text-muted">Create listings and maintain product descriptions, categories, photos, prices and stock.</p>
           </div>
           <div className="flex items-center gap-4">
             <Link href="/seller/dashboard" className="text-sm font-semibold text-accent hover:underline">Back to dashboard</Link>
@@ -86,25 +95,65 @@ export default async function SellerProductsPage({
                   </div>
                   <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase ${statusClass(product.status ?? 'pending')}`}>{product.status ?? 'pending'}</span>
                 </div>
-                <form action={updateSellerProduct} className="grid gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(120px,0.7fr)_minmax(100px,0.5fr)_auto] sm:items-end">
+                <form action={updateSellerProduct} encType="multipart/form-data" className="space-y-4">
                   <input type="hidden" name="productId" value={product.id} />
-                  <label className="text-xs font-semibold text-muted">Product name
-                    <input name="name" required maxLength={200} defaultValue={product.name} className="mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent" />
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="text-xs font-semibold text-muted sm:col-span-2">Product name
+                      <input name="name" required maxLength={200} defaultValue={product.name} className={fieldClass} />
+                    </label>
+                    <label className="text-xs font-semibold text-muted sm:col-span-2">Description
+                      <textarea name="description" required minLength={20} maxLength={5000} rows={4} defaultValue={product.description ?? ''} className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-normal text-ink outline-none focus:border-accent" />
+                    </label>
+                    <label className="text-xs font-semibold text-muted">Main category
+                      <select name="brand" required defaultValue={product.brand ?? ''} className={fieldClass}>
+                        <option value="" disabled>Select category</option>
+                        {CATEGORIES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
+                      </select>
+                    </label>
+                    <label className="text-xs font-semibold text-muted">Subcategory
+                      <input name="category" required list={`product-subcategories-${product.id}`} defaultValue={product.category ?? ''} className={fieldClass} />
+                      <datalist id={`product-subcategories-${product.id}`}>{subcategories.map((item) => <option key={item} value={item} />)}</datalist>
+                    </label>
+                    <label className="text-xs font-semibold text-muted">Maker / manufacturer
+                      <input name="manufacturer" maxLength={120} defaultValue={product.manufacturer ?? ''} className={fieldClass} />
+                    </label>
+                    <label className="text-xs font-semibold text-muted">Price ({product.currency ?? 'ETB'})
+                      <input name="price" type="number" required min="0.01" step="0.01" defaultValue={Number(product.price)} className={`tnum ${fieldClass}`} />
+                    </label>
+                    <label className="text-xs font-semibold text-muted">Available stock
+                      <input name="stock" type="number" required min="0" step="1" defaultValue={product.count_in_stock ?? 0} className={`tnum ${fieldClass}`} />
+                    </label>
+                  </div>
+                  {Array.isArray(product.images) && product.images.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold text-muted">Current photos · select any to remove</p>
+                      <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                        {product.images.map((url: string) => (
+                          <label key={url} className="overflow-hidden rounded-lg border border-line bg-surface-variant">
+                            <img src={url} alt={`${product.name} product photo`} className="aspect-square w-full object-cover" />
+                            <span className="flex items-center gap-1.5 p-2 text-[10px] text-muted">
+                              <input type="checkbox" name="removeImages" value={url} className="accent-current" /> Remove
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <label className="block text-xs font-semibold text-muted">Add or replace product photos
+                    <input name="images" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="mt-2 block w-full text-sm font-normal text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2 file:text-xs file:font-semibold file:text-accent" />
+                    <span className="mt-1 block text-[11px] font-normal text-muted-2">Up to 8 total photos · JPG, PNG, WebP or AVIF · 8 MB maximum each.</span>
                   </label>
-                  <label className="text-xs font-semibold text-muted">Price ({product.currency ?? 'ETB'})
-                    <input name="price" type="number" required min="0.01" step="0.01" defaultValue={Number(product.price)} className="tnum mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent" />
-                  </label>
-                  <label className="text-xs font-semibold text-muted">Stock
-                    <input name="stock" type="number" required min="0" step="1" defaultValue={product.count_in_stock ?? 0} className="tnum mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent" />
-                  </label>
-                  <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Save changes</button>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-3">
+                    <p className="text-xs text-muted-2">{Number(product.count_in_stock ?? 0) === 0 ? 'Out of stock' : `${Number(product.count_in_stock)} available`} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
+                    <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Save product</button>
+                  </div>
                 </form>
                 <p className="mt-3 text-xs text-muted-2">{Number(product.count_in_stock ?? 0) === 0 ? 'Out of stock' : `${Number(product.count_in_stock)} available`} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
               </article>
             ))}
           </div>
         )}
-        <p className="mt-6 text-xs leading-5 text-muted-2">Product descriptions, category and photography are set when a listing is created. Existing listings can be updated here for title, price and stock; image replacement and full listing edits are still being expanded.</p>
+        <p className="mt-6 text-xs leading-5 text-muted-2">All changes to product information and photos are saved to your seller-owned listing. Approval status is controlled separately and cannot be changed from this screen.</p>
       </main>
       <SiteFooter />
     </>
