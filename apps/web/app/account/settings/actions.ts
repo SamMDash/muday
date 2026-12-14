@@ -23,7 +23,7 @@ export async function updateProfile(formData: FormData) {
 
   const { error: profileError } = await supabase
     .from('profiles')
-    .update({ name: fullName, phone: phone || null })
+    .update({ name: fullName, phone_number: phone || null })
     .eq('id', user.id);
 
   if (profileError) {
