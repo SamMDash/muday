@@ -159,7 +159,7 @@ class ChatService {
     final user = _client.auth.currentUser;
     if (user == null) return const [];
 
-    final bId = buyerId ?? (user.id); // Default to current user if not provided
+    final bId = buyerId;
     final sId = sellerId;
 
     var query = _client.from('chat_messages').select();
@@ -168,9 +168,18 @@ class ChatService {
             ? query.isFilter('product_id', null)
             : query.eq('product_id', productId);
 
-    if (sId != null) {
-      query = query.or('sender_id.eq.$bId,receiver_id.eq.$bId');
-      query = query.or('sender_id.eq.$sId,receiver_id.eq.$sId');
+    // A conversation is the exact buyer/seller pair for one product.
+    // Filtering only by product (or by each participant independently)
+    // can mix messages from other conversations about the same listing.
+    if (bId != null && sId != null) {
+      query = query.or(
+        'and(sender_id.eq.$bId,receiver_id.eq.$sId),'
+        'and(sender_id.eq.$sId,receiver_id.eq.$bId)',
+      );
+    } else {
+      // Defensive fallback for legacy callers: never load messages that do
+      // not involve the authenticated user.
+      query = query.or('sender_id.eq.${user.id},receiver_id.eq.${user.id}');
     }
 
     final from = (page - 1) * limit;
@@ -233,19 +242,20 @@ class ChatService {
     if (user == null) return Stream.value([]);
 
     final query = _client.from('chat_messages').stream(primaryKey: ['id']);
-    if (productId == null) {
-      return query.order('created_at').map((data) {
-        final visibleData = data.where((item) => item['product_id'] == null);
-        return visibleData.map((item) {
-          final msg = Map<String, dynamic>.from(item);
-          msg['isMine'] = msg['sender_id'] == user.id;
-          return ChatMessage.fromJson(msg);
-        }).toList();
-      });
-    }
+    final stream = productId == null
+        ? query.isFilter('product_id', null).order('created_at')
+        : query.eq('product_id', productId).order('created_at');
 
-    return query.eq('product_id', productId).order('created_at').map((data) {
-      final visibleData = data;
+    return stream.map((data) {
+      final visibleData = data.where((item) {
+        final senderId = item['sender_id']?.toString();
+        final receiverId = item['receiver_id']?.toString();
+        if (sellerId != null && buyerId != null) {
+          return (senderId == buyerId && receiverId == sellerId) ||
+              (senderId == sellerId && receiverId == buyerId);
+        }
+        return senderId == user.id || receiverId == user.id;
+      });
       return visibleData.map((item) {
         final msg = Map<String, dynamic>.from(item);
         msg['isMine'] = msg['sender_id'] == user.id;
