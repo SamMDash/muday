@@ -601,7 +601,8 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   }
 
   Widget _buildSellerCard(SellerItem seller) {
-    final sellerImage = seller.primaryImageUrl;
+    final sellerAvatar = seller.primaryImageUrl;
+    final sellerCover = seller.businessImages.isNotEmpty ? seller.businessImages.first : sellerAvatar;
 
     return Container(
       decoration: BoxDecoration(
@@ -636,17 +637,53 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                   child: Row(
                     children: [
                       // Image Section
-                      Container(
+                      SizedBox(
                         width: 120,
-                        decoration: BoxDecoration(
-                          border: Border(right: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.1))),
-                        ),
-                        child: sellerImage != null
-                            ? CachedNetworkImage(
-                                imageUrl: normalizeImageUrlForDisplay(sellerImage),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (sellerCover != null && sellerCover.isNotEmpty)
+                              CachedNetworkImage(
+                                imageUrl: normalizeImageUrlForDisplay(sellerCover),
                                 fit: BoxFit.cover,
+                                placeholder: (_, __) => Container(color: AppDesignSystem.surfaceVariant),
+                                errorWidget: (_, __, ___) => Container(
+                                  color: AppDesignSystem.surfaceVariant,
+                                  child: Icon(Icons.storefront_rounded, color: AppDesignSystem.primary, size: 36),
+                                ),
                               )
-                            : Icon(Icons.storefront_rounded, color: AppDesignSystem.warmGold, size: 40),
+                            else
+                              Container(
+                                color: AppDesignSystem.surfaceVariant,
+                                child: Icon(Icons.storefront_rounded, color: AppDesignSystem.primary, size: 36),
+                              ),
+                            Positioned(
+                              left: 10,
+                              bottom: 10,
+                              child: Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppDesignSystem.surface,
+                                  border: Border.all(color: Colors.white, width: 2),
+                                  boxShadow: [
+                                    BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 6, offset: const Offset(0, 2)),
+                                  ],
+                                ),
+                                child: ClipOval(
+                                  child: sellerAvatar != null && sellerAvatar.isNotEmpty
+                                      ? CachedNetworkImage(
+                                          imageUrl: normalizeImageUrlForDisplay(sellerAvatar),
+                                          fit: BoxFit.cover,
+                                          errorWidget: (_, __, ___) => Icon(Icons.storefront_rounded, color: AppDesignSystem.primary, size: 20),
+                                        )
+                                      : Icon(Icons.storefront_rounded, color: AppDesignSystem.primary, size: 20),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       // Info Section
                       Expanded(
