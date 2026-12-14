@@ -107,7 +107,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   String _buildProductWebShareUrl(Product product) {
-    return 'https://mudayshop.com/product/${product.id}';
+    return 'https://app.mudayshop.com/product/${product.id}';
   }
 
   Future<void> _shareProduct(Product product) async {
