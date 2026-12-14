@@ -54,7 +54,7 @@ class ScreenshotProtectionNotifier
           .select('value')
           .eq('key', _screenshotProtectionKey)
           .maybeSingle();
-      final enabled = row?['value'] == true;
+      final enabled = row == null ? true : row['value'] == true;
       state = state.copyWith(
         enabled: enabled,
         isLoading: false,
