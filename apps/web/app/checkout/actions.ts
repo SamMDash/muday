@@ -176,7 +176,7 @@ export async function placeOrder(formData: FormData) {
         address_line2: addressLine2 || null,
         delivery_notes: notes || null,
         city,
-        postal_code: postalCode || null,
+        postal_code: postalCode || '0000',
         country: 'Ethiopia',
         delivery_zone: zone,
       },
