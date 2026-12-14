@@ -28,7 +28,7 @@ export default async function AddressesPage({
 
   const { data: addresses } = await supabase
     .from('addresses')
-    .select('id, full_name, phone_number, address_line1, address_line2, city, postal_code, is_default')
+    .select('id, full_name, phone_number, address_line1, address_line2, city, state, postal_code, country, is_default')
     .eq('user_id', user.id)
     .order('is_default', { ascending: false })
     .order('created_at', { ascending: true });
@@ -90,7 +90,8 @@ export default async function AddressesPage({
                       <address className="mt-1 space-y-0.5 text-sm not-italic text-muted">
                         <p>{address.address_line1}</p>
                         {address.address_line2 && <p>{address.address_line2}</p>}
-                        <p>{address.city} {address.postal_code}</p>
+                        <p>{address.city}{address.state ? `, ${address.state}` : ''} {address.postal_code && address.postal_code !== '0000' ? address.postal_code : ''}</p>
+                        <p>{address.country || 'Ethiopia'}</p>
                         <p className="tnum">{address.phone_number}</p>
                       </address>
                     </div>
@@ -111,6 +112,38 @@ export default async function AddressesPage({
                       </button>
                     </form>
                   </div>
+                  <details className="mt-4 border-t border-line-light pt-3">
+                    <summary className="cursor-pointer text-xs font-semibold text-accent hover:underline">Edit address details</summary>
+                    <form action={saveAddress} className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <input type="hidden" name="id" value={address.id} />
+                      <label className="text-xs font-semibold text-muted sm:col-span-2">Full name
+                        <input name="fullName" required defaultValue={address.full_name} className={fieldClass} />
+                      </label>
+                      <label className="text-xs font-semibold text-muted">Phone
+                        <input name="phone" type="tel" required defaultValue={address.phone_number} className={fieldClass} />
+                      </label>
+                      <label className="text-xs font-semibold text-muted">City
+                        <input name="city" required defaultValue={address.city} className={fieldClass} />
+                      </label>
+                      <label className="text-xs font-semibold text-muted">Region
+                        <input name="region" required defaultValue={address.state ?? ''} placeholder="e.g. Amhara" className={fieldClass} />
+                      </label>
+                      <label className="text-xs font-semibold text-muted">Postal code
+                        <input name="postalCode" defaultValue={address.postal_code === '0000' ? '' : address.postal_code ?? ''} className={fieldClass} />
+                      </label>
+                      <label className="text-xs font-semibold text-muted sm:col-span-2">Street address
+                        <input name="address" required defaultValue={address.address_line1} className={fieldClass} />
+                      </label>
+                      <label className="text-xs font-semibold text-muted sm:col-span-2">Apartment, suite (optional)
+                        <input name="address2" defaultValue={address.address_line2 ?? ''} className={fieldClass} />
+                      </label>
+                      <label className="flex items-center gap-2 text-xs font-medium text-ink sm:col-span-2">
+                        <input type="checkbox" name="isDefault" defaultChecked={address.is_default} className="accent-[var(--accent)]" />
+                        Use as my default delivery address
+                      </label>
+                      <button type="submit" className="h-10 rounded-full bg-accent px-4 text-xs font-semibold text-on-accent hover:bg-accent-hover sm:col-span-2">Save address changes</button>
+                    </form>
+                  </details>
                 </article>
               ))
             )}
@@ -138,6 +171,18 @@ export default async function AddressesPage({
                   City
                 </label>
                 <input id="city" name="city" required autoComplete="address-level2" defaultValue="Addis Ababa" className={fieldClass} />
+              </div>
+              <div>
+                <label htmlFor="region" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Region
+                </label>
+                <input id="region" name="region" required autoComplete="address-level1" placeholder="e.g. Amhara" className={fieldClass} />
+              </div>
+              <div>
+                <label htmlFor="postalCode" className="mb-1.5 block text-[13px] font-medium text-ink">
+                  Postal code <span className="font-normal text-muted-2">(optional)</span>
+                </label>
+                <input id="postalCode" name="postalCode" autoComplete="postal-code" className={fieldClass} />
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="address" className="mb-1.5 block text-[13px] font-medium text-ink">
