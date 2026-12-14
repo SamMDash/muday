@@ -445,7 +445,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
 
   Widget _buildDesktopFilterSidebar() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(16),
@@ -462,9 +462,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               const SizedBox(width: 8),
               Text(
                 'FILTERS',
-                style: AppDesignSystem.titleSmall.copyWith(
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.0,
+                style: AppDesignSystem.labelLarge.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
                 ),
               ),
               const Spacer(),
@@ -484,7 +484,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           // Search input
           TextField(
             controller: _searchController,
@@ -493,7 +493,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               hintText: 'Search in collection...',
               hintStyle: const TextStyle(fontSize: 12),
               prefixIcon: const Icon(Icons.search, size: 18),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(
@@ -502,7 +502,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Text(
             'CATEGORIES & STATUS',
             style: TextStyle(
@@ -512,13 +512,13 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               color: AppDesignSystem.heading.withValues(alpha: 0.7),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           _desktopFilterChip('All Products', _BrowseView.all),
           _desktopFilterChip('On Sale', _BrowseView.onSale),
           _desktopFilterChip('Top Rated', _BrowseView.topRated),
           _desktopFilterChip('New Arrivals', _BrowseView.newArrivals),
           _desktopFilterChip('In Stock', _BrowseView.inStock),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Text(
             'SORT BY',
             style: TextStyle(
@@ -528,7 +528,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
               color: AppDesignSystem.heading.withValues(alpha: 0.7),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           ..._ShopSort.values.map(
             (s) => InkWell(
               onTap: () {
@@ -538,7 +538,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 });
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(
                   children: [
                     Icon(
@@ -554,7 +554,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                     Text(
                       _sortLabel(s),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
+                        height: 1.25,
                         fontWeight:
                             _sort == s ? FontWeight.w700 : FontWeight.w500,
                       ),
@@ -579,7 +580,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         });
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(
           children: [
             Icon(
@@ -595,7 +596,8 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 12,
+                height: 1.25,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
@@ -721,33 +723,14 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                       _sort = value;
                       _applyLocalFilters();
                     }),
-                itemBuilder:
-                    (_) => const [
-                      PopupMenuItem(
-                        value: _ShopSort.newest,
-                        child: Text('Newest'),
-                      ),
-                      PopupMenuItem(
-                        value: _ShopSort.popular,
-                        child: Text('Most Popular'),
-                      ),
-                      PopupMenuItem(
-                        value: _ShopSort.rating,
-                        child: Text('Highest Rated'),
-                      ),
-                      PopupMenuItem(
-                        value: _ShopSort.priceLow,
-                        child: Text('Price: Low to High'),
-                      ),
-                      PopupMenuItem(
-                        value: _ShopSort.priceHigh,
-                        child: Text('Price: High to Low'),
-                      ),
-                      PopupMenuItem(
-                        value: _ShopSort.nameAZ,
-                        child: Text('Name A-Z'),
-                      ),
-                    ],
+                itemBuilder: (_) => [
+                  _sortMenuItem(_ShopSort.newest, 'Newest'),
+                  _sortMenuItem(_ShopSort.popular, 'Most Popular'),
+                  _sortMenuItem(_ShopSort.rating, 'Highest Rated'),
+                  _sortMenuItem(_ShopSort.priceLow, 'Price: Low to High'),
+                  _sortMenuItem(_ShopSort.priceHigh, 'Price: High to Low'),
+                  _sortMenuItem(_ShopSort.nameAZ, 'Name A–Z'),
+                ],
                 child: Chip(
                   visualDensity: VisualDensity.compact,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -760,10 +743,41 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                   ),
                 ),
               ),
+              const Spacer(),
+              if (_searchController.text.isNotEmpty ||
+                  _browseView != _BrowseView.all ||
+                  _sort != _ShopSort.newest)
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _searchController.clear();
+                      _browseView = _BrowseView.all;
+                      _sort = _ShopSort.newest;
+                      _applyLocalFilters();
+                    });
+                  },
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text(
+                    'Reset',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
+                ),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  PopupMenuItem<_ShopSort> _sortMenuItem(_ShopSort value, String label) {
+    return PopupMenuItem(
+      value: value,
+      height: 40,
+      child: Text(label, style: const TextStyle(fontSize: 12)),
     );
   }
 
