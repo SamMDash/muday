@@ -19,6 +19,7 @@ import 'features/auth/presentation/screens/email_confirmation_screen.dart';
 import 'features/auth/presentation/screens/registration_fee_screen.dart';
 import 'features/auth/presentation/screens/seller_registration_screen.dart';
 import 'app/theme/theme_provider.dart';
+import 'core/services/security/screenshot_protection_service.dart';
 import 'features/auth/services/auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'features/products/presentation/screens/search_screen.dart';
@@ -1163,7 +1164,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
     if (state == AppLifecycleState.resumed) {
-      // When app resumes, check if there's a pending auth state from deep link
+      // Refresh the remote capture policy when returning to the foreground.
+      ref.read(screenshotProtectionProvider.notifier).refresh();
       log('App resumed, checking auth state');
     }
   }
@@ -1171,7 +1173,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     try {
+      final themeMode = ref.watch(themeModeProvider);
       final isDarkMode = ref.watch(isDarkModeProvider);
+      ref.watch(screenshotProtectionProvider);
       final router = ref.watch(routerProvider);
       // Keep the token mirror in sync so AppDesignSystem getters resolve
       // to the dark palette wherever a BuildContext is not available.
@@ -1181,7 +1185,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         title: AppConstants.appName,
         theme: AppDesignSystem.lightTheme,
         darkTheme: AppDesignSystem.darkTheme,
-        themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+        themeMode: themeMode,
         routerConfig: router,
         localizationsDelegates: AppLocalization.localizationsDelegates,
         supportedLocales: AppLocalization.supportedLocales,
