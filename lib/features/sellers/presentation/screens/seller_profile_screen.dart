@@ -717,21 +717,10 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   }
 
   Widget _buildActionButtons(BuildContext context, SellerItem seller) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _CircleActionButton(
-          icon: Icons.chat_bubble_outline_rounded,
-          color: AppDesignSystem.warmGold,
-          onTap: () => _openSellerChat(context, seller),
-        ),
-        const SizedBox(width: 8),
-        _CircleActionButton(
-          icon: Icons.favorite_border_rounded,
-          color: AppDesignSystem.heading,
-          onTap: () => _followSeller(context, seller.id),
-        ),
-      ],
+    return _CircleActionButton(
+      icon: Icons.chat_bubble_outline_rounded,
+      color: AppDesignSystem.warmGold,
+      onTap: () => _openSellerChat(context, seller),
     );
   }
 
@@ -763,7 +752,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               _buildInfoRow(
                 icon: Icons.category_rounded,
                 title: 'Specialization',
-                value: seller.businessType,
+                value: seller.businessCategory.isNotEmpty ? seller.businessCategory : seller.businessType,
               ),
               _buildInfoRow(
                 icon: Icons.location_on_rounded,
@@ -783,6 +772,12 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   }
 
   Widget _buildContactInfo(BuildContext context, SellerItem seller) {
+    // The public seller view intentionally excludes account email and phone
+    // PII. Only show a phone number when the seller explicitly published one
+    // in their business contact details.
+    final businessPhone = (seller.businessAddress['phone'] ?? seller.phone).trim();
+    if (businessPhone.isEmpty) return const SizedBox.shrink();
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
@@ -800,7 +795,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Direct Connection',
+                'Contact the shop',
                 style: AppDesignSystem.titleSmall.copyWith(
                   fontWeight: FontWeight.w900,
                   color: AppDesignSystem.heading,
@@ -808,19 +803,10 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               ),
               const SizedBox(height: 16),
               _buildContactRow(
-                icon: Icons.alternate_email_rounded,
-                title: 'Official Mail',
-                value: seller.email,
-                onTap: () => _messageSeller(context, seller.email),
-              ),
-              _buildContactRow(
                 icon: Icons.phone_android_rounded,
-                title: 'Concierge Line',
-                value: seller.businessAddress['phone'] ?? seller.phone,
-                onTap:
-                    () => _callPhone(
-                      seller.businessAddress['phone'] ?? seller.phone,
-                    ),
+                title: 'Business phone',
+                value: businessPhone,
+                onTap: () => _callPhone(businessPhone),
               ),
             ],
           ),
@@ -1062,20 +1048,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
         'sellerName': seller.businessName,
       },
     );
-  }
-
-  Future<void> _followSeller(BuildContext context, String sellerId) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final followersCount = await SellerService.followSeller(sellerId);
-    if (followersCount != null) {
-      // Invalidate the seller profile so it refreshes with new follower counts
-      ref.invalidate(sellerProfileProvider(sellerId));
-      messenger.showSnackBar(
-        SnackBar(content: Text('Following seller • $followersCount followers')),
-      );
-    } else {
-      messenger.showSnackBar(SnackBar(content: Text('Failed to follow')));
-    }
   }
 
   Future<void> _messageSeller(BuildContext context, String email) async {
