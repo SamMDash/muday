@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/services/security/screenshot_protection_service.dart';
 import 'package:zemen/features/admin/presentation/screens/professional_analytics_dashboard.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
@@ -127,6 +128,8 @@ class AdminToolsScreen extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
+                                    const SizedBox(height: 12),
+                                    _buildScreenshotProtectionCard(context, ref),
                                     const SizedBox(height: 32),
                                   ],
 
@@ -341,6 +344,71 @@ class AdminToolsScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildScreenshotProtectionCard(BuildContext context, WidgetRef ref) {
+    final policy = ref.watch(screenshotProtectionProvider);
+    final theme = Theme.of(context);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          SwitchListTile.adaptive(
+            value: policy.enabled,
+            onChanged: policy.isLoading || policy.isSaving
+                ? null
+                : (enabled) => ref
+                    .read(screenshotProtectionProvider.notifier)
+                    .setEnabled(enabled),
+            secondary: Icon(
+              policy.enabled
+                  ? Icons.screen_lock_portrait_rounded
+                  : Icons.screenshot_monitor_rounded,
+              color: theme.colorScheme.primary,
+            ),
+            title: Text(
+              'Screenshot protection',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: Text(
+              policy.isLoading
+                  ? 'Loading the platform-wide policy…'
+                  : policy.enabled
+                      ? 'Blocked on Android devices, including screen recording.'
+                      : 'Allowed on Android devices.',
+            ),
+          ),
+          if (policy.isSaving || policy.isLoading)
+            const LinearProgressIndicator(minHeight: 2),
+          if (policy.error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Text(
+                'Could not update the policy: ${policy.error}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: Text(
+              'This is a global app policy. Android clients apply the change when they open or return to the app. iOS and web do not expose an equivalent API to block screenshots.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
