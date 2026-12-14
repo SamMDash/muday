@@ -63,7 +63,8 @@ export function SellerImageUploader({
         const payload = new FormData();
         payload.set('file', selected[index]);
         payload.set('upload_preset', uploadPreset);
-        payload.set('folder', `muday/${folder}`);
+        const publicIdPrefix = folder.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+        payload.set('public_id', `muday_${publicIdPrefix}_${crypto.randomUUID()}`);
         const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
           method: 'POST',
           body: payload,
