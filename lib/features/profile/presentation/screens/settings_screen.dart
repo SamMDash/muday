@@ -232,14 +232,7 @@ _buildSectionLabel(context, 'Appearance'),
                                             alignment: MainAxisAlignment.start,
                                           ),
                                         ),
-            _buildSectionLabel(context, 'Appearance'),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              child: ThemeModeSelector(
-                                alignment: MainAxisAlignment.start,
-                              ),
-                            ),
-                            _buildSectionLabel(context, 'Preferences'),
+                                        _buildSectionLabel(context, 'Preferences'),
                                         _buildSettingItem(
                                           icon: Icons.notifications_outlined,
                                           title: 'Push Notifications',
@@ -316,6 +309,13 @@ _buildSectionLabel(context, 'Appearance'),
                               ),
                             ],
 
+                            _buildSectionLabel(context, 'Appearance'),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              child: ThemeModeSelector(
+                                alignment: MainAxisAlignment.start,
+                              ),
+                            ),
                             _buildSectionLabel(context, 'Preferences'),
                             _buildSettingItem(
                               icon: Icons.notifications_outlined,
