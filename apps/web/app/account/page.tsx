@@ -36,7 +36,7 @@ export default async function AccountPage({
       .limit(3),
     supabase
       .from('addresses')
-      .select('full_name, address_line1, city, phone_number')
+      .select('full_name, address_line1, city, state, country, phone_number')
       .eq('user_id', user.id)
       .eq('is_default', true)
       .maybeSingle(),
@@ -161,7 +161,7 @@ export default async function AccountPage({
               <address className="mt-3 space-y-0.5 text-sm not-italic">
                 <p className="font-medium text-ink">{address.full_name}</p>
                 <p className="text-muted">{address.address_line1}</p>
-                <p className="text-muted">{address.city}, Ethiopia</p>
+                <p className="text-muted">{address.city}{address.state ? `, ${address.state}` : ''}, {address.country || 'Ethiopia'}</p>
                 <p className="tnum mt-1 text-muted">{address.phone_number}</p>
               </address>
             ) : (
