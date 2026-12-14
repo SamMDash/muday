@@ -59,7 +59,7 @@ export default async function CheckoutPage({
           error={error ?? null}
           defaults={{
             fullName: defaultAddress?.full_name ?? profile?.name ?? '',
-            phone: defaultAddress?.phone_number ?? profile?.phone ?? '',
+            phone: defaultAddress?.phone_number ?? profile?.phone_number ?? '',
             address: defaultAddress?.address_line1 ?? '',
             address2: defaultAddress?.address_line2 ?? '',
             postalCode: defaultAddress?.postal_code ?? '',
