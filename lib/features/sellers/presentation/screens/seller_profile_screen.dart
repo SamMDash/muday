@@ -30,6 +30,9 @@ class SellerProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
+  String _productSearch = '';
+  String _selectedProductCategory = '';
+  String _productSort = 'newest';
   @override
   Widget build(BuildContext context) {
     final sellerAsync = ref.watch(sellerProfileProvider(widget.sellerId));
@@ -375,7 +378,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           ),
           onPressed: () async {
             final link =
-                '${Uri.parse('https://zemen.app').origin}/seller/${seller.id}';
+                'https://mudayshop.com/sellers/${seller.id}';
             await ShareHelper.shareText(
               context: context,
               text: 'Explore ${seller.businessName} on MUDAY Heritage: $link',
@@ -831,7 +834,41 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     SellerProfile sellerProfile,
   ) {
     final seller = sellerProfile.seller;
-    final products = sellerProfile.products;
+    final allProducts = sellerProfile.products;
+    final categories = allProducts
+        .map((product) => product.category.trim())
+        .where((category) => category.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+    final query = _productSearch.trim().toLowerCase();
+    final filteredProducts = allProducts.where((product) {
+      final matchesQuery = query.isEmpty ||
+          [
+            product.name,
+            product.category,
+            product.brand,
+            ...product.tags,
+          ].any((value) => value.toLowerCase().contains(query));
+      final matchesCategory = _selectedProductCategory.isEmpty ||
+          product.category == _selectedProductCategory;
+      return matchesQuery && matchesCategory;
+    }).toList()
+      ..sort((a, b) {
+        switch (_productSort) {
+          case 'price-low':
+            return a.finalPrice.compareTo(b.finalPrice);
+          case 'price-high':
+            return b.finalPrice.compareTo(a.finalPrice);
+          case 'rating':
+            return b.rating.compareTo(a.rating);
+          case 'name':
+            return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          default:
+            return (b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0))
+                .compareTo(a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0));
+        }
+      });
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -840,7 +877,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'BOUTIQUE COLLECTION',
+              'SHOP THE COLLECTION',
               style: AppDesignSystem.labelLarge.copyWith(
                 fontWeight: FontWeight.w900,
                 color: AppDesignSystem.heading,
@@ -848,7 +885,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
               ),
             ),
             Text(
-              '${products.length} Designs',
+              '${filteredProducts.length} of ${allProducts.length} pieces',
               style: AppDesignSystem.labelMedium.copyWith(
                 color: AppDesignSystem.warmGold,
                 fontWeight: FontWeight.w700,
@@ -856,17 +893,132 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        if (products.isEmpty)
-          Center(
-            child: Text(
-              'Artisan preparing new creations...',
-              style: AppDesignSystem.bodySmall,
+        const SizedBox(height: 14),
+        TextField(
+          onChanged: (value) => setState(() => _productSearch = value),
+          decoration: InputDecoration(
+            hintText: 'Search this shop by product, craft or brand',
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _productSearch.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Clear search',
+                    onPressed: () => setState(() => _productSearch = ''),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+            filled: true,
+            fillColor: Theme.of(context).colorScheme.surface,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            SizedBox(
+              width: 190,
+              child: DropdownButtonFormField<String>(
+                value: _selectedProductCategory.isEmpty ? '' : _selectedProductCategory,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Craft category',
+                  isDense: true,
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('All categories')),
+                  ...categories.map((category) => DropdownMenuItem(
+                    value: category,
+                    child: Text(category, overflow: TextOverflow.ellipsis),
+                  )),
+                ],
+                onChanged: (value) => setState(() => _selectedProductCategory = value ?? ''),
+              ),
+            ),
+            SizedBox(
+              width: 170,
+              child: DropdownButtonFormField<String>(
+                value: _productSort,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Sort by',
+                  isDense: true,
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'newest', child: Text('Newest')),
+                  DropdownMenuItem(value: 'rating', child: Text('Top rated')),
+                  DropdownMenuItem(value: 'price-low', child: Text('Price: low to high')),
+                  DropdownMenuItem(value: 'price-high', child: Text('Price: high to low')),
+                  DropdownMenuItem(value: 'name', child: Text('Name: A–Z')),
+                ],
+                onChanged: (value) => setState(() => _productSort = value ?? 'newest'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        if (allProducts.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.storefront_outlined, size: 34, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                const SizedBox(height: 10),
+                Text('This shop is preparing its collection', style: AppDesignSystem.titleMedium),
+                const SizedBox(height: 4),
+                Text('New approved products will appear here when they are available.', textAlign: TextAlign.center, style: AppDesignSystem.bodySmall),
+              ],
+            ),
+          )
+        else if (filteredProducts.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            ),
+            child: Column(
+              children: [
+                const Icon(Icons.search_off_rounded, size: 32),
+                const SizedBox(height: 8),
+                Text('No pieces match these filters', style: AppDesignSystem.titleMedium),
+                Text('Try another search or category.', style: AppDesignSystem.bodySmall),
+                TextButton(
+                  onPressed: () => setState(() {
+                    _productSearch = '';
+                    _selectedProductCategory = '';
+                    _productSort = 'newest';
+                  }),
+                  child: const Text('Clear filters'),
+                ),
+              ],
             ),
           )
         else
           ProductGrid(
-            products: products,
+            products: filteredProducts,
             isLoading: false,
             createCartItemCallback: ProductGrid.createDefaultCartItem,
             heroTagPrefix: 'seller_${seller.id}',
