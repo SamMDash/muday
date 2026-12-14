@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
@@ -224,7 +225,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           ),
                                         ],
 
-                                        _buildSectionLabel(context, 'Preferences'),
+_buildSectionLabel(context, 'Appearance'),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                                          child: ThemeModeSelector(
+                                            alignment: MainAxisAlignment.start,
+                                          ),
+                                        ),
+            _buildSectionLabel(context, 'Appearance'),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              child: ThemeModeSelector(
+                                alignment: MainAxisAlignment.start,
+                              ),
+                            ),
+                            _buildSectionLabel(context, 'Preferences'),
                                         _buildSettingItem(
                                           icon: Icons.notifications_outlined,
                                           title: 'Push Notifications',
