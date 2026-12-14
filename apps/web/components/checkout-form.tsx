@@ -14,6 +14,7 @@ type Defaults = {
   phone: string;
   address: string;
   address2: string;
+  postalCode: string;
   city: string;
 };
 
@@ -120,8 +121,9 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
                     phone: address.phone_number,
                     address: address.address_line1,
                     address2: address.address_line2 ?? '',
+                    postalCode: address.postal_code ?? '',
                     city: address.city,
-                  } : defaults);
+                  } : { ...defaults, address: '', address2: '', postalCode: '' });
                 }}
                 className={fieldClass}
               >
@@ -192,6 +194,19 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
                 placeholder="Building, street, landmark"
                 autoComplete="street-address"
                 required
+                className={fieldClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="postalCode" className="mb-1.5 block text-[13px] font-medium text-ink">
+                Postal code <span className="font-normal text-muted-2">(optional)</span>
+              </label>
+              <input
+                id="postalCode"
+                name="postalCode"
+                value={deliveryDetails.postalCode}
+                onChange={(event) => setDeliveryDetails((current) => ({ ...current, postalCode: event.target.value }))}
+                autoComplete="postal-code"
                 className={fieldClass}
               />
             </div>
