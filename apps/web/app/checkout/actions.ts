@@ -64,6 +64,8 @@ export async function placeOrder(formData: FormData) {
   const fullName = String(formData.get('fullName') ?? '').trim();
   const phone = String(formData.get('phone') ?? '').trim();
   const addressLine = String(formData.get('address') ?? '').trim();
+  const addressLine2 = String(formData.get('address2') ?? '').trim();
+  const addressId = String(formData.get('addressId') ?? '').trim();
   const city = String(formData.get('city') ?? '').trim();
   const notes = String(formData.get('notes') ?? '').trim();
   const zoneInput = String(formData.get('zone') ?? 'addis');
@@ -170,6 +172,7 @@ export async function placeOrder(formData: FormData) {
         full_name: fullName,
         phone_number: phone,
         address_line1: addressLine,
+        address_line2: addressLine2 || null,
         delivery_notes: notes || null,
         city,
         country: 'Ethiopia',
@@ -194,25 +197,48 @@ export async function placeOrder(formData: FormData) {
     user_id: user.id,
     full_name: fullName,
     phone_number: phone,
-    address_line1: `${addressLine}${notes ? ` — ${notes}` : ''}`,
+    address_line1: addressLine,
+    address_line2: addressLine2 || null,
     city,
     state: city,
     postal_code: '0000',
     country: 'Ethiopia',
-    is_default: true,
   };
 
-  const { data: existingAddress } = await supabase
-    .from('addresses')
-    .select('id')
-    .eq('user_id', user.id)
-    .eq('is_default', true)
-    .maybeSingle();
-
-  if (existingAddress?.id) {
-    await supabase.from('addresses').update(addressRecord).eq('id', existingAddress.id);
+  if (addressId) {
+    const { data: selectedAddress } = await supabase
+      .from('addresses')
+      .select('id')
+      .eq('id', addressId)
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (selectedAddress?.id) {
+      await supabase.from('addresses').update(addressRecord).eq('id', selectedAddress.id);
+    } else {
+      const { data: defaultAddress } = await supabase
+        .from('addresses')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('is_default', true)
+        .maybeSingle();
+      if (defaultAddress?.id) {
+        await supabase.from('addresses').update(addressRecord).eq('id', defaultAddress.id);
+      } else {
+        await supabase.from('addresses').insert({ ...addressRecord, is_default: true });
+      }
+    }
   } else {
-    await supabase.from('addresses').insert(addressRecord);
+    const { data: defaultAddress } = await supabase
+      .from('addresses')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('is_default', true)
+      .maybeSingle();
+    if (defaultAddress?.id) {
+      await supabase.from('addresses').update(addressRecord).eq('id', defaultAddress.id);
+    } else {
+      await supabase.from('addresses').insert({ ...addressRecord, is_default: true });
+    }
   }
 
   if (paymentMethod === 'card') {
