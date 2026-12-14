@@ -17,7 +17,7 @@ export async function updateSellerProduct(formData: FormData) {
 
   if (!productId || !name || name.length > 200) fail('Enter a product name of up to 200 characters.');
   if (!priceRaw || !Number.isFinite(price) || price <= 0) fail('Enter a valid price greater than zero.');
-  if (!/^\\d+$/.test(stockRaw) || !Number.isSafeInteger(stock) || stock < 0) {
+  if (!stockRaw || !Number.isSafeInteger(stock) || stock < 0) {
     fail('Stock must be a whole number equal to or greater than zero.');
   }
 
