@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { CATEGORIES } from '@/lib/catalogue';
+import { CATEGORIES, PRODUCT_SUBCATEGORIES } from '@/lib/catalogue';
 import { updateSellerProduct } from './actions';
 
 export const metadata: Metadata = {
@@ -13,13 +13,7 @@ export const metadata: Metadata = {
 };
 
 const fieldClass = 'mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent';
-const subcategories = [
-  "MEN'S HABESHA WEAR", 'CASUAL HABESHA DRESS', 'WEDDING HABESHA DRESS', 'MODERN HABESHA DRESS',
-  'DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR',
-  'JACKET', 'BAGS', 'SHOES', 'LEATHER ACCESSORIES',
-  'NECKLACE', 'BRACELET', 'RINGS', 'EARRING',
-  'ARTS', 'BOOKS', 'HOME DECOR', 'MISCELLANEOUS',
-];
+
 
 const statusClass = (status: string) => ({
   approved: 'bg-success-soft text-success',
@@ -112,7 +106,7 @@ export default async function SellerProductsPage({
                     </label>
                     <label className="text-xs font-semibold text-muted">Subcategory
                       <input name="category" required list={`product-subcategories-${product.id}`} defaultValue={product.category ?? ''} className={fieldClass} />
-                      <datalist id={`product-subcategories-${product.id}`}>{subcategories.map((item) => <option key={item} value={item} />)}</datalist>
+                      <datalist id={`product-subcategories-${product.id}`}>{Object.values(PRODUCT_SUBCATEGORIES).flat().map((item) => <option key={item} value={item} />)}</datalist>
                     </label>
                     <label className="text-xs font-semibold text-muted">Maker / manufacturer
                       <input name="manufacturer" maxLength={120} defaultValue={product.manufacturer ?? ''} className={fieldClass} />
