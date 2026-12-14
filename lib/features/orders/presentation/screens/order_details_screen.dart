@@ -88,7 +88,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         'Order #${widget.orderId.substring(0, math.min(8, widget.orderId.length))}'
         '\nDate: $orderDate'
         '\nStatus: $orderStatus'
-        '\nTotal: \$$orderTotal'
+        '\nTotal: ${_order!.currency} $orderTotal'
         '\n\nThank you for shopping with MUDAY!';
 
     await ShareHelper.shareText(
