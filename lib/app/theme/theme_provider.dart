@@ -20,9 +20,17 @@ final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>(
 /// Current theme data provider
 final themeDataProvider = Provider<ThemeData>((ref) {
   final themeMode = ref.watch(themeModeProvider);
-  return themeMode == ThemeMode.dark
-      ? AppDesignSystem.darkTheme
-      : AppDesignSystem.lightTheme;
+  final systemBrightness = ref.watch(systemBrightnessProvider);
+  switch (themeMode) {
+    case ThemeMode.dark:
+      return AppDesignSystem.darkTheme;
+    case ThemeMode.light:
+      return AppDesignSystem.lightTheme;
+    case ThemeMode.system:
+      return systemBrightness == Brightness.dark
+          ? AppDesignSystem.darkTheme
+          : AppDesignSystem.lightTheme;
+  }
 });
 
 /// Is dark mode active provider (considers system mode)
@@ -68,7 +76,7 @@ final enhancedThemeDataProvider = Provider<ThemeData>((ref) {
 // ===========================================================================
 
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier() : super(ThemeMode.light) {
+  ThemeModeNotifier() : super(ThemeMode.system) {
     _loadThemeMode();
   }
 
@@ -90,15 +98,15 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
             state = ThemeMode.system;
             break;
           default:
-            state = ThemeMode.light;
+            state = ThemeMode.system;
         }
       } else {
-        // If no preference is stored, default to light mode
-        state = ThemeMode.light;
+        // Follow the device theme until the user chooses a preference.
+        state = ThemeMode.system;
       }
     } catch (e) {
-      // If loading fails, default to light mode
-      state = ThemeMode.light;
+      // Follow the device theme if local preference loading fails.
+      state = ThemeMode.system;
     }
   }
 
@@ -148,7 +156,7 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(AppConstants.themeKey);
-      state = ThemeMode.light; // Reset to default
+      state = ThemeMode.system; // Reset to system default
     } catch (e, stackTrace) {
       AppLogger.error('Failed to clear theme preference', e, stackTrace);
     }
@@ -506,7 +514,7 @@ class ThemeModeSelector extends ConsumerWidget {
           context,
           mode: ThemeMode.system,
           icon: Icons.brightness_auto,
-          label: 'Auto',
+          label: 'System',
           isSelected: currentMode == ThemeMode.system,
           onTap: () => themeNotifier.setSystemMode(),
         ),
