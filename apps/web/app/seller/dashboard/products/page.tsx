@@ -141,7 +141,7 @@ export default async function SellerProductsPage({
                   )}
                   <label className="block text-xs font-semibold text-muted">Add or replace product photos
                     <input name="images" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="mt-2 block w-full text-sm font-normal text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2 file:text-xs file:font-semibold file:text-accent" />
-                    <span className="mt-1 block text-[11px] font-normal text-muted-2">Up to 8 total photos · JPG, PNG, WebP or AVIF · 8 MB maximum each.</span>
+                    <span className="mt-1 block text-[11px] font-normal text-muted-2">Up to 8 total photos · JPG, PNG, WebP or AVIF · 3 MB maximum each.</span>
                   </label>
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-3">
                     <p className="text-xs text-muted-2">{Number(product.count_in_stock ?? 0) === 0 ? 'Out of stock' : `${Number(product.count_in_stock)} available`} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
