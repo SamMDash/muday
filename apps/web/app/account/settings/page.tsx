@@ -84,7 +84,7 @@ export default async function SettingsPage({
                 <input
                   name="phone"
                   type="tel"
-                  defaultValue={profile?.phone ?? ''}
+                  defaultValue={profile?.phone_number ?? ''}
                   placeholder="+251 9•• ••• •••"
                   autoComplete="tel"
                   className={fieldClass}
