@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { CATEGORIES } from '@/lib/catalogue';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SellerImageUploader } from '@/components/seller-image-uploader';
 import { updateSellerProfile } from './actions';
 
 export const metadata: Metadata = {
@@ -96,10 +97,17 @@ export default async function SellerProfileSettingsPage({
                 <div><p className="text-sm font-semibold text-heading">Current logo</p><p className="mt-1 text-xs text-muted">Choose a new file below to replace it.</p></div>
               </div>
             )}
-            <label className="mt-5 block text-sm font-medium text-ink">Replace shop logo
-              <input name="logoImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="mt-2 block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
-              <span className="mt-1.5 block text-xs text-muted-2">JPG, PNG, WebP or AVIF · up to 4 MB.</span>
-            </label>
+            <div className="mt-5">
+              <SellerImageUploader
+                name="logoUrl"
+                title="Replace shop logo"
+                description="JPG, PNG, WebP or AVIF · up to 4 MB."
+                folder="sellers/logos"
+                preset="avatar"
+                maxFiles={1}
+                maxFileSizeMb={4}
+              />
+            </div>
             {images.length > 0 && (
               <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {images.map((url) => (
@@ -113,10 +121,17 @@ export default async function SellerProfileSettingsPage({
                 ))}
               </div>
             )}
-            <label className="mt-6 block text-sm font-medium text-ink">Add gallery photos
-              <input name="businessImages" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="mt-2 block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
-              <span className="mt-1.5 block text-xs text-muted-2">Up to five new photos per save. Six gallery photos maximum.</span>
-            </label>
+            <div className="mt-6">
+              <SellerImageUploader
+                name="businessImageUrls"
+                title="Add gallery photos"
+                description="Up to five new photos per save · six gallery photos maximum."
+                folder="sellers/gallery"
+                preset="avatar"
+                maxFiles={5}
+                maxFileSizeMb={4}
+              />
+            </div>
           </section>
 
           <section className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-7">
