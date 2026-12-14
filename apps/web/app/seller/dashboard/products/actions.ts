@@ -8,29 +8,16 @@ import { createClient } from '@/lib/supabase/server';
 const fail = (message: string): never =>
   redirect('/seller/dashboard/products?error=' + encodeURIComponent(message));
 
-const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
-const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
-
-async function uploadProductImage(file: File): Promise<string> {
-  if (!file.size || file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type)) {
-    throw new Error('Product photos must be JPG, PNG, WebP or AVIF and no larger than 3 MB each.');
+function isCloudinaryImageUrl(value: string) {
+  try {
+    const url = new URL(value);
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
+    return url.protocol === 'https:' &&
+      url.hostname === 'res.cloudinary.com' &&
+      url.pathname.startsWith(`/${cloudName}/image/upload/`);
+  } catch {
+    return false;
   }
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
-  const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET ?? 'zemen_products';
-  const payload = new FormData();
-  payload.set('file', file);
-  payload.set('upload_preset', uploadPreset);
-  payload.set('folder', 'muday/products');
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-    method: 'POST',
-    body: payload,
-    cache: 'no-store',
-  });
-  const result = await response.json() as { secure_url?: string; error?: { message?: string } };
-  if (!response.ok || !result.secure_url) {
-    throw new Error(result.error?.message || 'A product photo could not be uploaded.');
-  }
-  return result.secure_url;
 }
 
 export async function updateSellerProduct(formData: FormData) {
@@ -44,9 +31,7 @@ export async function updateSellerProduct(formData: FormData) {
   const stockRaw = String(formData.get('stock') ?? '').trim();
   const price = Number(priceRaw);
   const stock = Number(stockRaw);
-  const newFiles = formData.getAll('images').filter(
-    (value): value is File => value instanceof File && value.size > 0,
-  );
+  const newImages = formData.getAll('imageUrls').map(String).filter(Boolean);
   const removeImages = new Set(formData.getAll('removeImages').map(String));
 
   if (!productId || !name || name.length > 200) fail('Enter a product name of up to 200 characters.');
@@ -60,8 +45,8 @@ export async function updateSellerProduct(formData: FormData) {
   if (!stockRaw || !Number.isSafeInteger(stock) || stock < 0) {
     fail('Stock must be a whole number equal to or greater than zero.');
   }
-  if (newFiles.length > 8 || newFiles.some((file) => file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type))) {
-    fail('Add up to eight JPG, PNG, WebP or AVIF photos, each no larger than 3 MB.');
+  if (newImages.length > 8 || newImages.some((url) => !isCloudinaryImageUrl(url))) {
+    fail('Add up to eight new product photos using the MUDAY image uploader.');
   }
 
   const supabase = await createClient();
@@ -81,17 +66,10 @@ export async function updateSellerProduct(formData: FormData) {
     ? ownedProduct.images.filter((value): value is string => typeof value === 'string')
     : [];
   const keptImages = currentImages.filter((url) => !removeImages.has(url));
-  if (keptImages.length + newFiles.length < 1 || keptImages.length + newFiles.length > 8) {
+  if (keptImages.length + newImages.length < 1 || keptImages.length + newImages.length > 8) {
     fail('A product must have between one and eight photos. Remove or add photos to meet this limit.');
   }
-
-  let uploadedImages: string[] = [];
-  try {
-    uploadedImages = await Promise.all(newFiles.map(uploadProductImage));
-  } catch (error) {
-    fail(error instanceof Error ? error.message : 'Product photo upload failed.');
-  }
-  const images = [...keptImages, ...uploadedImages];
+  const images = [...keptImages, ...newImages];
 
   const { error } = await supabase
     .from('products')
