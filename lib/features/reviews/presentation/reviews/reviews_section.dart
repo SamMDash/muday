@@ -143,9 +143,9 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
       backgroundColor: Colors.transparent,
       builder:
           (context) => DraggableScrollableSheet(
-            initialChildSize: 0.9,
+            initialChildSize: 0.84,
             minChildSize: 0.5,
-            maxChildSize: 0.95,
+            maxChildSize: 0.92,
             builder:
                 (context, scrollController) => Container(
                   decoration: BoxDecoration(
@@ -178,7 +178,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                           children: [
                             Text(
                               'Edit Your Review',
-                              style: AppDesignSystem.headlineSmall.copyWith(
+                              style: AppDesignSystem.titleMedium.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -267,7 +267,6 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                 compact: compact,
                 rating: rating,
                 reviewCount: reviewCount,
-                fitValue: 0.5,
                 onWriteReviewPressed:
                     () => _showWriteReviewDialog(
                       context,

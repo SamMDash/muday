@@ -2642,7 +2642,7 @@ class ReviewSection extends StatelessWidget {
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => _ProductReviewsPage(productId: product.id, productName: product.name))),
         icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-        label: const Text('View all reviews'),
+        label: const Text('View All Reviews'),
         style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           side: BorderSide(color: AppDesignSystem.border),
