@@ -691,6 +691,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     bool isPreview,
     bool isLimitedAccess,
   ) {
+    final authState = ref.watch(authServiceProvider);
+
     // Generate a simple identifier for this tab content
     final String tabIdentifier =
         categories.isNotEmpty ? categories[0].name : 'default';
