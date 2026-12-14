@@ -17,13 +17,15 @@ class SellerOrdersScreen extends ConsumerStatefulWidget {
 }
 
 class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
-  final List<String> _filterTabs = ['all', 'processing', 'shipped', 'delivered', 'cancelled'];
+  final List<String> _filterTabs = ['all', 'pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 
   String _filterLabel(String filter, Map<String, dynamic>? summary) {
     switch (filter) {
       case 'all':
         final count = summary?['total_orders'];
         return count != null ? 'All ($count)' : 'All';
+      case 'pending':
+        return 'Awaiting payment';
       case 'processing':
         final count = summary?['processing'];
         return count != null ? 'Processing ($count)' : 'Processing';
@@ -373,7 +375,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
             const SizedBox(height: 12),
 
             // Action Button
-            if (!f.isTerminal)
+            if (f.canShip || f.canDeliver)
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
@@ -404,9 +406,13 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                 ),
                 child: Center(
                   child: Text(
-                    f.status == 'delivered'
-                        ? 'Package Delivered (${f.formattedDeliveredAt})'
-                        : 'Package Cancelled',
+                    f.status == 'pending'
+                        ? (f.paymentMethod.toLowerCase() == 'direct' || f.isPaid
+                            ? 'Awaiting seller confirmation'
+                            : 'Waiting for payment confirmation')
+                        : f.status == 'delivered'
+                            ? 'Package Delivered (${f.formattedDeliveredAt})'
+                            : 'Package Cancelled',
                     style: TextStyle(
                       color: statusColor,
                       fontSize: 12,
