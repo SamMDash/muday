@@ -1,0 +1,107 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { SiteHeader } from '@/components/site-header';
+import { SiteFooter } from '@/components/site-footer';
+import { money } from '@/lib/catalogue';
+import { updateSellerProduct } from './actions';
+
+export const metadata: Metadata = {
+  title: 'Manage seller products',
+  robots: { index: false, follow: false },
+};
+
+const statusClass = (status: string) => ({
+  approved: 'bg-success-soft text-success',
+  rejected: 'bg-danger-soft text-danger',
+  pending: 'bg-warning-soft text-warning',
+  inactive: 'bg-surface-variant text-muted',
+}[status] ?? 'bg-surface-variant text-muted');
+
+export default async function SellerProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; updated?: string }>;
+}) {
+  const params = await searchParams;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=%2Fseller%2Fdashboard%2Fproducts');
+
+  const [{ data: profile }, { data: shop }] = await Promise.all([
+    supabase.from('profiles').select('role').eq('id', user.id).maybeSingle(),
+    supabase.from('seller_profiles').select('id, approval_status').eq('id', user.id).maybeSingle(),
+  ]);
+  if (profile?.role !== 'seller' || !shop) redirect('/seller');
+
+  const { data: products, error } = await supabase
+    .from('products')
+    .select('id, name, price, currency, status, count_in_stock, created_at')
+    .eq('seller_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  return (
+    <>
+      <SiteHeader userEmail={user.email ?? null} />
+      <main id="main" className="container-page py-10 lg:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">SELLER SPACE</p>
+            <h1 className="mt-2 font-display text-[32px] tracking-tight text-heading sm:text-[38px]">Product management</h1>
+            <p className="mt-2 text-sm text-muted">Update product titles, prices and available stock.</p>
+          </div>
+          <Link href="/seller/dashboard" className="text-sm font-semibold text-accent hover:underline">Back to dashboard</Link>
+        </div>
+
+        {params.updated && <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">Product details saved successfully.</p>}
+        {params.error && <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">{params.error}</p>}
+        {error && <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">Your products could not be loaded. Refresh the page or contact seller support.</p>}
+
+        {shop.approval_status !== 'approved' && (
+          <p className="mt-6 rounded-[var(--radius-sm)] bg-warning-soft px-4 py-3 text-sm text-warning">
+            Your seller application is not approved yet. You can prepare product information, but listings remain unavailable to customers until approval.
+          </p>
+        )}
+
+        {!products?.length ? (
+          <section className="mt-8 rounded-[var(--radius)] border border-line bg-surface px-6 py-14 text-center">
+            <h2 className="font-display text-2xl text-heading">No products yet</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">Create your first product listing in the MUDAY app. Your web catalogue management will show it here.</p>
+          </section>
+        ) : (
+          <div className="mt-8 space-y-4">
+            {products.map((product) => (
+              <article key={product.id} className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-semibold text-heading">{product.name}</h2>
+                    <p className="mt-1 text-xs text-muted">Product ID · {product.id.slice(0, 8).toUpperCase()}</p>
+                  </div>
+                  <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase ${statusClass(product.status ?? 'pending')}`}>{product.status ?? 'pending'}</span>
+                </div>
+                <form action={updateSellerProduct} className="grid gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(120px,0.7fr)_minmax(100px,0.5fr)_auto] sm:items-end">
+                  <input type="hidden" name="productId" value={product.id} />
+                  <label className="text-xs font-semibold text-muted">Product name
+                    <input name="name" required maxLength={200} defaultValue={product.name} className="mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent" />
+                  </label>
+                  <label className="text-xs font-semibold text-muted">Price ({product.currency ?? 'ETB'})
+                    <input name="price" type="number" required min="0.01" step="0.01" defaultValue={Number(product.price)} className="tnum mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent" />
+                  </label>
+                  <label className="text-xs font-semibold text-muted">Stock
+                    <input name="stock" type="number" required min="0" step="1" defaultValue={product.count_in_stock ?? 0} className="tnum mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent" />
+                  </label>
+                  <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Save changes</button>
+                </form>
+                <p className="mt-3 text-xs text-muted-2">{Number(product.count_in_stock ?? 0) === 0 ? 'Out of stock' : `${Number(product.count_in_stock)} available`} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
+              </article>
+            ))}
+          </div>
+        )}
+        <p className="mt-6 text-xs leading-5 text-muted-2">Product creation, image uploads and full catalogue editing remain available in the MUDAY app; this web screen currently supports secure updates to title, price and stock.</p>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
