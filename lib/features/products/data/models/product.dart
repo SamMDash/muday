@@ -495,6 +495,8 @@ class Product {
       'isOnSale': isOnSale,
       'status': status,
       'sellerId': sellerId,
+      'sellerName': sellerName,
+      'sellerAvatarUrl': sellerAvatarUrl,
       'sellerPhone': sellerPhone,
       'sellerWebsite': sellerWebsite,
       'sellerInstagram': sellerInstagram,
@@ -540,6 +542,7 @@ class Product {
     String? status,
     String? sellerId,
     String? sellerPhone,
+    String? sellerAvatarUrl,
     String? sellerWebsite,
     String? sellerInstagram,
     String? sellerFacebook,
@@ -593,6 +596,7 @@ class Product {
       isBestseller: isBestseller,
       isOnSale: isOnSale,
       sellerName: sellerName,
+      sellerAvatarUrl: sellerAvatarUrl ?? this.sellerAvatarUrl,
       isVerifiedSeller: isVerifiedSeller,
     );
   }
