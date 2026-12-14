@@ -279,7 +279,7 @@ class ProductCardState extends ConsumerState<ProductCard>
     final availableWidth = screenSize.width / columnCount;
     // Keep the image proportionate to the card so the title and price retain
     // enough vertical space in compact two-column catalogue layouts.
-    final imageHeight = availableWidth * 0.92;
+    final imageHeight = availableWidth * 0.87;
 
     return RepaintBoundary(
       child: MouseRegion(
