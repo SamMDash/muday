@@ -139,17 +139,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     return user.email.split('@').first.trim();
   }
 
-  /// Keep the displayed product name and hidden manufacturer in sync with the
-  /// authenticated seller. Existing products retain their saved values while
-  /// being edited.
+  /// Keep the manufacturer defaulted to the authenticated seller while
+  /// leaving the product title for the seller to enter.
   void _syncSellerOwnedFields() {
     if (widget.productId != null) return;
 
     final sellerName = _currentSellerName();
     if (sellerName.isEmpty) return;
 
-    _nameController.text = sellerName;
-    _manufacturerController.text = sellerName;
+    if (_manufacturerController.text.trim().isEmpty) {
+      _manufacturerController.text = sellerName;
+    }
   }
 
   Future<void> _loadExistingProduct(String productId) async {
@@ -445,9 +445,17 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     setState(() {
       _draftId = draft.id;
-      // Draft names and manufacturers are seller-owned values, not editable
-      // product inputs. They are restored from the currently signed-in seller.
-      _syncSellerOwnedFields();
+      // Older drafts may contain the seller name because an earlier form
+      // version incorrectly used it as the product title. Do not restore that
+      // value as a title; preserve genuine product names from newer drafts.
+      final sellerName = _currentSellerName();
+      final draftName = draft.name.trim();
+      _nameController.text =
+          draftName.isNotEmpty && draftName != sellerName ? draftName : '';
+      _manufacturerController.text =
+          draft.manufacturer?.trim().isNotEmpty == true
+              ? draft.manufacturer!.trim()
+              : sellerName;
       _descriptionController.text = draft.description;
       _priceController.text = draft.price ?? '';
       if (normalizedDraftBrand.isNotEmpty &&
@@ -1529,19 +1537,18 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Seller business name
+                  // Product title is customer-facing catalogue information.
                   EnhancedTextFormField(
                     controller: _nameController,
-                    label: 'Business Name',
-                    hint: 'Current seller business name',
-                    helperText: 'Set automatically from the signed-in seller',
+                    label: 'Product Name',
+                    hint: 'e.g. Handwoven cotton scarf',
+                    helperText: 'Use a clear name customers can recognize',
                     prefixIcon: const Icon(Icons.label_outline),
                     keyboardType: TextInputType.text,
                     maxLength: 200,
                     textCapitalization: TextCapitalization.sentences,
                     validator: ProductFormValidators.validateProductName,
                     required: true,
-                    readOnly: true,
                   ),
                   const SizedBox(height: 16),
 
