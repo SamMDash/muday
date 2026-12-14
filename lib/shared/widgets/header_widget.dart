@@ -30,7 +30,7 @@ class HeaderWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isDarkMode = ref.watch(themeModeProvider) == ThemeMode.dark;
+    final isDarkMode = ref.watch(isDarkModeProvider);
     final isSmallScreen =
         ResponsiveLayout.getDeviceType(context) == DeviceType.mobile;
 
