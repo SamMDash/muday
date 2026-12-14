@@ -6,6 +6,19 @@ export const CATEGORIES = [
   { label: 'Arts & Home', slug: 'others', code: 'OTHERS' },
 ] as const;
 
+export const PRODUCT_SUBCATEGORIES = {
+  'HABESHA DRESS': [
+    "MEN'S HABESHA WEAR",
+    'CASUAL HABESHA DRESS',
+    'WEDDING HABESHA DRESS',
+    'MODERN HABESHA DRESS',
+  ],
+  CHIFFON: ['DRESSES', 'SCARVES', 'EVENING WEAR', 'CASUAL WEAR'],
+  LEATHER: ['JACKET', 'BAGS', 'SHOES', 'LEATHER ACCESSORIES'],
+  JEWELRIES: ['NECKLACE', 'BRACELET', 'RINGS', 'EARRING'],
+  OTHERS: ['ARTS', 'BOOKS', 'HOME DECOR', 'MISCELLANEOUS'],
+} as const;
+
 export function money(amount: number | string | null, currency = 'ETB') {
   const value = typeof amount === 'string' ? Number(amount) : (amount ?? 0);
   return new Intl.NumberFormat('en-US', {
