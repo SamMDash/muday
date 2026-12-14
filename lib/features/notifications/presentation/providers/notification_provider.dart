@@ -36,6 +36,12 @@ class NotificationService {
 
     final List<dynamic> data = response;
     final list = data.map((e) => NotificationItemModel.fromJson(e)).toList();
+    final unreadResponse = await _client
+        .from('notifications')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('is_read', false)
+        .count(CountOption.exact);
 
     // Track processed IDs to avoid duplicate local notifications
     for (var item in list) {
@@ -44,7 +50,7 @@ class NotificationService {
 
     return NotificationPageResult(
       notifications: list,
-      unreadCount: list.where((n) => !n.isRead).length,
+      unreadCount: unreadResponse.count,
       hasNext: list.length == limit,
       page: page,
     );
