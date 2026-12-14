@@ -66,11 +66,11 @@ export default async function ProductPage({
   const onSale = product.is_on_sale || (product.discount ?? 0) > 0;
 
   const specs: Array<[string, string]> = [
-    ['Craft', prettify(product.brand)],
-    ['Style', prettify(product.category)],
+    ['Category', prettify(product.brand)],
+    ['Subcategory', prettify(product.category)],
     ['Material', prettify(product.material)],
-    ['Maker', product.manufacturer ?? ''],
-    ['Reference', product.sku ?? ''],
+    ['Manufacturer', product.manufacturer ?? ''],
+    ['SKU', product.sku ?? ''],
   ].filter(([, value]) => Boolean(value)) as Array<[string, string]>;
 
   const structuredData = {
