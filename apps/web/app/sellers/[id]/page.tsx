@@ -44,6 +44,7 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
     if (sort === 'rating') return (b.rating ?? 0) - (a.rating ?? 0);
     return (b.created_at ?? '').localeCompare(a.created_at ?? '');
   });
+  const hasFilters = Boolean(q.trim() || category || sort !== 'newest');
 
   return (
     <>
@@ -119,16 +120,16 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
           </p>
         )}
 
-        <section className="mt-10" aria-labelledby="shop-products">
+        <section className="mt-9 sm:mt-10" aria-labelledby="shop-products">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="shop-products" className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">In this shop</h2>
-              <p className="mt-1 text-xs text-muted">{filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} shown</p>
+              <h2 id="shop-products" className="text-xs font-semibold uppercase tracking-[0.14em] text-heading">In this shop</h2>
+              <p className="mt-1 text-[11px] text-muted">{filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} shown</p>
             </div>
           </div>
-          <form action={`/sellers/${seller.id}`} method="get" className="mt-4 grid gap-2 rounded-[var(--radius)] border border-line bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_minmax(140px,0.65fr)_minmax(130px,0.55fr)_auto] sm:items-center">
-            <input name="q" defaultValue={q} placeholder="Search this shop" aria-label="Search this shop" className="h-10 min-w-0 rounded-full border border-line bg-bg px-4 text-sm text-ink outline-none focus:border-accent" />
-            <select name="category" defaultValue={category} aria-label="Filter by category" className="h-10 rounded-full border border-line bg-bg px-3 text-sm text-ink outline-none focus:border-accent">
+          <form action={`/sellers/${seller.id}`} method="get" className="mt-3 grid gap-2 rounded-[var(--radius)] border border-line bg-surface p-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(140px,0.65fr)_minmax(130px,0.55fr)_auto] sm:items-center">
+            <input name="q" defaultValue={q} placeholder="Search this shop" aria-label="Search this shop" className="h-9 min-w-0 rounded-full border border-line bg-bg px-3.5 text-xs text-ink outline-none focus:border-accent" />
+            <select name="category" defaultValue={category} aria-label="Filter by category" className="h-9 rounded-full border border-line bg-bg px-3 text-xs text-ink outline-none focus:border-accent">
               <option value="">All categories</option>
               {categories.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
@@ -138,8 +139,9 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
               <option value="price-low">Price: low to high</option>
               <option value="price-high">Price: high to low</option>
             </select>
-            <button type="submit" className="h-10 rounded-full bg-accent px-5 text-xs font-semibold text-on-accent hover:bg-accent-hover">Apply</button>
+            <button type="submit" className="h-9 rounded-full bg-accent px-4 text-[11px] font-semibold text-on-accent hover:bg-accent-hover">Apply</button>
           </form>
+          {hasFilters && <div className="mt-2 flex justify-end"><Link href={`/sellers/${seller.id}`} className="text-[11px] font-semibold text-accent hover:underline">Clear filters</Link></div>}
           {products.length === 0 ? (
             <div className="mt-5 rounded-[var(--radius)] border border-dashed border-line p-10 text-center">
               <p className="font-display text-xl text-heading">{allProducts.length === 0 ? 'This shop is preparing its collection' : 'No products match your search'}</p>
