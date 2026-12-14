@@ -64,7 +64,7 @@ export async function updateSellerProfile(formData: FormData) {
   if (establishedYear !== null && (!Number.isInteger(establishedYear) || establishedYear < 1900 || establishedYear > new Date().getFullYear())) {
     fail('Enter a valid establishment year.');
   }
-  if (website && !/^https?:\\/\\//i.test(website)) fail('Enter a website URL beginning with http:// or https://.');
+  if (website && !/^https?:\/\//i.test(website)) fail('Enter a website URL beginning with http:// or https://.');
   if (galleryFiles.length > 5) fail('Upload no more than five new shop photos at a time.');
 
   const supabase = await createClient();
