@@ -267,19 +267,6 @@ class ProductCardState extends ConsumerState<ProductCard>
     final hasDiscount = (widget.discount ?? 0) > 0;
     final businessName = _businessName;
 
-    final columnCount = kIsWeb
-        ? (screenSize.width >= 1440
-            ? 5
-            : screenSize.width >= 1024
-                ? 4
-                : isSmallScreen
-                    ? 2
-                    : 3)
-        : (isSmallScreen ? 2 : 3);
-    final availableWidth = screenSize.width / columnCount;
-    // Keep the image proportionate to the card so the title and price retain
-    // enough vertical space in compact two-column catalogue layouts.
-    final imageHeight = availableWidth * 0.87;
 
     return RepaintBoundary(
       child: MouseRegion(
@@ -321,10 +308,12 @@ class ProductCardState extends ConsumerState<ProductCard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildImageSection(
-                      imageHeight,
-                      hasDiscount,
-                      showQuickActions,
+                    LayoutBuilder(
+                      builder: (context, constraints) => _buildImageSection(
+                        constraints.maxWidth * 0.87,
+                        hasDiscount,
+                        showQuickActions,
+                      ),
                     ),
                     Padding(
                       padding: EdgeInsets.all(AppDesignSystem.spaceSM),
