@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { money, CATEGORIES } from '@/lib/catalogue';
+import { CATEGORIES } from '@/lib/catalogue';
 import { updateSellerProduct } from './actions';
 
 export const metadata: Metadata = {
