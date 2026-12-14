@@ -1917,7 +1917,7 @@ class _DesktopBuyPanel extends StatelessWidget {
     final hasDiscount = product.discountPercentage > 0;
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
@@ -1975,7 +1975,7 @@ class _DesktopBuyPanel extends StatelessWidget {
               product.finalPrice,
               sourceCurrency: product.currency,
               style: AppDesignSystem.headlineLarge.copyWith(
-                fontSize: 36,
+                fontSize: 32,
                 fontWeight: FontWeight.w800,
                 color: AppDesignSystem.heading,
               ),
@@ -2027,7 +2027,7 @@ class _DesktopBuyPanel extends StatelessWidget {
           children: [
             Expanded(
               child: SizedBox(
-                height: 50,
+                height: 46,
                 child: ElevatedButton(
                   onPressed: inStock ? onAddToCart : null,
                   style: ElevatedButton.styleFrom(
@@ -2116,7 +2116,7 @@ class _DesktopDetailsBand extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),

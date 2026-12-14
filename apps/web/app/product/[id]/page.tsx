@@ -110,7 +110,7 @@ export default async function ProductPage({
       />
       <SiteHeader userEmail={user?.email} />
       <main id="main" className="product-detail-page">
-        <div className="container-page product-detail-breadcrumb py-5">
+        <div className="container-page product-detail-breadcrumb py-4">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-2">
             <Link href="/" className="hover:text-accent">Home</Link>
             <span aria-hidden>/</span>
@@ -126,10 +126,10 @@ export default async function ProductPage({
           </nav>
         </div>
 
-        <div className="container-page product-detail-layout grid gap-10 pb-14 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:pb-20">
+        <div className="container-page product-detail-layout grid gap-7 pb-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-10 lg:pb-14">
           <ProductGallery images={gallery} name={product.name} />
 
-          <div className="product-detail-panel lg:sticky lg:top-36 lg:self-start">
+          <div className="product-detail-panel lg:sticky lg:top-28 lg:self-start">
             {seller && (
               <Link href={`/sellers/${seller.id}`}
                 className="mb-4 flex items-center gap-3 border-b border-line-light pb-4 transition-colors hover:opacity-80">
@@ -162,7 +162,7 @@ export default async function ProductPage({
             </h1>
 
             {product.rating && product.num_reviews ? (
-              <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
                 <StarIcon className="size-4 text-gold" />
                 <span className="tnum font-medium text-ink">{product.rating.toFixed(1)}</span>
                 <span className="tnum">({product.num_reviews ?? 0} reviews)</span>
