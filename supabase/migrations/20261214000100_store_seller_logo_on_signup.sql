@@ -1,5 +1,7 @@
 -- Persist the seller logo URL collected during web/mobile self-service signup.
 -- Gallery photos continue to be stored in seller_profiles.business_images.
+-- Preserve the live hardened signup semantics: only buyer/seller roles are accepted,
+-- and self-registered sellers are always pending and unverified.
 ALTER TABLE public.seller_profiles
     ADD COLUMN IF NOT EXISTS logo_url TEXT;
 
@@ -13,7 +15,12 @@ DECLARE
     spec_arr TEXT[] := ARRAY[]::TEXT[];
     img_arr TEXT[] := ARRAY[]::TEXT[];
 BEGIN
+    -- Preserve role allowlisting from the live security-hardened function.
     user_role := COALESCE(NEW.raw_user_meta_data->>'role', 'buyer');
+    IF user_role NOT IN ('buyer', 'seller') THEN
+        user_role := 'buyer';
+    END IF;
+
     seller_metadata := COALESCE(NEW.raw_user_meta_data->'seller_profile', '{}'::jsonb);
 
     INSERT INTO public.profiles (id, email, name, display_name, role, phone_number)
@@ -26,6 +33,7 @@ BEGIN
         COALESCE(NEW.raw_user_meta_data->>'phoneNumber', NEW.raw_user_meta_data->>'phone_number')
     );
 
+    -- Buyers start with unpaid fee.
     INSERT INTO public.buyer_profiles (id, registration_fee_paid)
     VALUES (NEW.id, false);
 
@@ -73,9 +81,9 @@ BEGIN
             NULLIF(seller_metadata->>'logoUrl', ''),
             COALESCE(seller_metadata->>'website', ''),
             COALESCE(seller_metadata->'socialMedia', '{}'::jsonb),
-            COALESCE(seller_metadata->>'registrationType', 'self-registered'),
-            COALESCE(seller_metadata->>'approvalStatus', 'pending'),
-            COALESCE((seller_metadata->>'isVerified')::boolean, false)
+            'self-registered',
+            'pending',
+            false
         );
     END IF;
 
