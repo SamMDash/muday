@@ -28,7 +28,7 @@ export default async function SettingsPage({
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('name, phone')
+    .select('name, phone_number')
     .eq('id', user.id)
     .maybeSingle();
 
