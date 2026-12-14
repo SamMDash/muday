@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 
 type SellerImageUploaderProps = {
   name: string;
@@ -35,7 +36,7 @@ export function SellerImageUploader({
     ? process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'zemen_products'
     : process.env.NEXT_PUBLIC_CLOUDINARY_AVATAR_PRESET || 'zemen_avatars';
 
-  async function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.target.files ?? []);
     event.target.value = '';
     if (!selected.length) return;
