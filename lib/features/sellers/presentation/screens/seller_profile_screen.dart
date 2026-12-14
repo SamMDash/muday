@@ -378,7 +378,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           ),
           onPressed: () async {
             final link =
-                'https://mudayshop.com/sellers/${seller.id}';
+                'https://app.mudayshop.com/sellers/${seller.id}';
             await ShareHelper.shareText(
               context: context,
               text: 'Explore ${seller.businessName} on MUDAY Heritage: $link',
