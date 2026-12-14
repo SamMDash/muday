@@ -8,30 +8,16 @@ import { createClient } from '@/lib/supabase/server';
 const fail = (message: string): never =>
   redirect('/seller/apply?error=' + encodeURIComponent(message));
 
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
-
-async function uploadSellerImage(file: File, folder: string): Promise<string> {
-  if (!file.size || file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type)) {
-    throw new Error('Images must be JPG, PNG, WebP or AVIF and no larger than 4 MB each.');
+function isCloudinaryImageUrl(value: string) {
+  try {
+    const url = new URL(value);
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
+    return url.protocol === 'https:' &&
+      url.hostname === 'res.cloudinary.com' &&
+      url.pathname.startsWith(`/${cloudName}/image/upload/`);
+  } catch {
+    return false;
   }
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
-  const uploadPreset = process.env.CLOUDINARY_AVATAR_PRESET ?? 'zemen_avatars';
-  const payload = new FormData();
-  payload.set('file', file);
-  payload.set('upload_preset', uploadPreset);
-  payload.set('folder', `muday/sellers/${folder}`);
-
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-    method: 'POST',
-    body: payload,
-    cache: 'no-store',
-  });
-  const result = await response.json() as { secure_url?: string; error?: { message?: string } };
-  if (!response.ok || !result.secure_url) {
-    throw new Error(result.error?.message || 'A shop image could not be uploaded. Please try again.');
-  }
-  return result.secure_url;
 }
 
 export async function applyAsSeller(formData: FormData) {
@@ -50,16 +36,11 @@ export async function applyAsSeller(formData: FormData) {
   const instagram = String(formData.get('instagram') ?? '').trim();
   const facebook = String(formData.get('facebook') ?? '').trim();
   const telegram = String(formData.get('telegram') ?? '').trim();
+  const logoUrl = String(formData.get('logoUrl') ?? '').trim();
+  const businessImages = formData.getAll('businessImageUrls').map(String).filter(Boolean);
   const specialties = String(formData.get('specialties') ?? '')
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean)
-    .slice(0, 8);
+    .split(',').map((value) => value.trim()).filter(Boolean).slice(0, 8);
   const establishedYear = establishedYearRaw ? Number(establishedYearRaw) : null;
-  const logoFile = formData.get('logoImage');
-  const galleryFiles = formData.getAll('businessImages').filter(
-    (value): value is File => value instanceof File && value.size > 0,
-  );
 
   if (!name || !email || !password || !shopName || !businessCategory || !businessDescription || !phone || !city || !region) {
     fail('Complete all required fields before submitting your application.');
@@ -69,33 +50,18 @@ export async function applyAsSeller(formData: FormData) {
   if (!CATEGORIES.some((category) => category.code === businessCategory)) {
     fail('Choose a valid shop category.');
   }
-  if (businessDescription.length < 30) {
-    fail('Please describe your shop in at least 30 characters.');
+  if (businessDescription.length < 30 || businessDescription.length > 1200) {
+    fail('Please describe your shop in 30 to 1,200 characters.');
   }
   const currentYear = new Date().getFullYear();
   if (establishedYear !== null && (!Number.isInteger(establishedYear) || establishedYear < 1900 || establishedYear > currentYear)) {
     fail('Enter a valid year your business was established.');
   }
-
-  if (galleryFiles.length > 5) fail('Choose no more than five additional shop photos.');
-  if (logoFile instanceof File && logoFile.size > MAX_IMAGE_BYTES) fail('The shop logo must be 4 MB or smaller.');
-  if (galleryFiles.some((file) => file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type))) {
-    fail('Shop photos must be JPG, PNG, WebP or AVIF and no larger than 4 MB each.');
+  if (businessImages.length > 5) fail('Choose no more than five additional shop photos.');
+  if ((logoUrl && !isCloudinaryImageUrl(logoUrl)) || businessImages.some((url) => !isCloudinaryImageUrl(url))) {
+    fail('Shop images must be uploaded through the MUDAY image uploader.');
   }
-
-  let logoUrl = '';
-  let businessImages: string[] = [];
-  try {
-    if (logoFile instanceof File && logoFile.size > 0) {
-      if (!IMAGE_TYPES.has(logoFile.type)) fail('The shop logo must be JPG, PNG, WebP or AVIF.');
-      logoUrl = await uploadSellerImage(logoFile, 'logos');
-    }
-    businessImages = await Promise.all(
-      galleryFiles.map((file) => uploadSellerImage(file, 'gallery')),
-    );
-  } catch (error) {
-    fail(error instanceof Error ? error.message : 'Shop image upload failed.');
-  }
+  if (website && !/^https?:\/\//i.test(website)) fail('Enter a website URL beginning with http:// or https://.');
 
   const origin = (await headers()).get('origin') ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mudayshop.com';
   const supabase = await createClient();
