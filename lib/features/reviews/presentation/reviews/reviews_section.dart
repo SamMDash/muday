@@ -243,6 +243,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
+    final compact = widget.compact;
     final isAuthenticated = authState.isAuthenticated;
     final authToken = authState.token;
     final currentUserId = authState.user?.id; // Get current user ID
