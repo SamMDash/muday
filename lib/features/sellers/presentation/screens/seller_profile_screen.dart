@@ -1050,28 +1050,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     );
   }
 
-  Future<void> _messageSeller(BuildContext context, String email) async {
-    final cleanEmail = email.trim();
-    if (cleanEmail.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Seller email is unavailable')),
-      );
-      return;
-    }
-
-    final uri = Uri(
-      scheme: 'mailto',
-      path: cleanEmail,
-      queryParameters: {'subject': 'Message from MUDAY'},
-    );
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the email app')),
-      );
-    }
-  }
-
   Widget _buildInfoRow({
     required IconData icon,
     required String title,
