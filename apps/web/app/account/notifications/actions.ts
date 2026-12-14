@@ -26,13 +26,27 @@ export async function markNotificationRead(formData: FormData) {
   redirect('/account/notifications?updated=1');
 }
 
+function safeInternalHref(value: string) {
+  const fallback = '/account/notifications';
+  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+    return fallback;
+  }
+
+  try {
+    const base = new URL('https://muday.invalid');
+    const target = new URL(value, base);
+    if (target.origin !== base.origin) return fallback;
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export async function openNotification(formData: FormData) {
   const { supabase, user } = await requireUser();
   const id = String(formData.get('id') ?? '').trim();
   const requestedHref = String(formData.get('href') ?? '');
-  const href = requestedHref.startsWith('/') && !requestedHref.startsWith('//')
-    ? requestedHref
-    : '/account/notifications';
+  const href = safeInternalHref(requestedHref);
 
   if (id) {
     const { error } = await supabase.from('notifications')
