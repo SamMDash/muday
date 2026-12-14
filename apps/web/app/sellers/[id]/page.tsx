@@ -146,7 +146,6 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
             <div className="mt-5 rounded-[var(--radius)] border border-dashed border-line p-10 text-center">
               <p className="font-display text-xl text-heading">{allProducts.length === 0 ? 'This shop is preparing its collection' : 'No products match your search'}</p>
               <p className="mt-2 text-sm text-muted">{allProducts.length === 0 ? 'Check back soon to discover new pieces.' : 'Try a different search or category.'}</p>
-              {allProducts.length > 0 && <Link href={`/sellers/${seller.id}`} className="mt-4 inline-flex h-10 items-center rounded-full border border-line px-5 text-xs font-semibold text-heading">Clear filters</Link>}
             </div>
           ) : (
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
