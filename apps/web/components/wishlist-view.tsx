@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
 import { money } from '@/lib/catalogue';
 import { useCart } from '@/components/cart-provider';
 import { useWishlist } from '@/components/wishlist-provider';
@@ -11,7 +10,6 @@ import { HeartIcon, TrashIcon } from '@/components/icons';
 export function WishlistView() {
   const { items, ready, remove } = useWishlist();
   const { add } = useCart();
-  const [moved, setMoved] = useState<string | null>(null);
 
   if (!ready) {
     return (
@@ -80,11 +78,11 @@ export function WishlistView() {
                   currency: item.currency,
                   image: item.image,
                 });
-                setMoved(item.id);
+                remove(item.id);
               }}
               className="mt-3 h-10 w-full rounded-full bg-accent text-xs font-semibold text-on-accent hover:bg-accent-hover"
             >
-              {moved === item.id ? 'Added to bag' : 'Move to bag'}
+              Move to bag
             </button>
           </div>
         </li>
