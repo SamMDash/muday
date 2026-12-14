@@ -102,7 +102,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     AuthState authState,
   ) {
     final user = authState.user;
-    final displayName = user?.email.split('@').first ?? 'Member';
+    final displayName = user?.displayName.trim().isNotEmpty == true
+        ? user!.displayName.trim()
+        : user?.name.trim().isNotEmpty == true
+            ? user!.name.trim()
+            : user?.email.split('@').first ?? 'Member';
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
