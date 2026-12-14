@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { CATEGORIES } from '@/lib/catalogue';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SellerImageUploader } from '@/components/seller-image-uploader';
 import { applyAsSeller } from './actions';
 
 export const metadata: Metadata = {
@@ -63,18 +64,26 @@ export default async function SellerApplyPage({
           </section>
           <section className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-7">
             <h2 className="font-display text-xl text-heading">Shop photography</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">Add a recognizable shop logo and a few real photos of your products, workspace or storefront. These help customers understand who they are buying from.</p>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink">Shop logo <span className="font-normal text-muted-2">(optional)</span></span>
-                <input name="logoImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
-                <span className="mt-1.5 block text-xs text-muted-2">JPG, PNG, WebP or AVIF · up to 4 MB.</span>
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink">Shop photos <span className="font-normal text-muted-2">(up to 5)</span></span>
-                <input name="businessImages" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
-                <span className="mt-1.5 block text-xs text-muted-2">Select up to five photos, each no larger than 4 MB.</span>
-              </label>
+            <p className="mt-2 text-sm leading-6 text-muted">Add a recognizable shop logo and real photos of your products, workspace or storefront. Photos upload securely to MUDAY’s image host before you submit the application.</p>
+            <div className="mt-5 grid gap-6 sm:grid-cols-2">
+              <SellerImageUploader
+                name="logoUrl"
+                title="Shop logo (optional)"
+                description="JPG, PNG, WebP or AVIF · up to 4 MB."
+                folder="sellers/logos"
+                preset="avatar"
+                maxFiles={1}
+                maxFileSizeMb={4}
+              />
+              <SellerImageUploader
+                name="businessImageUrls"
+                title="Shop photos (up to 5)"
+                description="Choose up to five real photos · up to 4 MB each."
+                folder="sellers/gallery"
+                preset="avatar"
+                maxFiles={5}
+                maxFileSizeMb={4}
+              />
             </div>
           </section>
           <section className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-7">
