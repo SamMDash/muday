@@ -13,17 +13,34 @@ type Defaults = {
   fullName: string;
   phone: string;
   address: string;
+  address2: string;
   city: string;
+};
+
+type SavedAddress = {
+  id: string;
+  full_name: string;
+  phone_number: string;
+  address_line1: string;
+  address_line2: string | null;
+  city: string;
+  postal_code: string | null;
+  is_default: boolean;
 };
 
 const fieldClass =
   'h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none';
 
-export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: { defaults: Defaults; error: string | null; cardPaymentsEnabled?: boolean }) {
+export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled = false }: { defaults: Defaults; addresses: SavedAddress[]; error: string | null; cardPaymentsEnabled?: boolean }) {
   const { lines, subtotal, currency, ready } = useCart();
   const canUseCard = cardPaymentsEnabled && ['USD', 'EUR', 'GBP', 'CAD'].includes(currency.toUpperCase());
   const [zone, setZone] = useState<'addis' | 'regional'>('addis');
   const [payment, setPayment] = useState<'direct' | 'card'>('direct');
+  const [selectedAddressId, setSelectedAddressId] = useState(
+    addresses.find((address) => address.is_default)?.id ?? addresses[0]?.id ?? '',
+  );
+  const [deliveryDetails, setDeliveryDetails] = useState(defaults);
+  const selectedAddress = addresses.find((address) => address.id === selectedAddressId);
 
   if (!ready) {
     return (
@@ -68,6 +85,7 @@ export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: {
           value={JSON.stringify(lines.map((line) => ({ id: line.id, quantity: line.quantity })))}
         />
         <input type="hidden" name="zone" value={zone} />
+        <input type="hidden" name="addressId" value={selectedAddressId} />
 
         {error && (
           <p
@@ -88,6 +106,36 @@ export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: {
             </h2>
           </div>
 
+          {addresses.length > 0 && (
+            <div className="mt-4">
+              <label htmlFor="savedAddress" className="mb-1.5 block text-[13px] font-medium text-ink">Use a saved address</label>
+              <select
+                id="savedAddress"
+                value={selectedAddressId}
+                onChange={(event) => {
+                  const id = event.target.value;
+                  setSelectedAddressId(id);
+                  const address = addresses.find((entry) => entry.id === id);
+                  setDeliveryDetails(address ? {
+                    fullName: address.full_name,
+                    phone: address.phone_number,
+                    address: address.address_line1,
+                    address2: address.address_line2 ?? '',
+                    city: address.city,
+                  } : defaults);
+                }}
+                className={fieldClass}
+              >
+                {addresses.map((address) => (
+                  <option key={address.id} value={address.id}>
+                    {address.full_name} · {address.address_line1}, {address.city}{address.is_default ? ' · Default' : ''}
+                  </option>
+                ))}
+                <option value="">Enter a different address</option>
+              </select>
+              <p className="mt-1.5 text-xs text-muted-2">You can edit the selected details before placing your order.</p>
+            </div>
+          )}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label htmlFor="fullName" className="mb-1.5 block text-[13px] font-medium text-ink">
@@ -96,7 +144,7 @@ export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: {
               <input
                 id="fullName"
                 name="fullName"
-                defaultValue={defaults.fullName}
+                value={deliveryDetails.fullName}\n                onChange={(event) => setDeliveryDetails((current) => ({ ...current, fullName: event.target.value }))}
                 autoComplete="name"
                 required
                 className={fieldClass}
@@ -110,7 +158,7 @@ export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: {
                 id="phone"
                 name="phone"
                 type="tel"
-                defaultValue={defaults.phone}
+                value={deliveryDetails.phone}\n                onChange={(event) => setDeliveryDetails((current) => ({ ...current, phone: event.target.value }))}
                 placeholder="+251 9xx xxx xxx"
                 autoComplete="tel"
                 required
@@ -124,7 +172,7 @@ export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: {
               <input
                 id="city"
                 name="city"
-                defaultValue={defaults.city}
+                value={deliveryDetails.city}\n                onChange={(event) => setDeliveryDetails((current) => ({ ...current, city: event.target.value }))}
                 autoComplete="address-level2"
                 required
                 className={fieldClass}
@@ -137,10 +185,23 @@ export function CheckoutForm({ defaults, error, cardPaymentsEnabled = false }: {
               <input
                 id="address"
                 name="address"
-                defaultValue={defaults.address}
+                value={deliveryDetails.address}\n                onChange={(event) => setDeliveryDetails((current) => ({ ...current, address: event.target.value }))}
                 placeholder="Building, street, landmark"
                 autoComplete="street-address"
                 required
+                className={fieldClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="address2" className="mb-1.5 block text-[13px] font-medium text-ink">
+                Apartment, suite <span className="font-normal text-muted-2">(optional)</span>
+              </label>
+              <input
+                id="address2"
+                name="address2"
+                value={deliveryDetails.address2}
+                onChange={(event) => setDeliveryDetails((current) => ({ ...current, address2: event.target.value }))}
+                autoComplete="address-line2"
                 className={fieldClass}
               />
             </div>
