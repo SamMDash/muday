@@ -60,9 +60,7 @@ class OrderFulfillmentModel {
   String get statusDisplay {
     switch (status.toLowerCase()) {
       case 'pending':
-        return paymentMethod.toLowerCase() == 'direct' || isPaid
-            ? 'Awaiting Seller Confirmation'
-            : 'Awaiting Payment';
+        return isPaid ? 'Awaiting Processing' : 'Awaiting Payment';
       case 'processing':
         return 'Processing';
       case 'shipped':
