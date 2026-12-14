@@ -2628,70 +2628,53 @@ class _ChannelOption extends StatelessWidget {
 
 class ReviewSection extends StatelessWidget {
   final Product product;
-
   const ReviewSection({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
     if (product.id.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _Section(
-          eyebrow: 'Reviews',
-          title: 'What buyers are saying',
-          child: SizedBox.shrink(),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-          child: ReviewsSection(productId: product.id),
-        ),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => Scaffold(
-                      backgroundColor: AppDesignSystem.background,
-                      appBar: AppBar(
-                        title: const Text('Reviews'),
-                        backgroundColor: AppDesignSystem.surface,
-                        surfaceTintColor: Colors.transparent,
-                        foregroundColor: AppDesignSystem.heading,
-                      ),
-                      body: SafeArea(
-                        child: SingleChildScrollView(
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: ReviewsSection(productId: product.id),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 50),
-                side: BorderSide(color: AppDesignSystem.border),
-                foregroundColor: AppDesignSystem.heading,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: AppDesignSystem.labelLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              child: const Text('View All Reviews'),
-            ),
-          ),
-        ),
-      ],
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const _Section(eyebrow: 'Reviews', title: 'What buyers are saying', child: SizedBox.shrink()),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: ReviewsSection(productId: product.id, compact: true)),
+      const SizedBox(height: 12),
+      Align(child: OutlinedButton.icon(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => _ProductReviewsPage(productId: product.id, productName: product.name))),
+        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+        label: const Text('View all reviews'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          side: BorderSide(color: AppDesignSystem.border),
+          foregroundColor: AppDesignSystem.heading,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+          textStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w600)),
+      )),
+      const SizedBox(height: 12),
+    ]);
   }
+}
+
+class _ProductReviewsPage extends StatelessWidget {
+  final String productId;
+  final String productName;
+  const _ProductReviewsPage({required this.productId, required this.productName});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppDesignSystem.background,
+    appBar: AppBar(toolbarHeight: 58, elevation: 0, scrolledUnderElevation: 0,
+      backgroundColor: AppDesignSystem.background, surfaceTintColor: Colors.transparent,
+      foregroundColor: AppDesignSystem.heading, titleSpacing: 4,
+      title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Reviews', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700)),
+        Text(productName, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant)),
+      ])),
+    body: SafeArea(top: false, child: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 860),
+      child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        child: ReviewsSection(productId: productId)),
+    ))),
+  );
 }

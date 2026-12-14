@@ -382,272 +382,101 @@ class _ReviewCardState extends State<ReviewCard> {
 
   @override
   Widget build(BuildContext context) {
-    try {
-      // Validate review data before building
-      if (_review.id.isEmpty) {
-        return const SizedBox.shrink();
-      }
-
-      final isPending = _review.id.startsWith('pending_');
-
-      return Container(
-        padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceMD),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: AppDesignSystem.outline.withValues(alpha: 0.35),
-            ),
-          ),
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Row(
-                children: [
-                  CircleAvatar(
-                    backgroundImage:
-                        _review.userImage != null &&
-                                _review.userImage!.isNotEmpty
-                            ? NetworkImage(_review.userImage!)
-                            : null,
-                    radius: 18,
-                    child:
-                        _review.userImage == null || _review.userImage!.isEmpty
-                            ? Text(
-                              _review.userName.isNotEmpty
-                                  ? _review.userName[0].toUpperCase()
-                                  : '?',
-                            )
-                            : null,
-                  ),
-                  SizedBox(width: AppDesignSystem.spaceSM),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              _review.userName,
-                              style: AppDesignSystem.titleSmall.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (widget.showVerifiedBadge &&
-                                (_review.isVerifiedPurchase == true)) ...[
-                              SizedBox(width: AppDesignSystem.spaceXS),
-                              Icon(
-                                Icons.verified,
-                                size: 16,
-                                color: AppDesignSystem.primary,
-                              ),
-                            ],
-                          ],
-                        ),
-                        if (isPending)
-                          Text(
-                            'Pending upload',
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              color: AppDesignSystem.primary,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    _formatDate(_review.updatedAt),
-                    style: AppDesignSystem.bodySmall.copyWith(
-                      color: AppDesignSystem.onSurface.withValues(alpha: 0.6),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.more_vert),
-                    onPressed: _showReviewMenu,
-                    constraints: const BoxConstraints(
-                      minWidth: 24,
-                      minHeight: 24,
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: AppDesignSystem.spaceSM),
-
-              // Rating
-              Row(
-                children: [
-                  for (int i = 1; i <= 5; i++)
-                    Icon(
-                      i <= _review.rating ? Icons.star : Icons.star_border,
-                      color:
-                          i <= _review.rating
-                              ? Colors.amber
-                              : AppDesignSystem.onSurface.withValues(
-                                alpha: 0.3,
-                              ),
-                      size: 16,
-                    ),
-                  SizedBox(width: AppDesignSystem.spaceXS),
-                  Text(
-                    _review.rating.toString(),
-                    style: AppDesignSystem.labelLarge.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: AppDesignSystem.spaceSM),
-
-              // Title & comment
-              if (_review.title.isNotEmpty)
-                Text(
-                  _review.title,
-                  style: AppDesignSystem.bodyLarge.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              if (_review.title.isNotEmpty)
-                SizedBox(height: AppDesignSystem.spaceXS),
-              Text(
-                _review.comment,
-                style: AppDesignSystem.bodyMedium.copyWith(
-                  color: AppDesignSystem.onSurface,
-                  height: 1.4,
-                ),
-              ),
-
-              if (_review.sellerReply != null &&
-                  _review.sellerReply!.trim().isNotEmpty) ...[
-                SizedBox(height: AppDesignSystem.spaceMD),
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                    border: Border.all(
-                      color: AppDesignSystem.outline.withValues(alpha: 0.2),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.storefront_outlined,
-                            size: AppDesignSystem.iconSizeSM,
-                            color: AppDesignSystem.primary,
-                          ),
-                          SizedBox(width: AppDesignSystem.spaceXS),
-                          Text(
-                            'Seller reply',
-                            style: AppDesignSystem.labelMedium.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: AppDesignSystem.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: AppDesignSystem.spaceXS),
-                      Text(
-                        _review.sellerReply!.trim(),
-                        style: AppDesignSystem.bodyMedium.copyWith(
-                          color: AppDesignSystem.onSurface,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    if (_review.id.isEmpty) return const SizedBox.shrink();
+    final pending = _review.id.startsWith('pending_');
+    final subtle = AppDesignSystem.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppDesignSystem.border.withValues(alpha: .7))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          CircleAvatar(radius: 16,
+            backgroundColor: AppDesignSystem.primary.withValues(alpha: .1),
+            backgroundImage: _review.userImage != null && _review.userImage!.isNotEmpty
+              ? NetworkImage(_review.userImage!) : null,
+            child: _review.userImage == null || _review.userImage!.isEmpty
+              ? Text(_review.userName.isNotEmpty ? _review.userName[0].toUpperCase() : '?',
+                style: AppDesignSystem.labelMedium.copyWith(color: AppDesignSystem.primary)) : null),
+          const SizedBox(width: 9),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_review.userName, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading)),
+            Row(children: [
+              if (widget.showVerifiedBadge && _review.isVerifiedPurchase == true) ...[
+                Icon(Icons.verified_rounded, size: 12, color: AppDesignSystem.primary),
+                const SizedBox(width: 3),
+                Text('Verified purchase', style: AppDesignSystem.labelSmall.copyWith(color: subtle)),
               ],
-
-              SizedBox(height: AppDesignSystem.spaceMD),
-
-              // Actions
-              Row(
-                children: [
-                  if (widget.showHelpfulButtons && !widget.canEdit)
-                    TextButton.icon(
-                      onPressed: _isLoading ? null : _toggleHelpful,
-                      icon: Icon(
-                        _review.isHelpful
-                            ? Icons.thumb_up
-                            : Icons.thumb_up_outlined,
-                        size: AppDesignSystem.iconSizeSM,
-                      ),
-                      label: Text('Helpful (${_review.helpfulCount})'),
-                    ),
-                  SizedBox(width: AppDesignSystem.spaceSM),
-                  TextButton.icon(
-                    onPressed: _showReplyDialog,
-                    icon: Icon(
-                      Icons.reply_outlined,
-                      size: AppDesignSystem.iconSizeSM,
-                    ),
-                    label: const Text('Reply'),
-                  ),
-                  const Spacer(),
-                  if (widget.canEdit) ...[
-                    TextButton.icon(
-                      onPressed: () => widget.onReviewEdited?.call(_review),
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('Edit'),
-                    ),
-                    SizedBox(width: AppDesignSystem.spaceXS),
-                    TextButton.icon(
-                      onPressed: _isLoading ? null : _deleteReview,
-                      icon: const Icon(Icons.delete_outline, size: 16),
-                      label: Text(
-                        'Delete',
-                        style: TextStyle(color: AppDesignSystem.error),
-                      ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppDesignSystem.error,
-                      ),
-                    ),
-                  ] else ...[
-                    TextButton(
-                      onPressed: _showReportDialog,
-                      child: Text(
-                        'Report',
-                        style: TextStyle(color: AppDesignSystem.error),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    } catch (e) {
-      // Return error widget if review card fails to build
-      return Card(
-        margin: EdgeInsets.symmetric(vertical: AppDesignSystem.space2),
-        color: AppDesignSystem.error.withValues(alpha: 0.1),
-        child: Padding(
-          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-          child: Row(
-            children: [
-              Icon(Icons.error_outline, color: AppDesignSystem.error),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              Expanded(
-                child: Text(
-                  'Error loading review. Please try again later.',
-                  style: TextStyle(color: AppDesignSystem.error),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+              if (pending) Text('Pending upload', style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.primary)),
+            ]),
+          ])),
+          Text(_formatDate(_review.updatedAt), style: AppDesignSystem.labelSmall.copyWith(color: subtle)),
+          const SizedBox(width: 2),
+          SizedBox(width: 30, height: 30, child: IconButton(
+            padding: EdgeInsets.zero, visualDensity: VisualDensity.compact, iconSize: 18,
+            onPressed: _showReviewMenu, icon: Icon(Icons.more_horiz_rounded, color: subtle))),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          ...List.generate(5, (i) => Icon(i < _review.rating ? Icons.star_rounded : Icons.star_outline_rounded,
+            size: 15, color: const Color(0xFFE0A33C))),
+          const SizedBox(width: 6),
+          Text(_review.rating.toStringAsFixed(1), style: AppDesignSystem.labelSmall.copyWith(
+            fontWeight: FontWeight.w700, color: AppDesignSystem.heading)),
+        ]),
+        if (_review.title.isNotEmpty) ...[
+          const SizedBox(height: 7),
+          Text(_review.title, style: AppDesignSystem.titleSmall.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading)),
+        ],
+        const SizedBox(height: 5),
+        Text(_review.comment, style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurface, height: 1.5)),
+        if (_review.sellerReply != null && _review.sellerReply!.trim().isNotEmpty) ...[
+          const SizedBox(height: 11),
+          Container(width: double.infinity, padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(color: AppDesignSystem.surfaceContainerHigh, borderRadius: BorderRadius.circular(10)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('SELLER RESPONSE', style: AppDesignSystem.labelSmall.copyWith(
+                color: AppDesignSystem.primary, fontWeight: FontWeight.w700, letterSpacing: .5)),
+              const SizedBox(height: 4),
+              Text(_review.sellerReply!.trim(), style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurface, height: 1.45)),
+            ])),
+        ],
+        const SizedBox(height: 8),
+        Divider(height: 1, color: AppDesignSystem.border.withValues(alpha: .6)),
+        const SizedBox(height: 3),
+        Wrap(spacing: 2, runSpacing: 0, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          if (widget.showHelpfulButtons && !widget.canEdit)
+            TextButton.icon(onPressed: _isLoading ? null : _toggleHelpful,
+              style: TextButton.styleFrom(minimumSize: const Size(0, 32),
+                padding: const EdgeInsets.symmetric(horizontal: 7), tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: subtle, textStyle: AppDesignSystem.labelSmall),
+              icon: Icon(_review.isHelpful ? Icons.thumb_up_rounded : Icons.thumb_up_outlined, size: 14),
+              label: Text('Helpful (' + _review.helpfulCount.toString() + ')')),
+          if (!widget.canEdit)
+            TextButton.icon(onPressed: _showReplyDialog,
+              style: TextButton.styleFrom(minimumSize: const Size(0, 32),
+                padding: const EdgeInsets.symmetric(horizontal: 7), tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: subtle, textStyle: AppDesignSystem.labelSmall),
+              icon: const Icon(Icons.reply_rounded, size: 15), label: const Text('Reply')),
+          if (widget.canEdit) ...[
+            TextButton(onPressed: () => widget.onReviewEdited?.call(_review),
+              style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 7),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap, textStyle: AppDesignSystem.labelSmall),
+              child: const Text('Edit')),
+            TextButton(onPressed: _isLoading ? null : _deleteReview,
+              style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 7),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap, foregroundColor: AppDesignSystem.error,
+                textStyle: AppDesignSystem.labelSmall), child: const Text('Delete')),
+          ] else
+            TextButton(onPressed: _showReportDialog,
+              style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 7),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap, foregroundColor: subtle,
+                textStyle: AppDesignSystem.labelSmall), child: const Text('Report')),
+        ]),
+      ]),
+    );
   }
 }
 

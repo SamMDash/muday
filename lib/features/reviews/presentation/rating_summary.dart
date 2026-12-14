@@ -1,181 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
-/// Widget for displaying a summary of product ratings
 class RatingSummary extends StatelessWidget {
-  /// Overall average rating
   final double averageRating;
-
-  /// Total number of reviews
   final int reviewCount;
-
-  /// Distribution of ratings (map keys should be '1' to '5' as strings)
   final Map<String, int> ratingCounts;
-
-  /// Maximum height of the rating bars
   final double barHeight;
-
-  /// Color of the filled rating bars
   final Color? barColor;
 
-  /// Constructor
-  const RatingSummary({
-    super.key,
-    required this.averageRating,
-    required this.reviewCount,
-    required this.ratingCounts,
-    this.barHeight = 10.0,
-    this.barColor,
-  });
+  const RatingSummary({super.key, required this.averageRating, required this.reviewCount,
+    required this.ratingCounts, this.barHeight = 6, this.barColor});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final actualBarColor = barColor ?? theme.colorScheme.primary;
-
-    // Find the highest count for scaling
-    final maxCount =
-        ratingCounts.values.isEmpty
-            ? 1
-            : ratingCounts.values.reduce(
-              (max, value) => max > value ? max : value,
-            );
-
+    final maxCount = ratingCounts.values.fold<int>(0, (max, value) => value > max ? value : max);
+    final fill = barColor ?? AppDesignSystem.primary;
     return Container(
-      padding: const EdgeInsets.fromLTRB(0, 4, 0, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header with overall rating and count
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // Left side - big number
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    averageRating.toStringAsFixed(1),
-                    style: AppDesignSystem.headlineMedium.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black,
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      for (int i = 1; i <= 5; i++)
-                        Icon(
-                          i <= averageRating
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color:
-                              i <= averageRating
-                                  ? Colors.amber
-                                  : theme.colorScheme.onSurface.withAlpha(
-                                    (0.3 * 255).toInt(),
-                                  ),
-                          size: 16.0,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-
-              const SizedBox(width: 16.0),
-
-              // Right side - review count
-              Text(
-                '$reviewCount ${reviewCount == 1 ? 'review' : 'reviews'}',
-                style: AppDesignSystem.bodySmall.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16.0),
-
-          // Rating distribution bars
-          Column(
-            children: [
-              // Map through each rating from 5 to 1
-              for (int rating = 5; rating >= 1; rating--)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    children: [
-                      // Rating label
-                      SizedBox(
-                        width: 24.0,
-                        child: Text(
-                          '$rating',
-                          style: AppDesignSystem.labelSmall.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 8.0),
-
-                      // Progress bar
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            // Calculate width based on ratio to maximum
-                            final count = ratingCounts['$rating'] ?? 0;
-                            final ratio = maxCount > 0 ? count / maxCount : 0.0;
-                            final width = ratio * constraints.maxWidth;
-
-                            return Stack(
-                              children: [
-                                // Background bar
-                                Container(
-                                  height: barHeight,
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.onSurface
-                                        .withAlpha((0.1 * 255).toInt()),
-                                    borderRadius: BorderRadius.circular(
-                                      barHeight / 2,
-                                    ),
-                                  ),
-                                ),
-                                // Filled bar
-                                Container(
-                                  height: barHeight,
-                                  width: width,
-                                  decoration: BoxDecoration(
-                                    color: actualBarColor,
-                                    borderRadius: BorderRadius.circular(
-                                      barHeight / 2,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-
-                      const SizedBox(width: 8.0),
-
-                      // Count label
-                      SizedBox(
-                        width: 40.0,
-                        child: Text(
-                          '${ratingCounts['$rating'] ?? 0}',
-                          textAlign: TextAlign.end,
-                          style: AppDesignSystem.bodySmall.copyWith(
-                            color: AppDesignSystem.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppDesignSystem.border.withValues(alpha: .65))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Rating breakdown', style: AppDesignSystem.titleSmall.copyWith(
+          color: AppDesignSystem.heading, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 11),
+        for (int stars = 5; stars >= 1; stars--)
+          Padding(padding: const EdgeInsets.only(bottom: 7), child: Row(children: [
+            SizedBox(width: 14, child: Text(stars.toString(),
+              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.onSurfaceVariant))),
+            const SizedBox(width: 5),
+            const Icon(Icons.star_rounded, size: 13, color: Color(0xFFE0A33C)),
+            const SizedBox(width: 8),
+            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(minHeight: barHeight,
+                value: maxCount == 0 ? 0 : (ratingCounts[stars.toString()] ?? 0) / maxCount,
+                backgroundColor: AppDesignSystem.outline.withValues(alpha: .22),
+                valueColor: AlwaysStoppedAnimation<Color>(fill)))),
+            const SizedBox(width: 9),
+            SizedBox(width: 22, child: Text((ratingCounts[stars.toString()] ?? 0).toString(),
+              textAlign: TextAlign.end,
+              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.onSurfaceVariant))),
+          ])),
+      ]),
     );
   }
 }

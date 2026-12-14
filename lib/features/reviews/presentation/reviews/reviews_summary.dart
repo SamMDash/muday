@@ -1,177 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 
-/// Rating overview for a product: big score, stars, review count and the
-/// size-fit meter. Built on the Clean Marketplace tokens so it follows
-/// light and dark themes.
 class ReviewsSummary extends StatelessWidget {
   final double rating;
   final int reviewCount;
-  final double fitValue; // 0 = Small, 0.5 = True to Size, 1 = Large
   final VoidCallback onWriteReviewPressed;
+  final bool compact;
 
-  const ReviewsSummary({
-    super.key,
-    required this.rating,
-    required this.reviewCount,
-    this.fitValue = 0.5, // Default is "True to Size"
-    required this.onWriteReviewPressed,
-  });
+  const ReviewsSummary({super.key, required this.rating, required this.reviewCount,
+    required this.onWriteReviewPressed, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          runSpacing: 8,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  rating.toStringAsFixed(1),
-                  style: AppDesignSystem.displaySmall.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.heading,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildStarRating(rating),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Based on $reviewCount review${reviewCount == 1 ? '' : 's'}',
-                        style: AppDesignSystem.bodySmall.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            OutlinedButton(
-              onPressed: onWriteReviewPressed,
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-                ),
-                side: BorderSide(color: AppDesignSystem.border),
-                foregroundColor: AppDesignSystem.heading,
-              ),
-              child: Text(
-                'Write a review',
-                style: AppDesignSystem.labelLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        _buildSizeFitIndicator(fitValue),
-      ],
-    );
-  }
-
-  Widget _buildStarRating(double rating) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (index) {
-        if (index < rating.floor()) {
-          return Icon(Icons.star, color: const Color(0xFFF5A623), size: 18);
-        } else if (index == rating.floor() && rating % 1 > 0) {
-          return Icon(Icons.star_half, color: const Color(0xFFF5A623), size: 18);
-        } else {
-          return Icon(
-            Icons.star_outline,
-            color: AppDesignSystem.onSurfaceVariant,
-            size: 18,
-          );
-        }
-      }),
-    );
-  }
-
-  Widget _buildSizeFitIndicator(double fitValue) {
-    // Map the 0–1 fit value onto the five segments (0–4).
-    final highlightedSegment = (fitValue * 4).round().clamp(0, 4);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Small',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: highlightedSegment <= 1
-                        ? AppDesignSystem.heading
-                        : AppDesignSystem.onSurfaceVariant,
-                    fontWeight: highlightedSegment <= 1
-                        ? FontWeight.w700
-                        : FontWeight.w400,
-                  ),
-                ),
-                Text(
-                  'True to size',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: highlightedSegment == 2
-                        ? AppDesignSystem.heading
-                        : AppDesignSystem.onSurfaceVariant,
-                    fontWeight: highlightedSegment == 2
-                        ? FontWeight.w700
-                        : FontWeight.w400,
-                  ),
-                ),
-                Text(
-                  'Large',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: highlightedSegment >= 3
-                        ? AppDesignSystem.heading
-                        : AppDesignSystem.onSurfaceVariant,
-                    fontWeight: highlightedSegment >= 3
-                        ? FontWeight.w700
-                        : FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: List.generate(5, (index) {
-                return Expanded(
-                  child: Container(
-                    height: 6,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    decoration: BoxDecoration(
-                      color: index == highlightedSegment
-                          ? AppDesignSystem.primary
-                          : AppDesignSystem.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ],
-        );
-      },
+    final scoreStyle = (compact ? AppDesignSystem.titleLarge : AppDesignSystem.headlineMedium)
+      .copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading, height: 1);
+    final countLabel = reviewCount.toString() + (reviewCount == 1 ? ' review' : ' reviews');
+    return Container(
+      padding: EdgeInsets.all(compact ? 13 : 17),
+      decoration: BoxDecoration(color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AppDesignSystem.border.withValues(alpha: .7))),
+      child: Row(children: [
+        Container(width: compact ? 50 : 60, height: compact ? 50 : 60,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: AppDesignSystem.primary.withValues(alpha: .08),
+            borderRadius: BorderRadius.circular(13)),
+          child: Text(rating > 0 ? rating.toStringAsFixed(1) : '—', style: scoreStyle)),
+        const SizedBox(width: 11),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: List.generate(5, (i) => Icon(
+            i < rating.round() ? Icons.star_rounded : Icons.star_outline_rounded,
+            color: const Color(0xFFE0A33C), size: compact ? 15 : 17))),
+          const SizedBox(height: 4),
+          Text(reviewCount == 0 ? 'Be the first to review' : countLabel,
+            style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant)),
+        ])),
+        const SizedBox(width: 6),
+        OutlinedButton(onPressed: onWriteReviewPressed,
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            side: BorderSide(color: AppDesignSystem.border),
+            foregroundColor: AppDesignSystem.heading,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            textStyle: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w700)),
+          child: const Text('Write review')),
+      ]),
     );
   }
 }

@@ -328,6 +328,7 @@ export default async function ProductPage({
           viewerEmail={user?.email ?? null}
           reviewed={Boolean(reviewed)}
           error={reviewError}
+          compact
         />
       </main>
       <SiteFooter />

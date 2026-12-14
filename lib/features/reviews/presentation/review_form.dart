@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/data/models/review.dart';
 import 'package:zemen/features/reviews/presentation/review_service.dart';
 
@@ -197,136 +198,56 @@ class ReviewFormState extends State<ReviewForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Form title
-          Text(
-            _isEditing ? 'Edit Your Review' : 'Write a Review',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 24.0),
-
-          // Rating stars
-          Text('Your Rating', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8.0),
-          _buildRatingSelector(theme),
-
-          const SizedBox(height: 24.0),
-
-          // Review title field
-          TextFormField(
-            controller: _titleController,
-            decoration: const InputDecoration(
-              labelText: 'Review Title',
-              hintText: 'Summarize your experience',
-              border: OutlineInputBorder(),
-            ),
-            textCapitalization: TextCapitalization.sentences,
-            maxLength: 100,
-            enabled: !_isSubmitting,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Please enter a title';
-              }
-              if (value.trim().length < 3) {
-                return 'Title must be at least 3 characters';
-              }
-              return null;
-            },
-          ),
-
-          const SizedBox(height: 16.0),
-
-          // Review comment field
-          TextFormField(
-            controller: _commentController,
-            decoration: const InputDecoration(
-              labelText: 'Your Review',
-              hintText: 'Share your experience with this product',
-              border: OutlineInputBorder(),
-              alignLabelWithHint: true,
-            ),
-            textCapitalization: TextCapitalization.sentences,
-            maxLines: 5,
-            maxLength: 1000,
-            enabled: !_isSubmitting,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Please enter your review';
-              }
-              if (value.trim().length < 10) {
-                return 'Review must be at least 10 characters';
-              }
-              return null;
-            },
-          ),
-
-          const SizedBox(height: 24.0),
-
-          // Submit button
-          Center(
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isSubmitting ? null : _submitForm,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                ),
-                child:
-                    _isSubmitting
-                        ? const SizedBox(
-                          height: 20.0,
-                          width: 20.0,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.0,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
-                            ),
-                          ),
-                        )
-                        : Text(
-                          _isEditing ? 'Update Review' : 'Submit Review',
-                          style: const TextStyle(fontSize: 16.0),
-                        ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    final border = OutlineInputBorder(borderRadius: BorderRadius.circular(11),
+      borderSide: BorderSide(color: AppDesignSystem.border));
+    return Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(_isEditing ? 'Edit your review' : 'Write a review',
+        style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading)),
+      const SizedBox(height: 13),
+      Text('Your rating', style: AppDesignSystem.labelMedium.copyWith(
+        color: AppDesignSystem.onSurfaceVariant, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 4),
+      _buildRatingSelector(theme),
+      const SizedBox(height: 13),
+      TextFormField(controller: _titleController,
+        decoration: InputDecoration(labelText: 'Review title', hintText: 'Summarize your experience',
+          border: border, enabledBorder: border, focusedBorder: border.copyWith(
+            borderSide: BorderSide(color: AppDesignSystem.primary, width: 1.4)),
+          isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12)),
+        style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.heading),
+        textCapitalization: TextCapitalization.sentences, maxLength: 100, enabled: !_isSubmitting,
+        validator: (value) => value == null || value.trim().length < 3 ? 'Enter at least 3 characters' : null),
+      const SizedBox(height: 8),
+      TextFormField(controller: _commentController,
+        decoration: InputDecoration(labelText: 'Your review',
+          hintText: 'Share what you liked and what other buyers should know',
+          border: border, enabledBorder: border, focusedBorder: border.copyWith(
+            borderSide: BorderSide(color: AppDesignSystem.primary, width: 1.4)),
+          alignLabelWithHint: true, isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12)),
+        style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.heading, height: 1.45),
+        textCapitalization: TextCapitalization.sentences, maxLines: 4, maxLength: 1000, enabled: !_isSubmitting,
+        validator: (value) => value == null || value.trim().length < 10 ? 'Enter at least 10 characters' : null),
+      const SizedBox(height: 13),
+      SizedBox(width: double.infinity, height: 42,
+        child: FilledButton(onPressed: _isSubmitting ? null : _submitForm,
+          style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimary, elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+            textStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w700)),
+          child: _isSubmitting ? const SizedBox(width: 17, height: 17,
+            child: CircularProgressIndicator(strokeWidth: 2))
+            : Text(_isEditing ? 'Update review' : 'Post review'))),
+    ]));
   }
 
-  /// Build the star rating selector
-  Widget _buildRatingSelector(ThemeData theme) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(5, (index) {
-        final starPosition = index + 1;
-        return GestureDetector(
-          onTap:
-              _isSubmitting
-                  ? null
-                  : () => setState(() => _rating = starPosition.toDouble()),
-          child: Padding(
-            padding: const EdgeInsets.all(4.0),
-            child: Icon(
-              _rating >= starPosition ? Icons.star : Icons.star_border,
-              color:
-                  _rating >= starPosition ? Colors.amber : theme.disabledColor,
-              size: 36.0,
-            ),
-          ),
-        );
-      }),
-    );
-  }
+  Widget _buildRatingSelector(ThemeData theme) => Row(children: List.generate(5, (index) {
+    final starPosition = index + 1;
+    return IconButton(visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+      padding: const EdgeInsets.all(4),
+      onPressed: _isSubmitting ? null : () => setState(() => _rating = starPosition.toDouble()),
+      icon: Icon(_rating >= starPosition ? Icons.star_rounded : Icons.star_outline_rounded,
+        color: _rating >= starPosition ? const Color(0xFFE0A33C) : theme.disabledColor, size: 25));
+  }));
 }

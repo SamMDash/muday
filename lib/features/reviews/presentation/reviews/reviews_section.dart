@@ -22,9 +22,8 @@ import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 class ReviewsSection extends ConsumerStatefulWidget {
   /// The product ID for which to display reviews
   final String productId;
-
-  /// Constructor
-  const ReviewsSection({super.key, required this.productId});
+  final bool compact;
+  const ReviewsSection({super.key, required this.productId, this.compact = false});
 
   @override
   ConsumerState<ReviewsSection> createState() => _ReviewsSectionState();
@@ -259,12 +258,13 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
 
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+          padding: EdgeInsets.fromLTRB(compact ? 0 : 4, 4, compact ? 0 : 4, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Reviews summary header
               ReviewsSummary(
+                compact: compact,
                 rating: rating,
                 reviewCount: reviewCount,
                 fitValue: 0.5,
@@ -276,12 +276,12 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                     ),
               ),
 
-              SizedBox(height: AppDesignSystem.spaceMD),
+              if (!compact) SizedBox(height: AppDesignSystem.spaceMD),
 
               // A distribution gives shoppers the context behind the average.
               // It prevents a few recently displayed reviews from skewing their
               // impression of the product.
-              RatingSummary(
+              if (!compact) RatingSummary(
                 averageRating: rating,
                 reviewCount: reviewCount,
                 ratingCounts: _ratingCountsFrom(stats['ratingCounts']),
@@ -313,7 +313,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                           children: [
                             Icon(
                               Icons.rate_review_outlined,
-                              size: 48,
+                              size: compact ? 28 : 36,
                               color: AppDesignSystem.warmBrown.withValues(
                                 alpha: 0.55,
                               ),
@@ -345,7 +345,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                       ListView.separated(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        itemCount: _allReviews.length,
+                        itemCount: compact ? (_allReviews.length > 2 ? 2 : _allReviews.length) : _allReviews.length,
                         separatorBuilder:
                             (context, index) =>
                                 SizedBox(height: AppDesignSystem.spaceMD),
@@ -402,7 +402,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                       ),
 
                       // Load more button
-                      if (_hasMoreReviews) ...[
+                      if (!compact && _hasMoreReviews) ...[
                         SizedBox(height: AppDesignSystem.spaceLG),
                         Center(
                           child:

@@ -18,17 +18,17 @@ export function ReviewForm({
   return (
     <form
       action={submitReview}
-      className="rounded-[var(--radius)] border border-line bg-surface p-5"
+      className="rounded-xl border border-line bg-surface p-4 shadow-[var(--shadow-1)]"
     >
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="rating" value={rating} />
 
-      <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
+      <h3 className="text-[12px] font-semibold tracking-[0.02em] text-heading">
         Write a review
       </h3>
 
-      <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label="Rating">
+      <div className="mt-2 flex items-center gap-0.5" role="radiogroup" aria-label="Rating">
         {[1, 2, 3, 4, 5].map((value) => (
           <button
             key={value}
@@ -39,29 +39,29 @@ export function ReviewForm({
             onClick={() => setRating(value)}
             onMouseEnter={() => setHover(value)}
             onMouseLeave={() => setHover(null)}
-            className={`grid size-9 place-items-center rounded-full transition-colors ${
+            className={`grid size-8 place-items-center rounded-lg transition-colors ${
               value <= shown ? 'text-gold' : 'text-line'
             } hover:bg-surface-variant`}
           >
-            <StarIcon className="size-5" />
+            <StarIcon className="size-4" />
           </button>
         ))}
-        <span className="ml-2 text-sm text-muted">{shown} of 5</span>
+        <span className="ml-2 text-xs text-muted">{shown} of 5</span>
       </div>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-3 space-y-2">
         <input
           name="title"
           required
           minLength={3}
           placeholder="Sum it up — “Beautiful fit, true to size”"
-          className="h-11 w-full rounded-[var(--radius-sm)] border border-line bg-bg px-3.5 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none"
+          className="h-10 w-full rounded-[var(--radius-sm)] border border-line bg-bg px-3.5 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none"
         />
         <textarea
           name="comment"
           required
           minLength={10}
-          rows={4}
+          rows={3}
           placeholder="How does it fit? How did it arrive? Help the next buyer."
           className="w-full rounded-[var(--radius-sm)] border border-line bg-bg px-3.5 py-3 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none"
         />
@@ -69,11 +69,11 @@ export function ReviewForm({
 
       <button
         type="submit"
-        className="mt-4 h-11 w-full rounded-full bg-accent text-sm font-semibold text-on-accent hover:bg-accent-hover"
+        className="mt-3 h-10 w-full rounded-full bg-accent text-xs font-semibold text-on-accent hover:bg-accent-hover"
       >
         Post review
       </button>
-      <p className="mt-2 text-xs text-muted-2">
+      <p className="mt-2 text-[11px] leading-relaxed text-muted-2">
         You can edit your review any time by posting again.
       </p>
     </form>
