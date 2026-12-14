@@ -13,7 +13,7 @@ const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avi
 
 async function uploadSellerImage(file: File, folder: string): Promise<string> {
   if (!file.size || file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type)) {
-    throw new Error('Images must be JPG, PNG, WebP or AVIF and no larger than 5 MB each.');
+    throw new Error('Images must be JPG, PNG, WebP or AVIF and no larger than 4 MB each.');
   }
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? 'djqujq4oj';
   const uploadPreset = process.env.CLOUDINARY_AVATAR_PRESET ?? 'zemen_avatars';
@@ -78,9 +78,9 @@ export async function applyAsSeller(formData: FormData) {
   }
 
   if (galleryFiles.length > 5) fail('Choose no more than five additional shop photos.');
-  if (logoFile instanceof File && logoFile.size > MAX_IMAGE_BYTES) fail('The shop logo must be 5 MB or smaller.');
+  if (logoFile instanceof File && logoFile.size > MAX_IMAGE_BYTES) fail('The shop logo must be 4 MB or smaller.');
   if (galleryFiles.some((file) => file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.has(file.type))) {
-    fail('Shop photos must be JPG, PNG, WebP or AVIF and no larger than 5 MB each.');
+    fail('Shop photos must be JPG, PNG, WebP or AVIF and no larger than 4 MB each.');
   }
 
   let logoUrl = '';
