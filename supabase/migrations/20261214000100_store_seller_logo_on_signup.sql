@@ -89,4 +89,7 @@ BEGIN
 
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- The trigger invokes this function; clients must not be able to call it as RPC.
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
