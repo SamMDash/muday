@@ -75,9 +75,7 @@ class BannerBase extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-          isMobile ? 0 : AppDesignSystem.radiusLG,
-        ),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
         child: Material(
           color: Colors.transparent,
           child: InkWell(

@@ -892,7 +892,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     buttonText: 'Shop collection',
                     onTap: () {
                       if (isPreview) {
-                        _openRegistrationFeeGate();
+                        if (!authState.isAuthenticated) {
+                          context.push('/login');
+                        } else {
+                          _openRegistrationFeeGate();
+                        }
                         return;
                       }
                       SectionNavigator.navigateToSection(
@@ -940,11 +944,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 }
                                 : isPreview
                                 ? () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Subscribe to see more'),
-                                    ),
-                                  );
+                                  if (!authState.isAuthenticated) {
+                                    context.push('/login');
+                                  } else {
+                                    _openRegistrationFeeGate();
+                                  }
                                 }
                                 : () {
                                   context.push('/products/new-arrivals');
