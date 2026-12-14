@@ -65,6 +65,7 @@ export async function placeOrder(formData: FormData) {
   const phone = String(formData.get('phone') ?? '').trim();
   const addressLine = String(formData.get('address') ?? '').trim();
   const addressLine2 = String(formData.get('address2') ?? '').trim();
+  const postalCode = String(formData.get('postalCode') ?? '').trim();
   const addressId = String(formData.get('addressId') ?? '').trim();
   const city = String(formData.get('city') ?? '').trim();
   const notes = String(formData.get('notes') ?? '').trim();
@@ -175,6 +176,7 @@ export async function placeOrder(formData: FormData) {
         address_line2: addressLine2 || null,
         delivery_notes: notes || null,
         city,
+        postal_code: postalCode || null,
         country: 'Ethiopia',
         delivery_zone: zone,
       },
@@ -201,7 +203,7 @@ export async function placeOrder(formData: FormData) {
     address_line2: addressLine2 || null,
     city,
     state: city,
-    postal_code: '0000',
+    postal_code: postalCode || null,
     country: 'Ethiopia',
   };
 
