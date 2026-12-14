@@ -40,7 +40,7 @@ export default async function SellerApplyPage({
           Create your seller account and tell us about your business. Your application will be reviewed before your shop and products become publicly available.
         </p>
         {error && <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">{error}</p>}
-        <form action={applyAsSeller} className="mt-8 space-y-8">
+        <form action={applyAsSeller} encType="multipart/form-data" className="mt-8 space-y-8">
           <section className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-7">
             <h2 className="font-display text-xl text-heading">Account details</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -59,6 +59,22 @@ export default async function SellerApplyPage({
               <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-medium text-ink">Specialties <span className="font-normal text-muted-2">(optional, comma separated)</span></span><input name="specialties" placeholder="Hand embroidery, woven cotton, leather craft" className={fieldClass} /></label>
               <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink">Established year <span className="font-normal text-muted-2">(optional)</span></span><input name="establishedYear" type="number" min="1900" max={new Date().getFullYear()} placeholder="2020" className={fieldClass} /></label>
               <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink">Website <span className="font-normal text-muted-2">(optional)</span></span><input name="website" type="url" placeholder="https://" className={fieldClass} /></label>
+            </div>
+          </section>
+          <section className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-7">
+            <h2 className="font-display text-xl text-heading">Shop photography</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">Add a recognizable shop logo and a few real photos of your products, workspace or storefront. These help customers understand who they are buying from.</p>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-medium text-ink">Shop logo <span className="font-normal text-muted-2">(optional)</span></span>
+                <input name="logoImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
+                <span className="mt-1.5 block text-xs text-muted-2">JPG, PNG, WebP or AVIF · up to 5 MB.</span>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-medium text-ink">Shop photos <span className="font-normal text-muted-2">(up to 5)</span></span>
+                <input name="businessImages" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-accent" />
+                <span className="mt-1.5 block text-xs text-muted-2">Select up to five photos, each no larger than 5 MB.</span>
+              </label>
             </div>
           </section>
           <section className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-7">
