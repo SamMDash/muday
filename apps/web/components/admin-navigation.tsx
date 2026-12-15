@@ -1,10 +1,11 @@
 import Link from 'next/link';
 
-type AdminSection = 'seller-approvals' | 'users';
+type AdminSection = 'seller-approvals' | 'users' | 'analytics';
 
 const sections: { id: AdminSection; label: string; href: string }[] = [
   { id: 'seller-approvals', label: 'Seller approvals', href: '/admin/seller-approvals' },
   { id: 'users', label: 'User management', href: '/admin/users' },
+  { id: 'analytics', label: 'Analytics & reports', href: '/admin/analytics' },
 ];
 
 export function AdminNavigation({ active }: { active: AdminSection }) {
