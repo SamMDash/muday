@@ -689,205 +689,213 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _buildUnauthenticatedProfile(BuildContext context) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const SizedBox(height: 40),
-
-            // Glassmorphic Welcome Card
-            ClipRRect(
-              borderRadius: BorderRadius.circular(30),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppDesignSystem.outlineVariant),
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignSystem.shadow.withValues(alpha: 0.25),
+                  blurRadius: 22,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.92),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                      width: 1.5,
-                    ),
+                    color: AppDesignSystem.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: AppDesignSystem.ethiopianGradient,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
-                              blurRadius: 15,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(Icons.person_pin_rounded, size: 40, color: Colors.white),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        'THE MAGIC AWAITS',
-                        textAlign: TextAlign.center,
-                        style: AppDesignSystem.titleLarge.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: AppDesignSystem.heading,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Create an account to save favourite pieces and manage your MUDAY orders.',
-                        textAlign: TextAlign.center,
-                        style: AppDesignSystem.bodyMedium.copyWith(
-                          color: AppDesignSystem.heading.withValues(alpha: 0.7),
-                          height: 1.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      
-                      // Sign In Button
-                      SizedBox(
-                        width: double.infinity,
-                        height: 56,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
-                            ),
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: ElevatedButton(
-                            onPressed: () => context.push('/login'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                            ),
-                            child: Text(
-                              'SIGN IN TO MUDAY',
-                              style: AppDesignSystem.labelLarge.copyWith(
-                                fontWeight: FontWeight.w900,
-                                color: AppDesignSystem.heading,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      
-                      // Register Link
-                      TextButton(
-                        onPressed: () => context.push('/register'),
-                        child: RichText(
-                          text: TextSpan(
-                            text: 'New to our collective? ',
-                            style: AppDesignSystem.labelMedium.copyWith(
-                              color: AppDesignSystem.heading.withValues(alpha: 0.6),
-                              fontWeight: FontWeight.w600,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: 'JOIN NOW',
-                                style: TextStyle(
-                                  color: AppDesignSystem.warmGold,
-                                  fontWeight: FontWeight.w900,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                  child: Icon(
+                    Icons.person_outline_rounded,
+                    color: AppDesignSystem.primary,
+                    size: 30,
                   ),
                 ),
-              ),
+                const SizedBox(height: 22),
+                Text(
+                  'YOUR MUDAY ACCOUNT',
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: AppDesignSystem.primary,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'A more personal way to shop.',
+                  style: AppDesignSystem.titleLarge.copyWith(
+                    color: AppDesignSystem.heading,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Sign in to keep your favourite pieces close, follow your orders and stay connected with the sellers you love.',
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.onSurfaceSecondary,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: () => context.push('/login'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppDesignSystem.primary,
+                      foregroundColor: AppDesignSystem.onPrimary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                    ),
+                    child: Text(
+                      'Sign in',
+                      style: AppDesignSystem.labelLarge.copyWith(
+                        color: AppDesignSystem.onPrimary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton(
+                    onPressed: () => context.push('/register'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppDesignSystem.heading,
+                      side: BorderSide(color: AppDesignSystem.outline),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                    ),
+                    child: Text(
+                      'Create an account',
+                      style: AppDesignSystem.labelLarge.copyWith(
+                        color: AppDesignSystem.heading,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-
-            const SizedBox(height: 48),
-            _buildBenefitsSection(context),
-            const SizedBox(height: 40),
-          ],
-        ),
+          ),
+          const SizedBox(height: 30),
+          _buildBenefitsSection(context),
+        ],
       ),
     );
   }
 
   Widget _buildBenefitsSection(BuildContext context) {
     final benefits = [
-      ('save', 'Save Favorites', 'Keep your favorite items handy'),
-      ('contact', 'Contact Sellers', 'Arrange payment and delivery directly'),
+      (
+        Icons.favorite_border_rounded,
+        'Save your favourites',
+        'Keep the pieces you love together in one place.',
+      ),
+      (
+        Icons.local_shipping_outlined,
+        'Follow every order',
+        'Check purchase history and delivery progress.',
+      ),
+      (
+        Icons.chat_bubble_outline_rounded,
+        'Connect with sellers',
+        'Keep conversations and product questions close.',
+      ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Benefits of joining',
-          style: AppDesignSystem.titleMedium.copyWith(
+          'MEMBER BENEFITS',
+          style: AppDesignSystem.labelSmall.copyWith(
+            color: AppDesignSystem.onSurfaceSecondary,
             fontWeight: FontWeight.w800,
-            color: AppDesignSystem.heading,
+            letterSpacing: 1.2,
           ),
         ),
-        const SizedBox(height: 16),
-        ...benefits.map(
-          (benefit) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                  ),
-                  child: Icon(
-                    benefit.$1 == 'save'
-                        ? Icons.favorite_border
-                      : Icons.chat_bubble_outline,
-                    color: AppDesignSystem.warmGold,
-                    size: 16,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 14),
+        Container(
+          decoration: BoxDecoration(
+            color: AppDesignSystem.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppDesignSystem.outlineVariant),
+          ),
+          child: Column(
+            children: [
+              for (var index = 0; index < benefits.length; index++) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                  child: Row(
                     children: [
-                      Text(
-                        benefit.$2,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppDesignSystem.onSurface,
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppDesignSystem.primary.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(
+                          benefits[index].$1,
+                          color: AppDesignSystem.primary,
+                          size: 20,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        benefit.$3,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
+                      const SizedBox(width: 13),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              benefits[index].$2,
+                              style: AppDesignSystem.labelMedium.copyWith(
+                                color: AppDesignSystem.heading,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              benefits[index].$3,
+                              style: AppDesignSystem.bodySmall.copyWith(
+                                color: AppDesignSystem.onSurfaceSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
+                if (index != benefits.length - 1)
+                  Divider(
+                    height: 1,
+                    indent: 69,
+                    endIndent: 16,
+                    color: AppDesignSystem.outlineVariant,
+                  ),
               ],
-            ),
+            ],
           ),
         ),
       ],
