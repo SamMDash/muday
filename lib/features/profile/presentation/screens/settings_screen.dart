@@ -532,7 +532,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildPrivacyCard() {
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: EdgeInsets.zero,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: BackdropFilter(
@@ -649,7 +649,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     Text(title, style: AppDesignSystem.labelLarge.copyWith(
                       color: effectiveTitleColor,
-                      fontWeight: FontWeight.w750,
+                      fontWeight: FontWeight.w700,
                     )),
                     const SizedBox(height: 3),
                     Text(subtitle, maxLines: 2,
@@ -669,4 +669,5 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ),
     );
-  }}
+  }
+}
