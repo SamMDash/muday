@@ -728,8 +728,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 34,
+                        height: 34,
                         decoration: BoxDecoration(
                           color:
                               isCompleted
@@ -759,14 +759,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                   : isCurrent
                                   ? AppDesignSystem.primary
                                   : AppDesignSystem.onSurfaceVariant,
-                          size: 20,
+                          size: 17,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         step['label'] as String,
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight:
                               isCurrent ? FontWeight.bold : FontWeight.normal,
                           color:
@@ -837,10 +837,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               children: [
                 Text(
                   'Create Product',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3),
                 ),
                 Text(
-                  'Modern seller listing flow',
+                  'Create a polished marketplace listing',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.normal),
                 ),
               ],
@@ -899,23 +899,23 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               key: _formKey,
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(
-                  horizontal: WebLayout.isDesktopWeb(context) ? 32 : 16,
-                  vertical: 16,
+                  horizontal: WebLayout.isDesktopWeb(context) ? 28 : 16,
+                  vertical: 20,
                 ),
                 child: Column(
                   children: [
                     Center(
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 880),
+                        constraints: const BoxConstraints(maxWidth: 960),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.all(16),
+                              padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
                                 color: AppDesignSystem.surface,
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: AppDesignSystem.outlineVariant,
                                 ),
@@ -967,7 +967,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(999),
                                     child: LinearProgressIndicator(
-                                      minHeight: 7,
+                                      minHeight: 5,
                                       value: (_currentStep + 1) / totalSteps,
                                       backgroundColor: AppDesignSystem.surfaceContainer,
                                       valueColor: AlwaysStoppedAnimation<Color>(
@@ -1023,8 +1023,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.outline),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppDesignSystem.outlineVariant),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.2),
@@ -1076,10 +1076,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   Widget _buildNavigationButtons() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppDesignSystem.outline),
         boxShadow: [
           BoxShadow(
@@ -1098,7 +1098,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 icon: const Icon(Icons.arrow_back),
                 label: const Text('Previous'),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -1118,7 +1118,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppDesignSystem.primary,
                 foregroundColor: AppDesignSystem.onPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 13),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -1134,10 +1134,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   /// Draft and Publish action buttons - always visible
   Widget _buildActionButtons() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppDesignSystem.outline),
         boxShadow: [
           BoxShadow(
@@ -1199,7 +1199,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   icon: const Icon(Icons.save_outlined, size: 18),
                   label: const Text('Save Draft'),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -1232,7 +1232,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppDesignSystem.primary,
                     foregroundColor: AppDesignSystem.onPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -1285,26 +1285,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           child: Container(
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.outline),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppDesignSystem.outlineVariant),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Section Header
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                      horizontal: 14,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: AppDesignSystem.primary,
@@ -1315,14 +1315,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         Icon(
                           Icons.attach_money,
                           color: AppDesignSystem.onPrimary,
-                          size: 24,
+                          size: 20,
                         ),
-                        SizedBox(width: 12),
+                        SizedBox(width: 10),
                         Text(
                           'Price',
                           style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                             color: AppDesignSystem.onPrimary,
                           ),
                         ),
@@ -1482,26 +1482,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           child: Container(
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.outline),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppDesignSystem.outlineVariant),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Section Header
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                      horizontal: 14,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: AppDesignSystem.primary,
@@ -1512,14 +1512,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         Icon(
                           Icons.info_outline,
                           color: AppDesignSystem.onPrimary,
-                          size: 24,
+                          size: 20,
                         ),
-                        SizedBox(width: 12),
+                        SizedBox(width: 10),
                         Text(
                           'Basic Information',
                           style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                             color: AppDesignSystem.onPrimary,
                           ),
                         ),
@@ -1684,26 +1684,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           child: Container(
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.outline),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppDesignSystem.outlineVariant),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Section Header
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                      horizontal: 14,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: AppDesignSystem.primary,
@@ -1714,14 +1714,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         Icon(
                           Icons.photo_library_outlined,
                           color: AppDesignSystem.onPrimary,
-                          size: 24,
+                          size: 20,
                         ),
-                        SizedBox(width: 12),
+                        SizedBox(width: 10),
                         Text(
                           'Product Photos',
                           style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                             color: AppDesignSystem.onPrimary,
                           ),
                         ),
@@ -1802,26 +1802,26 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           child: Container(
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.outline),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppDesignSystem.outlineVariant),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Section Header
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                      horizontal: 14,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: AppDesignSystem.primary,
@@ -2048,7 +2048,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isValid ? AppDesignSystem.success : AppDesignSystem.warning,
-          width: 2,
+          width: 1,
         ),
       ),
       child: Column(
