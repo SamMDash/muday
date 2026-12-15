@@ -112,7 +112,7 @@ export default async function AdminToolsPage({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-bg px-5 py-4 sm:px-6">
             <p className="text-xs leading-5 text-muted">Changing this setting affects Android clients globally, not the current browser session.</p>
-            <form action={updateScreenshotProtection} onSubmit={(event) => { if (!window.confirm(`Turn screenshot protection ${screenshotProtectionEnabled ? 'off' : 'on'} for Android app users?`)) event.preventDefault(); }}>
+            <form action={updateScreenshotProtection}>
               <input type="hidden" name="enabled" value={screenshotProtectionEnabled ? 'false' : 'true'} />
               <button type="submit" disabled={Boolean(settingError)} className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-xs font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">
                 {screenshotProtectionEnabled ? 'Disable protection' : 'Enable protection'}
