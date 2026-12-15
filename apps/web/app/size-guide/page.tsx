@@ -44,7 +44,7 @@ export default async function SizeGuidePage() {
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Use this chart as a general measurement reference, not a guaranteed fit across every maker or design. Compare the measurements and sizing notes on the individual product listing before ordering.
           </p>
-        </div>
+        </header>
 
         <section className="mt-10" aria-labelledby="dress-sizes">
           <h2 id="dress-sizes" className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
