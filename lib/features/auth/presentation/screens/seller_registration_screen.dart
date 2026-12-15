@@ -627,7 +627,7 @@ class _SellerRegistrationScreenState
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: Text('Become a Seller', style: AppDesignSystem.headlineSmall),
+        title: Text(widget.isAdminCreated ? 'Create seller account' : 'Become a seller', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: AppDesignSystem.onBackground),
           onPressed: () => context.pop(),
@@ -636,7 +636,7 @@ class _SellerRegistrationScreenState
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: const BoxConstraints(maxWidth: 760),
             child: Column(
               children: [
                 // Progress Indicator
@@ -646,7 +646,7 @@ class _SellerRegistrationScreenState
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.all(AppDesignSystem.spaceLG),
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
                     child: Form(
                       key: _formKey,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -666,48 +666,61 @@ class _SellerRegistrationScreenState
   }
 
   Widget _buildProgressIndicator() {
+    final theme = Theme.of(context);
     return Container(
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 17),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7),
-          ),
-        ),
+        color: theme.colorScheme.surface,
+        border: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant)),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(widget.isAdminCreated ? Icons.store_mall_directory_outlined : Icons.storefront_outlined, color: AppDesignSystem.warmGold, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.isAdminCreated ? 'New seller profile' : 'Set up your MUDAY shop', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 2),
+                    Text('Complete each section to continue', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+              Text('${_currentStep + 1}/5', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w800)),
+            ],
+          ),
+          const SizedBox(height: 17),
+          Row(
             children: List.generate(5, (index) {
-              final isActive = index == _currentStep;
-              final isCompleted = index < _currentStep;
-
+              final completed = index < _currentStep;
+              final active = index == _currentStep;
               return Expanded(
                 child: Container(
-                  height: 4,
-                  margin: EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceXS,
-                  ),
+                  height: 5,
+                  margin: EdgeInsets.only(right: index == 4 ? 0 : 5),
                   decoration: BoxDecoration(
-                    color:
-                        isCompleted || isActive
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(2),
+                    color: completed || active ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               );
             }),
           ),
-          SizedBox(height: AppDesignSystem.spaceSM),
-          Text(_getStepTitle(_currentStep), style: AppDesignSystem.titleMedium.copyWith(color: Theme.of(context).colorScheme.onSurface)),
-          Text(
-            'Step ${_currentStep + 1} of 5',
-            style: AppDesignSystem.bodySmall.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
+          const SizedBox(height: 10),
+          Text(_getStepTitle(_currentStep), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         ],
       ),
     );
