@@ -28,7 +28,8 @@ export default async function LoginPage({
       <SiteHeader userEmail={null} />
       <main id="main" className="container-page grid min-h-[65vh] place-items-center py-16">
         <section className="w-full max-w-md rounded-[var(--radius)] border border-line bg-surface p-6 shadow-[0_12px_36px_rgba(48,35,24,0.06)] sm:p-9">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">MUDAY · Welcome back</p>\n          <h1 className="mt-3 font-display text-[32px] leading-tight tracking-tight text-heading">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">MUDAY · Welcome back</p>
+          <h1 className="mt-3 font-display text-[32px] leading-tight tracking-tight text-heading">
             Welcome back
           </h1>
           <p className="mt-2 text-sm text-muted">
