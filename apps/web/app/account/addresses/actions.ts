@@ -95,6 +95,7 @@ export async function deleteAddress(formData: FormData) {
     .eq('id', id)
     .eq('user_id', user.id)
     .maybeSingle();
+  const targetIsDefault = target?.is_default ?? false;
   if (lookupError || !target) addressError('That saved address could not be found.');
 
   const { error } = await supabase.from('addresses')
@@ -103,7 +104,7 @@ export async function deleteAddress(formData: FormData) {
     .eq('user_id', user.id);
   if (error) addressError('The address could not be removed.');
 
-  if (target.is_default) {
+  if (targetIsDefault) {
     const { data: nextAddress } = await supabase.from('addresses')
       .select('id')
       .eq('user_id', user.id)
