@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
+import { AdminNavigation } from '@/components/admin-navigation';
 import { SiteFooter } from '@/components/site-footer';
 import { createClient } from '@/lib/supabase/server';
 import { SellerApprovalsClient } from './seller-approvals-client';
@@ -51,6 +52,8 @@ export default async function AdminSellerApprovalsPage({
             <span className="rounded-full border border-accent/20 bg-accent/5 px-3 py-1.5 text-xs font-semibold text-accent">Administrator workspace</span>
           </div>
         </div>
+
+        <AdminNavigation active='seller-approvals' />
 
         {error ? (
           <p role="alert" className="mb-6 rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger">Seller applications could not be loaded. Please refresh and try again.</p>
