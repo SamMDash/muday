@@ -1,12 +1,13 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/services/security/screenshot_protection_service.dart';
-import 'package:zemen/features/admin/presentation/screens/professional_analytics_dashboard.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:zemen/features/admin/presentation/screens/professional_analytics_dashboard.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
 class AdminToolsScreen extends ConsumerWidget {
@@ -17,153 +18,151 @@ class AdminToolsScreen extends ConsumerWidget {
     final authState = ref.watch(authServiceProvider);
     final isAdmin = authState.user?.isAdmin == true;
     final isSeller = authState.user?.isSeller == true;
+    final theme = Theme.of(context);
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    final productTools = <_AdminTool>[
+      _AdminTool(
+        icon: Icons.add_box_outlined,
+        title: 'Add a product',
+        description: 'Create a new listing for the marketplace.',
+        accent: AppDesignSystem.success,
+        onTap: () => context.pushNamed('addProduct'),
+      ),
+      _AdminTool(
+        icon: Icons.inventory_2_outlined,
+        title: 'Manage products',
+        description: 'Review, edit, and maintain product listings.',
+        accent: AppDesignSystem.info,
+        onTap: () => context.pushNamed(
+          isAdmin ? 'adminProductManagement' : 'manageProducts',
+        ),
+      ),
+      _AdminTool(
+        icon: Icons.local_shipping_outlined,
+        title: 'Orders & fulfillment',
+        description: 'Track incoming orders and fulfillment progress.',
+        accent: const Color(0xFFB7791F),
+        onTap: () => context.pushNamed('sellerOrders'),
+      ),
+      _AdminTool(
+        icon: Icons.storefront_outlined,
+        title: 'Seller dashboard',
+        description: 'Monitor your store, sales, and activity.',
+        accent: const Color(0xFF7662A8),
+        onTap: () => context.pushNamed('sellerDashboard'),
+      ),
+    ];
+
+    final adminTools = <_AdminTool>[
+      _AdminTool(
+        icon: Icons.people_alt_outlined,
+        title: 'User management',
+        description: 'Manage accounts, roles, and access permissions.',
+        accent: const Color(0xFF7662A8),
+        onTap: () => context.pushNamed('adminUserManagement'),
+      ),
+      _AdminTool(
+        icon: Icons.verified_user_outlined,
+        title: 'Seller registration',
+        description: 'Review and manage seller registrations.',
+        accent: AppDesignSystem.primary,
+        onTap: () => context.pushNamed(
+          'sellerRegistration',
+          queryParameters: const {'adminCreated': 'true'},
+        ),
+      ),
+      _AdminTool(
+        icon: Icons.query_stats_rounded,
+        title: 'Analytics & reports',
+        description: 'Explore platform performance and reports.',
+        accent: const Color(0xFFB7791F),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const ProfessionalAnalyticsDashboard(),
+          ),
+        ),
+      ),
+    ];
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: theme.colorScheme.surface,
       body: SafeArea(
-            child: Column(
-              children: [
-                _buildAppBar(context, isAdmin),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 960),
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: WebLayout.isDesktopWeb(context) ? 32 : 16,
-                                vertical: 20,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Header Card
-                                  _buildHeaderCard(context, isAdmin, isSeller),
-                                  const SizedBox(height: 32),
-
-                                  // Common Tools (for both admin and seller)
-                                  if (isSeller || isAdmin) ...[
-                                    _buildSectionTitle(context, 'PRODUCT MANAGEMENT'),
-                                    const SizedBox(height: 16),
-                                    _buildToolCard(
-                                      context,
-                                      icon: Icons.add_circle_outline,
-                                      title: 'Add New Product',
-                                      description: 'Create and list a new product to your store',
-                                      color: AppDesignSystem.success,
-                                      onTap: () => context.pushNamed('addProduct'),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _buildToolCard(
-                                      context,
-                                      icon: Icons.inventory_2_outlined,
-                                      title: 'Manage Products',
-                                      description: 'Edit, update, or remove existing products',
-                                      color: AppDesignSystem.info,
-                                      onTap: () {
-                                        if (isAdmin) {
-                                          context.pushNamed('adminProductManagement');
-                                        } else {
-                                          context.pushNamed('manageProducts');
-                                        }
-                                      },
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _buildToolCard(
-                                      context,
-                                      icon: Icons.local_shipping_outlined,
-                                      title: 'Orders & Fulfillment',
-                                      description: 'Manage incoming orders and update fulfillment tracking',
-                                      color: Colors.amber.shade800,
-                                      onTap: () => context.pushNamed('sellerOrders'),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _buildToolCard(
-                                      context,
-                                      icon: Icons.dashboard_outlined,
-                                      title: 'Seller Dashboard',
-                                      description: 'View store statistics, revenue, and fulfillment summary',
-                                      color: Colors.deepPurple,
-                                      onTap: () => context.pushNamed('sellerDashboard'),
-                                    ),
-                                    const SizedBox(height: 32),
-                                  ],
-
-                                  // Admin-Only Tools
-                                  if (isAdmin) ...[
-                                    _buildSectionTitle(context, 'ADMIN CONTROLS'),
-                                    const SizedBox(height: 16),
-                                    _buildToolCard(
-                                      context,
-                                      icon: Icons.people_outline,
-                                      title: 'User Management',
-                                      description: 'Manage user accounts, roles, and permissions',
-                                      color: Colors.purple,
-                                      onTap: () => context.pushNamed('adminUserManagement'),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _buildToolCard(
-                                      context,
-                                      icon: Icons.store_outlined,
-                                      title: 'Seller Registration',
-                                      description: 'Approve and manage seller accounts',
-                                      color: AppDesignSystem.primaryVariant,
-                                      onTap: () => context.pushNamed(
-                                        'sellerRegistration',
-                                        queryParameters: const {'adminCreated': 'true'},
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _buildToolCard(
-                                      context,
-                                      icon: Icons.analytics_outlined,
-                                      title: 'Analytics & Reports',
-                                      description: 'View platform statistics and detailed reports',
-                                      color: AppDesignSystem.warning,
-                                      onTap: () => Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) => const ProfessionalAnalyticsDashboard(),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _buildScreenshotProtectionCard(context, ref),
-                                    const SizedBox(height: 32),
-                                  ],
-
-                                  // Quick Stats Section
-                                ],
-                              ),
-                            ),
+        child: Column(
+          children: [
+            _buildAppBar(context, isAdmin),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1040),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            isDesktop ? 32 : 18,
+                            22,
+                            isDesktop ? 32 : 18,
+                            30,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildHero(context, isAdmin),
+                              const SizedBox(height: 28),
+                              if (isSeller || isAdmin) ...[
+                                _buildSectionHeading(
+                                  context,
+                                  title: 'STORE OPERATIONS',
+                                  subtitle: 'Products, orders, and storefront activity',
+                                  count: productTools.length,
+                                ),
+                                const SizedBox(height: 13),
+                                _buildToolGrid(context, productTools),
+                                const SizedBox(height: 30),
+                              ],
+                              if (isAdmin) ...[
+                                _buildSectionHeading(
+                                  context,
+                                  title: 'PLATFORM ADMINISTRATION',
+                                  subtitle: 'Manage marketplace users and platform health',
+                                  count: adminTools.length + 1,
+                                ),
+                                const SizedBox(height: 13),
+                                _buildToolGrid(context, adminTools),
+                                const SizedBox(height: 12),
+                                _buildScreenshotProtectionCard(context, ref),
+                              ],
+                            ],
                           ),
                         ),
-                        if (WebLayout.isDesktopWeb(context)) ...[
-                          const SizedBox(height: 40),
-                          const WebFooter(),
-                        ],
-                      ],
+                      ),
                     ),
-                  ),
+                    if (isDesktop) ...[
+                      const SizedBox(height: 24),
+                      const WebFooter(),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildAppBar(BuildContext context, bool isAdmin) {
+    final theme = Theme.of(context);
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94),
+            color: theme.colorScheme.surface.withValues(alpha: 0.94),
             border: Border(
               bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1,
+                color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
               ),
             ),
           ),
@@ -171,14 +170,20 @@ class AdminToolsScreen extends ConsumerWidget {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
+              tooltip: 'Back',
               onPressed: () => context.pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: Theme.of(context).colorScheme.onSurface, size: 20),
+              icon: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: theme.colorScheme.onSurface,
+                size: 19,
+              ),
             ),
+            titleSpacing: 4,
             title: Text(
-              isAdmin ? 'Admin Tools' : 'Seller Tools',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
+              isAdmin ? 'Admin management' : 'MUDAY Studio',
+              style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
+                letterSpacing: -0.25,
               ),
             ),
           ),
@@ -187,64 +192,201 @@ class AdminToolsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeaderCard(BuildContext context, bool isAdmin, bool isSeller) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-              width: 1,
+  Widget _buildHero(BuildContext context, bool isAdmin) {
+    final theme = Theme.of(context);
+    final foreground = theme.colorScheme.onSurface;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(21),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.26),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: Icon(
+              isAdmin
+                  ? Icons.admin_panel_settings_rounded
+                  : Icons.storefront_rounded,
+              color: AppDesignSystem.warmGold,
+              size: 28,
             ),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isAdmin ? 'Your control centre' : 'Your seller workspace',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.55,
+                  ),
                 ),
-                child: Icon(
-                  isAdmin ? Icons.admin_panel_settings_rounded : Icons.storefront_rounded,
-                  color: AppDesignSystem.warmGold,
-                  size: 32,
+                const SizedBox(height: 5),
+                Text(
+                  isAdmin
+                      ? 'Manage the marketplace and oversee day-to-day operations.'
+                      : 'Everything you need to run your MUDAY store.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeading(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required int count,
+  }) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.75,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isAdmin ? 'Admin Dashboard' : 'Seller Dashboard',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: AppDesignSystem.heading,
-                        letterSpacing: -0.5,
-                      ),
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            '$count tools',
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildToolGrid(BuildContext context, List<_AdminTool> tools) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 760
+            ? 3
+            : constraints.maxWidth >= 500
+                ? 2
+                : 1;
+        const spacing = 11.0;
+        final width =
+            (constraints.maxWidth - (spacing * (columns - 1))) / columns;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: tools
+              .map(
+                (tool) => SizedBox(
+                  width: width,
+                  child: _buildToolCard(context, tool),
+                ),
+              )
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildToolCard(BuildContext context, _AdminTool tool) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(17),
+      child: InkWell(
+        onTap: tool.onTap,
+        borderRadius: BorderRadius.circular(17),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 126),
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.75),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 39,
+                    height: 39,
+                    decoration: BoxDecoration(
+                      color: tool.accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isAdmin
-                          ? 'Full platform management access'
-                          : 'Manage your store and inventory',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                    child: Icon(tool.icon, color: tool.accent, size: 21),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_outward_rounded,
+                    size: 17,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 13),
+              Text(
+                tool.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tool.description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.35,
                 ),
               ),
             ],
@@ -254,108 +396,13 @@ class AdminToolsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          letterSpacing: 1.2,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildToolCard(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String description,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.96),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(icon, color: color, size: 28),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: AppDesignSystem.heading,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          description,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
-                            height: 1.3,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 14,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildScreenshotProtectionCard(BuildContext context, WidgetRef ref) {
     final policy = ref.watch(screenshotProtectionProvider);
     final theme = Theme.of(context);
-
     return Container(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(17),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
@@ -367,31 +414,43 @@ class AdminToolsScreen extends ConsumerWidget {
                 : (enabled) => ref
                     .read(screenshotProtectionProvider.notifier)
                     .setEnabled(enabled),
-            secondary: Icon(
-              policy.enabled
-                  ? Icons.screen_lock_portrait_rounded
-                  : Icons.screenshot_monitor_rounded,
-              color: theme.colorScheme.primary,
+            secondary: Container(
+              width: 39,
+              height: 39,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                policy.enabled
+                    ? Icons.screen_lock_portrait_rounded
+                    : Icons.screenshot_monitor_rounded,
+                color: theme.colorScheme.primary,
+                size: 21,
+              ),
             ),
             title: Text(
               'Screenshot protection',
               style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
             subtitle: Text(
               policy.isLoading
                   ? 'Loading the platform-wide policy…'
                   : policy.enabled
-                      ? 'Blocked on Android devices, including screen recording.'
-                      : 'Allowed on Android devices.',
+                      ? 'Enabled on Android devices.'
+                      : 'Disabled on Android devices.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           if (policy.isSaving || policy.isLoading)
             const LinearProgressIndicator(minHeight: 2),
           if (policy.error != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 7, 16, 12),
               child: Text(
                 'Could not update the policy: ${policy.error}',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -401,10 +460,14 @@ class AdminToolsScreen extends ConsumerWidget {
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-            child: Text(
-              'This is a global app policy. Android clients apply the change when they open or return to the app. iOS and web do not expose an equivalent API to block screenshots.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'This is a global app policy. Android clients apply the change when they open or return to the app. iOS and web do not expose an equivalent API to block screenshots.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
               ),
             ),
           ),
@@ -412,6 +475,20 @@ class AdminToolsScreen extends ConsumerWidget {
       ),
     );
   }
+}
 
+class _AdminTool {
+  const _AdminTool({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.accent,
+    required this.onTap,
+  });
 
+  final IconData icon;
+  final String title;
+  final String description;
+  final Color accent;
+  final VoidCallback onTap;
 }
