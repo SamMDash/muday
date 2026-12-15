@@ -152,195 +152,222 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
+    final isDesktop = WebLayout.isDesktopWeb(context);
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSettingsIntro(),
+        _buildSectionLabel(context, 'Account'),
+        _buildSettingsGroup([
+          _buildSettingItem(
+            icon: Icons.person_outline_rounded,
+            title: 'Personal information',
+            subtitle: 'Manage your profile and personal details',
+            onTap: () => context.push('/my-info'),
+          ),
+          _buildSettingItem(
+            icon: Icons.lock_outline_rounded,
+            title: 'Password & security',
+            subtitle: 'Update your account password',
+            onTap: () => context.push('/reset-password'),
+          ),
+          _buildSettingItem(
+            icon: Icons.location_on_outlined,
+            title: 'Saved addresses',
+            subtitle: 'Manage your delivery locations',
+            onTap: () {
+              if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                showRegistrationFeeModalSheet(context);
+                return;
+              }
+              context.push('/addresses');
+            },
+          ),
+        ]),
+        _buildSectionLabel(context, 'Appearance'),
+        _buildSettingsGroup([
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _buildSettingIcon(Icons.palette_outlined),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Display theme', style: AppDesignSystem.labelLarge.copyWith(
+                            color: AppDesignSystem.heading, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text('Choose how MUDAY looks on your device',
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              color: AppDesignSystem.onSurfaceSecondary)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                ThemeModeSelector(alignment: MainAxisAlignment.start),
+              ],
+            ),
+          ),
+        ]),
+        _buildSectionLabel(context, 'Preferences'),
+        _buildSettingsGroup([
+          _buildSettingItem(
+            icon: Icons.notifications_none_rounded,
+            title: 'Push notifications',
+            subtitle: 'Choose which alerts and updates you receive',
+            onTap: () => context.push('/push-notifications'),
+          ),
+          _buildSettingItem(
+            icon: Icons.phonelink_lock_outlined,
+            title: 'Screen capture protection',
+            subtitle: 'Review the screen-capture protection demo',
+            onTap: () => context.push('/screen-capture-protection-demo'),
+          ),
+        ]),
+        _buildSectionLabel(context, 'Offline & storage'),
+        _buildSettingsGroup([_buildOfflineCacheSection()]),
+        _buildSectionLabel(context, 'Privacy'),
+        _buildPrivacyCard(),
+        if (authState.isAuthenticated) ...[
+          _buildSectionLabel(context, 'Account actions'),
+          _buildSettingsGroup([
+            _buildSettingItem(
+              icon: Icons.delete_outline_rounded,
+              title: 'Delete account',
+              subtitle: 'Permanently remove your account and associated data',
+              iconColor: AppDesignSystem.error,
+              iconBgColor: AppDesignSystem.error.withValues(alpha: 0.09),
+              titleColor: AppDesignSystem.error,
+              onTap: _isProcessing ? () {} : _handleDeleteAccount,
+              trailing: _isProcessing
+                  ? const SizedBox(width: 16, height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : Icon(Icons.chevron_right_rounded,
+                      color: AppDesignSystem.error.withValues(alpha: 0.65), size: 21),
+            ),
+          ]),
+        ],
+        const SizedBox(height: 28),
+        Center(
+          child: Text('MUDAY  ·  ETHIOPIAN STYLE, REIMAGINED',
+            textAlign: TextAlign.center,
+            style: AppDesignSystem.labelSmall.copyWith(
+              color: AppDesignSystem.onSurfaceSecondary.withValues(alpha: 0.72),
+              fontSize: 9, letterSpacing: 1.15)),
+        ),
+        const SizedBox(height: 20),
+      ],
+    );
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: [
-          Positioned.fill(child: ColoredBox(color: AppDesignSystem.background)),
-
-                    SafeArea(
-            child: Column(
-              children: [
-                _buildAppBar(context),
-                Expanded(
-                  child: WebLayout.isDesktopWeb(context)
-                      ? ListView(
-                          padding: EdgeInsets.zero,
-                          children: [
-                            WebLayout.constrain(
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                                child: Center(
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(maxWidth: 880),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        _buildSectionLabel(context, 'Account'),
-                                        _buildSettingItem(
-                                          icon: Icons.person_outline,
-                                          title: 'My Info',
-                                          subtitle: 'Edit personal and profile details',
-                                          onTap: () => context.push('/my-info'),
-                                        ),
-                                        _buildSettingItem(
-                                          icon: Icons.lock_outline,
-                                          title: 'Reset Password',
-                                          subtitle: 'Update your account password',
-                                          onTap: () => context.push('/reset-password'),
-                                        ),
-                                        _buildSettingItem(
-                                          icon: Icons.location_on_outlined,
-                                          title: 'Saved Addresses',
-                                          subtitle: 'Manage delivery addresses',
-                                          onTap: () {
-                                            if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
-                                              showRegistrationFeeModalSheet(context);
-                                              return;
-                                            }
-                                            context.push('/addresses');
-                                          },
-                                        ),
-                                        if (authState.isAuthenticated) ...[
-                                          _buildSettingItem(
-                                            icon: Icons.delete_forever_outlined,
-                                            title: 'Delete Account',
-                                            subtitle: 'Permanently remove your account and all data',
-                                            iconColor: AppDesignSystem.error,
-                                            iconBgColor: AppDesignSystem.error.withValues(alpha: 0.1),
-                                            titleColor: AppDesignSystem.error,
-                                            onTap: _isProcessing ? () {} : _handleDeleteAccount,
-                                            trailing: _isProcessing
-                                                ? const SizedBox(
-                                                    width: 16,
-                                                    height: 16,
-                                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                                  )
-                                                : Icon(
-                                                    Icons.arrow_forward_ios_rounded,
-                                                    color: AppDesignSystem.error.withValues(alpha: 0.5),
-                                                    size: 16,
-                                                  ),
-                                          ),
-                                        ],
-
-                                        _buildSectionLabel(context, 'Appearance'),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                                          child: ThemeModeSelector(
-                                            alignment: MainAxisAlignment.start,
-                                          ),
-                                        ),
-                                        _buildSectionLabel(context, 'Preferences'),
-                                        _buildSettingItem(
-                                          icon: Icons.notifications_outlined,
-                                          title: 'Push Notifications',
-                                          subtitle: 'Choose which alerts you receive',
-                                          onTap: () => context.push('/push-notifications'),
-                                        ),
-                                        _buildSettingItem(
-                                          icon: Icons.screen_lock_portrait_outlined,
-                                          title: 'Screen Capture Demo',
-                                          subtitle: 'Verify iPhone screen-capture protection',
-                                          onTap: () => context.push('/screen-capture-protection-demo'),
-                                        ),
-                                        _buildSectionLabel(context, 'Offline Data & Cache'),
-                                        _buildOfflineCacheSection(),
-
-                                        _buildPrivacyCard(),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const WebFooter(),
-                          ],
-                        )
-                      : ListView(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          children: [
-                            _buildSectionLabel(context, 'Account'),
-                            _buildSettingItem(
-                              icon: Icons.person_outline,
-                              title: 'My Info',
-                              subtitle: 'Edit personal and profile details',
-                              onTap: () => context.push('/my-info'),
-                            ),
-                            _buildSettingItem(
-                              icon: Icons.lock_outline,
-                              title: 'Reset Password',
-                              subtitle: 'Update your account password',
-                              onTap: () => context.push('/reset-password'),
-                            ),
-                            _buildSettingItem(
-                              icon: Icons.location_on_outlined,
-                              title: 'Saved Addresses',
-                              subtitle: 'Manage delivery addresses',
-                              onTap: () {
-                                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
-                                  showRegistrationFeeModalSheet(context);
-                                  return;
-                                }
-                                context.push('/addresses');
-                              },
-                            ),
-                            if (authState.isAuthenticated) ...[
-                              _buildSettingItem(
-                                icon: Icons.delete_forever_outlined,
-                                title: 'Delete Account',
-                                subtitle: 'Permanently remove your account and all data',
-                                iconColor: AppDesignSystem.error,
-                                iconBgColor: AppDesignSystem.error.withValues(alpha: 0.1),
-                                titleColor: AppDesignSystem.error,
-                                onTap: _isProcessing ? () {} : _handleDeleteAccount,
-                                trailing: _isProcessing
-                                    ? const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
-                                      )
-                                    : Icon(
-                                        Icons.arrow_forward_ios_rounded,
-                                        color: AppDesignSystem.error.withValues(alpha: 0.5),
-                                        size: 16,
-                                      ),
-                              ),
-                            ],
-
-                            _buildSectionLabel(context, 'Appearance'),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              child: ThemeModeSelector(
-                                alignment: MainAxisAlignment.start,
-                              ),
-                            ),
-                            _buildSectionLabel(context, 'Preferences'),
-                            _buildSettingItem(
-                              icon: Icons.notifications_outlined,
-                              title: 'Push Notifications',
-                              subtitle: 'Choose which alerts you receive',
-                              onTap: () => context.push('/push-notifications'),
-                            ),
-                            _buildSettingItem(
-                              icon: Icons.screen_lock_portrait_outlined,
-                              title: 'Screen Capture Demo',
-                              subtitle: 'Verify iPhone screen-capture protection',
-                              onTap: () => context.push('/screen-capture-protection-demo'),
-                            ),
-                            _buildSectionLabel(context, 'Offline Data & Cache'),
-                            _buildOfflineCacheSection(),
-
-                            _buildPrivacyCard(),
-                          ],
-                        ),
+      backgroundColor: AppDesignSystem.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildAppBar(context),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isDesktop ? 24 : 16,
+                  vertical: 12,
                 ),
+                children: [
+                  if (isDesktop)
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 760),
+                        child: content,
+                      ),
+                    )
+                  else
+                    content,
+                  if (isDesktop) const WebFooter(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSettingsIntro() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppDesignSystem.primary.withValues(alpha: 0.16),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: AppDesignSystem.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(Icons.tune_rounded,
+              color: AppDesignSystem.primary, size: 23),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Make MUDAY yours',
+                  style: AppDesignSystem.titleMedium.copyWith(
+                    color: AppDesignSystem.heading,
+                    fontWeight: FontWeight.w800,
+                  )),
+                const SizedBox(height: 4),
+                Text('Manage your account, experience and privacy.',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.onSurfaceSecondary,
+                  )),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSettingsGroup(List<Widget> children) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppDesignSystem.outlineVariant),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Column(children: children),
+      ),
+    );
+  }
+
+  Widget _buildSettingIcon(IconData icon) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: AppDesignSystem.primary.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Icon(icon, color: AppDesignSystem.primary, size: 20),
     );
   }
 
@@ -562,13 +589,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildSectionLabel(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      padding: const EdgeInsets.fromLTRB(3, 23, 3, 9),
       child: Text(
         title.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: AppDesignSystem.heading.withValues(alpha: 0.6),
-          fontWeight: FontWeight.w900,
-          letterSpacing: 1.2,
+          color: AppDesignSystem.onSurfaceSecondary,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.15,
+          fontSize: 10,
         ),
       ),
     );
@@ -585,64 +613,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Color? titleColor,
   }) {
     final effectiveIconColor = iconColor ?? AppDesignSystem.primary;
-    final effectiveIconBgColor = iconBgColor ?? AppDesignSystem.primary.withValues(alpha: 0.05);
+    final effectiveIconBgColor =
+        iconBgColor ?? AppDesignSystem.primary.withValues(alpha: 0.09);
     final effectiveTitleColor = titleColor ?? AppDesignSystem.heading;
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: AppDesignSystem.primary.withValues(alpha: 0.1), 
-              width: 1,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.outlineVariant.withValues(alpha: 0.75),
+                width: 0.8,
+              ),
             ),
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: effectiveIconBgColor,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: effectiveIconColor, size: 20),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: effectiveTitleColor,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppDesignSystem.heading.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            trailing ??
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: AppDesignSystem.heading.withValues(alpha: 0.3),
-                  size: 16,
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: effectiveIconBgColor,
+                  borderRadius: BorderRadius.circular(13),
                 ),
-          ],
+                child: Icon(icon, color: effectiveIconColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppDesignSystem.labelLarge.copyWith(
+                      color: effectiveTitleColor,
+                      fontWeight: FontWeight.w750,
+                    )),
+                    const SizedBox(height: 3),
+                    Text(subtitle, maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.onSurfaceSecondary,
+                        height: 1.25,
+                      )),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              trailing ?? Icon(Icons.chevron_right_rounded,
+                color: AppDesignSystem.onSurfaceSecondary, size: 21),
+            ],
+          ),
         ),
       ),
     );
-  }
-}
+  }}
