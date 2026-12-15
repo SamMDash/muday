@@ -799,13 +799,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 30),
-          _buildBenefitsSection(context),
+          _buildBenefitsSection(),
         ],
       ),
     );
   }
 
-  Widget _buildBenefitsSection(BuildContext context) {
+  Widget _buildBenefitsSection() {
     final benefits = [
       (
         Icons.favorite_border_rounded,
@@ -1314,21 +1314,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildCircleActionButton({required IconData icon, required VoidCallback onTap}) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: AppDesignSystem.warmGold, size: 20),
       ),
     );
   }
