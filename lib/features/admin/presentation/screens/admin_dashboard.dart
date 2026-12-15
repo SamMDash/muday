@@ -25,49 +25,131 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Admin Dashboard'),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
-        elevation: 0,
-      ),
-      body: Row(
-        children: [
-          NavigationRail(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) {
-              setState(() => _selectedIndex = index);
-            },
-            labelType: NavigationRailLabelType.all,
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            selectedIconTheme: IconThemeData(color: Theme.of(context).colorScheme.primary),
-            unselectedIconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            selectedLabelTextStyle: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700),
-            unselectedLabelTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            destinations: const [
-              NavigationRailDestination(
-                icon: Icon(Icons.dashboard),
-                label: Text('Overview'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.inventory),
-                label: Text('Products'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.category),
-                label: Text('Categories'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.analytics),
-                label: Text('Analytics'),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < 760;
+        final destinations = const [
+          (icon: Icons.dashboard_outlined, selected: Icons.dashboard_rounded, label: 'Overview'),
+          (icon: Icons.inventory_2_outlined, selected: Icons.inventory_2_rounded, label: 'Products'),
+          (icon: Icons.category_outlined, selected: Icons.category_rounded, label: 'Categories'),
+          (icon: Icons.insights_outlined, selected: Icons.insights_rounded, label: 'Analytics'),
+        ];
+
+        return Scaffold(
+          backgroundColor: colors.surface,
+          appBar: AppBar(
+            backgroundColor: colors.surface,
+            foregroundColor: colors.onSurface,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            titleSpacing: isCompact ? 18 : 24,
+            title: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.admin_panel_settings_rounded,
+                    color: colors.primary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'MUDAY Admin',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    Text(
+                      'Marketplace control centre',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          body: Row(
+            children: [
+              if (!isCompact) ...[
+                NavigationRail(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) {
+                    setState(() => _selectedIndex = index);
+                  },
+                  labelType: NavigationRailLabelType.all,
+                  backgroundColor: colors.surface,
+                  indicatorColor: colors.primary.withValues(alpha: 0.13),
+                  selectedIconTheme: IconThemeData(color: colors.primary),
+                  unselectedIconTheme: IconThemeData(color: colors.onSurfaceVariant),
+                  selectedLabelTextStyle: TextStyle(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  unselectedLabelTextStyle: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  destinations: [
+                    for (final item in destinations)
+                      NavigationRailDestination(
+                        icon: Icon(item.icon),
+                        selectedIcon: Icon(item.selected),
+                        label: Text(item.label),
+                      ),
+                  ],
+                ),
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: colors.outlineVariant,
+                ),
+              ],
+              Expanded(
+                child: ColoredBox(
+                  color: colors.surface,
+                  child: _buildContent(),
+                ),
               ),
             ],
           ),
-          const VerticalDivider(thickness: 1, width: 1),
-          Expanded(child: _buildContent()),
-        ],
-      ),
+          bottomNavigationBar: isCompact
+              ? NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) {
+                    setState(() => _selectedIndex = index);
+                  },
+                  backgroundColor: colors.surface,
+                  indicatorColor: colors.primary.withValues(alpha: 0.13),
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  destinations: [
+                    for (final item in destinations)
+                      NavigationDestination(
+                        icon: Icon(item.icon),
+                        selectedIcon: Icon(item.selected),
+                        label: item.label,
+                      ),
+                  ],
+                )
+              : null,
+        );
+      },
     );
   }
 
