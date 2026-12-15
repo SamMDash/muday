@@ -18,7 +18,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://muday.et'),
+  metadataBase: new URL('https://app.mudayshop.com'),
   title: {
     default: 'MUDAY — Authentic Ethiopian marketplace',
     template: '%s · MUDAY',
