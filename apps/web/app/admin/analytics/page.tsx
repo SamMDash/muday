@@ -318,6 +318,25 @@ export default async function AdminAnalyticsPage({
               </div>
 
               <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+                <h2 className="font-display text-xl font-semibold text-heading">Payment methods</h2>
+                <p className="mt-1 text-xs text-muted">Recorded orders by payment method</p>
+                <div className="mt-5 space-y-4">
+                  {paymentMethods.map(([method, count]) => (
+                    <div key={method}>
+                      <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                        <span className="truncate font-medium text-ink">{method}</span>
+                        <span className="shrink-0 tabular-nums text-muted">{count}</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-bg">
+                        <div className="h-full rounded-full bg-accent" style={{ width: `${filteredOrders.length ? count / filteredOrders.length * 100 : 0}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                  {paymentMethods.length === 0 && <p className="rounded-xl bg-bg px-4 py-5 text-sm text-muted">No payment method records in this period.</p>}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
                 <h2 className="font-display text-xl font-semibold text-heading">Stock requiring attention</h2>
                 <div className="mt-4 space-y-3">
                   {lowStock.slice(0, 6).map((item) => (
