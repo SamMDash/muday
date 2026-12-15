@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../core/services/security/security_service.dart';
 import '../../services/auth_service.dart';
@@ -125,13 +126,10 @@ class _SellerRegistrationScreenState
   }
 
   Future<void> _submitRegistration() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
 
-    // Final validation
     if (_selectedBusinessCategory == null) {
-      _showError("Please select a business category");
+      _showError('Please select a business category');
       return;
     }
 
@@ -143,22 +141,22 @@ class _SellerRegistrationScreenState
       if (confirm != true) return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
-
+    setState(() => _isLoading = true);
     try {
+      final authState = ref.read(authServiceProvider);
+      if (widget.isAdminCreated && authState.user?.isAdmin != true) {
+        throw StateError('Administrator access is required to create a seller account.');
+      }
+
       final authService = ref.read(authServiceProvider.notifier);
-      final canMarkAsAdminCreated =
-          widget.isAdminCreated &&
-          ref.read(authServiceProvider).user?.isAdmin == true;
       final businessImageUrls = <String>[];
       for (final image in _businessImages) {
         businessImageUrls.add(await authService.uploadSellerImage(image));
       }
 
-      // Prepare seller profile data
+      // Approval and registration-type flags are assigned only by the trusted server.
       final sellerProfileData = {
+        'shopName': _businessNameController.text.trim(),
         'businessName': _businessNameController.text.trim(),
         'businessCategory': _selectedBusinessCategory!,
         'businessDescription': _businessDescriptionController.text.trim(),
@@ -168,14 +166,9 @@ class _SellerRegistrationScreenState
           'region': _selectedRegion,
           'phone': _phoneController.text.trim(),
         },
-        'businessLicense': _businessLicenseController.text.trim(),
         'establishedYear': _establishedYear,
         'specialties': _specialties,
         'businessImages': businessImageUrls,
-        'registrationType':
-            canMarkAsAdminCreated ? 'admin-created' : 'self-registered',
-        'approvalStatus': canMarkAsAdminCreated ? 'approved' : 'pending',
-        'isVerified': canMarkAsAdminCreated,
         'socialMedia': {
           'instagram': _instagramController.text.trim(),
           'facebook': _facebookController.text.trim(),
@@ -186,40 +179,60 @@ class _SellerRegistrationScreenState
         if (_includeBusinessHours) 'businessHours': _businessHours,
       };
 
-      final (success, _) = await authService
-          .registerSeller(
-            name: _nameController.text.trim(),
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            sellerProfile: sellerProfileData,
-          );
-
-      if (success && mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        context.goNamed(
-          'emailConfirmation',
-          queryParameters: const {'seller': 'true'},
-          extra: _emailController.text.trim(),
+      if (widget.isAdminCreated) {
+        final response = await Supabase.instance.client.functions.invoke(
+          'admin-create-seller',
+          body: {
+            'name': _nameController.text.trim(),
+            'email': _emailController.text.trim(),
+            'phoneNumber': _phoneController.text.trim(),
+            'sellerProfile': sellerProfileData,
+          },
         );
-      } else if (mounted) {
-        final error = ref.read(authServiceProvider).errorMessage;
-        _showError(error ?? 'Registration failed. Please try again.');
+        final payload = response.data;
+        if (response.status < 200 || response.status >= 300 ||
+            payload is! Map || payload['success'] != true) {
+          final message = payload is Map ? payload['error']?.toString() : null;
+          throw StateError(message?.isNotEmpty == true
+              ? message!
+              : 'The seller invitation could not be created.');
+        }
+        if (mounted) {
+          context.goNamed(
+            'emailConfirmation',
+            queryParameters: const {'seller': 'true', 'invited': 'true'},
+            extra: _emailController.text.trim(),
+          );
+        }
+      } else {
+        final (success, _) = await authService.registerSeller(
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          sellerProfile: {
+            ...sellerProfileData,
+            'registrationType': 'self-registered',
+            'approvalStatus': 'pending',
+            'isVerified': false,
+          },
+        );
+        if (success && mounted) {
+          context.goNamed(
+            'emailConfirmation',
+            queryParameters: const {'seller': 'true'},
+            extra: _emailController.text.trim(),
+          );
+        } else if (mounted) {
+          final error = ref.read(authServiceProvider).errorMessage;
+          _showError(error ?? 'Registration failed. Please try again.');
+        }
       }
     } catch (e) {
-      if (mounted) {
-        _showError('An error occurred: ${e.toString()}');
-      }
+      if (mounted) _showError('Could not create seller account: ${e.toString()}');
     } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
-
   Future<bool?> _showConfirmDialog(String title, String message) {
     return showDialog<bool>(
       context: context,
@@ -277,17 +290,19 @@ class _SellerRegistrationScreenState
           return false;
         }
 
-        final passwordError = SecurityService.validatePassword(
-          _passwordController.text,
-        );
-        if (passwordError != null) {
-          _showError(passwordError);
-          return false;
-        }
+        if (!widget.isAdminCreated) {
+          final passwordError = SecurityService.validatePassword(
+            _passwordController.text,
+          );
+          if (passwordError != null) {
+            _showError(passwordError);
+            return false;
+          }
 
-        if (_passwordController.text != _confirmPasswordController.text) {
-          _showError('Passwords do not match');
-          return false;
+          if (_passwordController.text != _confirmPasswordController.text) {
+            _showError('Passwords do not match');
+            return false;
+          }
         }
         return true;
 
@@ -764,10 +779,15 @@ class _SellerRegistrationScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Create Your Account', style: AppDesignSystem.headlineSmall),
+        Text(
+          widget.isAdminCreated ? 'Seller Account Details' : 'Create Your Account',
+          style: AppDesignSystem.headlineSmall,
+        ),
         SizedBox(height: AppDesignSystem.spaceSM),
         Text(
-          'This information will be used to log in to your seller account.',
+          widget.isAdminCreated
+              ? 'Enter the seller’s contact details. MUDAY will email a secure invitation so they can set their own password.'
+              : 'This information will be used to log in to your seller account.',
           style: AppDesignSystem.bodyMedium.copyWith(
             color: AppDesignSystem.onSurfaceVariant,
           ),
@@ -806,6 +826,31 @@ class _SellerRegistrationScreenState
         ),
         SizedBox(height: AppDesignSystem.spaceMD),
 
+        if (widget.isAdminCreated) ...[
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.success.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppDesignSystem.success.withValues(alpha: 0.24),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.mark_email_read_outlined, color: AppDesignSystem.success),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'The seller will receive an invitation email and create their own password. Your administrator account will stay signed in.',
+                    style: AppDesignSystem.bodySmall.copyWith(height: 1.4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ] else ...[
         // Password
         TextFormField(
           controller: _passwordController,
@@ -864,6 +909,7 @@ class _SellerRegistrationScreenState
             return null;
           },
         ),
+        ],
       ],
     );
   }
@@ -1637,7 +1683,9 @@ class _SellerRegistrationScreenState
                 SizedBox(width: AppDesignSystem.spaceSM),
                 Expanded(
                   child: Text(
-                    'Everything looks good! Click "Complete Registration" to join the MUDAY marketplace.',
+                    widget.isAdminCreated
+                        ? 'Everything looks good! Send the seller a secure invitation to activate their account.'
+                        : 'Everything looks good! Click "Complete Registration" to join the MUDAY marketplace.',
                     style: AppDesignSystem.bodySmall.copyWith(
                       color: AppDesignSystem.success,
                     ),
@@ -1782,7 +1830,9 @@ class _SellerRegistrationScreenState
                           ),
                         )
                         : Text(
-                          _currentStep == 4 ? 'Complete Registration' : 'Next',
+                          _currentStep == 4
+                              ? (widget.isAdminCreated ? 'Send seller invitation' : 'Complete Registration')
+                              : 'Next',
                         ),
               ),
             ),
