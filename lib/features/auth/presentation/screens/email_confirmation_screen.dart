@@ -10,11 +10,13 @@ final logger = Logger();
 class EmailConfirmationScreen extends ConsumerStatefulWidget {
   final String email;
   final bool isSeller;
+  final bool isInvitation;
 
   const EmailConfirmationScreen({
     super.key,
     required this.email,
     this.isSeller = false,
+    this.isInvitation = false,
   });
 
   @override
@@ -117,7 +119,9 @@ class _EmailConfirmationScreenState
                       ),
                       const SizedBox(height: 28),
                       Text(
-                        'Verify Your Email Address',
+                        widget.isInvitation
+                            ? 'Seller invitation sent'
+                            : 'Verify Your Email Address',
                         style: AppDesignSystem.headlineMedium.copyWith(
                           color: AppDesignSystem.onBackground,
                           fontWeight: FontWeight.bold,
@@ -126,7 +130,9 @@ class _EmailConfirmationScreenState
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        "We've sent a verification link to",
+                        widget.isInvitation
+                            ? 'An account invitation has been sent to'
+                            : "We've sent a verification link to",
                         style: AppDesignSystem.bodyMedium.copyWith(
                           color: AppDesignSystem.onSurfaceVariant,
                         ),
@@ -157,7 +163,9 @@ class _EmailConfirmationScreenState
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
-                          "To complete your ${widget.isSeller ? 'seller' : 'MUDAY'} account setup, open the email and select the verification link. If you don't see the message, please check your spam or junk folder.",
+                          widget.isInvitation
+                              ? 'The seller should open the invitation email and follow its link to activate the account and choose a password. If it is not visible, check the spam or junk folder.'
+                              : "To complete your ${widget.isSeller ? 'seller' : 'MUDAY'} account setup, open the email and select the verification link. If you don't see the message, please check your spam or junk folder.",
                           style: AppDesignSystem.bodyMedium.copyWith(
                             color: AppDesignSystem.onSurfaceVariant,
                             height: 1.5,
@@ -166,7 +174,8 @@ class _EmailConfirmationScreenState
                         ),
                       ),
                       const SizedBox(height: 36),
-                      TextButton.icon(
+                      if (!widget.isInvitation)
+                        TextButton.icon(
                         onPressed: _isResending ? null : _resendConfirmation,
                         icon: _isResending
                             ? const SizedBox(
@@ -204,7 +213,8 @@ class _EmailConfirmationScreenState
                         ),
                       ),
                       const SizedBox(height: 16),
-                      TextButton(
+                      if (!widget.isInvitation)
+                        TextButton(
                         onPressed: () {
                           context.pop();
                         },
