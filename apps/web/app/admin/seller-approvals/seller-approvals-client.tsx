@@ -23,7 +23,7 @@ type SellerApplication = {
   business_description?: string | null;
   website?: string | null;
   specialties?: string[] | null;
-  social_media?: Record<string, string | null> | null;
+  social_media?: Record<string, unknown> | null;
   business_images?: string[] | null;
   approval_status?: string | null;
   created_at?: string | null;
@@ -233,10 +233,10 @@ export function SellerApprovalsClient({
                           <div className="mt-2 flex flex-wrap gap-2">{application.specialties.map((item) => <span key={item} className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink">{item}</span>)}</div>
                         </div>
                       )}
-                      {!!application.social_media && Object.values(application.social_media).some((value) => value?.trim()) && (
+                      {!!application.social_media && Object.values(application.social_media).some((value) => typeof value === 'string' && value.trim()) && (
                         <div className="border-t border-line pt-3">
                           <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-accent">Social links</h3>
-                          <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">{Object.entries(application.social_media).filter(([, value]) => value?.trim()).map(([label, value]) => <p key={label} className="break-all"><span className="capitalize text-muted">{label}: </span>{value}</p>)}</div>
+                          <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">{Object.entries(application.social_media).filter(([, value]) => typeof value === 'string' && value.trim()).map(([label, value]) => <p key={label} className="break-all"><span className="capitalize text-muted">{label}: </span>{String(value)}</p>)}</div>
                         </div>
                       )}
                       {!!application.business_images?.length && (
