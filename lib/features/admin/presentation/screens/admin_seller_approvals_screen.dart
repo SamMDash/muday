@@ -296,64 +296,145 @@ class _AdminSellerApprovalsScreenState
 
   Widget _buildIntroCard(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.13),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(
-              Icons.storefront_outlined,
-              color: AppDesignSystem.warmGold,
-              size: 24,
-            ),
+        border: Border.all(color: colors.outlineVariant),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: 0.045),
+            blurRadius: 18,
+            offset: const Offset(0, 5),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Seller application review',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+        ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final showQueueCount = constraints.maxWidth >= 520;
+          return Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(15),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Check the business profile and contact details before approving marketplace access.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.4,
+                child: Icon(
+                  Icons.storefront_rounded,
+                  color: AppDesignSystem.warmGold,
+                  size: 23,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Seller application review',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Verify business details before granting marketplace access.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (showQueueCount) ...[
+                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        _count('pending').toString(),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: AppDesignSystem.warmGold,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'AWAITING REVIEW',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.45,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
 
   Widget _buildSummary(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: _buildMetric(context, 'Pending', _count('pending'), AppDesignSystem.warning)),
-        const SizedBox(width: 10),
-        Expanded(child: _buildMetric(context, 'Approved', _count('approved'), AppDesignSystem.success)),
-        const SizedBox(width: 10),
-        Expanded(child: _buildMetric(context, 'Rejected', _count('rejected'), AppDesignSystem.error)),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = (constraints.maxWidth - 20) / 3;
+        return Row(
+          children: [
+            SizedBox(
+              width: cardWidth,
+              child: _buildMetric(
+                context,
+                'Pending',
+                _count('pending'),
+                AppDesignSystem.warning,
+                Icons.schedule_rounded,
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: cardWidth,
+              child: _buildMetric(
+                context,
+                'Approved',
+                _count('approved'),
+                AppDesignSystem.success,
+                Icons.verified_rounded,
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: cardWidth,
+              child: _buildMetric(
+                context,
+                'Rejected',
+                _count('rejected'),
+                AppDesignSystem.error,
+                Icons.block_rounded,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -362,33 +443,53 @@ class _AdminSellerApprovalsScreenState
     String label,
     int value,
     Color accent,
+    IconData icon,
   ) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        border: Border.all(color: colors.outlineVariant),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(
-            value.toString(),
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: accent,
-              fontWeight: FontWeight.w800,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value.toString(),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w800,
+                    height: 1.05,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 3),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          const SizedBox(width: 4),
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.11),
+              borderRadius: BorderRadius.circular(10),
             ),
+            child: Icon(icon, size: 16, color: accent),
           ),
         ],
       ),
