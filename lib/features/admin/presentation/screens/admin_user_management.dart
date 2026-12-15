@@ -710,6 +710,20 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     required Widget child,
     EdgeInsetsGeometry padding = const EdgeInsets.all(16),
     double radius = 18,
+  }) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.8),
+        ),
+      ),
+      child: child,
+    );
+  }
 
   Widget _buildRoleChip({
     required String label,
