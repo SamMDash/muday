@@ -96,7 +96,7 @@ jobs:
           cat > .env.local << 'EOF'
           NEXT_PUBLIC_SUPABASE_URL=${{ secrets.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_SITE_URL=https://preview.mudayshop.com
+          NEXT_PUBLIC_SITE_URL=http://localhost:3000
           EOF
 
       - name: Install dependencies
