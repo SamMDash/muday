@@ -34,19 +34,19 @@ export async function updateSellerProduct(formData: FormData) {
   const newImages = formData.getAll('imageUrls').map(String).filter(Boolean);
   const removeImages = new Set(formData.getAll('removeImages').map(String));
 
-  if (!productId || !name || name.length > 200) fail('Enter a product name of up to 200 characters.');
-  if (description.length < 20 || description.length > 5000) fail('The product description must be between 20 and 5,000 characters.');
-  if (!CATEGORIES.some((item) => item.code === brand)) fail('Choose a valid product category.');
+  if (!productId || !name || name.length > 200) return fail('Enter a product name of up to 200 characters.');
+  if (description.length < 20 || description.length > 5000) return fail('The product description must be between 20 and 5,000 characters.');
+  if (!CATEGORIES.some((item) => item.code === brand)) return fail('Choose a valid product category.');
   const validSubcategories = PRODUCT_SUBCATEGORIES[brand as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
   if (!validSubcategories.some((value) => value === category)) {
-    fail('Choose a subcategory that belongs to the selected main category.');
+    return fail('Choose a subcategory that belongs to the selected main category.');
   }
-  if (!priceRaw || !Number.isFinite(price) || price <= 0) fail('Enter a valid price greater than zero.');
+  if (!priceRaw || !Number.isFinite(price) || price <= 0) return fail('Enter a valid price greater than zero.');
   if (!stockRaw || !Number.isSafeInteger(stock) || stock < 0) {
-    fail('Stock must be a whole number equal to or greater than zero.');
+    return fail('Stock must be a whole number equal to or greater than zero.');
   }
   if (newImages.length > 8 || newImages.some((url) => !isCloudinaryImageUrl(url))) {
-    fail('Add up to eight new product photos using the MUDAY image uploader.');
+    return fail('Add up to eight new product photos using the MUDAY image uploader.');
   }
 
   const supabase = await createClient();
@@ -60,14 +60,16 @@ export async function updateSellerProduct(formData: FormData) {
     .eq('seller_id', user.id)
     .maybeSingle();
 
-  if (lookupError || !ownedProduct) fail('That product could not be found in your seller account.');
+  if (lookupError || !ownedProduct) {
+    return fail('That product could not be found in your seller account.');
+  }
 
   const currentImages = Array.isArray(ownedProduct.images)
     ? ownedProduct.images.filter((value): value is string => typeof value === 'string')
     : [];
   const keptImages = currentImages.filter((url) => !removeImages.has(url));
   if (keptImages.length + newImages.length < 1 || keptImages.length + newImages.length > 8) {
-    fail('A product must have between one and eight photos. Remove or add photos to meet this limit.');
+    return fail('A product must have between one and eight photos. Remove or add photos to meet this limit.');
   }
   const images = [...keptImages, ...newImages];
 
@@ -87,7 +89,7 @@ export async function updateSellerProduct(formData: FormData) {
     .eq('id', productId)
     .eq('seller_id', user.id);
 
-  if (error) fail('The product could not be updated. Please check the details and try again.');
+  if (error) return fail('The product could not be updated. Please check the details and try again.');
 
   revalidatePath('/seller/dashboard');
   revalidatePath('/seller/dashboard/products');
