@@ -105,7 +105,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
           'sellerName': item.sellerName ?? item.buyerName,
         },
       );
-      await ref.read(chatProvider.notifier).fetchUnreadCount();
+      await _loadConversations(initial: true);
       return;
     }
 
@@ -118,7 +118,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         'sellerName': item.sellerName ?? '',
       },
     );
-    await ref.read(chatProvider.notifier).fetchUnreadCount();
+    await _loadConversations(initial: true);
   }
 
   @override
