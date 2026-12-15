@@ -766,7 +766,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final email = state.extra as String? ?? '';
           final isSeller = state.uri.queryParameters['seller'] == 'true';
-          return EmailConfirmationScreen(email: email, isSeller: isSeller);
+          final isInvitation = state.uri.queryParameters['invited'] == 'true';
+          return EmailConfirmationScreen(
+            email: email,
+            isSeller: isSeller,
+            isInvitation: isInvitation,
+          );
         },
       ),
       GoRoute(
