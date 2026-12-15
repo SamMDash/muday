@@ -65,7 +65,7 @@ class AdminToolsScreen extends ConsumerWidget {
       _AdminTool(
         icon: Icons.verified_user_outlined,
         title: 'Seller registration',
-        description: 'Review and manage seller registrations.',
+        description: 'Create a seller account and complete its business profile.',
         accent: AppDesignSystem.primary,
         onTap: () => context.pushNamed(
           'sellerRegistration',
