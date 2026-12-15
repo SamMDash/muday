@@ -260,8 +260,6 @@ class CustomSliverAppBar extends StatelessWidget {
     final muted = isDark
         ? AppDesignSystem.darkOnSurfaceVariant
         : AppDesignSystem.onSurfaceVariant;
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final artWidth = (screenWidth * 0.18).clamp(64.0, 82.0).toDouble();
 
     return SliverAppBar(
       automaticallyImplyLeading: false,
@@ -586,7 +584,6 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final foreground = theme.colorScheme.onSurface;
-    final artWidth = 76.0;
 
     return Container(
       height: 72,
