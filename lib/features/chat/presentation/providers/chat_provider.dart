@@ -43,6 +43,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
   final Ref _ref;
   Timer? _pollTimer;
   RealtimeChannel? _messageChannel;
+  int _fetchGeneration = 0;
 
   ChatNotifier(this._service, this._ref) : super(const ChatState());
 
@@ -78,24 +79,31 @@ class ChatNotifier extends StateNotifier<ChatState> {
 
   Future<void> fetchUnreadCount() async {
     final authState = _ref.read(authServiceProvider);
-    if (!authState.isAuthenticated) return;
+    if (!authState.isAuthenticated) {
+      state = const ChatState();
+      return;
+    }
 
+    // Ignore stale responses when realtime events and screen navigation
+    // trigger overlapping refreshes.
+    final generation = ++_fetchGeneration;
     try {
-      final conversations = await _service.getConversations(limit: 50);
-      final totalUnread = conversations.fold<int>(0, (sum, item) => sum + item.unreadCount);
-      
+      final totalUnread = await _service.getUnreadCount();
+      if (generation != _fetchGeneration) return;
+
       state = state.copyWith(
-        conversations: conversations,
         unreadCount: totalUnread,
         isLoading: false,
         error: null,
       );
     } catch (e) {
+      if (generation != _fetchGeneration) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
   void reset() {
+    _fetchGeneration++;
     _pollTimer?.cancel();
     _messageChannel?.unsubscribe();
     _messageChannel = null;
