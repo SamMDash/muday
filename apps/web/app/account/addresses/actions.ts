@@ -33,10 +33,10 @@ export async function saveAddress(formData: FormData) {
   };
 
   if (!record.full_name || !record.phone_number || !record.address_line1 || !record.city || !record.state) {
-    addressError('Fill in name, phone, street address, city and region.');
+    return addressError('Fill in name, phone, street address, city and region.');
   }
   if (record.full_name.length > 120 || record.phone_number.length > 40 || record.address_line1.length > 250 || (record.address_line2?.length ?? 0) > 250 || record.city.length > 100 || record.state.length > 100 || record.postal_code.length > 20) {
-    addressError('One or more address fields are too long.');
+    return addressError('One or more address fields are too long.');
   }
 
   const result = id
@@ -45,7 +45,7 @@ export async function saveAddress(formData: FormData) {
 
   const savedAddressId = result.data?.id;
   if (result.error || !savedAddressId) {
-    addressError('The address could not be saved. Check the details and try again.');
+    return addressError('The address could not be saved. Check the details and try again.');
   }
 
   if (record.is_default) {
@@ -53,7 +53,7 @@ export async function saveAddress(formData: FormData) {
       .update({ is_default: false })
       .eq('user_id', user.id)
       .neq('id', savedAddressId);
-    if (error) addressError('The address was saved, but the default address could not be updated.');
+    if (error) return addressError('The address was saved, but the default address could not be updated.');
   }
 
   revalidatePath('/account/addresses');
@@ -72,13 +72,13 @@ export async function makeDefault(formData: FormData) {
     .eq('user_id', user.id)
     .select('id')
     .maybeSingle();
-  if (selectedError || !data) addressError('That saved address could not be found.');
+  if (selectedError || !data) return addressError('That saved address could not be found.');
 
   const { error } = await supabase.from('addresses')
     .update({ is_default: false })
     .eq('user_id', user.id)
     .neq('id', id);
-  if (error) addressError('The default address could not be updated.');
+  if (error) return addressError('The default address could not be updated.');
 
   revalidatePath('/account/addresses');
   revalidatePath('/checkout');
@@ -96,13 +96,13 @@ export async function deleteAddress(formData: FormData) {
     .eq('user_id', user.id)
     .maybeSingle();
   const targetIsDefault = target?.is_default ?? false;
-  if (lookupError || !target) addressError('That saved address could not be found.');
+  if (lookupError || !target) return addressError('That saved address could not be found.');
 
   const { error } = await supabase.from('addresses')
     .delete()
     .eq('id', id)
     .eq('user_id', user.id);
-  if (error) addressError('The address could not be removed.');
+  if (error) return addressError('The address could not be removed.');
 
   if (targetIsDefault) {
     const { data: nextAddress } = await supabase.from('addresses')
