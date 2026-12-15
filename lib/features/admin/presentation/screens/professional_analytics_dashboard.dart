@@ -212,63 +212,57 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   PreferredSizeWidget _buildAppBar() {
+    final theme = Theme.of(context);
     return AppBar(
-      title: Text(
-        'Analytics & Reports',
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: Theme.of(context).colorScheme.onSurface,
-        ),
-      ),
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: theme.colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
-      iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+      titleSpacing: 20,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Analytics & reports', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.35)),
+          Text('Marketplace performance overview', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ],
+      ),
       actions: [
-        IconButton(
-          icon: const Icon(Icons.refresh_rounded),
-          onPressed: _loadAnalyticsData,
-          tooltip: 'Refresh Analytics',
-        ),
-        IconButton(
-          icon: const Icon(Icons.ios_share_rounded),
-          onPressed: _showExportReportSheet,
-          tooltip: 'Export Business Report',
-        ),
+        IconButton.filledTonal(icon: const Icon(Icons.refresh_rounded), onPressed: _loadAnalyticsData, tooltip: 'Refresh'),
+        IconButton(icon: const Icon(Icons.ios_share_rounded), onPressed: _showExportReportSheet, tooltip: 'Export report'),
         const SizedBox(width: 8),
       ],
       bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(100),
+        preferredSize: const Size.fromHeight(92),
         child: Column(
           children: [
-            // Time range selector chips
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: SingleChildScrollView(
+            SizedBox(
+              height: 40,
+              child: ListView(
                 scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildTimeChip('7D', '7d', 'Last 7 Days'),
-                    const SizedBox(width: 8),
-                    _buildTimeChip('30D', '30d', 'Last 30 Days'),
-                    const SizedBox(width: 8),
-                    _buildTimeChip('90D', '90d', 'Last 3 Months'),
-                    const SizedBox(width: 8),
-                    _buildTimeChip('1Y', '1y', 'Past Year'),
-                    const SizedBox(width: 8),
-                    _buildTimeChip('ALL', 'all', 'All Time'),
-                  ],
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                children: [
+                  _buildTimeChip('7D', '7d', 'Last 7 Days'),
+                  const SizedBox(width: 7),
+                  _buildTimeChip('30D', '30d', 'Last 30 Days'),
+                  const SizedBox(width: 7),
+                  _buildTimeChip('90D', '90d', 'Last 3 Months'),
+                  const SizedBox(width: 7),
+                  _buildTimeChip('1Y', '1y', 'Past Year'),
+                  const SizedBox(width: 7),
+                  _buildTimeChip('ALL', 'all', 'All Time'),
+                ],
               ),
             ),
-            // Tab bar
             TabBar(
               controller: _tabController,
-              labelColor: AppDesignSystem.warmGold,
-              unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              labelColor: theme.colorScheme.primary,
+              unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
               indicatorColor: AppDesignSystem.warmGold,
-              indicatorWeight: 3,
-              labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+              indicatorWeight: 2.5,
+              labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
               tabs: const [
                 Tab(text: 'Overview'),
                 Tab(text: 'Sales'),
@@ -497,20 +491,14 @@ class _ProfessionalAnalyticsDashboardState
     required Color accentColor,
     double? growth,
   }) {
+    final theme = Theme.of(context);
     final isPositive = (growth ?? 0) >= 0;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,62 +506,27 @@ class _ProfessionalAnalyticsDashboardState
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: accentColor, size: 20),
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: accentColor.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(11)),
+                child: Icon(icon, color: accentColor, size: 19),
               ),
               const Spacer(),
               if (growth != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                   decoration: BoxDecoration(
-                    color: isPositive ? Colors.green.shade50 : Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(6),
+                    color: (isPositive ? AppDesignSystem.success : AppDesignSystem.error).withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(7),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                        size: 11,
-                        color: isPositive ? Colors.green.shade700 : Colors.red.shade700,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        '${growth.abs().toStringAsFixed(1)}%',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: isPositive ? Colors.green.shade700 : Colors.red.shade700,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: Text('${isPositive ? '+' : '−'}${growth.abs().toStringAsFixed(1)}%', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: isPositive ? AppDesignSystem.success : AppDesignSystem.error)),
                 ),
             ],
           ),
-          const SizedBox(height: 14),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
+          const SizedBox(height: 12),
+          Text(title, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onSurface,
-              letterSpacing: -0.5,
-            ),
-          ),
+          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge?.copyWith(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: theme.colorScheme.onSurface)),
         ],
       ),
     );
