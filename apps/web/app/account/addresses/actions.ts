@@ -43,7 +43,8 @@ export async function saveAddress(formData: FormData) {
     ? await supabase.from('addresses').update(record).eq('id', id).eq('user_id', user.id).select('id').maybeSingle()
     : await supabase.from('addresses').insert(record).select('id').single();
 
-  if (result.error || !result.data) {
+  const savedAddressId = result.data?.id;
+  if (result.error || !savedAddressId) {
     addressError('The address could not be saved. Check the details and try again.');
   }
 
@@ -51,7 +52,7 @@ export async function saveAddress(formData: FormData) {
     const { error } = await supabase.from('addresses')
       .update({ is_default: false })
       .eq('user_id', user.id)
-      .neq('id', result.data.id);
+      .neq('id', savedAddressId);
     if (error) addressError('The address was saved, but the default address could not be updated.');
   }
 
