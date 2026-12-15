@@ -15,10 +15,10 @@ export async function updateSellerFulfillment(formData: FormData) {
   const notes = String(formData.get('notes') ?? '').trim();
 
   if (!fulfillmentId || !['shipped', 'delivered'].includes(status)) {
-    fail('Choose a valid fulfillment update.');
+    return fail('Choose a valid fulfillment update.');
   }
   if (status === 'shipped' && (!trackingNumber || !shippingCarrier)) {
-    fail('Enter both the delivery carrier and tracking number before marking an order as shipped.');
+    return fail('Enter both the delivery carrier and tracking number before marking an order as shipped.');
   }
 
   const supabase = await createClient();
@@ -32,20 +32,20 @@ export async function updateSellerFulfillment(formData: FormData) {
     .maybeSingle();
 
   if (lookupError) {
-    fail('The order could not be verified. Please refresh and try again.');
+    return fail('The order could not be verified. Please refresh and try again.');
   }
   if (!fulfillment) {
-    fail('That order could not be found in your seller account.');
+    return fail('That order could not be found in your seller account.');
   }
   if (fulfillment.seller_id !== user.id) {
-    fail('That order could not be found in your seller account.');
+    return fail('That order could not be found in your seller account.');
   }
 
   if (
     (status === 'shipped' && fulfillment.fulfillment_status !== 'processing') ||
     (status === 'delivered' && fulfillment.fulfillment_status !== 'shipped')
   ) {
-    fail('This order has changed or cannot make that status transition. Refresh and try again.');
+    return fail('This order has changed or cannot make that status transition. Refresh and try again.');
   }
 
   const { error } = await supabase.rpc('update_seller_fulfillment_status', {
@@ -56,7 +56,7 @@ export async function updateSellerFulfillment(formData: FormData) {
     ...(notes ? { p_notes: notes } : {}),
   });
 
-  if (error) fail(error.message || 'The fulfillment update could not be saved.');
+  if (error) return fail(error.message || 'The fulfillment update could not be saved.');
 
   revalidatePath('/seller/dashboard');
   revalidatePath('/seller/dashboard/orders');
