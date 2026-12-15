@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
-import { getCategoryCounts, getFeaturedProducts } from '@/lib/data/products';
+import { getCategoryCounts, getFeaturedProducts, productImage } from '@/lib/data/products';
 import { getSellers } from '@/lib/data/sellers';
 import { CATEGORIES } from '@/lib/catalogue';
 import { SiteHeader } from '@/components/site-header';
