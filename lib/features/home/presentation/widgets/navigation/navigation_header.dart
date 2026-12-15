@@ -295,7 +295,7 @@ class CustomSliverAppBar extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(
-              'ETHIOPIAN ROOTS. CONTEMPORARY STYLE.',
+              'ETHIOPIAN STYLE, REIMAGINED',
               style: TextStyle(
                 color: muted,
                 fontSize: 8,
@@ -345,7 +345,7 @@ class CustomSliverAppBar extends StatelessWidget {
             clipBehavior: Clip.hardEdge,
             children: [
               Positioned(
-                right: 0,
+                right: 108,
                 top: -12,
                 width: artWidth,
                 height: 104,
@@ -523,10 +523,10 @@ class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  double get maxExtent => 40.0;
+  double get maxExtent => 42.0;
 
   @override
-  double get minExtent => 40.0;
+  double get minExtent => 42.0;
 
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
@@ -874,26 +874,31 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
   }
 
   Widget _buildTabBar(List<CatalogItem> brands) {
-    return TabBar(
-      controller: _tabController,
-      tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
-      labelColor:
-          Theme.of(context).brightness == Brightness.dark
-              ? AppDesignSystem.darkOnSurface
-              : AppDesignSystem.onSurface,
-      unselectedLabelColor:
-          Theme.of(context).brightness == Brightness.dark
-              ? AppDesignSystem.darkOnSurfaceVariant
-              : AppDesignSystem.onSurfaceVariant,
-      indicatorColor: AppDesignSystem.darkPrimary,
-      dividerColor: Colors.transparent,
-      indicatorSize: TabBarIndicatorSize.label,
-      isScrollable: true,
-      tabAlignment: TabAlignment.start,
-      labelStyle: AppDesignSystem.labelLarge.copyWith(
-        fontWeight: FontWeight.bold,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return SizedBox(
+      height: 42,
+      child: TabBar(
+        controller: _tabController,
+        tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
+        labelColor: isDark ? AppDesignSystem.darkPrimary : AppDesignSystem.primaryPressed,
+        unselectedLabelColor: isDark
+            ? AppDesignSystem.darkOnSurfaceVariant
+            : AppDesignSystem.onSurfaceVariant,
+        indicator: BoxDecoration(
+          color: AppDesignSystem.primary.withValues(alpha: isDark ? 0.18 : 0.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        indicatorPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: -5),
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.label,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+        labelStyle: AppDesignSystem.labelMedium.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelStyle: AppDesignSystem.labelMedium,
       ),
-      unselectedLabelStyle: AppDesignSystem.labelMedium,
     );
   }
 }
