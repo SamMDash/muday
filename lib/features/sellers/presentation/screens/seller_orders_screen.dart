@@ -196,213 +196,136 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
   }
 
   Widget _buildFulfillmentCard(OrderFulfillmentModel f) {
+    final theme = Theme.of(context);
     final statusColor = _statusColor(f.status);
     final customerName = f.buyerDisplayName ?? f.buyerName ?? 'Verified Customer';
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.25)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Row: Order ID, Date, Status Chip
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Order #${f.shortOrderId}',
-                      style: AppDesignSystem.titleMedium.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppDesignSystem.heading,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      f.formattedCreatedAt,
-                      style: AppDesignSystem.labelSmall.copyWith(
-                        color: AppDesignSystem.heading.withValues(alpha: 0.6),
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.4)),
-                  ),
-                  child: Text(
-                    f.statusDisplay.toUpperCase(),
-                    style: TextStyle(
-                      color: statusColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 20, thickness: 0.5),
-
-            // Customer info
-            Row(
-              children: [
-                Icon(Icons.person_outline_rounded, size: 16, color: AppDesignSystem.warmGold),
-                const SizedBox(width: 6),
-                Text(
-                  'Customer: $customerName',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppDesignSystem.heading,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Items list
-            ...f.items.map((item) => Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: item.image.isNotEmpty
-                        ? Image.network(
-                            normalizeImageUrlForDisplay(item.image),
-                            width: 44,
-                            height: 44,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => _buildItemPlaceholder(),
-                          )
-                        : _buildItemPlaceholder(),
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          item.name,
-                          style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          'Qty: ${item.qty} × ${f.currency} ${item.price.toStringAsFixed(2)}',
-                          style: AppDesignSystem.labelSmall.copyWith(
-                            color: AppDesignSystem.heading.withValues(alpha: 0.6),
-                          ),
-                        ),
+                        Text('Order #${f.shortOrderId}', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2)),
+                        const SizedBox(height: 3),
+                        Text(f.formattedCreatedAt, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                       ],
                     ),
                   ),
-                  Text(
-                    '${f.currency} ${(item.price * item.qty).toStringAsFixed(2)}',
-                    style: AppDesignSystem.labelMedium.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppDesignSystem.heading,
-                    ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                    decoration: BoxDecoration(color: statusColor.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(9)),
+                    child: Text(f.statusDisplay, style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.w800)),
                   ),
                 ],
               ),
-            )),
-
-            const Divider(height: 16, thickness: 0.5),
-
-            // Subtotal & Tracking summary
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                if (f.trackingNumber != null && f.trackingNumber!.isNotEmpty)
-                  Expanded(
-                    child: Text(
-                      '${f.shippingCarrier ?? 'Courier'}: ${f.trackingNumber}',
-                      style: AppDesignSystem.labelSmall.copyWith(
-                        color: AppDesignSystem.info,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  )
-                else
-                  const Text(''),
-                Row(
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(Icons.person_outline_rounded, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 7),
+                  Expanded(child: Text(customerName, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...f.items.map((item) => Padding(
+                padding: const EdgeInsets.only(bottom: 9),
+                child: Row(
                   children: [
-                    Text('Package Subtotal: ', style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary)),
-                    PriceDisplay(
-                      f.subtotal,
-                      sourceCurrency: f.currency,
-                      style: AppDesignSystem.titleSmall.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: AppDesignSystem.warmGold,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: item.image.isNotEmpty
+                          ? Image.network(
+                              normalizeImageUrlForDisplay(item.image),
+                              width: 46,
+                              height: 46,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => _buildItemPlaceholder(),
+                            )
+                          : _buildItemPlaceholder(),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 3),
+                          Text('${item.qty} × ${f.currency} ${item.price.toStringAsFixed(2)}', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                        ],
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    Text('${f.currency} ${(item.price * item.qty).toStringAsFixed(2)}', style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
                   ],
                 ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            // Action Button
-            if (f.canShip || f.canDeliver)
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => _openFulfillmentDialog(f),
-                  icon: Icon(
-                    f.canShip ? Icons.local_shipping_outlined : Icons.check_circle_outline,
-                    size: 18,
+              )),
+              Divider(height: 18, color: theme.colorScheme.outlineVariant),
+              Row(
+                children: [
+                  Expanded(
+                    child: f.trackingNumber != null && f.trackingNumber!.isNotEmpty
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(f.shippingCarrier ?? 'Courier', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                              Text(f.trackingNumber!, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700)),
+                            ],
+                          )
+                        : Text('Order total', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   ),
-                  label: Text(
-                    f.canShip ? 'Ship Package & Add Tracking' : 'Mark as Delivered',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  PriceDisplay(
+                    f.subtotal,
+                    sourceCurrency: f.currency,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: theme.colorScheme.primary),
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppDesignSystem.warmGold,
-                    foregroundColor: AppDesignSystem.heading,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                ),
-              )
-            else
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: Text(
-                    f.status == 'pending'
-                        ? (f.isPaid
-                            ? 'Payment recorded · awaiting processing'
-                            : 'Waiting for payment confirmation')
-                        : f.status == 'delivered'
-                            ? 'Package Delivered (${f.formattedDeliveredAt})'
-                            : 'Package Cancelled',
-                    style: TextStyle(
-                      color: statusColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (f.canShip || f.canDeliver)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _openFulfillmentDialog(f),
+                    icon: Icon(f.canShip ? Icons.local_shipping_outlined : Icons.check_circle_outline_rounded, size: 17),
+                    label: Text(f.canShip ? 'Prepare shipment' : 'Mark as delivered'),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
+                )
+              else
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(color: statusColor.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(11)),
+                  child: Text(
+                    f.status == 'pending'
+                        ? (f.isPaid ? 'Payment recorded · awaiting processing' : 'Waiting for payment confirmation')
+                        : f.status == 'delivered'
+                            ? 'Delivered · ${f.formattedDeliveredAt}'
+                            : 'Package cancelled',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
