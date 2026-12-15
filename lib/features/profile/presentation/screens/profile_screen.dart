@@ -950,7 +950,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ? user!.name.trim()
                 : user?.email.split('@').first ?? 'Member')
         .trim();
-    final firstName = displayName.split(RegExp(r'\s+')).first;
     final isPrivileged = user?.isAdmin == true || user?.isSeller == true;
 
     return SingleChildScrollView(
@@ -974,7 +973,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 22),
           ],
           Text(
-            'GOOD TO SEE YOU, ${firstName.toUpperCase()}',
+            'YOUR MUDAY SPACE',
             style: AppDesignSystem.labelSmall.copyWith(
               color: AppDesignSystem.onSurfaceSecondary,
               fontWeight: FontWeight.w800,
@@ -983,7 +982,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: 5),
           Text(
-            'Your account, all in one place.',
+            'Everything you need, in one place.',
             style: AppDesignSystem.titleMedium.copyWith(
               color: AppDesignSystem.heading,
               fontWeight: FontWeight.w800,
