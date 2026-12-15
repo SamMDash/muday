@@ -698,6 +698,69 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     );
   }
 
+  Widget _buildSectionHeading({
+    required IconData icon,
+    required String title,
+    required String step,
+    String? trailing,
+  }) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: AppDesignSystem.warmGold.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(icon, color: AppDesignSystem.warmGold, size: 21),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                  color: AppDesignSystem.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'STEP $step',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppDesignSystem.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (trailing != null)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppDesignSystem.surfaceContainer,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Text(
+              trailing,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _buildCompactStepIndicator() {
     final steps = [
       {'icon': Icons.info_outline, 'label': 'Basic Info', 'step': 0},
@@ -836,11 +899,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Create Product',
+                  'Add a product',
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3),
                 ),
                 Text(
-                  'Create a polished marketplace listing',
+                  'Build a polished listing for the MUDAY marketplace',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.normal),
                 ),
               ],
@@ -1296,47 +1359,14 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: EdgeInsets.all(WebLayout.isDesktopWeb(context) ? 24 : 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Section Header
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.attach_money,
-                          color: AppDesignSystem.onPrimary,
-                          size: 20,
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'Price',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.onPrimary,
-                          ),
-                        ),
-                        Spacer(),
-                        Text(
-                          'Step 2',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignSystem.onPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
+                  _buildSectionHeading(
+                    icon: Icons.attach_money,
+                    title: 'Pricing & inventory',
+                    step: '02 / 04',
                   ),
                   const SizedBox(height: 24),
 
@@ -1497,43 +1527,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Section Header
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: AppDesignSystem.onPrimary,
-                          size: 20,
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'Basic Information',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.onPrimary,
-                          ),
-                        ),
-                        Spacer(),
-                        Text(
-                          'Step 1',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignSystem.onPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
+                  _buildSectionHeading(
+                    icon: Icons.info_outline,
+                    title: 'Product details',
+                    step: '01 / 04',
                   ),
                   const SizedBox(height: 24),
 
@@ -1699,43 +1696,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Section Header
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.photo_library_outlined,
-                          color: AppDesignSystem.onPrimary,
-                          size: 20,
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'Product Photos',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.onPrimary,
-                          ),
-                        ),
-                        Spacer(),
-                        Text(
-                          'Step 3',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignSystem.onPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
+                  _buildSectionHeading(
+                    icon: Icons.photo_library_outlined,
+                    title: 'Product photography',
+                    step: '03 / 04',
                   ),
                   const SizedBox(height: 16),
                   Container(
@@ -1817,73 +1781,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Section Header
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.preview_outlined,
-                              color: AppDesignSystem.onPrimary,
-                              size: 24,
-                            ),
-                            SizedBox(width: 12),
-                            Text(
-                              'Preview & Validation',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppDesignSystem.onPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    _selectedImages.isEmpty
-                                        ? AppDesignSystem.warning
-                                        : AppDesignSystem.success,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '${_selectedImages.length} photo${_selectedImages.length != 1 ? 's' : ''}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppDesignSystem.onPrimary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Step 4',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppDesignSystem.onPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  _buildSectionHeading(
+                    icon: Icons.preview_outlined,
+                    title: 'Preview & validation',
+                    step: '04 / 04', trailing: '${_selectedImages.length} photos',
                   ),
                   const SizedBox(height: 20),
 
