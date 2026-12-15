@@ -23,7 +23,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const authorization = req.headers.get("Authorization") ?? "";
-    const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+    const token = authorization.replace(/^Bearer\s+/i, "").trim();
     if (!token) return json({ success: false, error: "Authentication required" }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
     const phoneNumber = cleanText(body.phoneNumber, 40);
     const sellerProfile = body.sellerProfile;
     if (name.length < 2) return json({ success: false, error: "Enter the seller full name." }, 400);
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json({ success: false, error: "Enter a valid email address." }, 400);
     }
     if (!sellerProfile || typeof sellerProfile !== "object" || Array.isArray(sellerProfile)) {
