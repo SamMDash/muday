@@ -40,58 +40,54 @@ class CustomSearchBar extends StatelessWidget {
     return FractionallySizedBox(
       widthFactor: widthFactor,
       child: SizedBox(
-        height: height ?? 44,
+        height: height ?? 46,
         child: Material(
-          color: surfaceColor,
-          borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
+          color: isDark ? AppDesignSystem.darkSurfaceContainer : AppDesignSystem.surfaceContainerHigh,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+            side: BorderSide(
+              color: isDark ? AppDesignSystem.darkBorder : AppDesignSystem.border,
+              width: 0.7,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
             onTap: () => _openSearch(context),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
-              child: Stack(
-                fit: StackFit.expand,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: Row(
                 children: [
-                  Container(color: onSurfaceColor.withValues(alpha: 0.05)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.search, size: 18, color: onSurfaceColor),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Search products',
-                            style: AppDesignSystem.bodyMedium.copyWith(
-                              color: onSurfaceColor,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (onNotificationTap != null) ...[
-                          const SizedBox(width: 4),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints.tightFor(
-                              width: 32,
-                              height: 32,
-                            ),
-                            icon: const Icon(
-                              Icons.notifications_none,
-                              size: 18,
-                            ),
-                            color: onSurfaceColor,
-                            onPressed: onNotificationTap,
-                          ),
-                        ],
-                      ],
+                  Icon(Icons.search_rounded, size: 20, color: onSurfaceColor),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Search products, brands and more',
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color: onSurfaceColor.withValues(alpha: 0.72),
+                        fontSize: 13,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  if (onNotificationTap != null) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 1,
+                      height: 22,
+                      color: onSurfaceColor.withValues(alpha: 0.14),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Notifications',
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                      icon: const Icon(Icons.notifications_none_rounded, size: 20),
+                      color: onSurfaceColor,
+                      onPressed: onNotificationTap,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -260,173 +256,127 @@ class CustomSliverAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final onSurfaceColor =
-        isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final foreground = theme.colorScheme.onSurface;
+    final muted = isDark
+        ? AppDesignSystem.darkOnSurfaceVariant
+        : AppDesignSystem.onSurfaceVariant;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final artWidth = (screenWidth * 0.18).clamp(64.0, 82.0);
 
     return SliverAppBar(
-      systemOverlayStyle: const SystemUiOverlayStyle(
+      automaticallyImplyLeading: false,
+      systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light, // Android: white icons/text
-        statusBarBrightness: Brightness.dark, // iOS: white text/icons
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
       ),
-      backgroundColor: Colors.transparent,
+      backgroundColor: theme.scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      toolbarHeight: 76,
-      flexibleSpace: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned.fill(
-            child: ColoredBox(
-              color: Theme.of(context).scaffoldBackgroundColor,
-            ),
-          ),
-          Positioned(
-            right: 64,
-            top: 0,
-            width: 58,
-            height: 76,
-            child: IgnorePointer(
-              child: Image.asset(
-                'assets/images/brand/tibeb-drape-01.png',
-                fit: BoxFit.contain,
-                alignment: Alignment.topCenter,
-                filterQuality: FilterQuality.high,
+      scrolledUnderElevation: 0,
+      toolbarHeight: 78,
+      titleSpacing: 0,
+      title: Padding(
+        padding: const EdgeInsets.only(left: 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'MUDAY',
+              style: TextStyle(
+                color: foreground,
+                fontFamily: 'Roboto',
+                fontSize: 25,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2.8,
+                height: 1,
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 5),
+            Text(
+              'ETHIOPIAN ROOTS. CONTEMPORARY STYLE.',
+              style: TextStyle(
+                color: muted,
+                fontSize: 8,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.05,
+                height: 1,
+              ),
+            ),
+          ],
+        ),
       ),
-      centerTitle: false,
-      title: Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'MUDAY',
-                style: TextStyle(
-                  color: isDark ? AppDesignSystem.darkOnSurface : const Color(0xFFFFFCF7),
-                  fontFamily: 'serif',
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 4.5,
-                  height: 0.95,
-                  shadows: const [
-                    Shadow(
-                      color: Colors.black54,
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
+      actions: [
+        if (onHistoryTap != null)
+          IconButton(
+            tooltip: 'Recently viewed',
+            onPressed: onHistoryTap,
+            icon: const Icon(Icons.history_rounded),
+            style: IconButton.styleFrom(
+              foregroundColor: foreground,
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              fixedSize: const Size(42, 42),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
-              const SizedBox(height: 3),
-              Text(
-                'ROOTED IN CULTURE, WORN WITH PRIDE',
-                style: TextStyle(
-                  color: isDark ? AppDesignSystem.darkPrimary : const Color(0xFFE5CE9B),
-                  fontFamily: 'sans-serif',
-                  fontSize: 8,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.1,
-                  height: 1,
-                  shadows: const [
-                    Shadow(
-                      color: Colors.black45,
-                      blurRadius: 3,
-                      offset: Offset(0, 1),
+            ),
+          ),
+        const SizedBox(width: 8),
+        if (onShareTap != null)
+          IconButton(
+            tooltip: 'Share MUDAY',
+            onPressed: onShareTap,
+            icon: const Icon(Icons.ios_share_rounded),
+            style: IconButton.styleFrom(
+              foregroundColor: foreground,
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              fixedSize: const Size(42, 42),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+        const SizedBox(width: 16),
+      ],
+      flexibleSpace: LayoutBuilder(
+        builder: (context, constraints) {
+          return Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned(
+                right: 0,
+                top: -12,
+                width: artWidth,
+                height: 104,
+                child: IgnorePointer(
+                  child: ClipRect(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      widthFactor: 0.55,
+                      child: SizedBox(
+                        width: artWidth / 0.55,
+                        height: 230,
+                        child: Image.asset(
+                          'assets/images/brand/tibeb-drape-01.png',
+                          fit: BoxFit.fill,
+                          filterQuality: FilterQuality.high,
+                          alignment: Alignment.center,
+                        ),
+                      ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
-      titleSpacing: 0,
-      leadingWidth: 0,
-      leading: const SizedBox.shrink(),
-      actionsPadding: const EdgeInsets.only(right: 8),
-      actions: [
-        AnimatedOpacity(
-          opacity: isScrolled ? 0.0 : 1.0,
-          duration: const Duration(milliseconds: 400),
-          curve: isScrolled ? Curves.easeInBack : Curves.easeOut,
-          child: AnimatedScale(
-            scale: isScrolled ? 0.8 : 1.0,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOutCubic,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  if (onShareTap != null) {
-                    onShareTap!();
-                  }
-                },
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: onSurfaceColor.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.share_outlined,
-                      color: isDark ? AppDesignSystem.darkOnSurface : const Color(0xFFFFFCF7),
-                      size: 22,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        AnimatedOpacity(
-          opacity: isScrolled ? 0.0 : 1.0,
-          duration: const Duration(milliseconds: 400),
-          curve: isScrolled ? Curves.easeInBack : Curves.easeOut,
-          child: AnimatedScale(
-            scale: isScrolled ? 0.8 : 1.0,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOutCubic,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  if (onHistoryTap != null) {
-                    onHistoryTap!();
-                  }
-                },
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: onSurfaceColor.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(Icons.history, color: isDark ? AppDesignSystem.darkOnSurface : const Color(0xFFFFFCF7), size: 22),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
       floating: true,
       snap: true,
-      onStretchTrigger: () async {
-        onScroll(false);
-      },
+      onStretchTrigger: () async => onScroll(false),
     );
   }
 }
@@ -508,12 +458,9 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
   final bool isScrolled;
   final VoidCallback? onHistoryTap;
 
-  static const double _inputHeight = 44.0;
-  static const double _verticalPadding = 2.0;
-  static const double _extraBottomSpace =
-      25.0; // Added for extra space below search bar
-  static const double _totalHeight =
-      _inputHeight + (_verticalPadding * 2) + _extraBottomSpace;
+  static const double _inputHeight = 46.0;
+  static const double _verticalPadding = 6.0;
+  static const double _totalHeight = _inputHeight + (_verticalPadding * 2);
 
   StickySearchBarDelegate({
     required this.child,
@@ -527,91 +474,40 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    final topPadding = MediaQuery.maybePaddingOf(context)?.top ??
-        (PlatformDispatcher.instance.views.isNotEmpty
-            ? PlatformDispatcher.instance.views.first.padding.top /
-                PlatformDispatcher.instance.views.first.devicePixelRatio
-            : 0.0);
-
+    final theme = Theme.of(context);
     return SizedBox(
       height: maxExtent,
       width: double.infinity,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ColoredBox(
-              color: Theme.of(context).scaffoldBackgroundColor,
-            ),
+      child: ColoredBox(
+        color: theme.scaffoldBackgroundColor,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: _verticalPadding,
           ),
-          if (isScrolled && topPadding > 0)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: topPadding,
-              child: ColoredBox(
-                color: Theme.of(context)
-                  .scaffoldBackgroundColor
-                  .withValues(alpha: 0.96),
-              ),
-            ),
-          Positioned(
-            right: 64,
-            top: 0,
-            width: 58,
-            height: 96,
-            child: IgnorePointer(
-              child: Image.asset(
-                'assets/images/brand/tibeb-drape-02.png',
-                fit: BoxFit.contain,
-                alignment: Alignment.topCenter,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(
-              left: 16.0,
-              right: 16.0,
-              top:
-                  isScrolled ? topPadding + _verticalPadding : _verticalPadding,
-              bottom: _verticalPadding + _extraBottomSpace,
-            ),
-            child: AnimatedSearchBarWithHistory(
+          child: AnimatedSearchBarWithHistory(
+            isScrolled: isScrolled,
+            onHistoryTap: onHistoryTap,
+            child: CustomSearchBar(
+              showHistoryButton: false,
               isScrolled: isScrolled,
-              onHistoryTap: onHistoryTap,
-              child: CustomSearchBar(
-                showHistoryButton: false,
-                isScrolled: isScrolled,
-                height: _inputHeight,
-              ),
+              height: _inputHeight,
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
   @override
-  double get maxExtent {
-    if (!isScrolled) return _totalHeight;
-    final topPadding = PlatformDispatcher.instance.views.isNotEmpty
-        ? PlatformDispatcher.instance.views.first.padding.top /
-            PlatformDispatcher.instance.views.first.devicePixelRatio
-        : 0.0;
-    return _totalHeight + topPadding;
-  }
+  double get maxExtent => _totalHeight;
 
   @override
-  double get minExtent => maxExtent;
+  double get minExtent => _totalHeight;
 
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    if (oldDelegate is StickySearchBarDelegate) {
-      return oldDelegate.isScrolled != isScrolled;
-    }
-    return true;
-  }
+  bool shouldRebuild(covariant StickySearchBarDelegate oldDelegate) =>
+      oldDelegate.isScrolled != isScrolled;
 }
 
 class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
