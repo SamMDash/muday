@@ -17,7 +17,14 @@ type SellerApplication = {
   shop_name?: string | null;
   business_name?: string | null;
   business_category?: string | null;
-  business_address?: { city?: string | null; [key: string]: unknown } | null;
+  business_address?: { city?: string | null; street?: string | null; region?: string | null; phone?: string | null; [key: string]: unknown } | null;
+  business_type?: string | null;
+  established_year?: number | string | null;
+  business_description?: string | null;
+  website?: string | null;
+  specialties?: string[] | null;
+  social_media?: Record<string, string | null> | null;
+  business_images?: string[] | null;
   approval_status?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
@@ -60,6 +67,7 @@ export function SellerApprovalsClient({
 }) {
   const [filter, setFilter] = useState<(typeof filters)[number]['value']>('pending');
   const [search, setSearch] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const counts = useMemo(() => ({
     pending: applications.filter((item) => statusOf(item) === 'pending').length,
@@ -190,9 +198,59 @@ export function SellerApprovalsClient({
                     </div>
                   </div>
 
+                  {expandedId === application.id && (
+                    <div className="mt-5 space-y-4 rounded-xl bg-bg p-4 sm:p-5">
+                      <div>
+                        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-accent">Applicant</h3>
+                        <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+                          <p><span className="text-muted">Name: </span>{applicant}</p>
+                          <p><span className="text-muted">Email: </span>{profile.email || '—'}</p>
+                          <p><span className="text-muted">Phone: </span>{profile.phone_number || application.business_address?.phone || '—'}</p>
+                          <p><span className="text-muted">Submitted: </span>{formatDate(application.created_at)}</p>
+                        </div>
+                      </div>
+                      <div className="border-t border-line pt-3">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-accent">Business profile</h3>
+                        <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+                          <p><span className="text-muted">Category: </span>{application.business_category || '—'}</p>
+                          <p><span className="text-muted">Business type: </span>{application.business_type || '—'}</p>
+                          <p><span className="text-muted">Established: </span>{application.established_year || '—'}</p>
+                          <p><span className="text-muted">Street: </span>{application.business_address?.street || '—'}</p>
+                          <p><span className="text-muted">City: </span>{application.business_address?.city || '—'}</p>
+                          <p><span className="text-muted">Region: </span>{application.business_address?.region || '—'}</p>
+                          <p className="sm:col-span-2 break-all"><span className="text-muted">Website: </span>{application.website || '—'}</p>
+                        </div>
+                      </div>
+                      {application.business_description && (
+                        <div className="border-t border-line pt-3">
+                          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-accent">Business description</h3>
+                          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted">{application.business_description}</p>
+                        </div>
+                      )}
+                      {!!application.specialties?.length && (
+                        <div className="border-t border-line pt-3">
+                          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-accent">Specialties</h3>
+                          <div className="mt-2 flex flex-wrap gap-2">{application.specialties.map((item) => <span key={item} className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink">{item}</span>)}</div>
+                        </div>
+                      )}
+                      {!!application.social_media && Object.values(application.social_media).some((value) => value?.trim()) && (
+                        <div className="border-t border-line pt-3">
+                          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-accent">Social links</h3>
+                          <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">{Object.entries(application.social_media).filter(([, value]) => value?.trim()).map(([label, value]) => <p key={label} className="break-all"><span className="capitalize text-muted">{label}: </span>{value}</p>)}</div>
+                        </div>
+                      )}
+                      {!!application.business_images?.length && (
+                        <div className="border-t border-line pt-3">
+                          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-accent">Business images</h3>
+                          <div className="mt-2 flex gap-3 overflow-x-auto pb-1">{application.business_images.filter(Boolean).map((url, index) => <img key={url + index} src={url} alt={`Business image ${index + 1}`} className="h-24 w-32 shrink-0 rounded-lg border border-line object-cover" loading="lazy" />)}</div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                     <p className="text-xs text-muted">Submitted {formatDate(application.created_at)}</p>
                     <div className="flex flex-wrap items-center gap-2">
+                      <button type="button" onClick={() => setExpandedId(expandedId === application.id ? null : application.id)} aria-expanded={expandedId === application.id} className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-xs font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent">{expandedId === application.id ? 'Hide details' : 'Review details'}</button>
                       {status === 'pending' ? (
                         <>
                           <form action={updateSellerApplicationStatus} onSubmit={(event) => { if (!window.confirm(`Reject ${shopName}? This seller will not appear in the approved seller directory.`)) event.preventDefault(); }}>
