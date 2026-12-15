@@ -942,269 +942,310 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     WidgetRef ref,
     AuthState authState,
   ) {
+    final user = authState.user;
+    final displayName = (user?.displayName.trim().isNotEmpty == true
+            ? user!.displayName.trim()
+            : user?.name.trim().isNotEmpty == true
+                ? user!.name.trim()
+                : user?.email.split('@').first ?? 'Member')
+        .trim();
+    final firstName = displayName.split(RegExp(r'\s+')).first;
+    final isPrivileged = user?.isAdmin == true || user?.isSeller == true;
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 36),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Glassmorphic User Header
-          ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.surface.withValues(alpha: 0.82),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
-                    width: 1.5,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: (authState.user?.photoUrl ?? '').isEmpty
-                                ? AppDesignSystem.ethiopianGradient
-                                : null,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                            image: (authState.user?.photoUrl ?? '').isNotEmpty
-                                ? DecorationImage(
-                                    image: NetworkImage(
-                                      normalizeImageUrlForDisplay(authState.user!.photoUrl!),
-                                    ),
-                                    fit: BoxFit.cover,
-                                  )
-                                : null,
-                          ),
-                          child: (authState.user?.photoUrl ?? '').isEmpty
-                              ? Center(
-                                  child: Text(
-                                    authState.user != null && authState.user!.name.isNotEmpty
-                                        ? authState.user!.name[0].toUpperCase()
-                                        : 'U',
-                                    style: const TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : null,
-                        ),
-                        const SizedBox(width: 20),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                authState.user?.name.toUpperCase() ?? "USER",
-                                style: AppDesignSystem.titleMedium.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  color: AppDesignSystem.heading,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                authState.user?.email ?? 'No email provided',
-                                style: AppDesignSystem.labelSmall.copyWith(
-                                  color: AppDesignSystem.heading.withValues(alpha: 0.6),
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Edit profile circular button
-                        _buildCircleActionButton(
-                          icon: Icons.edit_note_rounded,
-                          onTap: () => context.push('/my-info'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          _buildAccountIdentityCard(
+            displayName: displayName,
+            email: user?.email ?? '',
+            photoUrl: user?.photoUrl ?? '',
+            roleLabel: user?.isAdmin == true
+                ? 'ADMIN'
+                : user?.isSeller == true ? 'SELLER' : 'MUDAY MEMBER',
+            onEdit: () => context.push('/my-info'),
           ),
-
-          const SizedBox(height: 24),
-
+          const SizedBox(height: 22),
           if (authState.hasLimitedAccess) ...[
             _buildLimitedAccessBanner(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 22),
           ],
-
-          // Menu Items in specialized glass cards
+          Text(
+            'GOOD TO SEE YOU, \${firstName.toUpperCase()}',
+            style: AppDesignSystem.labelSmall.copyWith(
+              color: AppDesignSystem.onSurfaceSecondary,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.25,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            'Your account, all in one place.',
+            style: AppDesignSystem.titleMedium.copyWith(
+              color: AppDesignSystem.heading,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildAccountShortcutGrid(context),
+          const SizedBox(height: 26),
+          _buildAccountSectionHeading('SHOPPING & ORDERS'),
           _buildMenuSection([
-            _buildMenuItem(
-              context,
-              icon: Icons.location_on_outlined,
-              title: 'Saved Addresses',
+            _buildMenuItem(context, icon: Icons.receipt_long_outlined,
+              title: 'My orders', subtitle: 'View purchases and follow delivery progress',
+              onTap: () => context.push('/orders')),
+            _buildMenuItem(context, icon: Icons.favorite_border_rounded,
+              title: 'Saved pieces', subtitle: 'Your wishlist and favourite finds',
+              onTap: () => context.push('/wishlist')),
+            _buildMenuItem(context, icon: Icons.location_on_outlined,
+              title: 'Delivery addresses', subtitle: 'Manage where your orders should arrive',
               onTap: () {
                 if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
                   _openRegistrationFeeGate();
                   return;
                 }
                 context.push('/addresses');
-              },
-            ),
-          ]),
-
-          const SizedBox(height: 16),
-
-          _buildMenuSection([
-            _buildMenuItem(
-              context,
-              icon: Icons.star_outline_rounded,
-              title: 'Notify Me List',
-              onTap: () => context.push('/notify-me-list'),
-            ),
-            _buildMenuItem(
-              context,
-              icon: Icons.card_giftcard_outlined,
-              title: 'MUDAY Gift Cards',
+              }),
+            _buildMenuItem(context, icon: Icons.notifications_active_outlined,
+              title: 'Notify me list', subtitle: 'Products you asked us to watch',
+              onTap: () => context.push('/notify-me-list')),
+            _buildMenuItem(context, icon: Icons.card_giftcard_outlined,
+              title: 'MUDAY gift cards', subtitle: 'View and manage your gift cards',
               onTap: () {
                 if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
                   _openRegistrationFeeGate();
                   return;
                 }
                 context.push('/gift-cards');
-              },
-            ),
-            _buildMenuItem(
-              context,
-              icon: Icons.chat_bubble_outline_rounded,
-              title: 'Messages',
+              }),
+          ]),
+          const SizedBox(height: 22),
+          _buildAccountSectionHeading('COMMUNICATION'),
+          _buildMenuSection([
+            _buildMenuItem(context, icon: Icons.chat_bubble_outline_rounded,
+              title: 'Messages', subtitle: 'Conversations with sellers and support',
               onTap: () => context.push('/chats'),
-              trailing: Consumer(
-                builder: (context, ref, _) {
-                  final unreadCount = ref.watch(chatProvider).unreadCount;
-                  if (unreadCount == 0) return Icon(Icons.chevron_right_rounded, color: AppDesignSystem.heading, size: 20);
-                  return _buildBadgeTrailing(unreadCount);
-                },
-              ),
-            ),
+              trailing: Consumer(builder: (context, ref, _) {
+                final count = ref.watch(chatProvider).unreadCount;
+                return count > 0 ? _buildBadgeTrailing(count)
+                    : Icon(Icons.chevron_right_rounded,
+                        color: AppDesignSystem.onSurfaceSecondary, size: 20);
+              })),
+            _buildMenuItem(context, icon: Icons.notifications_none_rounded,
+              title: 'Notifications', subtitle: 'Order updates and account activity',
+              onTap: () => context.push('/notifications'),
+              trailing: Consumer(builder: (context, ref, _) {
+                final count = ref.watch(notificationProvider).unreadCount;
+                return count > 0 ? _buildBadgeTrailing(count)
+                    : Icon(Icons.chevron_right_rounded,
+                        color: AppDesignSystem.onSurfaceSecondary, size: 20);
+              })),
           ]),
-
-          const SizedBox(height: 16),
-
+          const SizedBox(height: 22),
+          _buildAccountSectionHeading('ACCOUNT & PREFERENCES'),
           _buildMenuSection([
-            _buildMenuItem(
-              context,
-              icon: Icons.public_outlined,
-              title: 'Currency & Region',
-              onTap: () => context.push('/country-region'),
-            ),
-            _buildMenuItem(
-              context,
-              icon: Icons.settings_outlined,
-              title: 'Settings',
-              onTap: () => context.push('/settings'),
-            ),
-            _buildMenuItem(
-              context,
-              icon: Icons.help_center_outlined,
-              title: 'Cultural Help Center',
-              onTap: () => context.push('/help-center'),
-            ),
-            if (authState.user?.isSeller == true || authState.user?.isAdmin == true)
-              _buildMenuItem(
-                context,
-                icon: authState.user?.isAdmin == true ? Icons.admin_panel_settings_outlined : Icons.store_outlined,
-                title: authState.user?.isAdmin == true ? 'Admin Management' : 'MUDAY Studio',
-                onTap: () => context.push('/admin-tools'),
-                badge: 'ADMIN ONLY',
-              ),
+            _buildMenuItem(context, icon: Icons.person_outline_rounded,
+              title: 'Personal information', subtitle: 'Name, contact details and profile photo',
+              onTap: () => context.push('/my-info')),
+            _buildMenuItem(context, icon: Icons.public_outlined,
+              title: 'Currency & region', subtitle: 'Your location and shopping preferences',
+              onTap: () => context.push('/country-region')),
+            _buildMenuItem(context, icon: Icons.settings_outlined,
+              title: 'Settings', subtitle: 'Appearance, privacy and app preferences',
+              onTap: () => context.push('/settings')),
+            _buildMenuItem(context, icon: Icons.straighten_rounded,
+              title: 'Size guide', subtitle: 'Find the right fit',
+              onTap: () => context.push('/size-guide')),
           ]),
-
-          const SizedBox(height: 16),
-
+          if (isPrivileged) ...[
+            const SizedBox(height: 22),
+            _buildAccountSectionHeading('YOUR WORKSPACE'),
+            _buildMenuSection([
+              _buildMenuItem(context,
+                icon: user?.isAdmin == true ? Icons.admin_panel_settings_outlined : Icons.storefront_outlined,
+                title: user?.isAdmin == true ? 'Admin management' : 'MUDAY Studio',
+                subtitle: user?.isAdmin == true
+                    ? 'Manage the marketplace' : 'Manage your shop and seller activity',
+                badge: user?.isAdmin == true ? 'ADMIN' : 'SELLER',
+                onTap: () => context.push('/admin-tools')),
+            ]),
+          ],
+          const SizedBox(height: 22),
+          _buildAccountSectionHeading('HELP & INFORMATION'),
           _buildMenuSection([
-            _buildMenuItem(
-              context,
-              icon: Icons.straighten_rounded,
-              title: 'Size Guide',
-              onTap: () => context.push('/size-guide'),
-            ),
-            _buildMenuItem(
-              context,
-              icon: Icons.privacy_tip_outlined,
-              title: 'Privacy Policy',
-              onTap: () => _openLegalDocument(
-                context,
-                'assets/legal/privacy_policy.md',
-                'Privacy Policy',
-              ),
-            ),
-            _buildMenuItem(
-              context,
-              icon: Icons.info_outline_rounded,
+            _buildMenuItem(context, icon: Icons.support_agent_outlined,
+              title: 'Help center', subtitle: 'Get help with shopping and your account',
+              onTap: () => context.push('/help-center')),
+            _buildMenuItem(context, icon: Icons.privacy_tip_outlined,
+              title: 'Privacy policy',
+              onTap: () => _openLegalDocument(context, 'assets/legal/privacy_policy.md', 'Privacy Policy')),
+            _buildMenuItem(context, icon: Icons.info_outline_rounded,
               title: 'About MUDAY',
-              onTap: () => _openLegalDocument(
-                context,
-                'assets/legal/about.md',
-                'About MUDAY',
-              ),
-            ),
-            _buildMenuItem(
-              context,
-              icon: Icons.description_outlined,
-              title: 'Terms of Service',
-              onTap: () => _openLegalDocument(
-                context,
-                'assets/legal/terms_of_service.md',
-                'Terms of Service',
-              ),
-            ),
+              onTap: () => _openLegalDocument(context, 'assets/legal/about.md', 'About MUDAY')),
+            _buildMenuItem(context, icon: Icons.description_outlined,
+              title: 'Terms of service',
+              onTap: () => _openLegalDocument(context, 'assets/legal/terms_of_service.md', 'Terms of Service')),
           ]),
-
-          const SizedBox(height: 32),
-
-          // Sign Out Button
+          const SizedBox(height: 26),
           SizedBox(
             width: double.infinity,
-            height: 56,
+            height: 52,
             child: OutlinedButton.icon(
               onPressed: () => _showSignOutDialog(context, ref),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppDesignSystem.error,
-                side: BorderSide(
-                  color: AppDesignSystem.error.withValues(alpha: 0.5),
-                  width: 1.5,
-                ),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                side: BorderSide(color: AppDesignSystem.error.withValues(alpha: 0.38)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
-              icon: Icon(Icons.logout_rounded, color: AppDesignSystem.error, size: 20),
-              label: Text(
-                'SIGN OUT OF MUDAY',
-                style: AppDesignSystem.labelLarge.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: AppDesignSystem.error,
-                  letterSpacing: 1.0,
-                ),
-              ),
+              icon: const Icon(Icons.logout_rounded, size: 18),
+              label: Text('Sign out', style: AppDesignSystem.labelLarge.copyWith(
+                color: AppDesignSystem.error, fontWeight: FontWeight.w800)),
             ),
           ),
-
-          const SizedBox(height: 48),
+          const SizedBox(height: 18),
+          Center(child: Text('MUDAY  ·  ETHIOPIAN STYLE, REIMAGINED',
+            textAlign: TextAlign.center,
+            style: AppDesignSystem.labelSmall.copyWith(
+              color: AppDesignSystem.onSurfaceSecondary.withValues(alpha: 0.75),
+              fontSize: 9, letterSpacing: 1.1))),
         ],
       ),
+    );
+  }
+
+  Widget _buildAccountIdentityCard({
+    required String displayName,
+    required String email,
+    required String photoUrl,
+    required String roleLabel,
+    required VoidCallback onEdit,
+  }) {
+    final hasPhoto = photoUrl.trim().isNotEmpty;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.22)),
+        boxShadow: [BoxShadow(
+          color: AppDesignSystem.shadow.withValues(alpha: 0.35),
+          blurRadius: 20, offset: const Offset(0, 8))],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(shape: BoxShape.circle,
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.75), width: 1.5)),
+            child: CircleAvatar(
+              radius: 31,
+              backgroundColor: AppDesignSystem.surfaceVariant,
+              backgroundImage: hasPhoto
+                  ? NetworkImage(normalizeImageUrlForDisplay(photoUrl)) : null,
+              child: hasPhoto ? null : Text(
+                displayName.isNotEmpty ? displayName.characters.first.toUpperCase() : 'M',
+                style: TextStyle(color: AppDesignSystem.primary, fontSize: 25, fontWeight: FontWeight.w800)),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: AppDesignSystem.titleMedium.copyWith(
+                  color: AppDesignSystem.heading, fontWeight: FontWeight.w800)),
+              if (email.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Text(email, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceSecondary)),
+              ],
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(30)),
+                child: Text(roleLabel, style: AppDesignSystem.labelSmall.copyWith(
+                  color: AppDesignSystem.primary, fontWeight: FontWeight.w800,
+                  letterSpacing: 0.7, fontSize: 9)),
+              ),
+            ],
+          )),
+          const SizedBox(width: 8),
+          Material(
+            color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.8),
+            shape: const CircleBorder(),
+            child: IconButton(
+              tooltip: 'Edit profile', onPressed: onEdit,
+              icon: Icon(Icons.edit_outlined, size: 19, color: AppDesignSystem.heading)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAccountShortcutGrid(BuildContext context) {
+    final shortcuts = <({IconData icon, String title, String hint, VoidCallback onTap})>[
+      (icon: Icons.receipt_long_outlined, title: 'My orders',
+        hint: 'Purchases & delivery', onTap: () => context.push('/orders')),
+      (icon: Icons.favorite_border_rounded, title: 'Wishlist',
+        hint: 'Saved pieces', onTap: () => context.push('/wishlist')),
+      (icon: Icons.chat_bubble_outline_rounded, title: 'Messages',
+        hint: 'Seller conversations', onTap: () => context.push('/chats')),
+      (icon: Icons.notifications_none_rounded, title: 'Updates',
+        hint: 'Notifications', onTap: () => context.push('/notifications')),
+    ];
+    return GridView.count(
+      crossAxisCount: 2, shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 2.35,
+      children: shortcuts.map((shortcut) => Material(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(17),
+        child: InkWell(
+          onTap: shortcut.onTap, borderRadius: BorderRadius.circular(17),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: AppDesignSystem.outlineVariant.withValues(alpha: 0.9))),
+            child: Row(children: [
+              Container(
+                width: 37, height: 37,
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12)),
+                child: Icon(shortcut.icon, color: AppDesignSystem.primary, size: 19)),
+              const SizedBox(width: 10),
+              Expanded(child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(shortcut.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AppDesignSystem.labelMedium.copyWith(
+                      color: AppDesignSystem.heading, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Text(shortcut.hint, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AppDesignSystem.labelSmall.copyWith(
+                      color: AppDesignSystem.onSurfaceSecondary, fontSize: 10)),
+                ],
+              )),
+            ]),
+          ),
+        ),
+      )).toList(),
+    );
+  }
+
+  Widget _buildAccountSectionHeading(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 2, bottom: 10),
+      child: Text(title, style: AppDesignSystem.labelSmall.copyWith(
+        color: AppDesignSystem.onSurfaceSecondary,
+        fontWeight: FontWeight.w800, letterSpacing: 1.15)),
     );
   }
 
