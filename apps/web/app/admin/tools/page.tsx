@@ -106,7 +106,7 @@ export default async function AdminToolsPage({
                 <p className="mt-2 text-xs text-muted">{settingError ? 'The current policy could not be read.' : setting?.updated_at ? `Last updated ${new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(setting.updated_at))}` : 'Using the default policy until a stored setting is available.'}</p>
               </div>
             </div>
-            <div className="shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${screenshotProtectionEnabled ? 'bg-success-soft text-success' : 'bg-bg text-muted'}">
+            <div className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${screenshotProtectionEnabled ? 'bg-success-soft text-success' : 'bg-bg text-muted'}`}>
               {screenshotProtectionEnabled ? 'Enabled' : 'Disabled'}
             </div>
           </div>
