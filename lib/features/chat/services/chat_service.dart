@@ -25,6 +25,22 @@ class ChatService {
         .subscribe();
   }
 
+  /// Counts every unread message addressed to the signed-in user.
+  /// This is deliberately independent of the inbox pagination limit.
+  Future<int> getUnreadCount() async {
+    final user = _client.auth.currentUser;
+    if (user == null) return 0;
+
+    final response = await _client
+        .from('chat_messages')
+        .select('id')
+        .eq('receiver_id', user.id)
+        .or('is_read.eq.false,is_read.is.null')
+        .count(CountOption.exact);
+
+    return response.count ?? 0;
+  }
+
   Future<List<ChatConversationSummary>> getConversations({
     int limit = 20,
     int page = 1,
@@ -279,12 +295,22 @@ class ChatService {
             : sellerId ?? buyerId;
     if (otherUserId == null) return;
 
-    var query = _client.from('chat_messages').update({'is_read': true});
+    var query = _client.from('chat_messages').update({
+      'is_read': true,
+      'read_at': DateTime.now().toUtc().toIso8601String(),
+    });
     query =
         productId == null
             ? query.isFilter('product_id', null)
             : query.eq('product_id', productId);
-    await query.eq('sender_id', otherUserId).eq('receiver_id', user.id);
+
+    // Include legacy NULL read states as unread. The database policy permits
+    // the recipient to update only the read-receipt fields.
+    await query
+        .eq('sender_id', otherUserId)
+        .eq('receiver_id', user.id)
+        .or('is_read.eq.false,is_read.is.null')
+        .select('id');
   }
 
   Future<ChatConversationSummary?> getConversationSummary({
