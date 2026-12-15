@@ -195,19 +195,19 @@ export function SellerApprovalsClient({
                     <div className="flex flex-wrap items-center gap-2">
                       {status === 'pending' ? (
                         <>
-                          <form action={updateSellerApplicationStatus}>
+                          <form action={updateSellerApplicationStatus} onSubmit={(event) => { if (!window.confirm(`Reject ${shopName}? This seller will not appear in the approved seller directory.`)) event.preventDefault(); }}>
                             <input type="hidden" name="sellerId" value={application.id} />
                             <input type="hidden" name="status" value="rejected" />
                             <button type="submit" className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-xs font-semibold text-muted transition-colors hover:border-danger/40 hover:text-danger">Reject</button>
                           </form>
-                          <form action={updateSellerApplicationStatus}>
+                          <form action={updateSellerApplicationStatus} onSubmit={(event) => { if (!window.confirm(`Approve ${shopName}? The seller will become visible in the marketplace.`)) event.preventDefault(); }}>
                             <input type="hidden" name="sellerId" value={application.id} />
                             <input type="hidden" name="status" value="approved" />
                             <button type="submit" className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-xs font-semibold text-on-accent transition-colors hover:bg-accent-hover">Approve seller</button>
                           </form>
                         </>
                       ) : (
-                        <form action={updateSellerApplicationStatus}>
+                        <form action={updateSellerApplicationStatus} onSubmit={(event) => { if (!window.confirm(`Move ${shopName} back to pending review?`)) event.preventDefault(); }}>
                           <input type="hidden" name="sellerId" value={application.id} />
                           <input type="hidden" name="status" value="pending" />
                           <button type="submit" className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-xs font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent">Reopen review</button>
