@@ -32,7 +32,7 @@ export default async function AdminSellerApprovalsPage({
   const { data: applications, error } = await supabase
     .from('seller_profiles')
     .select(
-      'id, shop_name, business_name, business_category, business_address, approval_status, registration_type, created_at, updated_at, profile:profiles!seller_profiles_id_fkey(id, name, display_name, email, phone_number, photo_url)',
+      'id, shop_name, business_name, business_category, business_address, business_type, established_year, business_description, website, specialties, social_media, business_images, approval_status, registration_type, created_at, updated_at, profile:profiles!seller_profiles_id_fkey(id, name, display_name, email, phone_number, photo_url)',
     )
     .eq('registration_type', 'self-registered')
     .order('created_at', { ascending: false });
