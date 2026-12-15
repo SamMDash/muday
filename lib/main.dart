@@ -24,6 +24,7 @@ import 'features/auth/services/auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_user_management.dart';
+import 'features/admin/presentation/screens/admin_seller_approvals_screen.dart';
 import 'features/products/presentation/screens/product_detail_screen/product_detail_screen.dart'; // Corrected import for ProductDetailScreen
 import 'features/chat/presentation/screens/product_chat_screen.dart';
 import 'features/chat/presentation/screens/chat_inbox_screen.dart';
@@ -805,6 +806,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       // Admin routes
+      GoRoute(
+        path: '/admin/seller-approvals',
+        name: 'adminSellerApprovals',
+        builder: (context, state) => const AdminSellerApprovalsScreen(),
+      ),
       GoRoute(
         path: '/admin/user-management',
         name: 'adminUserManagement',
