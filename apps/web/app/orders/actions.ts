@@ -24,7 +24,7 @@ export async function cancelOrder(formData: FormData) {
     .maybeSingle();
 
   if (error || !cancelledOrder) {
-    console.error('cancel order failed:', error.message);
+    console.error('cancel order failed:', error?.message ?? 'No pending order was updated');
     redirect(`/orders/${orderId}?error=${encodeURIComponent('We could not cancel this order. Contact support.')}`);
   }
 
