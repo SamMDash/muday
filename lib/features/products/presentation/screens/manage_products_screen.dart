@@ -455,146 +455,168 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   }
 
   Widget _buildAppBar() {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            vertical: AppDesignSystem.spaceMD,
-            horizontal: AppDesignSystem.spaceLG,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 16, 12),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        border: Border(
+          bottom: BorderSide(color: AppDesignSystem.outlineVariant),
+        ),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(Icons.arrow_back_rounded, color: AppDesignSystem.onSurface),
+            onPressed: () => Navigator.of(context).pop(),
+            tooltip: 'Back',
           ),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.94),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1,
-              ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Product catalogue',
+                  style: AppDesignSystem.titleLarge.copyWith(
+                    color: AppDesignSystem.onSurface,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                Text(
+                  'Review, update and manage your listings',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Row(
-            children: [
-              IconButton(
-                icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              Expanded(
-                child: Text(
-                  'Manage Products',
-                  style: AppDesignSystem.titleLarge.copyWith(color: AppDesignSystem.heading),
-                ),
-              ),
-              IconButton(
-                icon: Icon(Icons.refresh, color: AppDesignSystem.heading),
-                onPressed: _loadProducts,
-                tooltip: 'Refresh',
-              ),
-            ],
+          IconButton.filledTonal(
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: _loadProducts,
+            tooltip: 'Refresh products',
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppDesignSystem.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppDesignSystem.shadow.withValues(alpha: 0.08),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: TextField(
-          controller: _searchController,
-          decoration: InputDecoration(
-            hintText: 'Search products...',
-            hintStyle: TextStyle(color: AppDesignSystem.onSurfaceVariant),
-            prefixIcon: Icon(Icons.search, color: AppDesignSystem.heading),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      child: TextField(
+        controller: _searchController,
+        decoration: InputDecoration(
+          hintText: 'Search by product name or description',
+          hintStyle: TextStyle(color: AppDesignSystem.onSurfaceVariant),
+          prefixIcon: Icon(Icons.search_rounded, color: AppDesignSystem.onSurfaceVariant),
+          suffixIcon: _searchQuery.isNotEmpty
+              ? IconButton(
+                  tooltip: 'Clear search',
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() {
+                      _searchQuery = '';
+                      _products = _applyFilters();
+                    });
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                )
+              : null,
+          filled: true,
+          fillColor: AppDesignSystem.surface,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: AppDesignSystem.outlineVariant),
           ),
-          onChanged: (value) {
-            setState(() {
-              _searchQuery = value.trim();
-              _products = _applyFilters();
-            });
-          },
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: AppDesignSystem.outlineVariant),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: AppDesignSystem.primary, width: 1.4),
+          ),
         ),
+        onChanged: (value) {
+          setState(() {
+            _searchQuery = value.trim();
+            _products = _applyFilters();
+          });
+        },
       ),
     );
   }
 
   Widget _buildAnalyticsSummary() {
-    final allCount = _products.length;
-    final pendingCount = _products.where((p) => _mapServerStatus(p.status) == 'pending').length;
-    final approvedCount = _products.where((p) => _mapServerStatus(p.status) == 'approved').length;
-    final rejectedCount = _products.where((p) => _mapServerStatus(p.status) == 'rejected').length;
+    final allCount = _allProducts.length;
+    final pendingCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'pending').length;
+    final approvedCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'approved').length;
+    final rejectedCount = _allProducts.where((p) => _mapServerStatus(p.status) == 'rejected').length;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildSummaryItemClickable('All', 'all', allCount, AppDesignSystem.heading),
-                _buildSummaryItemClickable('Pending', 'pending', pendingCount, AppDesignSystem.warning),
-                _buildSummaryItemClickable('Approved', 'approved', approvedCount, AppDesignSystem.success),
-                _buildSummaryItemClickable('Rejected', 'rejected', rejectedCount, AppDesignSystem.error),
-              ],
-            ),
-          ),
-        ),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _buildSummaryItemClickable('All', 'all', allCount, AppDesignSystem.onSurface),
+          _buildSummaryItemClickable('Pending', 'pending', pendingCount, AppDesignSystem.warning),
+          _buildSummaryItemClickable('Approved', 'approved', approvedCount, AppDesignSystem.success),
+          _buildSummaryItemClickable('Rejected', 'rejected', rejectedCount, AppDesignSystem.error),
+        ],
       ),
     );
   }
 
   Widget _buildSummaryItemClickable(String label, String status, int count, Color color) {
     final isSelected = _selectedStatus == status;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedStatus = status;
-        });
-        _loadProducts();
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.15) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          border: isSelected ? Border.all(color: color, width: 2) : null,
-        ),
-        child: Column(
-          children: [
-            Text(
-              count.toString(),
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: color,
-              ),
+    return Material(
+      color: isSelected ? color.withValues(alpha: 0.12) : AppDesignSystem.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          setState(() {
+            _selectedStatus = status;
+            _products = _applyFilters();
+          });
+        },
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 76),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isSelected ? color.withValues(alpha: 0.65) : AppDesignSystem.outlineVariant,
             ),
-            Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
-          ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 7),
+              Text(
+                label,
+                style: TextStyle(
+                  color: isSelected ? color : AppDesignSystem.onSurfaceVariant,
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: 7),
+              Text(
+                count.toString(),
+                style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -695,157 +717,155 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   }
 
   Widget _buildProductCard(Product product) {
-    final authState = ref.read(authServiceProvider);
-    final user = authState.user;
+    final user = ref.read(authServiceProvider).user;
     final isAdmin = user?.isAdmin == true;
     final isSeller = user?.isSeller == true;
     final isProductOwner = isSeller && user?.id == product.sellerId;
     final canEdit = isAdmin || isProductOwner;
     final mappedStatus = _mapServerStatus(product.status);
-    Color statusColor;
-    IconData statusIcon;
+    final Color statusColor;
+    final IconData statusIcon;
     switch (mappedStatus) {
       case 'approved':
         statusColor = AppDesignSystem.success;
-        statusIcon = Icons.check_circle;
+        statusIcon = Icons.check_circle_rounded;
         break;
       case 'rejected':
         statusColor = AppDesignSystem.error;
-        statusIcon = Icons.cancel;
+        statusIcon = Icons.cancel_rounded;
+        break;
+      case 'inactive':
+        statusColor = AppDesignSystem.onSurfaceVariant;
+        statusIcon = Icons.pause_circle_outline_rounded;
         break;
       case 'pending':
       default:
         statusColor = AppDesignSystem.warning;
-        statusIcon = Icons.hourglass_top;
+        statusIcon = Icons.schedule_rounded;
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: canEdit
+              ? () => context.pushNamed('editProduct', pathParameters: {'id': product.id})
+              : null,
           child: Container(
+            padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: statusColor.withValues(alpha: 0.2), width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: AppDesignSystem.shadow.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppDesignSystem.outlineVariant),
             ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(24),
-                onTap: canEdit ? () {
-                  context.pushNamed('editProduct', pathParameters: {'id': product.id});
-                } : null,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: SizedBox(
-                          width: 100,
-                          height: 100,
-                          child: product.images.isNotEmpty
-                              ? Image.network(
-                                  product.images.first,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => Container(
-                                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                    child: Center(child: Icon(Icons.broken_image, color: AppDesignSystem.heading, size: 40)),
-                                  ),
-                                )
-                              : Container(
-                                  color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                  child: Center(child: Icon(Icons.image, color: AppDesignSystem.heading, size: 40)),
-                                ),
-                        ),
+            child: Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: SizedBox(
+                        width: 88,
+                        height: 96,
+                        child: product.images.isNotEmpty
+                            ? Image.network(
+                                product.images.first,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) => _buildProductImagePlaceholder(),
+                              )
+                            : _buildProductImagePlaceholder(),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    product.name,
-                                    style: AppDesignSystem.titleMedium.copyWith(
-                                      color: AppDesignSystem.heading,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  product.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppDesignSystem.titleMedium.copyWith(
+                                    color: AppDesignSystem.onSurface,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.2,
                                   ),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: statusColor.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(statusIcon, color: statusColor, size: 16),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        mappedStatus.toUpperCase(),
-                                        style: TextStyle(
-                                          color: statusColor,
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              product.description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppDesignSystem.bodyMedium.copyWith(
-                                color: AppDesignSystem.heading.withValues(alpha: 0.8),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                PriceDisplay(
-                                  product.price,
-                                  sourceCurrency: product.currency,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 18,
-                                    color: AppDesignSystem.warmGold,
-                                  ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: statusColor.withValues(alpha: 0.11),
+                                  borderRadius: BorderRadius.circular(9),
                                 ),
-                                if (canEdit) _buildProductActions(product),
-                              ],
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(statusIcon, color: statusColor, size: 13),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      mappedStatus.toUpperCase(),
+                                      style: TextStyle(color: statusColor, fontSize: 9, fontWeight: FontWeight.w800),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            product.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              color: AppDesignSystem.onSurfaceVariant,
+                              height: 1.35,
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 8),
+                          PriceDisplay(
+                            product.price,
+                            sourceCurrency: product.currency,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                              color: AppDesignSystem.primary,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ),
+                if (canEdit) ...[
+                  const SizedBox(height: 10),
+                  Divider(height: 1, color: AppDesignSystem.outlineVariant),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: _buildProductActions(product),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildProductImagePlaceholder() {
+    return ColoredBox(
+      color: AppDesignSystem.surfaceContainer,
+      child: Center(
+        child: Icon(Icons.image_outlined, color: AppDesignSystem.onSurfaceVariant, size: 30),
       ),
     );
   }
