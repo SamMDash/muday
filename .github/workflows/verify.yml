@@ -1,16 +1,16 @@
 name: Verify MUDAY
 
-# Deliberately manual: avoid running CI for every small agent commit.
+# Deliberately manual: run once after a complete implementation phase.
 on:
   workflow_dispatch:
     inputs:
       run_flutter_tests:
-        description: Run Flutter unit and widget tests
+        description: Run Flutter analysis, tests, and a debug APK build
         type: boolean
         required: true
         default: true
       run_web_typecheck:
-        description: Run Next.js TypeScript typecheck
+        description: Run Next.js typecheck and production build
         type: boolean
         required: true
         default: true
@@ -19,13 +19,19 @@ permissions:
   contents: read
 
 jobs:
-  flutter-tests:
+  flutter-verification:
     if: ${{ inputs.run_flutter_tests }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -33,16 +39,44 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Create Flutter environment
+        run: |
+          cat > .env << 'EOF'
+          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+          GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+          CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+          EOF
+
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Run Flutter tests
-        run: flutter test
+      - name: Analyze Flutter
+        run: flutter analyze --no-pub
 
-  web-typecheck:
+      - name: Run Flutter tests
+        run: flutter test --no-pub
+
+      - name: Build Android debug APK
+        run: flutter build apk --debug --no-pub
+
+      - name: Upload verification APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: muday-android-verification-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  web-verification:
     if: ${{ inputs.run_web_typecheck }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: apps/web
@@ -57,8 +91,19 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
 
+      - name: Create Next.js environment
+        run: |
+          cat > .env.local << 'EOF'
+          NEXT_PUBLIC_SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SITE_URL=https://preview.mudayshop.com
+          EOF
+
       - name: Install dependencies
         run: npm ci
 
       - name: Typecheck Next.js
         run: npm run typecheck
+
+      - name: Build Next.js
+        run: npm run build
