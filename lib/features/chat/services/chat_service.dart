@@ -64,6 +64,23 @@ class ChatService {
               .toList();
       if (messages.isEmpty) return const [];
 
+      // Fetch all unread rows separately so a conversation's badge is not
+      // limited to the latest page of messages.
+      final unreadRows = await _client
+          .from('chat_messages')
+          .select('product_id,sender_id')
+          .eq('receiver_id', user.id)
+          .or('is_read.eq.false,is_read.is.null');
+      final unreadCountsByConversation = <String, int>{};
+      for (final row in unreadRows) {
+        final key = '${row['product_id']}:${row['sender_id']}';
+        unreadCountsByConversation.update(
+          key,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+      }
+
       final productIds =
           messages
               .map((m) => m['product_id'])
@@ -126,14 +143,7 @@ class ChatService {
                 profile['role']?.toString().toLowerCase() == 'seller';
             final product =
                 productsById[productId] ?? const <String, dynamic>{};
-            final unread =
-                entry.value
-                    .where(
-                      (message) =>
-                          message['receiver_id'] == user.id &&
-                          message['is_read'] != true,
-                    )
-                    .length;
+            final unread = unreadCountsByConversation[entry.key] ?? 0;
             return ChatConversationSummary.fromJson({
               'conversation_id': entry.key,
               'product_id': productId,
