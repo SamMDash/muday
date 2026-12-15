@@ -261,7 +261,6 @@ export default async function ProductPage({
               </section>
             )}
 
-}
 
             <p className="product-detail-note mt-6 text-sm text-muted">
               Delivery options and timing can be confirmed with the seller.
