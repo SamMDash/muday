@@ -624,10 +624,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            centerTitle: true,
+            centerTitle: false,
+            titleSpacing: 20,
             automaticallyImplyLeading: false,
             title: Text(
-              authState.isAuthenticated ? 'MUDAY' : 'JOIN MUDAY',
+              authState.isAuthenticated ? 'MY ACCOUNT' : 'WELCOME TO MUDAY',
               style: AppDesignSystem.titleMedium.copyWith(
                 color: AppDesignSystem.heading,
                 fontWeight: FontWeight.w900,
@@ -1266,8 +1267,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _buildLimitedAccessBanner() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: AppDesignSystem.border,
         borderRadius: BorderRadius.circular(20),
@@ -1320,23 +1321,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
-        child: Icon(Icons.edit_note_rounded, color: AppDesignSystem.warmGold, size: 20),
+        child: Icon(icon, color: AppDesignSystem.warmGold, size: 20),
       ),
     );
   }
 
   Widget _buildMenuSection(List<Widget> items) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
-          ),
-          child: Column(children: items),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppDesignSystem.outlineVariant),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          children: [
+            for (var index = 0; index < items.length; index++) ...[
+              items[index],
+              if (index != items.length - 1)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 57,
+                  endIndent: 14,
+                  color: AppDesignSystem.outlineVariant.withValues(alpha: 0.75),
+                ),
+            ],
+          ],
         ),
       ),
     );
@@ -1367,6 +1379,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     BuildContext context, {
     required IconData icon,
     required String title,
+    String? subtitle,
     Widget? trailing,
     String? badge,
     required VoidCallback onTap,
@@ -1375,19 +1388,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 15),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: AppDesignSystem.warmGold.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
+                  color: AppDesignSystem.primary.withValues(alpha: 0.09),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppDesignSystem.warmGold, size: 20),
+                child: Icon(icon, color: AppDesignSystem.primary, size: 19),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 13),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1399,20 +1413,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignSystem.labelSmall.copyWith(
+                          color: AppDesignSystem.onSurfaceSecondary,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
                     if (badge != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 5),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(4),
+                          color: AppDesignSystem.primary.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(
                           badge,
                           style: AppDesignSystem.labelSmall.copyWith(
-                            color: AppDesignSystem.warmGold,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 10,
+                            color: AppDesignSystem.primary,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 9,
                           ),
                         ),
                       ),
@@ -1420,7 +1446,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
-              trailing ?? Icon(Icons.chevron_right_rounded, color: AppDesignSystem.heading, size: 20),
+              const SizedBox(width: 8),
+              trailing ?? Icon(
+                Icons.chevron_right_rounded,
+                color: AppDesignSystem.onSurfaceSecondary,
+                size: 20,
+              ),
             ],
           ),
         ),
