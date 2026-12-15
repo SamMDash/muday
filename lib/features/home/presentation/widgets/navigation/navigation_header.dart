@@ -276,13 +276,17 @@ class CustomSliverAppBar extends StatelessWidget {
       scrolledUnderElevation: 0,
       toolbarHeight: 78,
       titleSpacing: 0,
-      title: Padding(
-        padding: const EdgeInsets.only(left: 18),
-        child: Column(
+      centerTitle: false,
+      title: Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 18),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
               'MUDAY',
               style: TextStyle(
                 color: foreground,
@@ -293,8 +297,8 @@ class CustomSliverAppBar extends StatelessWidget {
                 height: 1,
               ),
             ),
-            const SizedBox(height: 5),
-            Text(
+              const SizedBox(height: 5),
+              Text(
               'ETHIOPIAN STYLE, REIMAGINED',
               style: TextStyle(
                 color: muted,
@@ -303,8 +307,9 @@ class CustomSliverAppBar extends StatelessWidget {
                 letterSpacing: 1.05,
                 height: 1,
               ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
       actions: [
@@ -345,23 +350,22 @@ class CustomSliverAppBar extends StatelessWidget {
             clipBehavior: Clip.hardEdge,
             children: [
               Positioned(
-                right: 124,
-                top: -12,
-                width: artWidth,
+                right: 92,
+                top: 0,
+                width: 270,
                 height: 104,
                 child: IgnorePointer(
                   child: ClipRect(
                     child: Align(
-                      alignment: Alignment.centerRight,
-                      widthFactor: 0.55,
+                      alignment: Alignment.bottomCenter,
                       child: SizedBox(
-                        width: artWidth / 0.55,
-                        height: 230,
+                        width: 270,
+                        height: 620,
                         child: Image.asset(
                           'assets/images/brand/tibeb-drape-01.png',
-                          fit: BoxFit.fill,
+                          fit: BoxFit.contain,
                           filterQuality: FilterQuality.high,
-                          alignment: Alignment.center,
+                          alignment: Alignment.bottomCenter,
                         ),
                       ),
                     ),
@@ -598,21 +602,21 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned(
-            right: 8,
-            top: -18,
-            width: artWidth,
-            height: 112,
+            right: 12,
+            top: 0,
+            width: 270,
+            height: 72,
             child: IgnorePointer(
               child: ClipRect(
                 child: Align(
-                  alignment: Alignment.centerRight,
-                  widthFactor: 0.55,
+                  alignment: Alignment.bottomCenter,
                   child: SizedBox(
-                    width: artWidth / 0.55,
-                    height: 235,
+                    width: 270,
+                    height: 620,
                     child: Image.asset(
                       'assets/images/brand/tibeb-drape-01.png',
-                      fit: BoxFit.fill,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.bottomCenter,
                       filterQuality: FilterQuality.high,
                     ),
                   ),
@@ -625,15 +629,38 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 126,
-                  child: Text(
-                    'MUDAY',
-                    style: TextStyle(
-                      color: foreground,
-                      fontSize: 23,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2.4,
-                    ),
+                  width: 148,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'MUDAY',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          color: foreground,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 2.2,
+                          height: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'ETHIOPIAN STYLE, REIMAGINED',
+                        textAlign: TextAlign.left,
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontSize: 7,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.55,
+                          height: 1,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),
