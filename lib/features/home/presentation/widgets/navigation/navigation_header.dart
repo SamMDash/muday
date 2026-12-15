@@ -345,7 +345,7 @@ class CustomSliverAppBar extends StatelessWidget {
             clipBehavior: Clip.hardEdge,
             children: [
               Positioned(
-                right: 108,
+                right: 124,
                 top: -12,
                 width: artWidth,
                 height: 104,
