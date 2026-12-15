@@ -974,7 +974,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 22),
           ],
           Text(
-            'GOOD TO SEE YOU, \${firstName.toUpperCase()}',
+            'GOOD TO SEE YOU, ${firstName.toUpperCase()}',
             style: AppDesignSystem.labelSmall.copyWith(
               color: AppDesignSystem.onSurfaceSecondary,
               fontWeight: FontWeight.w800,
