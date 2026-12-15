@@ -115,85 +115,66 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
   }
 
   Widget _buildAppBar(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.88),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-              ),
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 16, 10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant)),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Back',
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(Icons.arrow_back_rounded, color: theme.colorScheme.onSurface),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Orders & fulfillment', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.35)),
+                Text('Track, pack and dispatch customer orders', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ],
             ),
           ),
-          child: Row(
-            children: [
-              IconButton(
-                icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
-                onPressed: () => Navigator.pop(context),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  'Order Fulfillment Portal',
-                  style: AppDesignSystem.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.heading,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: Icon(Icons.refresh_rounded, color: AppDesignSystem.heading),
-                tooltip: 'Refresh Orders',
-                onPressed: () {
-                  ref.invalidate(sellerFulfillmentsProvider);
-                  ref.invalidate(sellerFulfillmentSummaryProvider);
-                },
-              ),
-            ],
+          IconButton.filledTonal(
+            tooltip: 'Refresh orders',
+            onPressed: () {
+              ref.invalidate(sellerFulfillmentsProvider);
+              ref.invalidate(sellerFulfillmentSummaryProvider);
+            },
+            icon: const Icon(Icons.refresh_rounded),
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _buildFilterChips(String activeFilter, Map<String, dynamic>? summary) {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return SizedBox(
+      height: 54,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.fromLTRB(16, 9, 16, 8),
         itemCount: _filterTabs.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final filter = _filterTabs[index];
-          final isSelected = activeFilter == filter;
+          final selected = activeFilter == filter;
+          final theme = Theme.of(context);
           return ChoiceChip(
-            label: Text(
-              _filterLabel(filter, summary),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected
-                    ? Theme.of(context).colorScheme.onPrimary
-                    : Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            selected: isSelected,
-            selectedColor: Theme.of(context).colorScheme.primary,
-            backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(
-                color: isSelected ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.2),
-              ),
-            ),
-            onSelected: (_) {
-              ref.read(sellerFulfillmentFilterProvider.notifier).state = filter;
-            },
+            label: Text(_filterLabel(filter, summary), style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+            selected: selected,
+            showCheckmark: false,
+            selectedColor: theme.colorScheme.primaryContainer,
+            backgroundColor: theme.colorScheme.surface,
+            labelStyle: TextStyle(color: selected ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurfaceVariant),
+            side: BorderSide(color: selected ? theme.colorScheme.primary.withValues(alpha: 0.55) : theme.colorScheme.outlineVariant),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+            visualDensity: VisualDensity.compact,
+            onSelected: (_) => ref.read(sellerFulfillmentFilterProvider.notifier).state = filter,
           );
         },
       ),
