@@ -31,9 +31,16 @@ export async function updateSellerFulfillment(formData: FormData) {
     .eq('fulfillment_id', fulfillmentId)
     .maybeSingle();
 
-  if (lookupError || !fulfillment || fulfillment.seller_id !== user.id) {
+  if (lookupError) {
+    fail('The order could not be verified. Please refresh and try again.');
+  }
+  if (!fulfillment) {
     fail('That order could not be found in your seller account.');
   }
+  if (fulfillment.seller_id !== user.id) {
+    fail('That order could not be found in your seller account.');
+  }
+
   if (
     (status === 'shipped' && fulfillment.fulfillment_status !== 'processing') ||
     (status === 'delivered' && fulfillment.fulfillment_status !== 'shipped')
