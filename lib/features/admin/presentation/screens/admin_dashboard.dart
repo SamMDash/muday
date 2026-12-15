@@ -287,77 +287,69 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           ),
           const SizedBox(height: 24),
 
-          // Search and Filters
-          Row(
+          Column(
             children: [
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  decoration: InputDecoration(
-                    hintText: 'Search products...',
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+              TextField(
+                decoration: InputDecoration(
+                  hintText: 'Search products...',
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: FutureBuilder<List<String>>(
-                  future: AdminDropdownData.getBrands(),
-                  builder: (context, snapshot) {
-                    final brands = snapshot.hasData ? snapshot.data! : [];
-                    return DropdownButtonFormField<String>(
-                      decoration: InputDecoration(
-                        labelText: 'Brand',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        errorText:
-                            snapshot.hasError ? 'Failed to load brands' : null,
-                      ),
-                      items:
-                          ['All', ...brands].map<DropdownMenuItem<String>>((
-                            brand,
-                          ) {
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: FutureBuilder<List<String>>(
+                      future: AdminDropdownData.getBrands(),
+                      builder: (context, snapshot) {
+                        final brands = snapshot.hasData ? snapshot.data! : [];
+                        return DropdownButtonFormField<String>(
+                          decoration: InputDecoration(
+                            labelText: 'Brand',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            errorText: snapshot.hasError
+                                ? 'Failed to load brands'
+                                : null,
+                          ),
+                          items: ['All', ...brands].map((brand) {
                             return DropdownMenuItem<String>(
                               value: brand,
-                              child: Text(brand),
+                              child: Text(brand, overflow: TextOverflow.ellipsis),
                             );
                           }).toList(),
-                      onChanged: (value) {
-                        // Filter by brand
+                          onChanged: (value) {
+                            // Existing filtering behavior is unchanged.
+                          },
+                        );
                       },
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  decoration: InputDecoration(
-                    labelText: 'Status',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'all', child: Text('All')),
-                    DropdownMenuItem(value: 'active', child: Text('Active')),
-                    DropdownMenuItem(
-                      value: 'inactive',
-                      child: Text('Inactive'),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      decoration: InputDecoration(
+                        labelText: 'Status',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'all', child: Text('All')),
+                        DropdownMenuItem(value: 'active', child: Text('Active')),
+                        DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
+                        DropdownMenuItem(value: 'low_stock', child: Text('Low Stock')),
+                      ],
+                      onChanged: (value) {
+                        // Existing filtering behavior is unchanged.
+                      },
                     ),
-                    DropdownMenuItem(
-                      value: 'low_stock',
-                      child: Text('Low Stock'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    // Filter by status
-                  },
-                ),
+                  ),
+                ],
               ),
             ],
           ),
