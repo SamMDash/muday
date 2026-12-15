@@ -288,29 +288,52 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     if (_isLoading && _users.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
-
-    if (_error != null && _users.isEmpty) {
-      return _buildErrorState();
-    }
+    if (_error != null && _users.isEmpty) return _buildErrorState();
 
     return RefreshIndicator(
       onRefresh: _loadUsers,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: EdgeInsets.fromLTRB(
+          WebLayout.isDesktopWeb(context) ? 28 : 16,
+          20,
+          WebLayout.isDesktopWeb(context) ? 28 : 16,
+          36,
+        ),
         children: [
           _buildHeaderCard(),
-          const SizedBox(height: AppDesignSystem.spaceMD),
+          const SizedBox(height: 22),
+          _buildSectionLabel(context, 'OVERVIEW', 'A snapshot of marketplace accounts'),
+          const SizedBox(height: 10),
           _buildSummaryCards(context),
-          const SizedBox(height: AppDesignSystem.spaceMD),
+          const SizedBox(height: 24),
+          _buildSectionLabel(context, 'DIRECTORY', 'Find accounts and narrow the list'),
+          const SizedBox(height: 10),
           _buildFilterCard(),
-          const SizedBox(height: AppDesignSystem.spaceMD),
+          const SizedBox(height: 22),
           _buildResultsHeader(),
-          const SizedBox(height: AppDesignSystem.spaceMD),
+          const SizedBox(height: 10),
           _buildResponsiveContent(context),
-          const SizedBox(height: AppDesignSystem.spaceLG),
+          const SizedBox(height: 28),
         ],
       ),
+    );
+  }
+
+  Widget _buildSectionLabel(BuildContext context, String title, String subtitle) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: theme.textTheme.labelLarge?.copyWith(
+          fontWeight: FontWeight.w900, letterSpacing: 0.9,
+          color: theme.colorScheme.onSurface,
+        )),
+        const SizedBox(height: 3),
+        Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        )),
+      ],
     );
   }
 
@@ -337,67 +360,78 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   }
 
   Widget _buildHeaderCard() {
-    return _buildGlassCard(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(
-              Icons.groups_rounded,
-              color: Theme.of(context).colorScheme.onSurface,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: AppDesignSystem.spaceMD),
-          Expanded(
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.28)),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 430;
+          final details = Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text('User directory', style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800, letterSpacing: -0.5,
+                  color: theme.colorScheme.onSurface,
+                )),
+                const SizedBox(height: 5),
                 Text(
-                  'Manage platform users',
-                  style: AppDesignSystem.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: AppDesignSystem.spaceXS),
-                Text(
-                  'Search by name, email, or phone. Filter by role and buyer payment status.',
-                  style: AppDesignSystem.bodyMedium.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                  'Review marketplace accounts, roles, seller profiles, and buyer registration payments.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant, height: 1.45,
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: AppDesignSystem.spaceSM),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.spaceMD,
-              vertical: AppDesignSystem.spaceSM,
-            ),
+          );
+          final count = Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(30),
             ),
-            child: Text(
-              '${_filteredUsers.length} shown',
-              style: AppDesignSystem.labelLarge.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
+            child: Text('${_filteredUsers.length} shown',
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface,
+              )),
+          );
+          return compact
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    _directoryIcon(theme),
+                    const SizedBox(width: 13),
+                    details,
+                  ]),
+                  const SizedBox(height: 14),
+                  Align(alignment: Alignment.centerRight, child: count),
+                ])
+              : Row(children: [
+                  _directoryIcon(theme),
+                  const SizedBox(width: 16),
+                  details,
+                  const SizedBox(width: 12),
+                  count,
+                ]);
+        },
       ),
     );
   }
+
+  Widget _directoryIcon(ThemeData theme) => Container(
+    width: 50, height: 50,
+    decoration: BoxDecoration(
+      color: AppDesignSystem.warmGold.withValues(alpha: 0.13),
+      borderRadius: BorderRadius.circular(15),
+    ),
+    child: Icon(Icons.manage_accounts_rounded,
+      color: AppDesignSystem.warmGold, size: 26),
+  );
 
   Widget _buildSummaryCards(BuildContext context) {
     final totalUsers = _users.length;
@@ -462,35 +496,38 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   }
 
   Widget _buildSummaryCard(_UserStatCardData data) {
-    return _buildGlassCard(
-      padding: const EdgeInsets.all(14),
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.75)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: data.color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
+          Row(children: [
+            Container(
+              width: 34, height: 34,
+              decoration: BoxDecoration(
+                color: data.color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(data.icon, color: data.color, size: 19),
             ),
-            child: Icon(data.icon, color: data.color, size: 20),
-          ),
-          const SizedBox(height: AppDesignSystem.spaceSM),
-          Text(
-            data.label,
-            style: AppDesignSystem.bodySmall.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.72),
-            ),
-          ),
-          const SizedBox(height: AppDesignSystem.spaceXS),
-          Text(
-            data.value.toString(),
-            style: AppDesignSystem.headlineSmall.copyWith(
-              fontWeight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
+            const Spacer(),
+            Text(data.value.toString(),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface,
+              )),
+          ]),
+          const SizedBox(height: 10),
+          Text(data.label, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600,
+            )),
         ],
       ),
     );
@@ -672,7 +709,20 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   Widget _buildGlassCard({
     required Widget child,
     EdgeInsetsGeometry padding = const EdgeInsets.all(16),
-    double radius = 20,
+    double radius = 18,
+  }) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.8),
+        ),
+      ),
+      child: child,
+    );
   }) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -763,29 +813,27 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   }
 
   Widget _buildResultsHeader() {
+    final theme = Theme.of(context);
     return Row(
       children: [
-        Text(
-          '${_filteredUsers.length} users',
-          style: AppDesignSystem.titleMedium.copyWith(
-            fontWeight: FontWeight.w700,
+        Text('Users', style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface,
+        )),
+        const SizedBox(width: 9),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(20),
           ),
-        ),
-        const SizedBox(width: AppDesignSystem.spaceSM),
-        Text(
-          'of ${_users.length} total',
-          style: AppDesignSystem.bodyMedium.copyWith(
-            color: AppDesignSystem.onSurfaceVariant,
-          ),
+          child: Text('${_filteredUsers.length} / ${_users.length}',
+            style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
         ),
         const Spacer(),
         if (_error != null)
-          Text(
-            'Last refresh failed',
-            style: AppDesignSystem.labelMedium.copyWith(
-              color: AppDesignSystem.warning,
-            ),
-          ),
+          Text('Refresh issue', style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.error, fontWeight: FontWeight.w700,
+          )),
       ],
     );
   }
@@ -888,185 +936,115 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
   Widget _buildUserCard(User user) {
     final currentUser = ref.read(authServiceProvider).user;
     final isCurrentUser = currentUser?.id == user.id;
-
+    final theme = Theme.of(context);
     final roleColor = switch (user.role) {
       'admin' => AppDesignSystem.error,
       'seller' => AppDesignSystem.secondary,
       'buyer' => AppDesignSystem.calm,
-      _ => AppDesignSystem.onSurfaceVariant,
+      _ => theme.colorScheme.onSurfaceVariant,
     };
-
-    final paymentColor =
-        user.isBuyer
-            ? (user.registrationFeePaid
-                ? AppDesignSystem.success
-                : AppDesignSystem.warning)
-            : AppDesignSystem.onSurfaceSecondary;
-
-    final paymentLabel =
-        user.isBuyer
-            ? (user.registrationFeePaid ? 'Paid' : 'Not paid')
-            : 'Not required';
-
+    final paymentColor = user.isBuyer
+        ? (user.registrationFeePaid ? AppDesignSystem.success : AppDesignSystem.warning)
+        : theme.colorScheme.onSurfaceVariant;
+    final paymentLabel = user.isBuyer
+        ? (user.registrationFeePaid ? 'Registration paid' : 'Registration unpaid')
+        : 'Payment not applicable';
     final sellerBadge = _sellerBadgeText(user);
 
-    return Card(
-      elevation: AppDesignSystem.cardElevation,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        side: BorderSide(color: AppDesignSystem.outline),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 11),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.8)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppDesignSystem.spaceMD),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: AppDesignSystem.avatarSizeMD / 2,
-                  backgroundColor: AppDesignSystem.primary.withValues(alpha: 0.12),
-                  backgroundImage:
-                      (user.photoUrl != null && user.photoUrl!.isNotEmpty)
-                          ? NetworkImage(user.photoUrl!)
-                          : null,
-                  child:
-                      (user.photoUrl == null || user.photoUrl!.isEmpty)
-                          ? Text(
-                            _avatarLetter(user),
-                            style: AppDesignSystem.titleMedium.copyWith(
-                              color: AppDesignSystem.primary,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          )
-                          : null,
-                ),
-                const SizedBox(width: AppDesignSystem.spaceMD),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  user.name.isNotEmpty ? user.name : user.displayName,
-                                  style: AppDesignSystem.titleMedium.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: AppDesignSystem.spaceXS),
-                                Text(
-                                  user.email,
-                                  style: AppDesignSystem.bodyMedium.copyWith(
-                                    color: AppDesignSystem.onSurfaceVariant,
-                                  ),
-                                ),
-                                if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty) ...[
-                                  const SizedBox(height: AppDesignSystem.spaceXS),
-                                  Text(
-                                    user.phoneNumber!,
-                                    style: AppDesignSystem.bodySmall.copyWith(
-                                      color: AppDesignSystem.onSurfaceSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppDesignSystem.spaceMD,
-                              vertical: AppDesignSystem.spaceXS,
-                            ),
-                            decoration: BoxDecoration(
-                              color: roleColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-                              border: Border.all(color: roleColor.withValues(alpha: 0.28)),
-                            ),
-                            child: Text(
-                              user.role.toUpperCase(),
-                              style: AppDesignSystem.labelMedium.copyWith(
-                                color: roleColor,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppDesignSystem.spaceMD),
-                      Wrap(
-                        spacing: AppDesignSystem.spaceSM,
-                        runSpacing: AppDesignSystem.spaceSM,
-                        children: [
-                          _buildInfoChip(
-                            label: paymentLabel,
-                            icon: user.isBuyer
-                                ? (user.registrationFeePaid
-                                    ? Icons.verified_rounded
-                                    : Icons.hourglass_bottom_rounded)
-                                : Icons.info_outline_rounded,
-                            color: paymentColor,
-                          ),
-                          if (sellerBadge != null)
-                            _buildInfoChip(
-                              label: sellerBadge,
-                              icon: Icons.storefront_rounded,
-                              color: AppDesignSystem.calm,
-                            ),
-                          if (user.isAdmin)
-                            _buildInfoChip(
-                              label: 'System admin',
-                              icon: Icons.admin_panel_settings_rounded,
-                              color: AppDesignSystem.error,
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          CircleAvatar(
+            radius: 23,
+            backgroundColor: AppDesignSystem.warmGold.withValues(alpha: 0.14),
+            backgroundImage: (user.photoUrl != null && user.photoUrl!.isNotEmpty)
+                ? NetworkImage(user.photoUrl!) : null,
+            child: (user.photoUrl == null || user.photoUrl!.isEmpty)
+                ? Text(_avatarLetter(user), style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurface, fontWeight: FontWeight.w800,
+                  )) : null,
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(user.name.isNotEmpty ? user.name : user.displayName,
+              maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface,
+              )),
+            const SizedBox(height: 3),
+            Text(user.email, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            if (user.phoneNumber?.isNotEmpty == true) ...[
+              const SizedBox(height: 2),
+              Text(user.phoneNumber!, style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ])),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: BoxDecoration(
+              color: roleColor.withValues(alpha: 0.11),
+              borderRadius: BorderRadius.circular(20),
             ),
-            const SizedBox(height: AppDesignSystem.spaceMD),
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: AppDesignSystem.spaceSM,
-                    runSpacing: AppDesignSystem.spaceSM,
-                    alignment: WrapAlignment.end,
-                    children: [
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.edit_rounded, size: AppDesignSystem.iconSizeSM),
-                        label: const Text('Change role'),
-                        onPressed:
-                            isCurrentUser ? null : () => _showRoleChangeDialog(user),
-                      ),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.delete_outline_rounded, size: AppDesignSystem.iconSizeSM),
-                        label: const Text('Delete'),
-                        onPressed:
-                            isCurrentUser
-                                ? null
-                                : () => _showDeleteConfirmation(user),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppDesignSystem.error,
-                          side: BorderSide(color: AppDesignSystem.error),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            child: Text(user.role.toUpperCase(), style: theme.textTheme.labelSmall?.copyWith(
+              color: roleColor, fontWeight: FontWeight.w800, letterSpacing: 0.35,
+            )),
+          ),
+        ]),
+        const SizedBox(height: 13),
+        Wrap(spacing: 7, runSpacing: 7, children: [
+          _buildInfoChip(
+            label: paymentLabel,
+            icon: user.isBuyer
+                ? (user.registrationFeePaid ? Icons.verified_rounded : Icons.hourglass_bottom_rounded)
+                : Icons.info_outline_rounded,
+            color: paymentColor,
+          ),
+          if (sellerBadge != null)
+            _buildInfoChip(label: sellerBadge, icon: Icons.storefront_rounded, color: AppDesignSystem.calm),
+          if (user.isAdmin)
+            _buildInfoChip(label: 'System admin', icon: Icons.admin_panel_settings_rounded, color: AppDesignSystem.error),
+          if (isCurrentUser)
+            _buildInfoChip(label: 'Your account', icon: Icons.person_rounded, color: AppDesignSystem.primary),
+        ]),
+        const SizedBox(height: 13),
+        Divider(height: 1, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7)),
+        const SizedBox(height: 9),
+        Row(children: [
+          const Spacer(),
+          OutlinedButton.icon(
+            onPressed: isCurrentUser ? null : () => _showRoleChangeDialog(user),
+            icon: const Icon(Icons.manage_accounts_outlined, size: 17),
+            label: const Text('Change role'),
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
-          ],
-        ),
-      ),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton.icon(
+            onPressed: isCurrentUser ? null : () => _showDeleteConfirmation(user),
+            icon: const Icon(Icons.delete_outline_rounded, size: 17),
+            label: const Text('Delete'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: theme.colorScheme.error,
+              side: BorderSide(color: theme.colorScheme.error.withValues(alpha: 0.5)),
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ]),
+      ]),
     );
   }
 
