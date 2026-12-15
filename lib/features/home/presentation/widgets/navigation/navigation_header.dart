@@ -693,52 +693,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     );
   }
 
-  Widget _buildCoolIconButton(
-    BuildContext context,
-    IconData icon, {
-    VoidCallback? onTap,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor =
-        isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
-    final borderCol =
-        isDark ? AppDesignSystem.darkBorder : AppDesignSystem.border;
-    final iconColor =
-        isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
 
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXS),
-      child: Material(
-        color: surfaceColor,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-          onTap: onTap,
-          hoverColor:
-              isDark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.black.withValues(alpha: 0.05),
-          focusColor:
-              isDark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.black.withValues(alpha: 0.05),
-          splashColor: AppDesignSystem.primary.withValues(alpha: 0.08),
-          child: Container(
-            padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-            decoration: BoxDecoration(
-              color: surfaceColor,
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-              border: Border.all(color: borderCol, width: 0.5),
-            ),
-            child: Icon(
-              icon,
-              size: AppDesignSystem.iconSizeSM,
-              color: iconColor,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class NavigationSection extends ConsumerStatefulWidget {
