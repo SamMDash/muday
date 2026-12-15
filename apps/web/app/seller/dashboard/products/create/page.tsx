@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const fieldClass = 'mt-2 h-12 w-full rounded-xl border border-line bg-canvas px-4 text-sm text-ink placeholder:text-muted-2 transition-colors focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20';
+const fieldClass = 'mt-2 h-12 w-full rounded-xl border border-line bg-bg px-4 text-sm text-ink placeholder:text-muted-2 transition-colors focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20';
 const sectionClass = 'rounded-2xl border border-line bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.035)] sm:p-7';
 const labelClass = 'block text-sm font-semibold text-ink';
 
@@ -57,9 +57,9 @@ export default async function CreateSellerProductPage({
             <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-heading sm:text-[38px]">Bring your product to MUDAY.</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-muted">Create a clear, complete listing so customers can discover what makes your product worth choosing.</p>
             <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-muted">
-              <span className="rounded-full bg-canvas px-3 py-1.5">01 · Product details</span>
-              <span className="rounded-full bg-canvas px-3 py-1.5">02 · Price & stock</span>
-              <span className="rounded-full bg-canvas px-3 py-1.5">03 · Photography</span>
+              <span className="rounded-full bg-bg px-3 py-1.5">01 · Product details</span>
+              <span className="rounded-full bg-bg px-3 py-1.5">02 · Price & stock</span>
+              <span className="rounded-full bg-bg px-3 py-1.5">03 · Photography</span>
             </div>
           </div>
         </header>
@@ -81,7 +81,7 @@ export default async function CreateSellerProductPage({
                   <input name="name" required maxLength={160} placeholder="e.g. Handwoven Habesha Netela" className={fieldClass} />
                 </label>
                 <label className={`${labelClass} sm:col-span-2`}>Description <span className="text-danger">*</span>
-                  <textarea name="description" required minLength={20} maxLength={5000} rows={5} placeholder="Describe materials, craftsmanship, fit, dimensions and what makes this product distinctive." className="mt-2 w-full rounded-xl border border-line bg-canvas px-4 py-3 text-sm leading-6 text-ink placeholder:text-muted-2 transition-colors focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20" />
+                  <textarea name="description" required minLength={20} maxLength={5000} rows={5} placeholder="Describe materials, craftsmanship, fit, dimensions and what makes this product distinctive." className="mt-2 w-full rounded-xl border border-line bg-bg px-4 py-3 text-sm leading-6 text-ink placeholder:text-muted-2 transition-colors focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20" />
                   <span className="mt-1.5 block text-xs font-normal text-muted">Be specific. Helpful descriptions reduce uncertainty before purchase.</span>
                 </label>
                 <label className={labelClass}>Main category <span className="text-danger">*</span>
@@ -146,7 +146,7 @@ export default async function CreateSellerProductPage({
             </section>
 
             <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <Link href="/seller/dashboard/products" className="inline-flex h-12 items-center justify-center rounded-full border border-line px-6 text-sm font-semibold text-ink transition-colors hover:bg-canvas">Cancel</Link>
+              <Link href="/seller/dashboard/products" className="inline-flex h-12 items-center justify-center rounded-full border border-line px-6 text-sm font-semibold text-ink transition-colors hover:bg-bg">Cancel</Link>
               <button type="submit" className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-7 text-sm font-semibold text-on-accent shadow-sm transition-all hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-md">Submit product for review <span aria-hidden="true" className="ml-2">→</span></button>
             </div>
           </form>
