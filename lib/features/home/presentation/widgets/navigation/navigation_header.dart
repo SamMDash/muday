@@ -34,8 +34,6 @@ class CustomSearchBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurfaceColor =
         isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
-    final surfaceColor =
-        isDark ? AppDesignSystem.darkSurface : AppDesignSystem.surface;
 
     return FractionallySizedBox(
       widthFactor: widthFactor,
@@ -263,7 +261,7 @@ class CustomSliverAppBar extends StatelessWidget {
         ? AppDesignSystem.darkOnSurfaceVariant
         : AppDesignSystem.onSurfaceVariant;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final artWidth = (screenWidth * 0.18).clamp(64.0, 82.0);
+    final artWidth = (screenWidth * 0.18).clamp(64.0, 82.0).toDouble();
 
     return SliverAppBar(
       automaticallyImplyLeading: false,
