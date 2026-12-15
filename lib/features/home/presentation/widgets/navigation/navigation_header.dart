@@ -581,129 +581,110 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     WidgetRef ref,
     List<CatalogItem> brands,
   ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final foreground = theme.colorScheme.onSurface;
+    final artWidth = 76.0;
+
     return Container(
-      height: 55,
+      height: 72,
       decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.overlay,
-            blurRadius: 4,
-            offset: const Offset(0, 1),
+        color: theme.scaffoldBackgroundColor,
+        border: Border(
+          bottom: BorderSide(
+            color: theme.dividerColor.withValues(alpha: 0.45),
+            width: 0.7,
           ),
-        ],
+        ),
       ),
       child: Stack(
         children: [
-          Positioned.fill(
-            child: ColoredBox(
-              color: Theme.of(context).scaffoldBackgroundColor,
-            ),
-          ),
           Positioned(
-            right: 180,
-            top: 0,
-            width: 42,
-            height: 55,
+            right: 8,
+            top: -18,
+            width: artWidth,
+            height: 112,
             child: IgnorePointer(
-              child: Image.asset(
-                'assets/images/brand/tibeb-drape-01.png',
-                fit: BoxFit.contain,
-                alignment: Alignment.topCenter,
-                filterQuality: FilterQuality.high,
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  widthFactor: 0.55,
+                  child: SizedBox(
+                    width: artWidth / 0.55,
+                    height: 235,
+                    child: Image.asset(
+                      'assets/images/brand/tibeb-drape-01.png',
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.high,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXL),
+            padding: const EdgeInsets.only(left: 28, right: 96),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceSM,
-                    vertical: AppDesignSystem.spaceXS,
-                  ),
-                  child: SizedBox(
-                    height: 28,
-                    child: AppLogo(height: 28, color: Colors.white),
-                  ),
-                ),
-                SizedBox(width: AppDesignSystem.spaceLG),
-                Expanded(
-                  flex: 3,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TabBar(
-                          controller: tabController,
-                          tabs:
-                              brands
-                                  .map((brand) => Tab(text: brand.name))
-                                  .toList(),
-                          labelColor: Colors.white,
-                          unselectedLabelColor: Colors.white70,
-                          indicatorColor: AppDesignSystem.darkPrimary,
-                          dividerColor: Colors.transparent,
-                          indicatorSize: TabBarIndicatorSize.label,
-                          isScrollable: true,
-                          padding: const EdgeInsets.only(left: 0),
-                          tabAlignment: TabAlignment.start,
-                          labelStyle: AppDesignSystem.labelLarge.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.8,
-                          ),
-                          unselectedLabelStyle: AppDesignSystem.labelMedium
-                              .copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.6,
-                              ),
-                          onTap: (index) {
-                            if (onTabChanged != null) onTabChanged!(index);
-                            ref
-                                .read(selectedPrimaryCategoryProvider.notifier)
-                                .selectPrimaryCategory(brands[index].name);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: AnimatedSearchBarWithHistory(
-                      isScrolled: isScrolled,
-                      onHistoryTap: onHistoryTap,
-                      child: CustomSearchBar(
-                        onNotificationTap: onNotificationTap,
-                        showHistoryButton: showHistoryButton,
-                        isScrolled: isScrolled,
-                      ),
+                SizedBox(
+                  width: 126,
+                  child: Text(
+                    'MUDAY',
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2.4,
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Wrap(
-                    spacing: 2,
-                    children: [
-                      _buildCoolIconButton(
-                        context,
-                        Icons.share_outlined,
-                        onTap: onShareTap ?? () {},
-                      ),
-                      _buildCoolIconButton(context, Icons.person_outline),
-                      _buildCoolIconButton(context, Icons.favorite_border),
-                      _buildCoolIconButton(
-                        context,
-                        Icons.shopping_bag_outlined,
-                      ),
-                    ],
+                Expanded(
+                  flex: 5,
+                  child: TabBar(
+                    controller: tabController,
+                    tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
+                    labelColor: foreground,
+                    unselectedLabelColor: isDark
+                        ? AppDesignSystem.darkOnSurfaceVariant
+                        : AppDesignSystem.onSurfaceVariant,
+                    indicatorColor: AppDesignSystem.primary,
+                    dividerColor: Colors.transparent,
+                    indicatorSize: TabBarIndicatorSize.label,
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    labelStyle: AppDesignSystem.labelMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    unselectedLabelStyle: AppDesignSystem.labelMedium,
+                    onTap: (index) {
+                      onTabChanged?.call(index);
+                      ref
+                          .read(selectedPrimaryCategoryProvider.notifier)
+                          .selectPrimaryCategory(brands[index].name);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  flex: 3,
+                  child: CustomSearchBar(
+                    onNotificationTap: onNotificationTap,
+                    height: 44,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                IconButton(
+                  tooltip: 'Share MUDAY',
+                  onPressed: onShareTap,
+                  icon: const Icon(Icons.ios_share_rounded),
+                  style: IconButton.styleFrom(
+                    foregroundColor: foreground,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    fixedSize: const Size(44, 44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
               ],
