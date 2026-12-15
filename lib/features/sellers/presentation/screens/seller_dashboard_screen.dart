@@ -54,10 +54,17 @@ class SellerDashboardScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: Text('Seller Dashboard', style: AppDesignSystem.headlineSmall),
+        titleSpacing: 20,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Seller workspace', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.35)),
+            Text('Your store at a glance', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ],
+        ),
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -278,32 +285,33 @@ class SellerDashboardScreen extends ConsumerWidget {
     required String value,
     required Color color,
   }) {
+    final theme = Theme.of(context);
     return Container(
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
-        boxShadow: [
-          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.035), blurRadius: 14, offset: const Offset(0, 5)),
-        ],
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 27),
-          SizedBox(height: AppDesignSystem.spaceSM),
-          Text(
-            value,
-            style: AppDesignSystem.headlineSmall.copyWith(color: color),
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(11)),
+                child: Icon(icon, color: color, size: 19),
+              ),
+              const Spacer(),
+              Icon(Icons.trending_up_rounded, size: 15, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.65)),
+            ],
           ),
-          SizedBox(height: 4),
-          Text(
-            label,
-            style: AppDesignSystem.bodySmall.copyWith(
-              color: AppDesignSystem.onSurfaceVariant,
-            ),
-          ),
+          const SizedBox(height: 13),
+          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+          const SizedBox(height: 3),
+          Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ],
       ),
     );
@@ -316,49 +324,40 @@ class SellerDashboardScreen extends ConsumerWidget {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return Card(
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
-      ),
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(15),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppDesignSystem.space2),
         onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+        borderRadius: BorderRadius.circular(15),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
           child: Row(
             children: [
               Container(
-                padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-                ),
-                child: Icon(icon, color: AppDesignSystem.primary, size: 32),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, borderRadius: BorderRadius.circular(12)),
+                child: Icon(icon, color: theme.colorScheme.onPrimaryContainer, size: 21),
               ),
-              SizedBox(width: AppDesignSystem.spaceMD),
+              const SizedBox(width: 13),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppDesignSystem.titleMedium),
-                    SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
+                    Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 3),
+                    Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 16,
-                color: AppDesignSystem.onSurfaceVariant,
-              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),
         ),
