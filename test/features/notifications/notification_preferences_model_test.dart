@@ -9,6 +9,7 @@ void main() {
         'pauseAll': false,
       });
 
+      expect(preferences.allowPushNotifications, isTrue);
       expect(preferences.messageAlerts, isTrue);
       expect(preferences.orderUpdates, isTrue);
       expect(preferences.securityAlerts, isTrue);
