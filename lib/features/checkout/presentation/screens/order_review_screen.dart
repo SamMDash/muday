@@ -629,6 +629,15 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
+                          Text(
+                            _isLoadingAddress
+                                ? 'Loading your saved delivery address…'
+                                : _defaultAddress == null
+                                    ? 'No default delivery address. Add one in Profile → Addresses before ordering.'
+                                    : 'Delivering to ${_defaultAddress?['city']}, ${_defaultAddress?['state']}',
+                            style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12),
+                          ),
+                          const SizedBox(height: 12),
                           Card(
                             child: Padding(
                               padding: const EdgeInsets.all(16.0),
@@ -770,7 +779,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: _isPlacingOrder ? null : _placeOrder,
+                        onPressed: _isPlacingOrder || _isLoadingAddress || _defaultAddress == null ? null : _placeOrder,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(context).primaryColor,
                         ),
