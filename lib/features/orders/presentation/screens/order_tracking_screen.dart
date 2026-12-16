@@ -48,9 +48,21 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   }
 
   Future<void> _loadOrderDetails() async {
+    if (_isPolling) return;
+    _isPolling = true;
     try {
       final orderNotifier = ref.read(orderProvider.notifier);
       final order = await orderNotifier.getOrderDetails(widget.orderId);
+      if (order == null) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _errorMessage = ref.read(orderProvider).error ??
+                'This order could not be found or is not available to your account.';
+          });
+        }
+        return;
+      }
       final fulfillments = await ref
           .read(orderServiceProvider)
           .getOrderFulfillments(widget.orderId);
@@ -74,9 +86,11 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'An error occurred: $error';
+          _errorMessage = 'Could not load shipment updates. Please try again.';
         });
       }
+    } finally {
+      _isPolling = false;
     }
   }
 

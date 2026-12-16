@@ -155,11 +155,20 @@ class OrderService {
   // Get order by ID
   Future<OrderModel> getOrderById(String orderId) async {
     try {
-      final response = await _client.from('orders').select().eq('id', orderId).single();
+      final user = _client.auth.currentUser;
+      if (user == null) throw ApiException('Not authenticated');
+      final response = await _client
+          .from('orders')
+          .select()
+          .eq('id', orderId)
+          .eq('user_id', user.id)
+          .single();
       return OrderModel.fromJson(response);
+    } on ApiException {
+      rethrow;
     } catch (e) {
-      logger.e('Error fetching order from Supabase: $e');
-      throw ApiException('Failed to fetch order details');
+      logger.e('Error fetching buyer order from Supabase: $e');
+      throw ApiException('This order could not be found or is not available to your account.');
     }
   }
 
@@ -269,9 +278,10 @@ class OrderService {
       }).toList();
     } catch (e) {
       logger.e('Error fetching order fulfillments: $e');
-      return [];
+      throw ApiException('Could not load shipment updates. Please try again.');
     }
   }
+
   /// Requests a return for a delivered product line. The database verifies
   /// order ownership, delivered status and remaining returnable quantity.
   Future<Map<String, dynamic>> requestReturn({
