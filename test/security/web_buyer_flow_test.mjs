@@ -19,7 +19,7 @@ test('safeInternalPath rejects backslash-based authority confusion', () => {
 });
 
 test('safeInternalPath rejects control characters', () => {
-  assert.equal(safeInternalPath('/account\\nhttps://attacker.example'), '/account');
+  assert.equal(safeInternalPath('/account' + String.fromCharCode(10) + 'https://attacker.example'), '/account');
 });
 
 test('safeInternalPath supports an explicit safe fallback', () => {
