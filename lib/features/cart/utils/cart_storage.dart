@@ -76,7 +76,7 @@ class CartStorage {
     int quantity, {
     String? userId,
   }) async {
-    final currentItems = await getLocalCart();
+    final currentItems = await getLocalCart(userId: userId);
     final itemIndex = currentItems.indexWhere(
       (item) => item.productId == productId || item.id == productId,
     );
@@ -91,7 +91,7 @@ class CartStorage {
           quantity: quantity,
         );
       }
-      await saveLocalCart(currentItems);
+      await saveLocalCart(currentItems, userId: userId);
     }
   }
 
