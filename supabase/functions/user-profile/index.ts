@@ -45,8 +45,8 @@ serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-    if (!supabaseUrl || !serviceRoleKey) {
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    if (!supabaseUrl || !anonKey) {
       return json({ success: false, error: "Profile service is not configured" }, 500);
     }
 
@@ -54,7 +54,7 @@ serve(async (req) => {
     // not used to bypass RLS or to authorize the user's profile access.
     const supabase = createClient(
       supabaseUrl,
-      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      anonKey,
       {
         global: { headers: { Authorization: authorization } },
         auth: { autoRefreshToken: false, persistSession: false },
