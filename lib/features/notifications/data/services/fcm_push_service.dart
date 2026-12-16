@@ -14,6 +14,13 @@ class FcmPushService {
   FcmPushService._();
 
   static final FcmPushService instance = FcmPushService._();
+  static final ValueNotifier<String?> openedNotificationId = ValueNotifier(null);
+
+  String? consumePendingNotificationId() {
+    final id = openedNotificationId.value;
+    openedNotificationId.value = null;
+    return id;
+  }
 
   static const _projectId = 'muday-shop';
   static const _senderId = '288189673228';
@@ -91,12 +98,14 @@ class FcmPushService {
         unawaited(_registerToken(token));
       });
       _tapSubscription ??= FirebaseMessaging.onMessageOpenedApp.listen((message) {
-        // The stable notification ID is retained in the message payload so
-        // the app's notification route can resolve the authoritative record.
-        debugPrint(
-          'MUDAY notification opened: ${message.data['notification_id'] ?? ''}',
-        );
+        final id = message.data['notification_id']?.toString();
+        if (id != null && id.isNotEmpty) openedNotificationId.value = id;
       });
+      final initialMessage = await messaging.getInitialMessage();
+      final initialId = initialMessage?.data['notification_id']?.toString();
+      if (initialId != null && initialId.isNotEmpty) {
+        openedNotificationId.value = initialId;
+      }
 
       _available = true;
       _initialized = true;
