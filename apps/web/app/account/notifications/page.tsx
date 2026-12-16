@@ -17,6 +17,8 @@ const pageSize = 30;
 
 function notificationHref(data: Record<string, unknown>) {
   const explicitPath = typeof data.path === 'string' ? data.path : '';
+  // Chat is currently available in the mobile client, not the website.
+  if (explicitPath === '/chats') return '';
   const safePath = safeInternalPath(explicitPath, '');
   if (safePath) return safePath;
   const productId = typeof data.productId === 'string' ? data.productId : '';
@@ -46,11 +48,11 @@ export default async function NotificationsPage({
   let query = supabase.from('notifications')
     .select('id, title, body, type, data, is_read, created_at', { count: 'exact' })
     .eq('user_id', user.id);
-  if (filter === 'unread') query = query.eq('is_read', false);
+  if (filter === 'unread') query = query.or('is_read.eq.false,is_read.is.null');
 
   const [{ data: notifications, count, error }, { count: unreadCount }] = await Promise.all([
     query.order('created_at', { ascending: false }).range((currentPage - 1) * pageSize, currentPage * pageSize - 1),
-    supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('is_read', false),
+    supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user.id).or('is_read.eq.false,is_read.is.null'),
   ]);
 
   const total = count ?? 0;
