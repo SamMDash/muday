@@ -2,6 +2,11 @@ name: Verify MUDAY
 
 # Deliberately manual: run once after a complete implementation phase.
 on:
+  push:
+    branches:
+      - feat/ethiopian-luxe
+    paths:
+      - .github/workflows/verify.yml
   workflow_dispatch:
     inputs:
       run_flutter_tests:
