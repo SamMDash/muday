@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { signUp } from './actions';
+import { safeInternalPath } from '@/lib/safe-redirect';
 
 export const metadata: Metadata = {
   title: 'Create account',
@@ -16,12 +17,13 @@ export default async function RegisterPage({
 }: {
   searchParams: Promise<{ error?: string; sent?: string; next?: string }>;
 }) {
-  const { error, sent } = await searchParams;
+  const { error, sent, next } = await searchParams;
+  const safeNext = safeInternalPath(next);
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) redirect('/account');
+  if (user) redirect(safeNext);
 
   return (
     <>
@@ -38,7 +40,7 @@ export default async function RegisterPage({
                 Open it to finish setting up your MUDAY account.
               </p>
               <Link
-                href="/login"
+                href={`/login?next=${encodeURIComponent(safeNext)}`}
                 className="mt-6 inline-flex h-11 items-center rounded-full bg-accent px-6 text-sm font-semibold text-on-accent hover:bg-accent-hover"
               >
                 Back to sign in
@@ -66,6 +68,7 @@ export default async function RegisterPage({
               )}
 
               <form action={signUp} className="mt-6 space-y-4">
+                <input type="hidden" name="next" value={safeNext} />
                 <div>
                   <label htmlFor="name" className="mb-1.5 block text-[13px] font-medium text-ink">
                     Full name

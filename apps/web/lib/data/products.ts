@@ -127,7 +127,7 @@ export async function getProducts(options: {
   if (options.minPrice != null) builder = builder.gte('price', options.minPrice);
   if (options.maxPrice != null) builder = builder.lt('price', options.maxPrice);
   if (options.query) {
-    const term = options.query.replace(/[%,]/g, ' ').trim();
+    const term = options.query.slice(0, 80).replace(/[^\\p{L}\\p{N}\\s-]/gu, ' ').replace(/\\s+/g, ' ').trim();
     if (term) builder = builder.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
   }
 
@@ -163,6 +163,7 @@ export async function getProduct(idOrSlug: string): Promise<ProductDetail | null
     .from('products')
     .select(`${CARD_FIELDS},${DETAIL_FIELDS}`)
     .eq(isUuid ? 'id' : 'slug', idOrSlug)
+    .eq('status', 'approved')
     .maybeSingle();
 
   if (error) {

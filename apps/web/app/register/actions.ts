@@ -4,11 +4,13 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import { safeInternalPath } from '@/lib/safe-redirect';
 
 export async function signUp(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const email = String(formData.get('email') ?? '').trim();
   const password = String(formData.get('password') ?? '');
+  const next = safeInternalPath(String(formData.get('next') ?? '/account'));
 
   if (!name || !email || !password) {
     redirect('/register?error=' + encodeURIComponent('Fill in your name, email and password.'));
@@ -17,14 +19,17 @@ export async function signUp(formData: FormData) {
     redirect('/register?error=' + encodeURIComponent('Use at least 8 characters for your password.'));
   }
 
-  const origin = (await headers()).get('origin') ?? '';
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? (await headers()).get('origin') ?? '';
+  if (!origin) redirect('/register?error=' + encodeURIComponent('The account confirmation URL is not configured.'));
+  const callbackUrl = new URL('/auth/callback', origin);
+  callbackUrl.searchParams.set('next', next);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { name },
-      emailRedirectTo: `${origin}/auth/callback?next=/account`,
+      emailRedirectTo: callbackUrl.toString(),
     },
   });
 
@@ -34,7 +39,7 @@ export async function signUp(formData: FormData) {
 
   if (data.session) {
     revalidatePath('/', 'layout');
-    redirect('/account');
+    redirect(next);
   }
 
   redirect(

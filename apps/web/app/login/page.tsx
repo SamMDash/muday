@@ -60,7 +60,7 @@ export default async function LoginPage({
             </form>
             <form action={signInWithProvider}>
               <input type="hidden" name="provider" value="apple" />
-              <input type="hidden" name="next" value={next ?? '/account'} />
+              <input type="hidden" name="next" value={safeNext} />
               <button
                 type="submit"
                 className="flex h-11 w-full items-center justify-center rounded-full border border-line bg-surface text-sm font-semibold text-ink transition-colors hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -76,7 +76,7 @@ export default async function LoginPage({
           </div>
 
           <form action={signIn} className="mt-6 space-y-4">
-            <input type="hidden" name="next" value={next ?? '/account'} />
+            <input type="hidden" name="next" value={safeNext} />
             <div>
               <label htmlFor="email" className="mb-1.5 block text-[13px] font-medium text-ink">
                 Email
