@@ -59,9 +59,9 @@ class WishlistStorage {
 
   /// Remove item from local wishlist
   static Future<void> removeFromLocalWishlist(String productId, {String? userId}) async {
-    final currentItems = await getLocalWishlist();
+    final currentItems = await getLocalWishlist(userId: userId);
     currentItems.removeWhere((item) => item.productId == productId);
-    await saveLocalWishlist(currentItems);
+    await saveLocalWishlist(currentItems, userId: userId);
   }
 
   /// Check if item is in local wishlist

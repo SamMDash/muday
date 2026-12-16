@@ -86,10 +86,11 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
         final mergedItems = await WishlistStorage.mergeWithServerWishlist(
           serverItems,
+          userId: user.id,
         );
 
         state = WishlistState(items: mergedItems);
-        await WishlistStorage.saveLocalWishlist(mergedItems, userId: _currentUserId);
+        await WishlistStorage.saveLocalWishlist(mergedItems, userId: user.id);
       } else {
         final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
         state = WishlistState(items: localItems);

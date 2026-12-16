@@ -63,11 +63,11 @@ class CartStorage {
 
   /// Remove item from local cart
   static Future<void> removeFromLocalCart(String productId, {String? userId}) async {
-    final currentItems = await getLocalCart();
+    final currentItems = await getLocalCart(userId: userId);
     currentItems.removeWhere(
       (item) => item.productId == productId || item.id == productId,
     );
-    await saveLocalCart(currentItems);
+    await saveLocalCart(currentItems, userId: userId);
   }
 
   /// Update item quantity in local cart
