@@ -66,3 +66,6 @@ The existing product-management console was audited and corrected:
 - The product management service validates status values and requires a non-empty rejection reason before rejecting a product. It clears stale rejection reasons on approval/resubmission and updates the timestamp.
 
 A transactional live-database test exercised reject → approve against an existing product and rolled back the test transaction. The product's actual status was not changed.
+
+
+The live database now also enforces the product moderation state machine: `pending`, `approved`, and `rejected`. Rejected products must carry a non-empty rejection reason. A transactional test confirmed that a reasonless rejection is blocked and a valid reject → approve transition succeeds; the transaction was rolled back.
