@@ -22,14 +22,14 @@ class FcmPushService {
     return id;
   }
 
-  static const _projectId = 'muday-shop';
-  static const _senderId = '288189673228';
-  static const _apiKey = String.fromEnvironment('MUDAY_FIREBASE_API_KEY');
-  static const _androidReleaseAppId =
-      String.fromEnvironment('MUDAY_FIREBASE_ANDROID_APP_ID');
-  static const _androidDebugAppId =
-      String.fromEnvironment('MUDAY_FIREBASE_ANDROID_DEBUG_APP_ID');
-  static const _iosAppId = String.fromEnvironment('MUDAY_FIREBASE_IOS_APP_ID');
+  static const _projectId = 'zemen-ecommerce';
+  static const _senderId = '653942563454';
+  // Platform-specific Firebase client configuration recovered from the existing project.
+  static const _androidApiKey = 'AIzaSyDJ5Xpeu697tFXGLIqTLkUUrB8C_cSZgvE';
+  static const _iosApiKey = 'AIzaSyDaFi4Dp2Alv0E2c2595oMroCrEkfRXme0';
+  static const _androidReleaseAppId = '1:653942563454:android:d880733e579739cd4dae2f';
+  static const _androidDebugAppId = '1:653942563454:android:f3eed7ac1f54fc314dae2f';
+  static const _iosAppId = '1:653942563454:ios:eb1bbdedc2c1458b4dae2f';
   static const _iosBundleId = 'com.hibir.zemen';
 
   StreamSubscription<String>? _tokenSubscription;
@@ -38,7 +38,6 @@ class FcmPushService {
   bool _available = false;
 
   FirebaseOptions? _firebaseOptions() {
-    if (_apiKey.isEmpty) return null;
 
     if (Platform.isAndroid) {
       final appId = kDebugMode
@@ -46,7 +45,7 @@ class FcmPushService {
           : _androidReleaseAppId;
       if (appId.isEmpty) return null;
       return FirebaseOptions(
-        apiKey: _apiKey,
+        apiKey: _androidApiKey,
         appId: appId,
         messagingSenderId: _senderId,
         projectId: _projectId,

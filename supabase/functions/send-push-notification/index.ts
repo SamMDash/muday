@@ -117,7 +117,7 @@ Deno.serve(async (request: Request) => {
 
     const account = JSON.parse(serviceAccountRaw);
     if (!account.project_id || !account.client_email || !account.private_key ||
-        account.project_id !== "muday-shop") {
+        account.project_id !== "zemen-ecommerce") {
       throw new Error("FCM service account does not match the configured MUDAY Firebase project");
     }
     const accessToken = await getFcmAccessToken(account);
