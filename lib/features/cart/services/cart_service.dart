@@ -29,6 +29,9 @@ class CartService {
 
   /// Adds or updates an item in the cart
   Future<void> addToCart(String productId, int quantity) async {
+    if (quantity < 1 || quantity > 99) {
+      throw ArgumentError.value(quantity, 'quantity', 'Must be between 1 and 99.');
+    }
     try {
       final user = _client.auth.currentUser;
       if (user == null) throw Exception('User not authenticated');
@@ -87,6 +90,9 @@ class CartService {
 
   /// Updates the quantity of an item in the cart
   Future<void> updateQuantity(String productId, int quantity) async {
+    if (quantity < 0 || quantity > 99) {
+      throw ArgumentError.value(quantity, 'quantity', 'Must be between 0 and 99.');
+    }
     try {
       final user = _client.auth.currentUser;
       if (user == null) throw Exception('User not authenticated');
