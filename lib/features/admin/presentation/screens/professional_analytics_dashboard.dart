@@ -44,7 +44,7 @@ class _ProfessionalAnalyticsDashboardState
   List<StockMovement> _recentMovements = [];
   List<Map<String, dynamic>> _recentActivity = [];
 
-  final currencyFormatter = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
+  final currencyFormatter = NumberFormat.currency(symbol: 'ETB ', decimalDigits: 2);
   final compactCurrencyFormatter = NumberFormat.compactSimpleCurrency();
   final integerFormatter = NumberFormat('#,##0');
 
@@ -398,6 +398,19 @@ class _ProfessionalAnalyticsDashboardState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'Financial metrics in this Flutter dashboard show paid ETB platform orders only. Direct seller settlements are excluded from these totals.',
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+            ),
             // Period Banner
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -426,8 +439,8 @@ class _ProfessionalAnalyticsDashboardState
               children: [
                 Expanded(
                   child: _buildExecutiveKpiCard(
-                    title: 'Total Revenue',
-                    value: '\$${_formatCurrency(totalRev)}',
+                    title: 'Paid Revenue (ETB)',
+                    value: 'ETB ${_formatCurrency(totalRev)}',
                     icon: Icons.attach_money_rounded,
                     accentColor: AppDesignSystem.primary,
                     growth: revGrowth,
@@ -436,7 +449,7 @@ class _ProfessionalAnalyticsDashboardState
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildExecutiveKpiCard(
-                    title: 'Total Orders',
+                    title: 'Paid ETB Orders',
                     value: integerFormatter.format(totalOrd),
                     icon: Icons.shopping_bag_outlined,
                     accentColor: AppDesignSystem.info,
@@ -451,7 +464,7 @@ class _ProfessionalAnalyticsDashboardState
                 Expanded(
                   child: _buildExecutiveKpiCard(
                     title: 'Avg Order Value',
-                    value: '\$${aov.toStringAsFixed(2)}',
+                    value: 'ETB ${aov.toStringAsFixed(2)}',
                     icon: Icons.receipt_long_outlined,
                     accentColor: const Color(0xFFE65100),
                   ),
@@ -839,7 +852,7 @@ class _ProfessionalAnalyticsDashboardState
                 Expanded(
                   child: _buildSalesStatBox(
                     'Period Revenue',
-                    '\$${_formatCurrency(sales.totalRevenue)}',
+                    'ETB ${_formatCurrency(sales.totalRevenue)}',
                     Icons.payments_outlined,
                     Colors.green.shade700,
                   ),
@@ -861,7 +874,7 @@ class _ProfessionalAnalyticsDashboardState
                 Expanded(
                   child: _buildSalesStatBox(
                     'Average Ticket',
-                    '\$${sales.averageOrderValue.toStringAsFixed(2)}',
+                    'ETB ${sales.averageOrderValue.toStringAsFixed(2)}',
                     Icons.shopping_cart_checkout_outlined,
                     Colors.orange.shade800,
                   ),
@@ -1001,7 +1014,7 @@ class _ProfessionalAnalyticsDashboardState
                         borderRadius: BorderRadius.circular(4),
                       ),
                       SplineSeries<DailySales, DateTime>(
-                        name: 'Revenue (\$)',
+                        name: 'Revenue (ETB)',
                         yAxisName: 'RevenueAxis',
                         dataSource: _dailySalesHistory,
                         xValueMapper: (DailySales s, _) => s.date,
@@ -1083,7 +1096,7 @@ class _ProfessionalAnalyticsDashboardState
                       ),
                     ),
                     Text(
-                      '\$${_formatCurrency(cat.revenue)}',
+                      'ETB ${_formatCurrency(cat.revenue)}',
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(width: 8),
@@ -1197,7 +1210,7 @@ class _ProfessionalAnalyticsDashboardState
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        '\$${_formatCurrency(prod.revenue)}',
+                        'ETB ${_formatCurrency(prod.revenue)}',
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1251,7 +1264,7 @@ class _ProfessionalAnalyticsDashboardState
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        '\$${_formatCurrency(pm.totalAmount)}',
+                        'ETB ${_formatCurrency(pm.totalAmount)}',
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1579,7 +1592,7 @@ class _ProfessionalAnalyticsDashboardState
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '\$${_formatCurrency(inv.totalInventoryValue)}',
+                    'ETB ${_formatCurrency(inv.totalInventoryValue)}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 28,
@@ -1762,7 +1775,7 @@ class _ProfessionalAnalyticsDashboardState
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Unit Price: \$${alert.price.toStringAsFixed(2)} • Min Level: ${alert.reorderLevel}',
+                              'Unit Price: ${alert.currency} ${alert.price.toStringAsFixed(2)} • Min Level: ${alert.reorderLevel}',
                               style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ),
                           ],
@@ -1887,18 +1900,18 @@ class _ProfessionalAnalyticsDashboardState
     reportContent.writeln('  Window: ${_getTimeRangeLabel(_selectedTimeRange)}');
     reportContent.writeln('========================================\n');
     reportContent.writeln('1. EXECUTIVE SUMMARY:');
-    reportContent.writeln('   - Gross Revenue: \$${_formatCurrency(totalRev)}');
+    reportContent.writeln('   - Gross Revenue: ETB ${_formatCurrency(totalRev)}');
     reportContent.writeln('   - Orders Processed: $totalOrd');
-    reportContent.writeln('   - Average Order Value: \$${aov.toStringAsFixed(2)}');
+    reportContent.writeln('   - Average Order Value: ETB ${aov.toStringAsFixed(2)}');
     reportContent.writeln('   - Total Registered Customers: $totalUsers');
     reportContent.writeln('   - Active Catalog SKUs: $totalProds');
-    reportContent.writeln('   - Total Inventory Valuation: \$${_formatCurrency(invVal)}\n');
+    reportContent.writeln('   - Total Inventory Valuation: ETB ${_formatCurrency(invVal)}\n');
 
     if (_topProducts.isNotEmpty) {
       reportContent.writeln('2. TOP SELLING PRODUCTS:');
       for (int i = 0; i < _topProducts.length; i++) {
         final p = _topProducts[i];
-        reportContent.writeln('   #${i + 1} ${p.name}: ${p.unitsSold} units | \$${_formatCurrency(p.revenue)}');
+        reportContent.writeln('   #${i + 1} ${p.name}: ${p.unitsSold} units | ETB ${_formatCurrency(p.revenue)}');
       }
       reportContent.writeln('');
     }
@@ -1906,7 +1919,7 @@ class _ProfessionalAnalyticsDashboardState
     if (_categorySales.isNotEmpty) {
       reportContent.writeln('3. CATEGORY BREAKDOWN:');
       for (final c in _categorySales) {
-        reportContent.writeln('   - ${c.categoryName}: \$${_formatCurrency(c.revenue)} (${c.percentage.toStringAsFixed(1)}%)');
+        reportContent.writeln('   - ${c.categoryName}: ETB ${_formatCurrency(c.revenue)} (${c.percentage.toStringAsFixed(1)}%)');
       }
       reportContent.writeln('');
     }

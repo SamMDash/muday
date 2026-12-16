@@ -45,19 +45,45 @@ class BusinessAnalyticsService {
         return createdAt.isAfter(cutoffDate);
       }).toList();
 
-      // Filter orders in prior period for growth calculation
-      final priorOrders = allOrders.where((order) {
-        final createdAt = _parseDateTime(order['created_at'] ?? order['createdAt']);
-        return createdAt.isAfter(priorCutoffDate) && createdAt.isBefore(cutoffDate);
-      }).toList();
-
       // Filter profiles by time range
       final newProfiles = allProfiles.where((profile) {
         final createdAt = _parseDateTime(profile['created_at']);
         return createdAt.isAfter(cutoffDate);
       }).toList();
 
-      // 3. Aggregate Revenue & Orders
+      // 3. Aggregate settled ETB sales only. Unpaid and direct-settlement orders are
+      // intentionally excluded from this Flutter view; web reporting groups recorded
+      // order values by currency separately.
+      DateTime reportingDate(Map<String, dynamic> order) =>
+          _parseDateTime(order['paid_at'] ?? order['created_at'] ?? order['createdAt']);
+
+      bool isPaidEtbOrder(Map<String, dynamic> order) {
+        final currency = (order['currency'] ?? 'ETB').toString().toUpperCase();
+        final status = (order['status'] ?? '').toString().toLowerCase();
+        return currency == 'ETB' &&
+            order['is_paid'] == true &&
+            status != 'cancelled' &&
+            status != 'refunded';
+      }
+
+      List<Map<String, dynamic>> asPaidEtbRows(Iterable<Map<String, dynamic>> orders) {
+        return orders.where(isPaidEtbOrder).map((order) {
+          return <String, dynamic>{
+            ...order,
+            'created_at': reportingDate(order).toIso8601String(),
+          };
+        }).toList();
+      }
+
+      final paidEtbOrders = asPaidEtbRows(allOrders).where((order) {
+        return _parseDateTime(order['created_at']).isAfter(cutoffDate);
+      }).toList();
+      final priorPaidEtbOrders = asPaidEtbRows(allOrders).where((order) {
+        final paidAt = _parseDateTime(order['created_at']);
+        return paidAt.isAfter(priorCutoffDate) && paidAt.isBefore(cutoffDate);
+      }).toList();
+      final allPaidEtbOrders = asPaidEtbRows(allOrders);
+
       double totalRevenue = 0.0;
       double dailyRevenue = 0.0;
       double monthlyRevenue = 0.0;
@@ -66,59 +92,52 @@ class BusinessAnalyticsService {
 
       final oneDayAgo = now.subtract(const Duration(days: 1));
       final thirtyDaysAgo = now.subtract(const Duration(days: 30));
-
       final Map<String, double> paymentMethodTotals = {};
       final Map<String, int> paymentMethodCounts = {};
 
-      for (final order in filteredOrders) {
+      for (final order in paidEtbOrders) {
         final price = _parseDouble(order['total_price'] ?? order['totalPrice']);
         totalRevenue += price;
-
-        final createdAt = _parseDateTime(order['created_at'] ?? order['createdAt']);
-        if (createdAt.isAfter(oneDayAgo)) {
+        final paidAt = _parseDateTime(order['created_at']);
+        if (paidAt.isAfter(oneDayAgo)) {
           dailyRevenue += price;
           dailyOrders++;
         }
-        if (createdAt.isAfter(thirtyDaysAgo)) {
+        if (paidAt.isAfter(thirtyDaysAgo)) {
           monthlyRevenue += price;
           monthlyOrders++;
         }
-
         final method = (order['payment_method'] ?? order['paymentMethod'] ?? 'Other').toString();
         paymentMethodTotals[method] = (paymentMethodTotals[method] ?? 0.0) + price;
         paymentMethodCounts[method] = (paymentMethodCounts[method] ?? 0) + 1;
       }
 
-      // Prior period revenue for growth
-      double priorRevenue = 0.0;
-      for (final order in priorOrders) {
-        priorRevenue += _parseDouble(order['total_price'] ?? order['totalPrice']);
-      }
-
+      final priorRevenue = priorPaidEtbOrders.fold<double>(
+        0.0,
+        (sum, order) => sum + _parseDouble(order['total_price'] ?? order['totalPrice']),
+      );
       final revenueGrowth = priorRevenue > 0
           ? ((totalRevenue - priorRevenue) / priorRevenue) * 100
           : (totalRevenue > 0 ? 100.0 : 0.0);
-
-      final orderGrowth = priorOrders.isNotEmpty
-          ? ((filteredOrders.length - priorOrders.length) / priorOrders.length) * 100
-          : (filteredOrders.isNotEmpty ? 100.0 : 0.0);
-
-      final totalOrders = filteredOrders.length;
+      final orderGrowth = priorPaidEtbOrders.isNotEmpty
+          ? ((paidEtbOrders.length - priorPaidEtbOrders.length) / priorPaidEtbOrders.length) * 100
+          : (paidEtbOrders.isNotEmpty ? 100.0 : 0.0);
+      final totalOrders = paidEtbOrders.length;
       final avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0.0;
 
       // 4. Daily Sales History (Time Series for Charts)
       final dailySalesHistory = _buildDailySalesHistory(
-        filteredOrders,
+        paidEtbOrders,
         rangeDuration != null ? min(rangeDuration.inDays, 30) : 30,
         now,
       );
 
       // Monthly Sales History
-      final monthlySalesHistory = _buildMonthlySalesHistory(allOrders, now);
+      final monthlySalesHistory = _buildMonthlySalesHistory(allPaidEtbOrders, now);
 
       // 5. Top Products & Category Breakdown from Orders + Products catalog
-      final topProducts = _aggregateTopProducts(filteredOrders, allProducts);
-      final categorySales = _aggregateCategorySales(filteredOrders, allProducts, totalRevenue);
+      final topProducts = _aggregateTopProducts(paidEtbOrders, allProducts);
+      final categorySales = _aggregateCategorySales(paidEtbOrders, allProducts, totalRevenue);
 
       // 6. User Metrics
       final totalUsers = allProfiles.length;
@@ -171,7 +190,8 @@ class BusinessAnalyticsService {
         final id = (prod['id'] ?? '').toString();
         final image = _resolveImage(prod);
 
-        totalInventoryValue += (price * stock);
+        final currency = (prod['currency'] ?? 'ETB').toString().toUpperCase();
+        if (currency == 'ETB') totalInventoryValue += (price * stock);
         stockByCategory[category] = (stockByCategory[category] ?? 0) + stock;
 
         if (stock == 0) {
@@ -185,6 +205,7 @@ class BusinessAnalyticsService {
               severity: AlertSeverity.critical,
               imageUrl: image,
               price: price,
+              currency: (prod['currency'] ?? 'ETB').toString().toUpperCase(),
             ),
           );
         } else if (stock <= 5) {
@@ -198,6 +219,7 @@ class BusinessAnalyticsService {
               severity: stock <= 2 ? AlertSeverity.high : AlertSeverity.medium,
               imageUrl: image,
               price: price,
+              currency: (prod['currency'] ?? 'ETB').toString().toUpperCase(),
             ),
           );
         } else {
@@ -234,10 +256,12 @@ class BusinessAnalyticsService {
 
       final summary = {
         'totalRevenue': totalRevenue,
-        'monthlyRevenue': monthlyRevenue > 0 ? monthlyRevenue : totalRevenue,
+        'revenueCurrency': 'ETB',
+        'revenueScope': 'Paid ETB platform orders only; direct seller settlements are excluded from this Flutter analytics view.',
+        'monthlyRevenue': monthlyRevenue,
         'dailyRevenue': dailyRevenue,
         'totalOrders': totalOrders,
-        'monthlyOrders': monthlyOrders > 0 ? monthlyOrders : totalOrders,
+        'monthlyOrders': monthlyOrders,
         'dailyOrders': dailyOrders,
         'averageOrderValue': avgOrderValue,
         'conversionRate': conversionRate.toStringAsFixed(1),
@@ -282,6 +306,7 @@ class BusinessAnalyticsService {
           'unitsSold': e.unitsSold,
           'averageRating': e.averageRating,
           'price': e.price,
+          'currency': e.currency,
         }).toList(),
         'categorySales': categorySales.map((e) => {
           'categoryName': e.categoryName,
