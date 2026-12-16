@@ -25,6 +25,30 @@ class ChatService {
         .subscribe();
   }
 
+  /// Listens only to rows for the active product. The screen performs its
+  /// exact buyer/seller-pair query after an event so unrelated conversations
+  /// for the same product are never merged into the visible thread.
+  RealtimeChannel subscribeToConversationChanges({
+    required String? productId,
+    required void Function() onChange,
+  }) {
+    var channel = _client.channel(
+      'chat-conversation-${productId ?? 'legacy-null'}',
+    );
+    channel = channel.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'chat_messages',
+      if (productId != null) filter: PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: 'product_id',
+        value: productId,
+      ),
+      callback: (_) => onChange(),
+    );
+    return channel.subscribe();
+  }
+
   /// Counts every unread message addressed to the signed-in user.
   /// This is deliberately independent of the inbox pagination limit.
   Future<int> getUnreadCount() async {
@@ -289,13 +313,13 @@ class ChatService {
     });
   }
 
-  Future<void> markMessagesRead({
+  Future<List<String>> markMessagesRead({
     required String? productId,
     String? sellerId,
     String? buyerId,
   }) async {
     final user = _client.auth.currentUser;
-    if (user == null) return;
+    if (user == null) return const [];
 
     final otherUserId =
         sellerId == user.id
@@ -303,7 +327,7 @@ class ChatService {
             : buyerId == user.id
             ? sellerId
             : sellerId ?? buyerId;
-    if (otherUserId == null) return;
+    if (otherUserId == null) return const [];
 
     var query = _client.from('chat_messages').update({
       'is_read': true,
@@ -316,11 +340,12 @@ class ChatService {
 
     // Include legacy NULL read states as unread. The database policy permits
     // the recipient to update only the read-receipt fields.
-    await query
+    final updated = await query
         .eq('sender_id', otherUserId)
         .eq('receiver_id', user.id)
         .or('is_read.eq.false,is_read.is.null')
         .select('id');
+    return updated.map<String>((row) => row['id'].toString()).toList();
   }
 
   Future<ChatConversationSummary?> getConversationSummary({
