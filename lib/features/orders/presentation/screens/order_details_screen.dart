@@ -77,6 +77,76 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     }
   }
 
+  Future<void> _requestPackageReturn(OrderFulfillmentModel fulfillment) async {
+    if (fulfillment.items.isEmpty) return;
+    String? productId = fulfillment.items.first.productId;
+    int quantity = 1;
+    final reasonController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Request a return'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonFormField<String>(
+                value: productId,
+                decoration: const InputDecoration(labelText: 'Product'),
+                items: fulfillment.items.where((item) => item.productId != null).map((item) =>
+                  DropdownMenuItem(value: item.productId, child: Text(item.name, overflow: TextOverflow.ellipsis))
+                ).toList(),
+                onChanged: (value) => setDialogState(() { productId = value; quantity = 1; }),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<int>(
+                value: quantity,
+                decoration: const InputDecoration(labelText: 'Quantity'),
+                items: List.generate(
+                  fulfillment.items.where((item) => item.productId == productId).fold<int>(0, (sum, item) => sum + item.qty),
+                  (index) => DropdownMenuItem(value: index + 1, child: Text('${index + 1}')),
+                ),
+                onChanged: (value) => setDialogState(() => quantity = value ?? 1),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: reasonController,
+                maxLength: 2000,
+                maxLines: 3,
+                decoration: const InputDecoration(labelText: 'Reason for return', hintText: 'Describe the issue'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Submit request')),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      reasonController.dispose();
+      return;
+    }
+    try {
+      await ref.read(orderServiceProvider).requestReturn(
+        fulfillmentId: fulfillment.id,
+        productId: productId ?? '',
+        quantity: quantity,
+        reason: reasonController.text,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Return request submitted to the seller.')));
+      await _fetchOrderDetails();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString()), backgroundColor: AppDesignSystem.error));
+    } finally {
+      reasonController.dispose();
+    }
+  }
+
   Future<void> _shareOrderDetails() async {
     if (_order == null) return;
 
@@ -579,6 +649,24 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           _buildStatusBadge(fulfillment.status),
         ],
       ),
+      if (fulfillment.directSettlementConfirmedAt != null) ...[
+        const SizedBox(height: 6),
+        Text(
+          'Seller confirmed receipt · ${fulfillment.directSettlementMethod ?? 'Direct'} · ${fulfillment.currency} ${(fulfillment.directSettlementAmount ?? fulfillment.subtotal).toStringAsFixed(2)}',
+          style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.success, fontWeight: FontWeight.w700),
+        ),
+      ],
+      if (fulfillment.status == 'delivered') ...[
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => _requestPackageReturn(fulfillment),
+            icon: const Icon(Icons.assignment_return_outlined, size: 17),
+            label: const Text('Request return'),
+          ),
+        ),
+      ],
     );
   }
 

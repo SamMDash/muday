@@ -23,6 +23,9 @@ class OrderFulfillmentModel {
   final String? buyerName;
   final String? buyerDisplayName;
   final Map<String, dynamic>? shippingAddress;
+  final String? directSettlementMethod;
+  final double? directSettlementAmount;
+  final DateTime? directSettlementConfirmedAt;
 
   const OrderFulfillmentModel({
     required this.id,
@@ -46,6 +49,9 @@ class OrderFulfillmentModel {
     this.buyerName,
     this.buyerDisplayName,
     this.shippingAddress,
+    this.directSettlementMethod,
+    this.directSettlementAmount,
+    this.directSettlementConfirmedAt,
   });
 
   String get shortOrderId =>
@@ -143,6 +149,9 @@ class OrderFulfillmentModel {
       buyerName: json['buyer_name']?.toString(),
       buyerDisplayName: json['buyer_display_name']?.toString(),
       shippingAddress: shippingAddress,
+      directSettlementMethod: json['direct_settlement_method']?.toString(),
+      directSettlementAmount: parseDouble(json['direct_settlement_amount']),
+      directSettlementConfirmedAt: parseNullableDate(json['direct_settlement_confirmed_at']),
     );
   }
 
@@ -169,6 +178,9 @@ class OrderFulfillmentModel {
       'buyer_name': buyerName,
       'buyer_display_name': buyerDisplayName,
       'shipping_address': shippingAddress,
+      'direct_settlement_method': directSettlementMethod,
+      'direct_settlement_amount': directSettlementAmount,
+      'direct_settlement_confirmed_at': directSettlementConfirmedAt?.toIso8601String(),
     };
   }
 }

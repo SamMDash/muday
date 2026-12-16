@@ -58,6 +58,69 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
     }
   }
 
+  Future<void> _confirmDirectSettlement(OrderFulfillmentModel fulfillment) async {
+    String method = 'cash';
+    final referenceController = TextEditingController();
+    final notesController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Confirm payment received'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Record the direct payment for package #${fulfillment.shortOrderId}. This does not mark a platform payment as paid.'),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                value: method,
+                decoration: const InputDecoration(labelText: 'Payment method'),
+                items: const [
+                  DropdownMenuItem(value: 'cash', child: Text('Cash')),
+                  DropdownMenuItem(value: 'bank_transfer', child: Text('Bank transfer')),
+                  DropdownMenuItem(value: 'telebirr', child: Text('Telebirr')),
+                  DropdownMenuItem(value: 'mobile_money', child: Text('Other mobile money')),
+                  DropdownMenuItem(value: 'other', child: Text('Other')),
+                ],
+                onChanged: (value) => setDialogState(() => method = value ?? 'cash'),
+              ),
+              const SizedBox(height: 10),
+              TextField(controller: referenceController, maxLength: 200, decoration: const InputDecoration(labelText: 'Reference (optional)')),
+              TextField(controller: notesController, maxLength: 1000, decoration: const InputDecoration(labelText: 'Note (optional)')),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Confirm received')),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      referenceController.dispose();
+      notesController.dispose();
+      return;
+    }
+    try {
+      await ref.read(sellerFulfillmentServiceProvider).confirmDirectSettlement(
+        fulfillmentId: fulfillment.id,
+        method: method,
+        reference: referenceController.text,
+        notes: notesController.text,
+      );
+      if (!mounted) return;
+      ref.invalidate(sellerFulfillmentsProvider);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Direct payment receipt recorded.')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString()), backgroundColor: AppDesignSystem.error));
+    } finally {
+      referenceController.dispose();
+      notesController.dispose();
+    }
+  }
+
   void _openFulfillmentDialog(OrderFulfillmentModel fulfillment) {
     showModalBottomSheet(
       context: context,
@@ -329,7 +392,35 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              if (f.paymentMethod == 'direct') ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(11),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                  ),
+                  child: f.directSettlementConfirmedAt != null
+                      ? Text(
+                          'Payment received · ${f.directSettlementMethod ?? 'Direct'} · ${f.currency} ${(f.directSettlementAmount ?? f.subtotal).toStringAsFixed(2)}',
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Direct payment has not been confirmed as received.', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                            const SizedBox(height: 7),
+                            OutlinedButton.icon(
+                              onPressed: () => _confirmDirectSettlement(f),
+                              icon: const Icon(Icons.receipt_long_outlined, size: 17),
+                              label: const Text('Confirm payment received'),
+                            ),
+                          ],
+                        ),
+                ),
+                const SizedBox(height: 12),
+              ],
               if (f.canProcess || f.canShip || f.canDeliver)
                 SizedBox(
                   width: double.infinity,

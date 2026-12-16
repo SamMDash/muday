@@ -223,13 +223,59 @@ class OrderService {
           .order('created_at', ascending: true);
 
       final List<dynamic> data = response;
-      return data
-          .whereType<Map<String, dynamic>>()
-          .map((json) => OrderFulfillmentModel.fromJson(json))
-          .toList();
+      final rows = data.whereType<Map<String, dynamic>>().map((row) => Map<String, dynamic>.from(row)).toList();
+      if (rows.isEmpty) return [];
+      final ids = rows.map((row) => row['id'].toString()).toList();
+      final settlementRows = await _client
+          .from('direct_settlement_confirmations')
+          .select('fulfillment_id, amount, currency, method, confirmed_at')
+          .inFilter('fulfillment_id', ids);
+      final settlements = <String, Map<String, dynamic>>{
+        for (final row in settlementRows)
+          row['fulfillment_id'].toString(): Map<String, dynamic>.from(row),
+      };
+      return rows.map((row) {
+        final settlement = settlements[row['id']?.toString()];
+        if (settlement != null) {
+          row['direct_settlement_method'] = settlement['method'];
+          row['direct_settlement_amount'] = settlement['amount'];
+          row['direct_settlement_confirmed_at'] = settlement['confirmed_at'];
+        }
+        return OrderFulfillmentModel.fromJson(row);
+      }).toList();
     } catch (e) {
       logger.e('Error fetching order fulfillments: $e');
       return [];
     }
   }
 }
+
+
+  /// Requests a return for a delivered product line. The database verifies
+  /// order ownership, delivered status and remaining returnable quantity.
+  Future<Map<String, dynamic>> requestReturn({
+    required String fulfillmentId,
+    required String productId,
+    required int quantity,
+    required String reason,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null) throw ApiException('Not authenticated');
+    if (quantity < 1 || quantity > 99 || reason.trim().isEmpty) {
+      throw ApiException('Enter a valid return quantity and reason.');
+    }
+    try {
+      final response = await _client.rpc('request_order_return', params: {
+        'p_fulfillment_id': fulfillmentId,
+        'p_items': [{'product_id': productId, 'quantity': quantity}],
+        'p_reason': reason.trim(),
+      });
+      if (response is Map) return Map<String, dynamic>.from(response);
+      throw ApiException('The return request could not be confirmed.');
+    } on PostgrestException catch (e) {
+      throw ApiException(e.message);
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException('Could not submit the return request.');
+    }
+  }

@@ -33,10 +33,26 @@ class SellerFulfillmentService {
           .order('created_at', ascending: false)
           .limit(500);
       final List<dynamic> data = response;
-      return data
-          .whereType<Map<String, dynamic>>()
-          .map((json) => OrderFulfillmentModel.fromJson(json))
-          .toList();
+      final rows = data.whereType<Map<String, dynamic>>().map((row) => Map<String, dynamic>.from(row)).toList();
+      if (rows.isEmpty) return [];
+      final ids = rows.map((row) => row['fulfillment_id'].toString()).toList();
+      final settlementRows = await _client
+          .from('direct_settlement_confirmations')
+          .select('fulfillment_id, amount, method, confirmed_at')
+          .inFilter('fulfillment_id', ids);
+      final settlements = <String, Map<String, dynamic>>{
+        for (final row in settlementRows)
+          row['fulfillment_id'].toString(): Map<String, dynamic>.from(row),
+      };
+      return rows.map((row) {
+        final settlement = settlements[row['fulfillment_id']?.toString()];
+        if (settlement != null) {
+          row['direct_settlement_method'] = settlement['method'];
+          row['direct_settlement_amount'] = settlement['amount'];
+          row['direct_settlement_confirmed_at'] = settlement['confirmed_at'];
+        }
+        return OrderFulfillmentModel.fromJson(row);
+      }).toList();
     } catch (e) {
       logger.e('Error fetching seller fulfillments: $e');
       throw ApiException('Failed to load seller fulfillments: $e');
@@ -100,3 +116,31 @@ class SellerFulfillmentService {
     }
   }
 }
+
+
+  /// Records the seller's confirmation of direct payment received.
+  /// This is separate from the platform-controlled orders.is_paid flag.
+  Future<Map<String, dynamic>> confirmDirectSettlement({
+    required String fulfillmentId,
+    required String method,
+    String? reference,
+    String? notes,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null) throw ApiException('Not authenticated');
+    try {
+      final response = await _client.rpc('confirm_direct_settlement', params: {
+        'p_fulfillment_id': fulfillmentId,
+        'p_method': method,
+        'p_reference': reference?.trim().isNotEmpty == true ? reference!.trim() : null,
+        'p_notes': notes?.trim().isNotEmpty == true ? notes!.trim() : null,
+      });
+      if (response is Map) return Map<String, dynamic>.from(response);
+      throw ApiException('Direct settlement confirmation failed.');
+    } on PostgrestException catch (e) {
+      throw ApiException(e.message);
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException('Could not confirm direct settlement.');
+    }
+  }
