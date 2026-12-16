@@ -286,27 +286,28 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
     final userId = _currentUserId!;
 
-    await Future.wait([
-      fetchNotifications(),
-      fetchUnreadCount(),
-      fetchPreferences(),
-    ]);
-
-    // Subscribe to realtime notifications
+    // Subscribe before loading the initial snapshot so inserts cannot fall
+    // into the gap between the query and Realtime subscription.
     if (_ref.read(authServiceProvider).user?.id != userId) return;
     _service.subscribeToNotifications(
       userId: userId,
       onNewNotification: _handleNewNotification,
     );
+
+    await Future.wait([
+      fetchNotifications(),
+      fetchUnreadCount(),
+      fetchPreferences(),
+    ]);
   }
 
   void _handleNewNotification(NotificationItemModel notification) {
-    // Add to the list
+    // Realtime can overlap with an initial fetch or a refresh response.
+    if (state.notifications.any((item) => item.id == notification.id)) return;
+
     final updatedList = [notification, ...state.notifications];
-    
-    // Update unread count
-    final newUnreadCount = state.unreadCount + 1;
-    
+    final newUnreadCount = state.unreadCount + (notification.isRead ? 0 : 1);
+
     state = state.copyWith(
       notifications: updatedList,
       unreadCount: newUnreadCount,
@@ -345,13 +346,33 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         page: 1,
       );
       if (userId == null || _ref.read(authServiceProvider).user?.id != userId) return;
+      final fetchedIds = result.notifications.map((item) => item.id).toSet();
+      final newestFetchedAt = result.notifications.isEmpty
+          ? null
+          : result.notifications.first.createdAt;
+      // Preserve Realtime inserts that arrived after the server snapshot was
+      // read. Older entries remain governed by the paginated server result.
+      final realtimeOnly = state.notifications.where((item) =>
+          !fetchedIds.contains(item.id) &&
+          newestFetchedAt != null &&
+          !item.createdAt.isBefore(newestFetchedAt));
+      final merged = <String, NotificationItemModel>{
+        for (final item in result.notifications) item.id: item,
+        for (final item in realtimeOnly) item.id: item,
+      }.values.toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
       state = state.copyWith(
-        notifications: result.notifications,
+        notifications: merged,
         unreadCount: result.unreadCount,
         hasNextPage: result.hasNext,
         page: result.page,
         isLoading: false,
       );
+      if (realtimeOnly.isNotEmpty) {
+        // The separate count query may have raced the insert as well.
+        await fetchUnreadCount();
+      }
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
