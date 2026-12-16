@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:logger/logger.dart';
+import 'package:zemen/features/notifications/data/services/fcm_push_service.dart';
 
 /// Helper class for managing product-related notifications
 class ProductNotificationHelper {
@@ -50,8 +51,10 @@ class ProductNotificationHelper {
 
   /// Handle notification tap
   static void _onNotificationTapped(NotificationResponse response) {
-    // Handle notification tap - could navigate to product details
-    _logger.d('Notification tapped: ${response.payload}');
+    final notificationId = response.payload;
+    if (notificationId != null && notificationId.isNotEmpty) {
+      FcmPushService.openedNotificationId.value = notificationId;
+    }
   }
 
   /// Show a general notification
