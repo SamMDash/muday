@@ -12,6 +12,9 @@ on:
       - lib/features/auth/services/auth_api_service.dart
       - lib/features/auth/services/auth_service.dart
       - apps/web/app/login/**
+      - apps/web/app/layout.tsx
+      - apps/web/app/sitemap.ts
+      - apps/web/.env.example
       - supabase/functions/user-profile/**
       - supabase/functions/validate-iap-receipt/**
       - supabase/functions/apple-iap-webhook/**
