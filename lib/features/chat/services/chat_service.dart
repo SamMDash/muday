@@ -49,6 +49,10 @@ class ChatService {
     return channel.subscribe();
   }
 
+  Future<void> disposeConversationChannel(RealtimeChannel channel) async {
+    await _client.removeChannel(channel);
+  }
+
   /// Counts every unread message addressed to the signed-in user.
   /// This is deliberately independent of the inbox pagination limit.
   Future<int> getUnreadCount() async {
