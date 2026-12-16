@@ -104,6 +104,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     _connectivitySubscription = _connectivity.onConnectivityChanged.listen((results) {
       final isOffline =
           results.contains(ConnectivityResult.none) || results.isEmpty;
+      if (!mounted) return;
       state = state.copyWith(isOffline: isOffline);
 
       // If we're back online and haven't fetched in a while, refresh
@@ -273,7 +274,10 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   Future<void> addOrder(Order order) async {
     final updatedOrders = [...state.orders, order];
     state = state.copyWith(orders: updatedOrders);
-    await _saveToLocalStorage(updatedOrders);
+    final userId = _currentUserId;
+    if (userId != null) {
+      await _saveToLocalStorage(updatedOrders, userId: userId);
+    }
   }
 
   Future<void> clearOrderHistory() async {
@@ -292,7 +296,10 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     final updatedOrders = [...state.orders];
     updatedOrders.removeWhere((order) => order.id == orderId);
     state = state.copyWith(orders: updatedOrders);
-    await _saveToLocalStorage(updatedOrders);
+    final userId = _currentUserId;
+    if (userId != null) {
+      await _saveToLocalStorage(updatedOrders, userId: userId);
+    }
   }
 
   // Get a specific order by its Supabase UUID.
