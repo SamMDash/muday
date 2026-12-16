@@ -122,6 +122,7 @@ class _ProfessionalAnalyticsDashboardState
         dailyOrders: summary['dailyOrders'] is int ? summary['dailyOrders'] : 0,
         averageOrderValue: (summary['averageOrderValue'] as num?)?.toDouble() ?? 0.0,
         conversionRate: double.tryParse(summary['conversionRate']?.toString() ?? '0') ?? 0.0,
+        conversionRateAvailable: summary['conversionRateAvailable'] == true,
         revenueGrowth: (summary['revenueGrowth'] as num?)?.toDouble() ?? 0.0,
         orderGrowth: (summary['orderGrowth'] as num?)?.toDouble() ?? 0.0,
         dailySalesHistory: dailySales,
@@ -640,8 +641,11 @@ class _ProfessionalAnalyticsDashboardState
 
   Widget _buildPlatformHealthCard(Map<String, dynamic> ov, int stockAlerts) {
     final totalProds = ov['totalProducts'] is int ? ov['totalProducts'] as int : 0;
-    final convRate = ov['conversionRate']?.toString() ?? '3.2';
+    final conversionRateAvailable = ov['conversionRateAvailable'] == true;
+    final convRate = ov['conversionRate']?.toString() ?? '0.0';
+    final activeUsersAvailable = ov['activeUsersAvailable'] == true;
     final activeUsers = ov['activeUsers'] is int ? ov['activeUsers'] as int : 0;
+    final activeUsersLabel = activeUsersAvailable ? integerFormatter.format(activeUsers) : 'Not tracked';
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -662,7 +666,7 @@ class _ProfessionalAnalyticsDashboardState
             children: [
               _buildHealthIndicator(
                 title: 'Conversion',
-                value: '$convRate%',
+                value: conversionRateAvailable ? '$convRate%' : 'Not tracked',
                 color: Colors.teal,
                 icon: Icons.trending_up_rounded,
               ),
@@ -679,8 +683,8 @@ class _ProfessionalAnalyticsDashboardState
                 icon: Icons.warning_amber_rounded,
               ),
               _buildHealthIndicator(
-                title: 'Active Cohort',
-                value: integerFormatter.format(activeUsers),
+                title: 'Active Users',
+                value: activeUsersLabel,
                 color: Colors.purple,
                 icon: Icons.person_pin_circle_outlined,
               ),
@@ -866,7 +870,7 @@ class _ProfessionalAnalyticsDashboardState
                 Expanded(
                   child: _buildSalesStatBox(
                     'Conversion Rate',
-                    '${sales.conversionRate.toStringAsFixed(1)}%',
+                    sales.conversionRateAvailable ? '${sales.conversionRate.toStringAsFixed(1)}%' : 'Not tracked',
                     Icons.auto_graph_rounded,
                     Colors.purple.shade700,
                   ),
@@ -1477,7 +1481,16 @@ class _ProfessionalAnalyticsDashboardState
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 14),
-          ...user.trafficSources.map((source) => Padding(
+          if (user.trafficSources.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'Traffic-source attribution is not available because visit tracking is not configured.',
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+            )
+          else
+            ...user.trafficSources.map((source) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [

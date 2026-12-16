@@ -11,6 +11,7 @@ class SalesAnalytics {
   final int dailyOrders;
   final double averageOrderValue;
   final double conversionRate;
+  final bool conversionRateAvailable;
   final double revenueGrowth;
   final double orderGrowth;
   final List<DailySales> dailySalesHistory;
@@ -28,6 +29,7 @@ class SalesAnalytics {
     required this.dailyOrders,
     required this.averageOrderValue,
     required this.conversionRate,
+    this.conversionRateAvailable = false,
     this.revenueGrowth = 0.0,
     this.orderGrowth = 0.0,
     required this.dailySalesHistory,
@@ -47,6 +49,7 @@ class SalesAnalytics {
     int? dailyOrders,
     double? averageOrderValue,
     double? conversionRate,
+    bool? conversionRateAvailable,
     double? revenueGrowth,
     double? orderGrowth,
     List<DailySales>? dailySalesHistory,
@@ -64,6 +67,7 @@ class SalesAnalytics {
       dailyOrders: dailyOrders ?? this.dailyOrders,
       averageOrderValue: averageOrderValue ?? this.averageOrderValue,
       conversionRate: conversionRate ?? this.conversionRate,
+      conversionRateAvailable: conversionRateAvailable ?? this.conversionRateAvailable,
       revenueGrowth: revenueGrowth ?? this.revenueGrowth,
       orderGrowth: orderGrowth ?? this.orderGrowth,
       dailySalesHistory: dailySalesHistory ?? this.dailySalesHistory,
@@ -84,6 +88,7 @@ class SalesAnalytics {
       dailyOrders: json['dailyOrders'] is int ? json['dailyOrders'] : int.tryParse(json['dailyOrders']?.toString() ?? '') ?? 0,
       averageOrderValue: (json['averageOrderValue'] as num?)?.toDouble() ?? 0.0,
       conversionRate: (json['conversionRate'] as num?)?.toDouble() ?? 0.0,
+      conversionRateAvailable: json['conversionRateAvailable'] == true,
       revenueGrowth: (json['revenueGrowth'] as num?)?.toDouble() ?? 0.0,
       orderGrowth: (json['orderGrowth'] as num?)?.toDouble() ?? 0.0,
       dailySalesHistory: (json['dailySalesHistory'] as List? ?? [])

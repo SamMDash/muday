@@ -144,13 +144,8 @@ class BusinessAnalyticsService {
       }).length;
 
       // Traffic Sources
-      final userAcquisition = {
-        'Mobile App': max(1, (totalUsers * 0.45).round()),
-        'Direct': max(1, (totalUsers * 0.25).round()),
-        'Social Media': max(1, (totalUsers * 0.18).round()),
-        'Search': max(1, (totalUsers * 0.08).round()),
-        'Referral': max(1, (totalUsers * 0.04).round()),
-      };
+      // Traffic-source attribution is unavailable until the app records analytics events.
+      const Map<String, int> userAcquisition = {};
 
       // User registrations & engagement history for charts
       final userEngagement = _buildUserEngagementHistory(
@@ -234,10 +229,8 @@ class BusinessAnalyticsService {
         );
       }).toList();
 
-      // Estimated Conversion rate
-      final conversionRate = totalUsers > 0
-          ? ((totalOrders / totalUsers) * 100).clamp(0.5, 95.0)
-          : 3.2;
+      // Conversion and active-user metrics require session/event telemetry that is not collected yet.
+      const conversionRate = 0.0;
 
       final summary = {
         'totalRevenue': totalRevenue,
@@ -251,7 +244,9 @@ class BusinessAnalyticsService {
         'revenueGrowth': revenueGrowth,
         'orderGrowth': orderGrowth,
         'totalUsers': totalUsers,
-        'activeUsers': max(newUsersCount, (totalUsers * 0.4).round()),
+        'activeUsers': 0,
+        'activeUsersAvailable': false,
+        'conversionRateAvailable': false,
         'newUsers': newUsersCount,
         'buyerCount': buyerCount,
         'sellerCount': sellerCount,
@@ -497,9 +492,9 @@ class BusinessAnalyticsService {
       final signups = e.value;
       return UserEngagement(
         date: date,
-        pageViews: max(signups * 8, 5),
+        pageViews: 0,
         uniqueUsers: signups,
-        averageTime: const Duration(minutes: 3, seconds: 45),
+        averageTime: Duration.zero,
       );
     }).toList();
   }
@@ -765,6 +760,8 @@ class BusinessAnalyticsService {
         'dailyOrders': 0,
         'averageOrderValue': 0.0,
         'conversionRate': '0.0',
+        'conversionRateAvailable': false,
+        'activeUsersAvailable': false,
         'revenueGrowth': 0.0,
         'orderGrowth': 0.0,
         'totalUsers': 0,
@@ -790,7 +787,7 @@ class BusinessAnalyticsService {
       'topProducts': <Map<String, dynamic>>[],
       'categorySales': <Map<String, dynamic>>[],
       'paymentMethods': <Map<String, dynamic>>[],
-      'userAcquisition': {'Direct': 0, 'Mobile App': 0, 'Social': 0},
+      'userAcquisition': <String, int>{},
       'inventoryAlerts': <Map<String, dynamic>>[],
       'recentMovements': <Map<String, dynamic>>[],
       'recentActivity': <Map<String, dynamic>>[],
