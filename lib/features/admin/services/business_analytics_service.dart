@@ -116,12 +116,16 @@ class BusinessAnalyticsService {
         0.0,
         (sum, order) => sum + _parseDouble(order['total_price'] ?? order['totalPrice']),
       );
-      final revenueGrowth = priorRevenue > 0
-          ? ((totalRevenue - priorRevenue) / priorRevenue) * 100
-          : (totalRevenue > 0 ? 100.0 : 0.0);
-      final orderGrowth = priorPaidEtbOrders.isNotEmpty
-          ? ((paidEtbOrders.length - priorPaidEtbOrders.length) / priorPaidEtbOrders.length) * 100
-          : (paidEtbOrders.isNotEmpty ? 100.0 : 0.0);
+      final revenueGrowth = rangeDuration == null
+          ? 0.0
+          : priorRevenue > 0
+              ? ((totalRevenue - priorRevenue) / priorRevenue) * 100
+              : (totalRevenue > 0 ? 100.0 : 0.0);
+      final orderGrowth = rangeDuration == null
+          ? 0.0
+          : priorPaidEtbOrders.isNotEmpty
+              ? ((paidEtbOrders.length - priorPaidEtbOrders.length) / priorPaidEtbOrders.length) * 100
+              : (paidEtbOrders.isNotEmpty ? 100.0 : 0.0);
       final totalOrders = paidEtbOrders.length;
       final avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0.0;
 
