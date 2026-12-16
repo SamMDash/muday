@@ -39,23 +39,30 @@ class _BlockUserDialogState extends ConsumerState<BlockUserDialog> {
 
   Future<void> _handleBlock() async {
     setState(() => _isProcessing = true);
-    await ref.read(moderationServiceProvider).blockUser(widget.userId);
-
-    if (!mounted) return;
-    setState(() => _isProcessing = false);
-
-    Navigator.of(context).pop(true);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          widget.userName != null
-              ? '${widget.userName} has been blocked. You will no longer see their content or messages.'
-              : 'User has been blocked.',
+    try {
+      await ref.read(moderationServiceProvider).blockUser(widget.userId);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.userName != null
+                ? '${widget.userName} has been blocked. You will no longer be able to message this account.'
+                : 'User has been blocked.',
+          ),
+          backgroundColor: AppDesignSystem.warmBrown,
         ),
-        backgroundColor: AppDesignSystem.warmBrown,
-      ),
-    );
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isProcessing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not block this account. ${e.toString()}'),
+          backgroundColor: AppDesignSystem.error,
+        ),
+      );
+    }
   }
 
   @override
