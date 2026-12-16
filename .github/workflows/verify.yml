@@ -8,6 +8,7 @@ on:
     paths:
       - test/security/stage3_commerce_integrity_test.dart
       - test/security/edge_functions_test.mjs
+      - test/security/web_buyer_flow_test.mjs
       - lib/features/auth/services/auth_api_service.dart
       - lib/features/auth/services/auth_service.dart
       - apps/web/app/login/**
