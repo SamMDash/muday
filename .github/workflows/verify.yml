@@ -6,7 +6,7 @@ on:
     branches:
       - feat/ethiopian-luxe
     paths:
-      - .github/workflows/verify.yml
+      - test/security/stage3_commerce_integrity_test.dart
   workflow_dispatch:
     inputs:
       run_flutter_tests:

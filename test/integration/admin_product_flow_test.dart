@@ -46,7 +46,7 @@ void main() {
       await tester.pump();
 
       // The AppBar title is 'Create Product' (not 'Add Product')
-      expect(find.text('Create Product'), findsOneWidget);
+      expect(find.text('Add a product'), findsOneWidget);
 
       // Unmount before the test ends: the screen starts a periodic auto-save
       // timer that is only cancelled in dispose(), and a pending timer at

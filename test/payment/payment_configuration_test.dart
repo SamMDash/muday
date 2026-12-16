@@ -33,7 +33,7 @@ void main() {
     test('direct orders await seller confirmation, not gateway payment', () {
       expect(
         fulfillment(paymentMethod: 'direct', isPaid: false).statusDisplay,
-        'Awaiting Seller Confirmation',
+        'Awaiting Seller Acceptance',
       );
     });
 

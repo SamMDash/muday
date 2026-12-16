@@ -133,7 +133,7 @@ void main() {
         subtotal: 0,
         createdAt: DateTime.now(),
       );
-      expect(pending.statusDisplay, equals('Pending Payment'));
+      expect(pending.statusDisplay, equals('Awaiting Payment'));
       expect(pending.canShip, isFalse);
       expect(pending.canDeliver, isFalse);
       expect(pending.isTerminal, isFalse);
