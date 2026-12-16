@@ -188,6 +188,7 @@ class AnalyticsService {
     for (final event in eventsToProcess) {
       // Never transfer queued activity from one signed-in account to another.
       if (event['user_id'] != user.id) continue;
+      event['id'] ??= const Uuid().v4();
       try {
         await _insertEvent(
           userId: user.id,
@@ -243,6 +244,7 @@ class AnalyticsService {
     String eventName, {
     Map<String, dynamic>? parameters,
   }) async {
+    String? eventId;
     try {
       CrashReportingService.addBreadcrumb('Event: $eventName', category: 'action');
       if (!_analyticsEnabled) return;
@@ -255,6 +257,7 @@ class AnalyticsService {
           connectivityResults.contains(ConnectivityResult.mobile) ||
           connectivityResults.contains(ConnectivityResult.wifi);
       final timestamp = DateTime.now().toUtc();
+      eventId = const Uuid().v4();
 
       if (isOnline) {
         await _insertEvent(
@@ -262,10 +265,10 @@ class AnalyticsService {
           eventName: eventName,
           parameters: _safeProperties(parameters),
           timestamp: timestamp,
-          eventId: const Uuid().v4(),
+          eventId: eventId!,
         );
       } else {
-        _queueEvent(user.id, eventName, parameters, timestamp);
+        _queueEvent(user.id, eventName, parameters, timestamp, eventId: eventId);
         await _saveOfflineEventQueue();
       }
     } catch (e) {
@@ -273,7 +276,7 @@ class AnalyticsService {
       try {
         final user = Supabase.instance.client.auth.currentUser;
         if (user == null || !_analyticsEnabled) return;
-        _queueEvent(user.id, eventName, parameters, DateTime.now().toUtc());
+        _queueEvent(user.id, eventName, parameters, DateTime.now().toUtc(), eventId: eventId);
         await _saveOfflineEventQueue();
       } catch (queueError) {
         AppLogger.debug('Failed to queue analytics event: $queueError');
@@ -285,10 +288,11 @@ class AnalyticsService {
     String userId,
     String eventName,
     Map<String, dynamic>? parameters,
-    DateTime timestamp,
-  ) {
+    DateTime timestamp, {
+    String? eventId,
+  }) {
     _offlineEventQueue.add({
-      'id': const Uuid().v4(),
+      'id': eventId ?? const Uuid().v4(),
       'user_id': userId,
       'name': _normalizedEventName(eventName),
       'parameters': _safeProperties(parameters),
