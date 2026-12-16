@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SellerImageUploader } from '@/components/seller-image-uploader';
-import { CATEGORIES, PRODUCT_SUBCATEGORIES } from '@/lib/catalogue';
+import { CATEGORIES, PRODUCT_SUBCATEGORIES, money } from '@/lib/catalogue';
 import { updateSellerProduct } from './actions';
 
 export const metadata: Metadata = {
