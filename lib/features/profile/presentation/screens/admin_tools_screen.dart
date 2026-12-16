@@ -10,6 +10,7 @@ import 'package:zemen/features/admin/presentation/screens/professional_analytics
 import 'package:zemen/features/admin/presentation/screens/admin_crash_reports_screen.dart';
 import 'package:zemen/features/admin/presentation/screens/admin_audit_trail_screen.dart';
 import 'package:zemen/features/admin/presentation/screens/admin_operational_health_screen.dart';
+import 'package:zemen/features/admin/presentation/screens/admin_content_reports_screen.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
@@ -80,6 +81,15 @@ class AdminToolsScreen extends ConsumerWidget {
         onTap: () => context.pushNamed(
           'sellerRegistration',
           queryParameters: const {'adminCreated': 'true'},
+        ),
+      ),
+      _AdminTool(
+        icon: Icons.flag_outlined,
+        title: 'Content moderation',
+        description: 'Review user reports and record moderation outcomes.',
+        accent: const Color(0xFF9B6A43),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const AdminContentReportsScreen()),
         ),
       ),
       _AdminTool(
