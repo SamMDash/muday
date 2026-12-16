@@ -82,6 +82,14 @@ export default async function AdminAnalyticsPage({
     supabase.from('profiles').select('*'),
     supabase.from('seller_profiles').select('*'),
   ]);
+  const engagementDays = Math.min(selectedRange.days ?? 90, 90);
+  const { data: engagementData, error: engagementError } = await supabase.rpc(
+    'get_admin_engagement_summary',
+    { p_days: engagementDays },
+  );
+  const engagement = engagementData && typeof engagementData === 'object'
+    ? engagementData as Record<string, unknown>
+    : {};
 
   const loadError = ordersResult.error || productsResult.error || profilesResult.error || sellersResult.error;
   const orders = (ordersResult.data ?? []) as Row[];
@@ -191,6 +199,36 @@ export default async function AdminAnalyticsPage({
           <p role="alert" className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger">Analytics data could not be loaded. Check administrator data access and refresh the page.</p>
         ) : (
           <>
+            <section className="mb-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-xl font-semibold text-heading">Product engagement</h2>
+                  <p className="mt-1 text-xs text-muted">Consent-based app events · last {engagementDays} days (maximum 90)</p>
+                </div>
+                <span className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted">Live event records</span>
+              </div>
+              {engagementError ? (
+                <p className="mt-4 text-sm text-muted">Engagement tracking is not available yet. Other marketplace reports remain available.</p>
+              ) : (
+                <>
+                  <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="rounded-xl bg-bg p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Events recorded</p>
+                      <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-heading">{asNumber(engagement.event_count).toLocaleString('en')}</p>
+                    </div>
+                    <div className="rounded-xl bg-bg p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Active users</p>
+                      <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-heading">{asNumber(engagement.active_users).toLocaleString('en')}</p>
+                    </div>
+                    <div className="col-span-2 rounded-xl bg-bg p-4 sm:col-span-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Event categories</p>
+                      <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-heading">{Object.keys((engagement.events_by_type && typeof engagement.events_by_type === 'object' ? engagement.events_by_type : {}) as Record<string, unknown>).length}</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-[11px] leading-5 text-muted">These figures include only authenticated users who have analytics enabled. They are not estimates of total visitors or anonymous traffic.</p>
+                </>
+              )}
+            </section>
             <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Orders in period</p>
