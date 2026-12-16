@@ -15,6 +15,11 @@ on:
       - test/features/cart/coupon_redemption_policy_test.dart
       - lib/features/cart/services/cart_service.dart
       - lib/features/cart/utils/cart_quantity_policy.dart
+      - lib/features/cart/utils/cart_storage.dart
+      - lib/features/wishlist/presentation/providers/wishlist_provider.dart
+      - lib/features/wishlist/utils/wishlist_storage.dart
+      - lib/features/orders/presentation/screens/order_details_screen.dart
+      - lib/features/orders/presentation/screens/order_tracking_screen.dart
       - test/features/cart/cart_quantity_policy_test.dart
       - lib/features/orders/services/order_service.dart
       - lib/features/orders/presentation/providers/order_provider.dart
