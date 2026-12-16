@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/services/order_service.dart';
 import 'package:zemen/core/error/api_exception.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
 
 // Define a provider for the OrderService
 final orderServiceProvider = Provider<OrderService>((ref) {
@@ -48,9 +46,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
   final OrderService _orderService;
   List<OrderModel> _localOrders = [];
 
-  OrderNotifier(this._orderService) : super(OrderState()) {
-    _loadLocalOrders();
-  }
+  OrderNotifier(this._orderService) : super(OrderState());
 
   // Clear orders when user changes
   void clearOrders() {
@@ -129,7 +125,6 @@ class OrderNotifier extends StateNotifier<OrderState> {
         isLoading: false,
       );
 
-      await addToLocalOrderHistory(order);
       return order;
     } catch (e) {
       state = state.copyWith(
@@ -140,54 +135,4 @@ class OrderNotifier extends StateNotifier<OrderState> {
     }
   }
 
-  // Load local orders from SharedPreferences
-  Future<void> _loadLocalOrders() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final orderHistory = prefs.getString('orderHistory');
-      if (orderHistory != null) {
-        final List<dynamic> decodedOrders = jsonDecode(orderHistory);
-        _localOrders =
-            decodedOrders.map((orderJson) {
-              return OrderModel.fromJson(orderJson);
-            }).toList();
-      }
-    } catch (e) {
-      // Handle error silently
-    }
-  }
-
-  // Add an order to local history
-  Future<void> addToLocalOrderHistory(OrderModel order) async {
-    // Only add if not already present
-    if (!_localOrders.any((localOrder) => localOrder.id == order.id)) {
-      _localOrders.add(order);
-      await _saveLocalOrders();
-    }
-  }
-
-  // Update an order in local history
-  Future<void> updateLocalOrder(OrderModel updatedOrder) async {
-    int index = _localOrders.indexWhere((order) => order.id == updatedOrder.id);
-    if (index >= 0) {
-      _localOrders[index] = updatedOrder;
-      await _saveLocalOrders();
-    } else {
-      // If not found, add it
-      await addToLocalOrderHistory(updatedOrder);
-    }
-  }
-
-  // Save local orders to SharedPreferences
-  Future<void> _saveLocalOrders() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final orderHistory = jsonEncode(
-        _localOrders.map((order) => order.toJson()).toList(),
-      );
-      await prefs.setString('orderHistory', orderHistory);
-    } catch (e) {
-      // Handle error silently
-    }
-  }
 }

@@ -24,6 +24,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   String _orderId = '';
   String? _orderNumber;
   String? _errorMessage;
+  bool _hasStartedLoad = false;
 
   @override
   void initState() {
@@ -47,9 +48,10 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
       }
     }
 
-    if (_orderId.isNotEmpty) {
+    if (_orderId.isNotEmpty && !_hasStartedLoad) {
+      _hasStartedLoad = true;
       _loadOrderDetails();
-    } else {
+    } else if (_orderId.isEmpty) {
       setState(() {
         _isLoading = false;
         _errorMessage = 'Order information not available.';
@@ -63,6 +65,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
 
       final order = await orderNotifier.getOrderDetails(_orderId);
 
+      if (!mounted) return;
       if (order != null) {
         setState(() {
           _orderNumber = order.id;
@@ -76,6 +79,7 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
         });
       }
     } catch (error) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _errorMessage = 'An error occurred: $error';
