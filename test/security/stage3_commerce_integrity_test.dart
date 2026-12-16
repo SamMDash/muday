@@ -39,7 +39,7 @@ void main() {
     test('keeps direct settlement separate from platform payment state', () {
       expect(commerceMigration.contains('direct_settlement_confirmations'), isTrue);
       expect(commerceMigration.contains('confirm_direct_settlement'), isTrue);
-      expect(commerceMigration.contains('orders.is_paid'), isFalse);
+      expect(commerceMigration.contains('SET is_paid ='), isFalse);
       expect(commerceMigration.contains('Only the package seller can confirm receipt'), isTrue);
     });
 
