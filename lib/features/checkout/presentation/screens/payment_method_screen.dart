@@ -4,17 +4,14 @@ import 'package:zemen/features/checkout/presentation/providers/checkout_provider
 import 'package:zemen/features/checkout/presentation/screens/order_review_screen.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
-import 'package:zemen/features/orders/presentation/providers/payment_provider.dart';
 import 'package:zemen/features/orders/presentation/screens/order_details_screen.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
-import 'package:zemen/core/constants/app_constants.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/core/config/payment_config.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {
   static const routeName = '/payment-method';
@@ -38,22 +35,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  bool get _supportsStripeForCurrentCart {
-    final items = ref.read(cartProviderNotifier).items;
-    if (items.isEmpty) return false;
-    final currencies = items.map((item) => item.currency.toUpperCase()).toSet();
-    return currencies.length == 1 &&
-        const {'USD', 'EUR', 'GBP', 'CAD'}.contains(currencies.first);
-  }
-
   List<Map<String, dynamic>> get _paymentMethods => [
-    if (PaymentConfig.canOfferCardPayments && _supportsStripeForCurrentCart)
-      {
-        'id': 'card',
-        'name': 'Credit / Debit Card',
-        'icon': Icons.credit_card,
-        'description': 'Secure online card payment powered by Stripe',
-      },
     {
       'id': 'direct',
       'name': 'Arrange with seller',
@@ -101,9 +83,9 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
   }
 
   Future<void> _processPayment() async {
-    if (_selectedMethod == null) {
+    if (_selectedMethod != 'direct') {
       setState(() {
-        _errorMessage = 'Please select a payment method';
+        _errorMessage = 'Only direct seller-arranged settlement is currently available.';
       });
       return;
     }
@@ -114,127 +96,61 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
     });
 
     try {
-      final cartState = ref.read(cartProviderNotifier);
-      final cartItems = cartState.items;
-      final amount = widget.amount ??
-          cartItems.fold<double>(
-            0,
-            (total, item) => total + (item.price * item.quantity),
-          );
-      if (amount <= 0) {
-        throw Exception('The order total is unavailable. Return to checkout and try again.');
-      }
-
+      final cartItems = ref.read(cartProviderNotifier).items;
       if (cartItems.isEmpty) {
         throw Exception('Your cart is empty. Please add products to continue.');
       }
 
-      final orderItems =
-          cartItems
-              .map(
-                (item) => {
-                  'name': item.name,
-                  'qty': item.quantity,
-                  'price': item.price,
-                  'image': item.imageUrl,
-                  'product': item.productId,
-                },
-              )
-              .toList();
+      final orderItems = cartItems.map((item) => {
+        'name': item.name,
+        'qty': item.quantity,
+        'price': item.price,
+        'image': item.imageUrl,
+        'product': item.productId,
+      }).toList();
 
-      final taxPrice = amount * AppConstants.taxRate;
-      final totalPrice = amount;
-
-      // Persist the order before starting any future online payment. This
-      // ensures the Stripe PaymentIntent is bound to a real order ID.
-      final isDirectArrangement = _selectedMethod == 'direct';
-      if (!isDirectArrangement && _selectedMethod != 'card') {
-        throw UnsupportedError('This payment method is not available.');
-      }
-
-      final orderResult = await ref
-          .read(orderProvider.notifier)
-          .createOrder(
-            orderItems: orderItems,
-            paymentMethod: _selectedMethod!,
-            taxPrice: taxPrice,
-            totalPrice: totalPrice,
-            currency: cartItems.first.currency,
-            paymentResult: isDirectArrangement
-                ? {
-                    'method': 'direct',
-                    'status': 'not_collected',
-                    'message': 'Buyer and seller arrange payment directly.',
-                  }
-                : null,
-          );
+      final orderResult = await ref.read(orderProvider.notifier).createOrder(
+        orderItems: orderItems,
+        paymentMethod: 'direct',
+      );
 
       if (orderResult == null) {
-        throw Exception('Failed to create order.');
+        final error = ref.read(orderProvider).error ?? 'Failed to place order.';
+        throw Exception(error);
       }
 
-      if (_selectedMethod == 'card') {
-        final paymentService = ref.read(paymentServiceProvider);
-        await paymentService.processCardPayment(
-          totalPrice,
-          orderId: orderResult.id,
+      ref.read(cartProviderNotifier.notifier).clearCart();
+
+      try {
+        final analyticsService = await AnalyticsService.getInstance();
+        await analyticsService.logEvent(
+          'order_placed',
+          parameters: {
+            'order_id': orderResult.id,
+            'payment_method': 'direct',
+            'item_count': orderItems.length,
+          },
         );
+      } catch (e, stackTrace) {
+        AppLogger.error('Analytics error', e, stackTrace);
       }
 
-      if (orderResult != null) {
-        ref.read(cartProviderNotifier.notifier).clearCart();
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
 
-        try {
-          final analyticsService = await AnalyticsService.getInstance();
-          if (_selectedMethod == 'card') {
-            await analyticsService.logPurchase(
-              orderId: orderResult.id,
-              value: totalPrice,
-              currency: cartItems.first.currency,
-              itemCount: orderItems.length,
-              tax: taxPrice,
-            );
-          } else {
-            // An order placed for direct seller settlement is not a completed
-            // purchase and must not be reported as revenue.
-            await analyticsService.logEvent(
-              'order_placed',
-              parameters: {
-                'order_id': orderResult.id,
-                'payment_method': 'direct',
-                'item_count': orderItems.length,
-              },
-            );
-          }
-        } catch (e, stackTrace) {
-          AppLogger.error('Analytics error', e, stackTrace);
-        }
-      }
-
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-
-        if (orderResult != null) {
-          if (mounted) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder:
-                    (context) => PaymentSuccessPage(
-                      amount: totalPrice,
-                      paymentMethod: _selectedMethod!,
-                      orderId: orderResult.id,
-                      currency: cartItems.first.currency,
-                    ),
-              ),
-            );
-          }
-        } else {
-          throw Exception('Failed to create order');
-        }
-      }
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PaymentSuccessPage(
+            amount: orderResult.totalPrice,
+            paymentMethod: 'direct',
+            orderId: orderResult.id,
+            currency: orderResult.currency,
+          ),
+        ),
+      );
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -244,15 +160,13 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Payment failed: $e'),
+            content: Text('Order failed: $e'),
             backgroundColor: AppDesignSystem.error,
             duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'DISMISS',
               textColor: AppDesignSystem.onPrimary,
-              onPressed: () {
-                ScaffoldMessenger.of(context).hideCurrentSnackBar();
-              },
+              onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
             ),
           ),
         );

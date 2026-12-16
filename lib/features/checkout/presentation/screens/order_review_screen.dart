@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/checkout/presentation/providers/checkout_provider.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
-import 'package:zemen/features/orders/presentation/providers/payment_provider.dart';
 import 'package:zemen/features/checkout/presentation/screens/order_success_screen.dart';
 import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -24,22 +23,40 @@ class OrderReviewScreen extends ConsumerStatefulWidget {
 
 class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   bool _isPlacingOrder = false;
+  bool _isLoadingAddress = true;
+  Map<String, dynamic>? _defaultAddress;
 
   @override
   void initState() {
     super.initState();
 
-    // Calculate tax
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final cartNotifier = ref.read(cartProviderNotifier.notifier);
       final checkoutNotifier = ref.read(checkoutProviderNotifier.notifier);
+      checkoutNotifier.calculateTax(cartNotifier.cartTotal);
 
-      final subtotal = cartNotifier.cartTotal;
-      checkoutNotifier.calculateTax(subtotal);
+      try {
+        final address = await ref.read(orderServiceProvider).getDefaultShippingAddress();
+        if (mounted) {
+          setState(() {
+            _defaultAddress = address;
+            _isLoadingAddress = false;
+          });
+        }
+      } catch (_) {
+        if (mounted) setState(() => _isLoadingAddress = false);
+      }
     });
   }
 
   Future<void> _placeOrder() async {
+    if (_defaultAddress == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Add a default delivery address in Profile → Addresses before placing an order.')),
+      );
+      return;
+    }
+
     setState(() {
       _isPlacingOrder = true;
     });
@@ -49,55 +66,26 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       final checkoutState = ref.read(checkoutProviderNotifier);
       final orderNotifier = ref.read(orderProvider.notifier);
 
-      if (checkoutState.paymentMethod == null) {
-        throw Exception('Payment method is required');
+      if (checkoutState.paymentMethod != null && checkoutState.paymentMethod != 'direct') {
+        throw Exception('Only direct seller-arranged settlement is currently available.');
       }
 
       if (cartNotifier.cartItems.isEmpty) {
         throw Exception('Your cart is empty');
       }
 
-      // Prepare order items
-      final orderItems =
-          cartNotifier.cartItems
-              .map(
-                (item) => {
-                  'product': item.productId,
-                  'name': item.name,
-                  'qty': item.quantity,
-                  'price': item.price,
-                  'image': item.imageUrl,
-                },
-              )
-              .toList();
+      final orderItems = cartNotifier.cartItems.map((item) => {
+        'product': item.productId,
+        'name': item.name,
+        'qty': item.quantity,
+        'price': item.price,
+        'image': item.imageUrl,
+      }).toList();
 
-      final totalPrice = cartNotifier.cartTotal + checkoutState.taxPrice;
-      final paymentMethod = checkoutState.paymentMethod!;
-
-      // Create the order first so every future Stripe PaymentIntent is bound
-      // to a real, persisted order ID. Creating an order never marks it paid.
       final order = await orderNotifier.createOrder(
         orderItems: orderItems,
-        paymentMethod: paymentMethod,
-        taxPrice: checkoutState.taxPrice,
-        totalPrice: totalPrice,
-        currency: cartNotifier.cartItems.first.currency,
-        paymentResult: paymentMethod == 'direct'
-            ? {
-                'method': 'direct',
-                'status': 'not_collected',
-                'message': 'Buyer and seller arrange payment directly.',
-              }
-            : null,
+        paymentMethod: 'direct',
       );
-
-      if (order != null && paymentMethod == 'card') {
-        final paymentService = ref.read(paymentServiceProvider);
-        await paymentService.processCardPayment(
-          totalPrice,
-          orderId: order.id,
-        );
-      }
 
       // Handle success
       if (order != null) {
@@ -161,7 +149,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
 
     final subtotal = cartNotifier.cartTotal;
     final tax = checkoutState.taxPrice;
-    final total = subtotal + tax;
+    final addressText = '${_defaultAddress?['city'] ?? ''} ${_defaultAddress?['state'] ?? ''}'.toLowerCase();
+    final deliveryZone = addressText.contains('addis') ? 'addis' : 'regional';
+    final deliveryFee = _defaultAddress == null || subtotal >= 5000
+        ? 0.0
+        : deliveryZone == 'addis' ? 150.0 : 250.0;
+    final total = subtotal + tax + deliveryFee;
 
     // Determine source currency from first cart item, or use USD
     final sourceCurrency =
@@ -419,6 +412,15 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text('Payment Summary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 6),
+                              Text(
+                                _isLoadingAddress
+                                    ? 'Loading your saved delivery address…'
+                                    : _defaultAddress == null
+                                        ? 'No saved delivery address. Add a default address in Profile → Addresses.'
+                                        : 'Delivering to ${_defaultAddress?['city']}, ${_defaultAddress?['state']}',
+                                style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12),
+                              ),
                               const SizedBox(height: 20),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -432,7 +434,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text('Estimated Shipping', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
-                                  Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.success)),
+                                  deliveryFee == 0
+                                      ? Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.success))
+                                      : PriceDisplay(deliveryFee, sourceCurrency: sourceCurrency),
                                 ],
                               ),
                               const SizedBox(height: 12),
@@ -459,7 +463,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                               SizedBox(
                                 height: 52,
                                 child: ElevatedButton(
-                                  onPressed: _isPlacingOrder ? null : _placeOrder,
+                                  onPressed: _isPlacingOrder || _isLoadingAddress || _defaultAddress == null ? null : _placeOrder,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Theme.of(context).primaryColor,
                                     foregroundColor: AppDesignSystem.onPrimary,
@@ -683,6 +687,19 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         subtotal,
                                         sourceCurrency: sourceCurrency,
                                       ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Delivery',
+                                        style: TextStyle(color: AppDesignSystem.onSurfaceSecondary),
+                                      ),
+                                      deliveryFee == 0
+                                          ? const Text('FREE')
+                                          : PriceDisplay(deliveryFee, sourceCurrency: sourceCurrency),
                                     ],
                                   ),
                                   const SizedBox(height: 8),
