@@ -37,3 +37,18 @@ The rolling 24-hour sample contained 244 non-fatal reports: 240 from web and 4 f
 ## Indexing policy
 
 No additional indexes were applied in this stage. Indexes increase write cost and storage, and the current table volumes are small. Re-run the missing-FK-index and query-plan review after meaningful data growth, and add indexes only where a real access pattern or referential-delete workload justifies them.
+
+
+## Content report moderation queue
+
+The Admin tools area also exposes a paginated content-report review queue.
+
+- Reports can be filtered by pending review, resolved, dismissed, or all.
+- An administrator can inspect the report target, content type, reason and reporter-provided details.
+- Review outcomes are limited at the database boundary to `pending_review`, `resolved`, and `dismissed`.
+- Internal admin notes are limited to 5,000 characters.
+- Review updates record `reviewed_by`, `reviewed_at`, and `updated_at`.
+- The existing `trg_platform_audit_content_reports` trigger captures inserts, updates and deletes in the platform audit log.
+- Existing admin-only SELECT/UPDATE/DELETE RLS policies remain the authorization boundary.
+
+The report table was empty when the workflow constraint was applied. No existing reports were rewritten or deleted.
