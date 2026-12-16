@@ -10,7 +10,6 @@ import 'package:zemen/features/admin/presentation/screens/professional_analytics
 import 'package:zemen/features/admin/presentation/screens/admin_crash_reports_screen.dart';
 import 'package:zemen/features/admin/presentation/screens/admin_audit_trail_screen.dart';
 import 'package:zemen/features/admin/presentation/screens/admin_operational_health_screen.dart';
-import 'package:zemen/features/admin/presentation/screens/admin_crash_reports_screen.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
@@ -90,15 +89,6 @@ class AdminToolsScreen extends ConsumerWidget {
         accent: const Color(0xFF477C9B),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const AdminOperationalHealthScreen()),
-        ),
-      ),
-      _AdminTool(
-        icon: Icons.monitor_heart_outlined,
-        title: 'Crash reports',
-        description: 'Review fatal and non-fatal app errors across platforms.',
-        accent: const Color(0xFFB45353),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const AdminCrashReportsScreen()),
         ),
       ),
       _AdminTool(
