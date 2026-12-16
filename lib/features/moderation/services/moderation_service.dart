@@ -40,7 +40,7 @@ class ModerationService {
     await _supabase.from('user_blocks').upsert({
       'blocker_id': user.id,
       'blocked_id': userId,
-    }, onConflict: 'blocker_id,blocked_id');
+    }, onConflict: 'blocker_id,blocked_id', ignoreDuplicates: true);
 
     final prefs = await SharedPreferences.getInstance();
     final key = _blockedUsersKey(user.id);
