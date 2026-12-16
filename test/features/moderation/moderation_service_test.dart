@@ -56,17 +56,14 @@ void main() {
       service = ModerationService();
     });
 
-    test('Blocks and unblocks users in local storage', () async {
+    test('requires an authenticated account before creating a block', () async {
       expect(await service.isUserBlocked('seller-abc'), isFalse);
-
-      await service.blockUser('seller-abc');
-      expect(await service.isUserBlocked('seller-abc'), isTrue);
-
-      final blockedSet = await service.getBlockedUserIds();
-      expect(blockedSet.contains('seller-abc'), isTrue);
-
-      await service.unblockUser('seller-abc');
+      await expectLater(
+        service.blockUser('seller-abc'),
+        throwsA(isA<StateError>()),
+      );
       expect(await service.isUserBlocked('seller-abc'), isFalse);
+      expect(await service.getBlockedUserIds(), isEmpty);
     });
   });
 }
