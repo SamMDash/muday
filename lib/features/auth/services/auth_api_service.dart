@@ -315,12 +315,22 @@ class AuthApiService {
     final user = _client.auth.currentUser;
     if (user == null) throw supabase.AuthException('Not authenticated');
 
-    _logger.i('Updating profile with data: $data');
+    _logger.i('Updating profile fields: ${data.keys.join(', ')}');
 
-    // Extract core profile keys
+    // Email changes must go through Supabase Auth so its confirmation and
+    // identity lifecycle remain authoritative. The database trigger mirrors
+    // the confirmed address into profiles after Auth commits the change.
+    final requestedEmail = data['email']?.toString().trim().toLowerCase();
+    if (requestedEmail != null &&
+        requestedEmail.isNotEmpty &&
+        requestedEmail != user.email?.toLowerCase()) {
+      await _client.auth.updateUser(UserAttributes(email: requestedEmail));
+    }
+
+    // Extract core profile keys (email and role are intentionally excluded).
     final Map<String, dynamic> profileUpdates = {};
     if (data.containsKey('name')) profileUpdates['name'] = data['name'];
-    if (data.containsKey('email')) profileUpdates['email'] = data['email'];
+    if (data.containsKey('role')) profileUpdates['role'] = data['role'];
     if (data.containsKey('display_name')) {
       profileUpdates['display_name'] = data['display_name'];
     }
@@ -350,7 +360,7 @@ class AuthApiService {
     // Extract seller profile updates if present
     final sellerProfileData = data['seller_profile'] ?? data['sellerProfile'];
     if (sellerProfileData is Map<String, dynamic>) {
-      _logger.i('Processing seller profile data: $sellerProfileData');
+      _logger.i('Updating seller profile fields: ${sellerProfileData.keys.join(', ')}');
       // Map JSON properties to strongly-typed Postgres columns
       final Map<String, dynamic> sellerUpdates = {};
       if (sellerProfileData.containsKey('shopName')) {
@@ -447,20 +457,13 @@ class AuthApiService {
             'shop_name',
             'business_name',
             'logo_url',
-            'rating',
-            'total_sales',
             'business_category',
-            'is_verified',
             'business_images',
-            'registration_type',
-            'approval_status',
             'specialties',
             'business_description',
             'business_type',
             'business_address',
             'established_year',
-            'followers_count',
-            'reports_count',
             'website',
             'social_media',
           };
@@ -471,7 +474,7 @@ class AuthApiService {
       });
 
       if (sellerUpdates.isNotEmpty) {
-        _logger.i('Updating seller_profiles with: $sellerUpdates');
+        _logger.i('Updating seller_profiles fields: ${sellerUpdates.keys.join(', ')}');
         // First, check if seller profile exists
         final existingProfile =
             await _client

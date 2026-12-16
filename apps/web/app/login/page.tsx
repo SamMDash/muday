@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { signIn } from './actions';
+import { signIn, signInWithProvider } from './actions';
 
 export const metadata: Metadata = {
   title: 'Sign in',
@@ -44,6 +44,34 @@ export default async function LoginPage({
               {error}
             </p>
           )}
+
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <form action={signInWithProvider}>
+              <input type="hidden" name="provider" value="google" />
+              <input type="hidden" name="next" value={next ?? '/account'} />
+              <button
+                type="submit"
+                className="flex h-11 w-full items-center justify-center rounded-full border border-line bg-surface text-sm font-semibold text-ink transition-colors hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Continue with Google
+              </button>
+            </form>
+            <form action={signInWithProvider}>
+              <input type="hidden" name="provider" value="apple" />
+              <input type="hidden" name="next" value={next ?? '/account'} />
+              <button
+                type="submit"
+                className="flex h-11 w-full items-center justify-center rounded-full border border-line bg-surface text-sm font-semibold text-ink transition-colors hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Continue with Apple
+              </button>
+            </form>
+          </div>
+          <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-muted-2">
+            <span className="h-px flex-1 bg-line" />
+            or sign in with email
+            <span className="h-px flex-1 bg-line" />
+          </div>
 
           <form action={signIn} className="mt-6 space-y-4">
             <input type="hidden" name="next" value={next ?? '/account'} />

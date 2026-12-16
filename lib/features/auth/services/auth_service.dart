@@ -519,7 +519,9 @@ class AuthService extends StateNotifier<AuthState> {
       final updatedUser = await _authApiService.fetchProfile(id, true);
       await _localStorageService.persistUser(updatedUser);
       final hasPaid = updatedUser.registrationFeePaid;
-      final pendingFee = _requiresRegistrationFee(updatedUser) && !hasPaid;
+      final skippedFee = await _localStorageService.hasSkippedRegistrationFee(id);
+      final pendingFee =
+          _requiresRegistrationFee(updatedUser) && !hasPaid && !skippedFee;
       if (state.user?.id == id) {
         state = state.update(
           AuthStateUpdate(
