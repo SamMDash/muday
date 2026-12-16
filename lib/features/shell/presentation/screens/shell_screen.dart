@@ -15,6 +15,7 @@ import 'package:zemen/features/profile/presentation/screens/profile_screen.dart'
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:zemen/features/notifications/data/services/fcm_push_service.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/providers/offline_providers.dart';
@@ -40,6 +41,12 @@ class ShellScreen extends ConsumerStatefulWidget {
 
 class _ShellScreenState extends ConsumerState<ShellScreen> {
   bool _hasSignedIn = false; // Track if user has recently signed in
+
+  void _handlePushNotificationOpened() {
+    final notificationId = FcmPushService.instance.consumePendingNotificationId();
+    if (notificationId == null || !mounted) return;
+    context.go('/notifications');
+  }
   final List<Widget> _screens = [
     const HomeScreen(),
     const ShopScreen(),
@@ -51,12 +58,14 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   @override
   void initState() {
     super.initState();
+    FcmPushService.openedNotificationId.addListener(_handlePushNotificationOpened);
     // Fetch cart, wishlist, and notifications data when shell initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(cartProviderNotifier.notifier).fetchCart();
       ref.read(wishlistProvider.notifier).fetchWishlist();
       ref.read(notificationProvider.notifier).initialize();
       ref.read(chatProvider.notifier).initialize();
+      _handlePushNotificationOpened();
 
       final authState = ref.read(authServiceProvider);
       if (authState.isAuthenticated) {
@@ -65,6 +74,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
             .syncPushTokenForAuthenticatedUser();
       }
     });
+  }
+
+  @override
+  void dispose() {
+    FcmPushService.openedNotificationId.removeListener(_handlePushNotificationOpened);
+    super.dispose();
   }
 
   @override
