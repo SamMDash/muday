@@ -121,8 +121,8 @@ class _PushNotificationsScreenState
                       const SizedBox(height: 32),
                       _sectionHeader('GENERAL SETTINGS'),
                       _buildGlassSwitchTile(
-                        title: 'Push Notifications',
-                        subtitle: 'Enable or disable all notifications',
+                        title: 'Notification Preferences',
+                        subtitle: 'Allow local alerts while MUDAY is active',
                         icon: Icons.notifications_none_rounded,
                         value: prefs.allowPushNotifications,
                         onChanged: state.isUpdatingPreferences
@@ -139,7 +139,17 @@ class _PushNotificationsScreenState
                             : (value) => _updatePreferences(prefs.copyWith(pauseAll: value)),
                       ),
 
-                      const SizedBox(height: 24),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 20),
+                        child: Text(
+                          'In-app and local alerts are active. Remote push delivery is not connected yet.',
+                          style: TextStyle(
+                            color: AppDesignSystem.heading.withValues(alpha: 0.55),
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
                       _sectionHeader('CONTENT UPDATES'),
                       _buildGlassSwitchTile(
                         title: 'Order Updates',
