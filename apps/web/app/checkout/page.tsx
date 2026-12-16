@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
@@ -17,9 +18,6 @@ export default async function CheckoutPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const cardPaymentsEnabled =
-    process.env.PRODUCT_PAYMENTS_ENABLED === 'true' &&
-    process.env.STRIPE_ENABLED === 'true';
   const supabase = await createClient();
   const {
     data: { user },
@@ -55,7 +53,7 @@ export default async function CheckoutPage({
           Signed in as {user.email}. We&apos;ll keep your details for next time.
         </p>
         <CheckoutForm
-          cardPaymentsEnabled={cardPaymentsEnabled}
+          requestId={randomUUID()}
           error={error ?? null}
           defaults={{
             fullName: defaultAddress?.full_name ?? profile?.name ?? '',

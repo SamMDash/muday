@@ -34,11 +34,9 @@ type SavedAddress = {
 const fieldClass =
   'h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none';
 
-export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled = false }: { defaults: Defaults; addresses: SavedAddress[]; error: string | null; cardPaymentsEnabled?: boolean }) {
+export function CheckoutForm({ defaults, addresses, error, requestId }: { defaults: Defaults; addresses: SavedAddress[]; error: string | null; requestId: string }) {
   const { lines, subtotal, currency, ready } = useCart();
-  const canUseCard = cardPaymentsEnabled && ['USD', 'EUR', 'GBP', 'CAD'].includes(currency.toUpperCase());
   const [zone, setZone] = useState<'addis' | 'regional'>('addis');
-  const [payment, setPayment] = useState<'direct' | 'card'>('direct');
   const [selectedAddressId, setSelectedAddressId] = useState(
     addresses.find((address) => address.is_default)?.id ?? addresses[0]?.id ?? '',
   );
@@ -87,6 +85,8 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
           value={JSON.stringify(lines.map((line) => ({ id: line.id, quantity: line.quantity })))}
         />
         <input type="hidden" name="zone" value={zone} />
+        <input type="hidden" name="payment" value="direct" />
+        <input type="hidden" name="requestId" value={requestId} />
         <input type="hidden" name="addressId" value={selectedAddressId} />
 
         {error && (
@@ -307,45 +307,11 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
               Payment
             </h2>
           </div>
-          <div className="mt-4 space-y-3">
-            <label className={`flex cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border px-4 py-4 transition-colors ${
-              payment === 'direct' ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
-            }`}>
-              <input
-                type="radio"
-                name="payment"
-                value="direct"
-                checked={payment === 'direct'}
-                onChange={() => setPayment('direct')}
-                className="mt-0.5 accent-[var(--accent)]"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-heading">Arrange payment directly with the seller</span>
-                <span className="mt-1 block text-xs leading-relaxed text-muted">
-                  MUDAY records your order but does not collect product payments. You and the seller agree on settlement directly.
-                </span>
-              </span>
-            </label>
-            {canUseCard && (
-              <label className={`flex cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] border px-4 py-4 transition-colors ${
-                payment === 'card' ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
-              }`}>
-                <input
-                  type="radio"
-                  name="payment"
-                  value="card"
-                  checked={payment === 'card'}
-                  onChange={() => setPayment('card')}
-                  className="mt-0.5 accent-[var(--accent)]"
-                />
-                <span>
-                  <span className="block text-sm font-semibold text-heading">Credit or debit card</span>
-                  <span className="mt-1 block text-xs leading-relaxed text-muted">
-                    Secure checkout hosted by Stripe. Payment is confirmed by MUDAY's server before the order is marked paid.
-                  </span>
-                </span>
-              </label>
-            )}
+          <div className="mt-4 rounded-[var(--radius-sm)] border border-accent bg-accent-soft px-4 py-4">
+            <span className="block text-sm font-semibold text-heading">Arrange payment directly with the seller</span>
+            <span className="mt-1 block text-xs leading-relaxed text-muted">
+              MUDAY records your order but does not collect product payments. You and the seller agree on settlement directly.
+            </span>
           </div>
         </section>
 
@@ -353,7 +319,7 @@ export function CheckoutForm({ defaults, addresses, error, cardPaymentsEnabled =
           type="submit"
           className="checkout-submit flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {canUseCard && payment === 'card' ? 'Continue to secure checkout' : 'Place order'} · {money(total, currency)}
+          Place order · {money(total, currency)}
         </button>
 
         <p className="text-xs leading-relaxed text-muted">Review your delivery details and order total before placing the order. Delivery charges shown here are based on the selected delivery area.</p>

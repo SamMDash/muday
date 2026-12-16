@@ -3,13 +3,15 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { DELIVERY_ZONES, deliveryFee } from '@/lib/shop';
+import { DELIVERY_ZONES } from '@/lib/shop';
 import { canAccessFullBuyerExperience } from '@/lib/membership';
 
 type IncomingLine = {
   id?: unknown;
   quantity?: unknown;
 };
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function placeOrder(formData: FormData) {
   const supabase = await createClient();
@@ -21,12 +23,12 @@ export async function placeOrder(formData: FormData) {
     redirect('/login?next=/checkout&error=' + encodeURIComponent('Sign in to place your order.'));
   }
 
+  const back = (message: string) =>
+    redirect('/checkout?error=' + encodeURIComponent(message));
+
   if (!(await canAccessFullBuyerExperience(supabase, user.id))) {
     redirect('/membership-required?next=/checkout');
   }
-
-  const back = (message: string) =>
-    redirect('/checkout?error=' + encodeURIComponent(message));
 
   let parsedLines: unknown;
   try {
@@ -35,8 +37,8 @@ export async function placeOrder(formData: FormData) {
     return back('Your bag could not be read. Refresh the page and try again.');
   }
 
-  if (!Array.isArray(parsedLines) || parsedLines.length === 0) {
-    return back('Your bag is empty. Add a piece before checking out.');
+  if (!Array.isArray(parsedLines) || parsedLines.length === 0 || parsedLines.length > 50) {
+    return back('Your bag is empty or contains too many items. Review it and try again.');
   }
 
   const quantitiesById = new Map<string, number>();
@@ -48,13 +50,13 @@ export async function placeOrder(formData: FormData) {
     const line = entry as IncomingLine;
     const id = typeof line.id === 'string' ? line.id.trim() : '';
     const quantity = Number(line.quantity);
-    if (!id || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
-      return back('Your bag contains an invalid quantity. Update it and try again.');
+    if (!UUID_PATTERN.test(id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+      return back('Your bag contains an invalid product or quantity. Update it and try again.');
     }
 
     const combinedQuantity = (quantitiesById.get(id) ?? 0) + quantity;
     if (combinedQuantity > 99) {
-      return back('A piece cannot be ordered in a quantity greater than 99.');
+      return back('A piece cannot be ordered in a combined quantity greater than 99.');
     }
     quantitiesById.set(id, combinedQuantity);
   }
@@ -71,130 +73,79 @@ export async function placeOrder(formData: FormData) {
   const region = String(formData.get('region') ?? '').trim();
   const notes = String(formData.get('notes') ?? '').trim();
   const zoneInput = String(formData.get('zone') ?? 'addis');
-  const zone = DELIVERY_ZONES.some((entry) => entry.value === zoneInput) ? zoneInput : 'addis';
+  const zone = DELIVERY_ZONES.find((entry) => entry.value === zoneInput)?.value;
+
   const paymentMethod = String(formData.get('payment') ?? 'direct');
-  const productPaymentsEnabled =
-    process.env.PRODUCT_PAYMENTS_ENABLED === 'true' &&
-    process.env.STRIPE_ENABLED === 'true';
+  const requestId = String(formData.get('requestId') ?? '').trim();
 
   if (!fullName || !phone || !addressLine || !city || !region) {
     return back('Add your name, phone, city, region and street address so the courier can reach you.');
   }
-  if (!['direct', 'card'].includes(paymentMethod)) {
-    return back('Choose direct seller-arranged payment or an available online payment method.');
+  if (!zone) {
+    return back('Select a valid delivery area.');
   }
-  if (paymentMethod === 'card' && !productPaymentsEnabled) {
+  if (paymentMethod !== 'direct') {
     return back('Online product payments are not enabled. Please arrange payment directly with the seller.');
   }
-
-  const { data: products, error: productError } = await supabase
-    .from('products')
-    .select('id, name, price, currency, images, slug, status, count_in_stock')
-    .in(
-      'id',
-      requested.map((line) => line.id),
-    );
-
-  if (productError) {
-    console.error('checkout product lookup failed:', productError.message);
-    return back('We could not confirm your pieces. Try again in a moment.');
+  if (!UUID_PATTERN.test(requestId)) {
+    return back('Your checkout session expired. Refresh the page and try again.');
   }
 
-  const confirmedProducts = products ?? [];
-  const byId = new Map(confirmedProducts.map((product) => [product.id, product]));
-  const orderCurrency = String(confirmedProducts[0]?.currency ?? 'ETB').toUpperCase();
-  const hasMixedCurrencies = confirmedProducts.some(
-    (product) => String(product.currency ?? 'ETB').toUpperCase() !== orderCurrency,
-  );
-  if (hasMixedCurrencies) {
-    return back('Your bag contains products priced in different currencies. Place separate orders for each currency.');
-  }
-  if (
-    paymentMethod === 'card' &&
-    !['USD', 'EUR', 'GBP', 'CAD'].includes(orderCurrency)
-  ) {
-    return back('Card checkout currently supports USD, EUR, GBP and CAD only. Choose direct seller-arranged payment for this order.');
-  }
+  const shippingAddress = {
+    full_name: fullName,
+    phone_number: phone,
+    address_line1: addressLine,
+    address_line2: addressLine2 || null,
+    delivery_notes: notes || null,
+    city,
+    state: region,
+    postal_code: postalCode || '0000',
+    country: 'Ethiopia',
+    delivery_zone: zone,
+  };
 
-  const unavailable = requested.some((line) => {
-    const product = byId.get(line.id);
-    return !product || product.status !== 'approved';
-  });
-  if (unavailable) {
-    return back('One or more pieces are no longer available. Review your bag and try again.');
-  }
-
-  const insufficientStock = requested.find((line) => {
-    const product = byId.get(line.id)!;
-    const available = Number(product.count_in_stock ?? 0);
-    return !Number.isFinite(available) || available < line.quantity;
-  });
-  if (insufficientStock) {
-    const product = byId.get(insufficientStock.id)!;
-    const available = Math.max(0, Number(product.count_in_stock ?? 0) || 0);
-    return back(
-      available === 0
-        ? `${product.name} is out of stock. Remove it from your bag to continue.`
-        : `Only ${available} of ${product.name} remain. Update the quantity to continue.`,
-    );
-  }
-
-  const invalidPrice = requested.some((line) => {
-    const price = Number(byId.get(line.id)!.price);
-    return !Number.isFinite(price) || price < 0;
-  });
-  if (invalidPrice) {
-    return back('A piece has an invalid price. Contact the seller before placing this order.');
-  }
-
-  const orderItems = requested.map((line) => {
-    const product = byId.get(line.id)!;
-    const images = Array.isArray(product.images) ? product.images : [];
-    return {
-      id: product.id,
-      name: product.name,
-      qty: line.quantity,
-      image: images[0] ?? null,
-      price: Number(product.price),
-      currency: orderCurrency,
-      product: product.slug ? `/product/${product.slug}` : `/product/${product.id}`,
-    };
+  // The database is authoritative for prices, currency, stock, shipping fees,
+  // membership eligibility, order snapshots and inventory reservation.
+  const { data: rpcResult, error: orderError } = await supabase.rpc('create_order_with_inventory', {
+    p_lines: requested,
+    p_shipping_address: shippingAddress,
+    p_delivery_zone: zone,
+    p_payment_method: 'direct',
+    p_idempotency_key: requestId,
   });
 
-  const subtotal = orderItems.reduce((total, item) => total + item.price * item.qty, 0);
-  const fee = deliveryFee(subtotal, zone as (typeof DELIVERY_ZONES)[number]['value']);
-  const total = subtotal + fee;
+  if (orderError || !rpcResult) {
+    const message = orderError?.message ?? '';
+    console.error('secure order creation failed:', message);
 
-  const { data: order, error: orderError } = await supabase
-    .from('orders')
-    .insert({
-      user_id: user.id,
-      order_items: orderItems,
-      shipping_address: {
-        full_name: fullName,
-        phone_number: phone,
-        address_line1: addressLine,
-        address_line2: addressLine2 || null,
-        delivery_notes: notes || null,
-        city,
-        state: region,
-        postal_code: postalCode || '0000',
-        country: 'Ethiopia',
-        delivery_zone: zone,
-      },
-      payment_method: paymentMethod,
-      currency: orderCurrency,
-      total_price: total,
-      tax_price: 0,
-      is_paid: false,
-      status: 'pending',
-    })
-    .select('id')
-    .single();
+    if (message.includes('OUT_OF_STOCK')) {
+      return back('One or more pieces no longer have enough stock. Update your bag and try again.');
+    }
+    if (message.includes('PRODUCT_UNAVAILABLE')) {
+      return back('One or more pieces are no longer available. Review your bag and try again.');
+    }
+    if (message.includes('MEMBERSHIP_REQUIRED')) {
+      redirect('/membership-required?next=/checkout');
+    }
+    if (message.includes('ADDRESS_REQUIRED')) {
+      return back('Add a saved delivery address or complete the delivery details before ordering.');
+    }
+    if (message.includes('MIXED_CURRENCIES')) {
+      return back('Your bag contains products priced in different currencies. Place separate orders for each currency.');
+    }
+    if (message.includes('SELF_PURCHASE_NOT_ALLOWED')) {
+      return back('You cannot place an order for a product sold by your own account.');
+    }
+    if (message.includes('INTERNATIONAL_SHIPPING_UNAVAILABLE')) {
+      return back('Checkout currently supports delivery addresses in Ethiopia only.');
+    }
+    return back('We could not place the order. Please refresh your bag and try again.');
+  }
 
-  if (orderError || !order) {
-    console.error('order insert failed:', orderError?.message);
-    return back('We could not place the order. Please try again.');
+  const result = rpcResult as { order_id?: string };
+  const orderId = typeof result.order_id === 'string' ? result.order_id : '';
+  if (!UUID_PATTERN.test(orderId)) {
+    return back('The order could not be confirmed. Please check your orders before retrying.');
   }
 
   const addressRecord = {
@@ -216,6 +167,7 @@ export async function placeOrder(formData: FormData) {
       .eq('id', addressId)
       .eq('user_id', user.id)
       .maybeSingle();
+
     if (selectedAddress?.id) {
       await supabase.from('addresses').update(addressRecord).eq('id', selectedAddress.id);
     } else {
@@ -245,22 +197,6 @@ export async function placeOrder(formData: FormData) {
     }
   }
 
-  if (paymentMethod === 'card') {
-    const { data: checkout, error: checkoutError } = await supabase.functions.invoke(
-      'stripe-payment',
-      { body: { action: 'create-checkout-session', orderId: order.id } },
-    );
-
-    const checkoutUrl =
-      checkout && typeof checkout.url === 'string' ? checkout.url : null;
-    if (checkoutError || !checkoutUrl || !/^https:\/\/checkout\.stripe\.com\//.test(checkoutUrl)) {
-      console.error('Stripe Checkout session creation failed:', checkoutError?.message);
-      return back('We could not start secure card checkout. Your order is still unpaid; please retry or arrange payment directly with the seller.');
-    }
-
-    redirect(checkoutUrl);
-  }
-
   revalidatePath('/orders');
-  redirect(`/orders/${order.id}?placed=1`);
+  redirect(`/orders/${orderId}?placed=1`);
 }
