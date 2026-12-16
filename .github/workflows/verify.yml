@@ -33,6 +33,11 @@ on:
       - lib/features/products/utils/product_draft_storage_key.dart
       - test/features/products/product_draft_storage_key_test.dart
       - lib/features/admin/presentation/screens/admin_dashboard.dart
+      - lib/features/admin/**
+      - lib/features/products/**
+      - test/features/admin/**
+      - test/features/products/**
+      - apps/web/app/admin/**
       - apps/web/app/seller/dashboard/**
       - supabase/migrations/*stage7*
       - lib/features/products/services/product_service.dart
