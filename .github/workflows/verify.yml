@@ -7,6 +7,16 @@ on:
       - feat/ethiopian-luxe
     paths:
       - test/security/stage3_commerce_integrity_test.dart
+      - test/security/edge_functions_test.mjs
+      - lib/features/auth/services/auth_api_service.dart
+      - lib/features/auth/services/auth_service.dart
+      - apps/web/app/login/**
+      - supabase/functions/user-profile/**
+      - supabase/functions/validate-iap-receipt/**
+      - supabase/functions/apple-iap-webhook/**
+      - supabase/functions/google-play-webhook/**
+      - supabase/migrations/*stage4*
+      - .github/workflows/verify.yml
   workflow_dispatch:
     inputs:
       run_flutter_tests:
@@ -19,6 +29,11 @@ on:
         type: boolean
         required: true
         default: true
+      run_android_apk:
+        description: Build and upload an Android debug APK
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -68,9 +83,11 @@ jobs:
         run: flutter test --no-pub
 
       - name: Build Android debug APK
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_android_apk }}
         run: flutter build apk --debug --no-pub
 
       - name: Upload verification APK
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_android_apk }}
         uses: actions/upload-artifact@v4
         with:
           name: muday-android-verification-apk
@@ -112,3 +129,18 @@ jobs:
 
       - name: Build Next.js
         run: npm run build
+
+  backend-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify Apple and Google purchase security modules
+        run: node --experimental-strip-types test/security/edge_functions_test.mjs
