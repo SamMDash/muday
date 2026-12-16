@@ -1,0 +1,50 @@
+name: One-time PostCSS security override
+
+on:
+  push:
+    branches:
+      - feat/ethiopian-luxe
+    paths:
+      - .github/workflows/patch-postcss.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-postcss:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/ethiopian-luxe
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Refresh lockfile with safe PostCSS override
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Verify dependency tree and audit
+        run: |
+          npm audit --json > /tmp/audit.json || true
+          node - <<'NODE'
+          const a = require('/tmp/audit.json');
+          console.log('Vulnerability totals:', JSON.stringify(a.metadata?.vulnerabilities ?? {}));
+          for (const [name, v] of Object.entries(a.vulnerabilities ?? {})) {
+            console.log(JSON.stringify({package:name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:(v.via??[]).map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})}));
+          }
+          NODE
+      - name: Commit lockfile and remove one-time workflow
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/patch-postcss.yml
+          git add apps/web/package-lock.json
+          git commit -m "fix(deps): override vulnerable PostCSS transitive version"
+          git push origin HEAD:feat/ethiopian-luxe
