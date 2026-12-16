@@ -135,7 +135,7 @@ Deno.serve(async (request: Request) => {
       if (await claimResponse.json() !== true) continue;
 
       const fcmResponse = await fetch(
-        `https://fcm.googleapis.com/v1/projects/muday-shop/messages:send`,
+        `https://fcm.googleapis.com/v1/projects/zemen-ecommerce/messages:send`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },

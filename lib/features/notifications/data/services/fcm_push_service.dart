@@ -54,7 +54,7 @@ class FcmPushService {
 
     if (Platform.isIOS && _iosAppId.isNotEmpty) {
       return FirebaseOptions(
-        apiKey: _apiKey,
+        apiKey: _iosApiKey,
         appId: _iosAppId,
         messagingSenderId: _senderId,
         projectId: _projectId,
