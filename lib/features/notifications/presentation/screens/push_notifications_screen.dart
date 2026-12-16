@@ -177,6 +177,15 @@ class _PushNotificationsScreenState
                             ? null
                             : (value) => _updatePreferences(prefs.copyWith(securityAlerts: value)),
                       ),
+                      _buildGlassSwitchTile(
+                        title: 'Message Alerts',
+                        subtitle: 'When a buyer or seller sends you a message',
+                        icon: Icons.chat_bubble_outline_rounded,
+                        value: prefs.messageAlerts,
+                        onChanged: state.isUpdatingPreferences
+                            ? null
+                            : (value) => _updatePreferences(prefs.copyWith(messageAlerts: value)),
+                      ),
                       const SizedBox(height: 40),
                       if (WebLayout.isDesktopWeb(context)) const WebFooter(),
                     ],
