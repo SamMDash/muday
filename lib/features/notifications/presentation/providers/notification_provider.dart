@@ -79,14 +79,17 @@ class NotificationService {
     return response.count;
   }
 
-  Future<void> markAsRead(String notificationId) async {
+  Future<bool> markAsRead(String notificationId) async {
     final user = _client.auth.currentUser;
     if (user == null) throw Exception('Not authenticated');
-    await _client
+    final updated = await _client
         .from('notifications')
         .update({'is_read': true, 'read_at': DateTime.now().toUtc().toIso8601String()})
         .eq('id', notificationId)
-        .eq('user_id', user.id);
+        .eq('user_id', user.id)
+        .or('is_read.eq.false,is_read.is.null')
+        .select('id');
+    return updated.isNotEmpty;
   }
 
   Future<void> markAllAsRead() async {
@@ -289,6 +292,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     ]);
 
     // Subscribe to realtime notifications
+    if (_ref.read(authServiceProvider).user?.id != userId) return;
     _service.subscribeToNotifications(
       userId: userId,
       onNewNotification: _handleNewNotification,
@@ -401,8 +405,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
   Future<void> markAsRead(String id) async {
     try {
-      final wasUnread = state.notifications.any((n) => n.id == id && !n.isRead);
-      await _service.markAsRead(id);
+      final wasMarkedUnread = await _service.markAsRead(id);
       final updatedList = state.notifications.map((n) {
         if (n.id == id) {
           return n.copyWith(isRead: true, readAt: DateTime.now());
@@ -411,7 +414,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
       }).toList();
       state = state.copyWith(
         notifications: updatedList,
-        unreadCount: wasUnread
+        unreadCount: wasMarkedUnread
             ? (state.unreadCount - 1).clamp(0, 999999)
             : state.unreadCount,
       );
