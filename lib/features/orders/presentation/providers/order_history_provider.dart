@@ -2,6 +2,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/features/orders/utils/order_history_cache_key.dart';
 import 'package:zemen/features/orders/services/order_service.dart';
 
 class Order {
@@ -83,6 +85,13 @@ final orderHistoryProvider =
 
 class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   final Connectivity _connectivity = Connectivity();
+  String? _cacheUserId;
+
+  String? get _currentUserId => Supabase.instance.client.auth.currentUser?.id;
+  String? get _currentCacheKey {
+    final userId = _currentUserId;
+    return userId == null ? null : OrderHistoryCacheKey.forUser(userId);
+  }
 
   OrderHistoryNotifier() : super(OrderHistoryState()) {
     // Check connectivity when initialized
@@ -122,6 +131,16 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   }
 
   Future<void> fetchOrderHistory() async {
+    final userId = _currentUserId;
+    if (userId == null) {
+      _cacheUserId = null;
+      state = OrderHistoryState(isOffline: state.isOffline, error: 'Sign in to view your orders.');
+      return;
+    }
+    if (_cacheUserId != userId) {
+      _cacheUserId = userId;
+      state = OrderHistoryState(isOffline: state.isOffline);
+    }
     if (state.isLoading) return;
 
     state = state.copyWith(isLoading: true, error: null);
@@ -174,7 +193,12 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   Future<void> _loadFromLocalStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final orderHistory = prefs.getString('orderHistory');
+      final cacheKey = _currentCacheKey;
+      if (cacheKey == null) {
+        state = state.copyWith(orders: [], isLoading: false, error: 'Sign in to view your orders.');
+        return;
+      }
+      final orderHistory = prefs.getString(cacheKey);
 
       if (orderHistory != null) {
         final List<dynamic> decodedOrders = jsonDecode(orderHistory);
@@ -210,7 +234,9 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       final orderHistory = jsonEncode(
         orders.map((order) => order.toJson()).toList(),
       );
-      await prefs.setString('orderHistory', orderHistory);
+      final cacheKey = _currentCacheKey;
+      if (cacheKey == null) return;
+      await prefs.setString(cacheKey, orderHistory);
     } catch (e) {
       // Silently handle storage errors
     }
@@ -227,7 +253,8 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('orderHistory');
+      final cacheKey = _currentCacheKey;
+      if (cacheKey != null) await prefs.remove(cacheKey);
     } catch (e) {
       // Silently handle clear errors
     }
