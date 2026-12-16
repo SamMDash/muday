@@ -39,11 +39,13 @@ class ChatService {
       event: PostgresChangeEvent.all,
       schema: 'public',
       table: 'chat_messages',
-      if (productId != null) filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'product_id',
-        value: productId,
-      ),
+      filter: productId == null
+          ? null
+          : PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'product_id',
+              value: productId,
+            ),
       callback: (_) => onChange(),
     );
     return channel.subscribe();
