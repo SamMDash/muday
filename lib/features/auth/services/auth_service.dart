@@ -14,6 +14,7 @@ import 'package:zemen/features/auth/services/identity_provider.dart';
 import 'package:zemen/features/auth/services/supabase_auth_provider.dart';
 import 'package:zemen/features/auth/services/local_storage_service.dart';
 import 'package:zemen/features/profile/data/models/user.dart' as model;
+import 'package:zemen/features/notifications/data/services/fcm_push_service.dart';
 
 export 'auth_state.dart';
 
@@ -251,6 +252,8 @@ class AuthService extends StateNotifier<AuthState> {
   Future<bool> logout({bool localOnly = false}) async {
     try {
       if (!localOnly) {
+        // Remove this device while its authenticated Supabase session is still valid.
+        await FcmPushService.instance.unregisterCurrentDevice();
         await _client.auth.signOut();
       } else {
         await _handleSignOut();
@@ -266,6 +269,8 @@ class AuthService extends StateNotifier<AuthState> {
   /// Already-issued access tokens remain valid until their JWT expiry.
   Future<bool> logoutEverywhere() async {
     try {
+      // At minimum, revoke this device's push registration before global logout.
+      await FcmPushService.instance.unregisterCurrentDevice();
       await _client.auth.signOut(scope: SignOutScope.global);
       return true;
     } catch (e) {
