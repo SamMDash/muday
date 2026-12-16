@@ -10,6 +10,15 @@ class NotificationService {
   final SupabaseClient _client;
   RealtimeChannel? _realtimeChannel;
   final Set<String> _processedNotificationIds = {};
+  String? _activeUserId;
+
+  void _rememberProcessed(String id) {
+    _processedNotificationIds.add(id);
+    // Bound memory use in long-lived sessions while retaining recent dedupe.
+    if (_processedNotificationIds.length > 1000) {
+      _processedNotificationIds.remove(_processedNotificationIds.first);
+    }
+  }
 
   NotificationService({SupabaseClient? client}) : _client = client ?? Supabase.instance.client;
 
@@ -45,7 +54,7 @@ class NotificationService {
 
     // Track processed IDs to avoid duplicate local notifications
     for (var item in list) {
-      _processedNotificationIds.add(item.id);
+      _rememberProcessed(item.id);
     }
 
     return NotificationPageResult(
@@ -74,7 +83,8 @@ class NotificationService {
     await _client
         .from('notifications')
         .update({'is_read': true, 'read_at': DateTime.now().toIso8601String()})
-        .eq('id', notificationId);
+        .eq('id', notificationId)
+        .eq('user_id', _client.auth.currentUser!.id);
   }
 
   Future<void> markAllAsRead() async {
@@ -89,7 +99,11 @@ class NotificationService {
   }
 
   Future<void> deleteNotification(String notificationId) async {
-    await _client.from('notifications').delete().eq('id', notificationId);
+    final user = _client.auth.currentUser;
+    if (user == null) throw Exception('Not authenticated');
+    await _client.from('notifications').delete()
+        .eq('id', notificationId)
+        .eq('user_id', user.id);
     _processedNotificationIds.remove(notificationId);
   }
 
@@ -98,7 +112,11 @@ class NotificationService {
     required String userId,
     required Function(NotificationItemModel) onNewNotification,
   }) {
-    // Unsubscribe from any existing channel
+    // Keep dedupe state isolated between signed-in accounts.
+    if (_activeUserId != userId) {
+      _processedNotificationIds.clear();
+      _activeUserId = userId;
+    }
     unsubscribeFromNotifications();
 
     _realtimeChannel = _client
@@ -118,7 +136,7 @@ class NotificationService {
               
               // Only show local notification if we haven't processed this one before
               if (!_processedNotificationIds.contains(newNotification.id)) {
-                _processedNotificationIds.add(newNotification.id);
+                _rememberProcessed(newNotification.id);
                 onNewNotification(newNotification);
               }
             } catch (e) {
@@ -254,11 +272,13 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     if (!authState.isAuthenticated) return;
 
     // Unsubscribe from previous user's notifications
-    if (_currentUserId != null && _currentUserId != authState.user!.id) {
+    if (_currentUserId != authState.user!.id) {
       _service.unsubscribeFromNotifications();
+      _currentUserId = authState.user!.id;
+      state = const NotificationState();
     }
 
-    _currentUserId = authState.user!.id;
+    final userId = _currentUserId!;
 
     await Future.wait([
       fetchNotifications(),
@@ -268,7 +288,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
     // Subscribe to realtime notifications
     _service.subscribeToNotifications(
-      userId: _currentUserId!,
+      userId: userId,
       onNewNotification: _handleNewNotification,
     );
   }
@@ -286,7 +306,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     );
 
     // Show local notification if allowed
-    if (state.preferences.allowPushNotifications) {
+    if (state.preferences.allowPushNotifications && !state.preferences.pauseAll) {
       _showLocalNotification(notification);
     }
   }
@@ -312,10 +332,12 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
       error: null,
     );
     try {
+      final userId = _currentUserId ?? _ref.read(authServiceProvider).user?.id;
       final result = await _service.getNotifications(
         unreadOnly: state.unreadOnly,
         page: 1,
       );
+      if (userId == null || _ref.read(authServiceProvider).user?.id != userId) return;
       state = state.copyWith(
         notifications: result.notifications,
         unreadCount: result.unreadCount,
@@ -357,14 +379,20 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
   Future<void> fetchUnreadCount() async {
     try {
+      final userId = _ref.read(authServiceProvider).user?.id;
+      if (userId == null) return;
       final count = await _service.getUnreadCount();
+      if (_ref.read(authServiceProvider).user?.id != userId) return;
       state = state.copyWith(unreadCount: count);
     } catch (_) {}
   }
 
   Future<void> fetchPreferences() async {
     try {
+      final userId = _ref.read(authServiceProvider).user?.id;
+      if (userId == null) return;
       final preferences = await _service.getPreferences();
+      if (_ref.read(authServiceProvider).user?.id != userId) return;
       state = state.copyWith(preferences: preferences);
     } catch (_) {}
   }
@@ -421,6 +449,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     try {
       _service.unsubscribeFromNotifications();
       _currentUserId = null;
+      state = const NotificationState();
     } catch (_) {}
   }
 
