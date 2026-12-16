@@ -191,9 +191,6 @@ class CartNotifier extends StateNotifier<CartState> {
     final authState = _ref.read(authServiceProvider);
     
     // Update local state first for instant UI response
-    final existingIndex = state.items.indexWhere(
-      (item) => item.productId == product.id,
-    );
 
     List<CartItem> updatedItems = List.from(state.items);
 
