@@ -52,3 +52,17 @@ The Admin tools area also exposes a paginated content-report review queue.
 - Existing admin-only SELECT/UPDATE/DELETE RLS policies remain the authorization boundary.
 
 The report table was empty when the workflow constraint was applied. No existing reports were rewritten or deleted.
+
+
+## Product moderation corrections
+
+The existing product-management console was audited and corrected:
+
+- Status filters now reflect the database workflow: approved, pending, rejected, not approved, and low stock.
+- The active state is derived from `status = 'approved'`, rather than treating every non-`inactive` status as active.
+- The previous activate/deactivate menu action only mutated a local UI object. It now invokes the persisted admin approval/rejection workflow.
+- Approval no longer attempts to write unsupported approval-note columns.
+- Rejection no longer attempts to write unsupported rejection metadata columns; the supported `rejection_reason` field is authoritative.
+- The product management service validates status values and requires a non-empty rejection reason before rejecting a product. It clears stale rejection reasons on approval/resubmission and updates the timestamp.
+
+A transactional live-database test exercised reject → approve against an existing product and rolled back the test transaction. The product's actual status was not changed.
