@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -86,6 +87,8 @@ final orderHistoryProvider =
 class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   final Connectivity _connectivity = Connectivity();
   String? _cacheUserId;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+  int _requestGeneration = 0;
 
   String? get _currentUserId => Supabase.instance.client.auth.currentUser?.id;
   String? get _currentCacheKey {
@@ -98,7 +101,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     _checkConnectivity();
 
     // Subscribe to connectivity changes
-    _connectivity.onConnectivityChanged.listen((results) {
+    _connectivitySubscription = _connectivity.onConnectivityChanged.listen((results) {
       final isOffline =
           results.contains(ConnectivityResult.none) || results.isEmpty;
       state = state.copyWith(isOffline: isOffline);
@@ -108,6 +111,13 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
         fetchOrderHistory();
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _requestGeneration++;
+    _connectivitySubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _checkConnectivity() async {
@@ -132,9 +142,13 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
 
   Future<void> fetchOrderHistory() async {
     final userId = _currentUserId;
+    final requestGeneration = ++_requestGeneration;
     if (userId == null) {
       _cacheUserId = null;
-      state = OrderHistoryState(isOffline: state.isOffline, error: 'Sign in to view your orders.');
+      state = OrderHistoryState(
+        isOffline: state.isOffline,
+        error: 'Sign in to view your orders.',
+      );
       return;
     }
     if (_cacheUserId != userId) {
@@ -146,27 +160,35 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      // First try to fetch from the API with authentication
       if (!state.isOffline) {
-        await fetchFromApi();
+        await fetchFromApi(userId: userId, requestGeneration: requestGeneration);
       } else {
-        await _loadFromLocalStorage();
-      }
-    } catch (e) {
-      // If API fetch fails, load from SharedPreferences as fallback
-      try {
-        await _loadFromLocalStorage();
-      } catch (e) {
-        state = state.copyWith(
-          isLoading: false,
-          error: 'Failed to load orders: $e',
+        await _loadFromLocalStorage(
+          userId: userId,
+          requestGeneration: requestGeneration,
         );
       }
+    } catch (e) {
+      if (!_isCurrentRequest(userId, requestGeneration)) return;
+      await _loadFromLocalStorage(
+        userId: userId,
+        requestGeneration: requestGeneration,
+      );
     }
   }
 
-  Future<void> fetchFromApi() async {
+  bool _isCurrentRequest(String userId, int requestGeneration) {
+    return mounted &&
+        requestGeneration == _requestGeneration &&
+        userId == _currentUserId;
+  }
+
+  Future<void> fetchFromApi({
+    required String userId,
+    required int requestGeneration,
+  }) async {
     final supabaseOrders = await OrderService().getMyOrders();
+    if (!_isCurrentRequest(userId, requestGeneration)) return;
     final orders =
         supabaseOrders
             .map(
@@ -187,19 +209,19 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       lastFetched: DateTime.now(),
       error: null,
     );
-    await _saveToLocalStorage(orders);
+    await _saveToLocalStorage(orders, userId: userId);
   }
 
-  Future<void> _loadFromLocalStorage() async {
+  Future<void> _loadFromLocalStorage({
+    required String userId,
+    required int requestGeneration,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final cacheKey = _currentCacheKey;
-      if (cacheKey == null) {
-        state = state.copyWith(orders: [], isLoading: false, error: 'Sign in to view your orders.');
-        return;
-      }
+      final cacheKey = OrderHistoryCacheKey.forUser(userId);
       final orderHistory = prefs.getString(cacheKey);
 
+      if (!_isCurrentRequest(userId, requestGeneration)) return;
       if (orderHistory != null) {
         final List<dynamic> decodedOrders = jsonDecode(orderHistory);
         final orders =
@@ -228,14 +250,17 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     }
   }
 
-  Future<void> _saveToLocalStorage(List<Order> orders) async {
+  Future<void> _saveToLocalStorage(
+    List<Order> orders, {
+    required String userId,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final orderHistory = jsonEncode(
         orders.map((order) => order.toJson()).toList(),
       );
-      final cacheKey = _currentCacheKey;
-      if (cacheKey == null) return;
+      if (userId != _currentUserId) return;
+      final cacheKey = OrderHistoryCacheKey.forUser(userId);
       await prefs.setString(cacheKey, orderHistory);
     } catch (e) {
       // Silently handle storage errors

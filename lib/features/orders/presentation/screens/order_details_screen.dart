@@ -55,6 +55,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       final order = await ref
           .read(orderProvider.notifier)
           .getOrderDetails(widget.orderId);
+      if (order == null) {
+        final message = ref.read(orderProvider).error ??
+            'This order could not be found or is not available to your account.';
+        throw Exception(message);
+      }
       final fulfillments = await ref
           .read(orderServiceProvider)
           .getOrderFulfillments(widget.orderId);
