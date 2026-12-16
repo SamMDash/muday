@@ -627,7 +627,7 @@ Widget _buildProductsTable({
                             Text('${product.category} > ${product.section}'),
                           ),
                           DataCell(
-                            Text('\$${product.price.toStringAsFixed(2)}'),
+                            Text('${product.currency} ${product.price.toStringAsFixed(2)}'),
                           ),
                           DataCell(
                             Row(
@@ -1973,6 +1973,7 @@ class _SampleProduct {
   final String category;
   final String section;
   final double price;
+  final String currency;
   final int stock;
   bool isActive;
   final String status;
@@ -1986,6 +1987,7 @@ class _SampleProduct {
     this.category,
     this.section,
     this.price,
+    this.currency,
     this.stock,
     this.isActive,
     this.status, [
@@ -2004,6 +2006,7 @@ class _SampleProduct {
       product.category,
       product.section,
       product.price,
+      product.currency,
       product.countInStock,
       isActive,
       normalizedStatus,
