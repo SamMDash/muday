@@ -22,6 +22,7 @@ class OrderFulfillmentModel {
   final String paymentMethod;
   final String? buyerName;
   final String? buyerDisplayName;
+  final Map<String, dynamic>? shippingAddress;
 
   const OrderFulfillmentModel({
     required this.id,
@@ -44,6 +45,7 @@ class OrderFulfillmentModel {
     this.paymentMethod = 'unknown',
     this.buyerName,
     this.buyerDisplayName,
+    this.shippingAddress,
   });
 
   String get shortOrderId =>
@@ -60,6 +62,7 @@ class OrderFulfillmentModel {
   String get statusDisplay {
     switch (status.toLowerCase()) {
       case 'pending':
+        if (paymentMethod == 'direct') return 'Awaiting Seller Acceptance';
         return isPaid ? 'Awaiting Processing' : 'Awaiting Payment';
       case 'processing':
         return 'Processing';
@@ -75,6 +78,7 @@ class OrderFulfillmentModel {
   }
 
   bool get isTerminal => status == 'delivered' || status == 'cancelled';
+  bool get canProcess => status == 'pending' && (paymentMethod == 'direct' || isPaid);
   bool get canShip => status == 'processing';
   bool get canDeliver => status == 'shipped';
 
@@ -112,6 +116,11 @@ class OrderFulfillmentModel {
       return double.tryParse(val.toString()) ?? 0.0;
     }
 
+    final rawShippingAddress = json['shipping_address'] ?? json['shippingAddress'];
+    final Map<String, dynamic>? shippingAddress = rawShippingAddress is Map
+        ? Map<String, dynamic>.from(rawShippingAddress)
+        : null;
+
     return OrderFulfillmentModel(
       id: json['id']?.toString() ?? json['fulfillment_id']?.toString() ?? '',
       orderId: json['order_id']?.toString() ?? '',
@@ -133,6 +142,7 @@ class OrderFulfillmentModel {
       paymentMethod: json['payment_method']?.toString() ?? 'unknown',
       buyerName: json['buyer_name']?.toString(),
       buyerDisplayName: json['buyer_display_name']?.toString(),
+      shippingAddress: shippingAddress,
     );
   }
 
@@ -158,12 +168,14 @@ class OrderFulfillmentModel {
       'payment_method': paymentMethod,
       'buyer_name': buyerName,
       'buyer_display_name': buyerDisplayName,
+      'shipping_address': shippingAddress,
     };
   }
 }
 
 class OrderFulfillmentItem {
   final String? product;
+  final String? productId;
   final String name;
   final int qty;
   final double price;
@@ -171,6 +183,7 @@ class OrderFulfillmentItem {
 
   const OrderFulfillmentItem({
     this.product,
+    this.productId,
     required this.name,
     required this.qty,
     required this.price,
@@ -185,6 +198,7 @@ class OrderFulfillmentItem {
   factory OrderFulfillmentItem.fromJson(Map<String, dynamic> json) {
     return OrderFulfillmentItem(
       product: json['product']?.toString(),
+      productId: json['product_id']?.toString() ?? json['id']?.toString(),
       name: json['name']?.toString() ?? 'Product',
       qty: int.tryParse(json['qty']?.toString() ?? '') ?? 1,
       price: (json['price'] is num)
@@ -197,6 +211,7 @@ class OrderFulfillmentItem {
   Map<String, dynamic> toJson() {
     return {
       if (product != null) 'product': product,
+      if (productId != null) 'product_id': productId,
       'name': name,
       'qty': qty,
       'price': price,

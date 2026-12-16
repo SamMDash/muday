@@ -198,7 +198,8 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
   Widget _buildFulfillmentCard(OrderFulfillmentModel f) {
     final theme = Theme.of(context);
     final statusColor = _statusColor(f.status);
-    final customerName = f.buyerDisplayName ?? f.buyerName ?? 'Verified Customer';
+    final shippingAddress = f.shippingAddress ?? const <String, dynamic>{};
+    final customerName = shippingAddress['full_name']?.toString() ?? f.buyerDisplayName ?? f.buyerName ?? 'Verified Customer';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -240,6 +241,36 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                   const SizedBox(width: 7),
                   Expanded(child: Text(customerName, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
                 ],
+              ),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: theme.colorScheme.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('DELIVERY ADDRESS', style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.7, color: theme.colorScheme.onSurfaceVariant)),
+                    const SizedBox(height: 5),
+                    Text(
+                      [
+                        shippingAddress['address_line1'],
+                        shippingAddress['address_line2'],
+                        [shippingAddress['city'], shippingAddress['state'], shippingAddress['postal_code']].where((v) => v != null && v.toString().isNotEmpty).join(', '),
+                        shippingAddress['country'],
+                      ].where((v) => v != null && v.toString().isNotEmpty).join('\n'),
+                      style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+                    ),
+                    if ((shippingAddress['phone_number'] ?? '').toString().isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Text('Phone: ${shippingAddress['phone_number']}', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.primary)),
+                    ],
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
               ...f.items.map((item) => Padding(
@@ -296,13 +327,13 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              if (f.canShip || f.canDeliver)
+              if (f.canProcess || f.canShip || f.canDeliver)
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () => _openFulfillmentDialog(f),
-                    icon: Icon(f.canShip ? Icons.local_shipping_outlined : Icons.check_circle_outline_rounded, size: 17),
-                    label: Text(f.canShip ? 'Prepare shipment' : 'Mark as delivered'),
+                    icon: Icon(f.canProcess ? Icons.play_arrow_rounded : f.canShip ? Icons.local_shipping_outlined : Icons.check_circle_outline_rounded, size: 17),
+                    label: Text(f.canProcess ? 'Accept & start processing' : f.canShip ? 'Prepare shipment' : 'Mark as delivered'),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -316,7 +347,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                   decoration: BoxDecoration(color: statusColor.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(11)),
                   child: Text(
                     f.status == 'pending'
-                        ? (f.isPaid ? 'Payment recorded · awaiting processing' : 'Waiting for payment confirmation')
+                        ? (f.paymentMethod == 'direct' ? 'Direct settlement · confirm arrangements, then accept to start processing' : f.isPaid ? 'Payment recorded · awaiting processing' : 'Waiting for payment confirmation')
                         : f.status == 'delivered'
                             ? 'Delivered · ${f.formattedDeliveredAt}'
                             : 'Package cancelled',
@@ -422,7 +453,7 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
   @override
   void initState() {
     super.initState();
-    _selectedStatus = widget.fulfillment.canShip ? 'shipped' : 'delivered';
+    _selectedStatus = widget.fulfillment.canProcess ? 'processing' : widget.fulfillment.canShip ? 'shipped' : 'delivered';
     _carrierController = TextEditingController(text: widget.fulfillment.shippingCarrier ?? 'Ethiopian Postal Service');
     _trackingController = TextEditingController(text: widget.fulfillment.trackingNumber ?? '');
     _notesController = TextEditingController(text: widget.fulfillment.fulfillmentNotes ?? '');
@@ -552,7 +583,16 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
             const SizedBox(height: 8),
             Row(
               children: [
-                if (widget.fulfillment.canShip) ...[
+                if (widget.fulfillment.canProcess) ...[
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Center(child: Text('Start Processing')),
+                      selected: _selectedStatus == 'processing',
+                      selectedColor: AppDesignSystem.warmGold,
+                      onSelected: (_) => setState(() => _selectedStatus = 'processing'),
+                    ),
+                  ),
+                ] else if (widget.fulfillment.canShip) ...[
                   Expanded(
                     child: ChoiceChip(
                       label: const Center(child: Text('Mark as Shipped')),
