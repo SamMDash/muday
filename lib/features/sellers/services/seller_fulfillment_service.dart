@@ -115,9 +115,6 @@ class SellerFulfillmentService {
       throw ApiException(e.toString().replaceAll('Exception: ', ''));
     }
   }
-}
-
-
   /// Records the seller's confirmation of direct payment received.
   /// This is separate from the platform-controlled orders.is_paid flag.
   Future<Map<String, dynamic>> confirmDirectSettlement({
@@ -144,3 +141,4 @@ class SellerFulfillmentService {
       throw ApiException('Could not confirm direct settlement.');
     }
   }
+}

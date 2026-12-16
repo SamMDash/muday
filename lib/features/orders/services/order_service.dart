@@ -248,9 +248,6 @@ class OrderService {
       return [];
     }
   }
-}
-
-
   /// Requests a return for a delivered product line. The database verifies
   /// order ownership, delivered status and remaining returnable quantity.
   Future<Map<String, dynamic>> requestReturn({
@@ -279,3 +276,4 @@ class OrderService {
       throw ApiException('Could not submit the return request.');
     }
   }
+}
