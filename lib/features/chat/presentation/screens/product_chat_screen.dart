@@ -42,7 +42,9 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   final _controller = TextEditingController();
   final _listController = ScrollController();
   final _focusNode = FocusNode();
-  Timer? _pollTimer;
+  Timer? _fallbackRefreshTimer;
+  RealtimeChannel? _conversationChannel;
+  bool _isLoadingMessages = false;
   List<ChatMessage> _messages = const [];
   ChatConversationSummary? _conversation;
   bool _isLoading = true;
@@ -58,7 +60,9 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   void initState() {
     super.initState();
     _bootstrapConversation();
-    _pollTimer = Timer.periodic(const Duration(seconds: 12), (_) {
+    // Realtime is the primary delivery path. This low-frequency refresh is a
+    // recovery path for temporary socket disconnects, not normal polling.
+    _fallbackRefreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       _loadMessages(silent: true);
     });
     if (widget.initialProduct != null) {
@@ -68,11 +72,28 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
 
   @override
   void dispose() {
-    _pollTimer?.cancel();
+    _fallbackRefreshTimer?.cancel();
+    final channel = _conversationChannel;
+    if (channel != null) {
+      _chatService.disposeConversationChannel(channel);
+    }
     _controller.dispose();
     _listController.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _subscribeToConversation() {
+    final previous = _conversationChannel;
+    if (previous != null) {
+      _chatService.disposeConversationChannel(previous);
+    }
+    _conversationChannel = _chatService.subscribeToConversationChanges(
+      productId: widget.productId,
+      onChange: () {
+        if (mounted) _loadMessages(silent: true);
+      },
+    );
   }
 
   Future<void> _bootstrapConversation() async {
@@ -99,6 +120,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
       _handleBootstrapFallback();
     }
 
+    _subscribeToConversation();
     await _loadMessages(initial: true);
 
     // Auto-send product context if provided and not already resent
@@ -165,6 +187,8 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     bool initial = false,
     bool silent = false,
   }) async {
+    if (_isLoadingMessages) return;
+    _isLoadingMessages = true;
     final wasNearBottom = _isNearBottom();
 
     if (!silent && mounted) {
@@ -197,11 +221,24 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
       );
 
       if (hasUnreadFromOther) {
-        await _chatService.markMessagesRead(
+        final updatedIds = await _chatService.markMessagesRead(
           productId: widget.productId,
           sellerId: _resolvedSellerId,
           buyerId: _resolvedBuyerId,
         );
+        if (mounted && updatedIds.isNotEmpty) {
+          final updatedAt = DateTime.now().toUtc();
+          final updatedIdSet = updatedIds.toSet();
+          setState(() {
+            _messages = _messages
+                .map(
+                  (message) => updatedIdSet.contains(message.id)
+                      ? message.copyWith(isRead: true, readAt: updatedAt)
+                      : message,
+                )
+                .toList();
+          });
+        }
         await ref.read(chatProvider.notifier).fetchUnreadCount();
       }
 
@@ -221,6 +258,8 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
           _error = 'Failed to load chat messages';
         }
       });
+    } finally {
+      _isLoadingMessages = false;
     }
   }
 
