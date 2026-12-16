@@ -19,7 +19,7 @@ class NotificationPreferencesModel {
 
   factory NotificationPreferencesModel.fromJson(Map<String, dynamic> json) {
     return NotificationPreferencesModel(
-      allowPushNotifications: json['allowPushNotifications'] == true,
+      allowPushNotifications: json['allowPushNotifications'] != false,
       pauseAll: json['pauseAll'] == true,
       orderUpdates: json['orderUpdates'] != false,
       promotions: json['promotions'] != false,
