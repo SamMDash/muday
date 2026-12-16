@@ -351,8 +351,10 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                       ),
                       items: const [
                         DropdownMenuItem(value: 'all', child: Text('All')),
-                        DropdownMenuItem(value: 'active', child: Text('Active')),
-                        DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
+                        DropdownMenuItem(value: 'approved', child: Text('Approved')),
+                        DropdownMenuItem(value: 'pending', child: Text('Pending review')),
+                        DropdownMenuItem(value: 'rejected', child: Text('Rejected')),
+                        DropdownMenuItem(value: 'not_approved', child: Text('Not approved')),
                         DropdownMenuItem(value: 'low_stock', child: Text('Low Stock')),
                       ],
                       onChanged: (value) => setState(() => _selectedProductStatus = value ?? 'all'),
@@ -589,8 +591,10 @@ Widget _buildProductsTable({
             final matchesBrand = brandFilter == 'All' ||
                 product.brand.toLowerCase() == brandFilter.toLowerCase();
             final matchesStatus = switch (statusFilter) {
-              'active' => product.isActive,
-              'inactive' => !product.isActive,
+              'approved' => product.status == 'approved',
+              'pending' => product.status == 'pending',
+              'rejected' => product.status == 'rejected',
+              'not_approved' => product.status != 'approved',
               'low_stock' => product.stock <= 5,
               _ => true,
             };
@@ -758,8 +762,8 @@ Widget _buildProductsTable({
                                         const SizedBox(width: 8),
                                         Text(
                                           product.isActive
-                                              ? 'Deactivate'
-                                              : 'Activate',
+                                              ? 'Reject / deactivate'
+                                              : 'Approve / reactivate',
                                         ),
                                       ],
                                     ),
@@ -786,17 +790,11 @@ Widget _buildProductsTable({
                                         if (value == 0) {
                                           context.push('/product/${product.id}');
                                         } else if (value == 1) {
-                                          product.isActive = !product.isActive;
-                                          onChanged();
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                product.isActive
-                                                    ? 'Product activated'
-                                                    : 'Product deactivated',
-                                              ),
-                                            ),
-                                          );
+                                          if (product.isActive) {
+                                            _showProductRejectionDialog(context, product);
+                                          } else {
+                                            _showProductApprovalDialog(context, product);
+                                          }
                                         } else if (value == 2) {
                                           _showInventoryAdjustmentDialog(
                                             context,
@@ -1376,8 +1374,6 @@ Widget _buildDetailRow(
 
 /// Shows product approval confirmation dialog
 void _showProductApprovalDialog(BuildContext context, _SampleProduct product) {
-  final notesController = TextEditingController();
-
   showDialog(
     context: context,
     builder:
@@ -1435,19 +1431,6 @@ void _showProductApprovalDialog(BuildContext context, _SampleProduct product) {
                 ),
                 const SizedBox(height: 16),
 
-                // Optional approval notes
-                TextField(
-                  controller: notesController,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Approval Notes (Optional)',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.note_add),
-                    helperText: 'Add any comments about this approval',
-                  ),
-                ),
-                const SizedBox(height: 16),
-
                 // Approval effects
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -1486,7 +1469,7 @@ void _showProductApprovalDialog(BuildContext context, _SampleProduct product) {
             ),
             ElevatedButton.icon(
               onPressed: () {
-                _processProductApproval(context, product, notesController.text);
+                _processProductApproval(context, product);
               },
               icon: const Icon(Icons.check),
               label: const Text('Approve Product'),
@@ -1711,20 +1694,11 @@ void _showProductRejectionDialog(BuildContext context, _SampleProduct product) {
 void _processProductApproval(
   BuildContext context,
   _SampleProduct product,
-  String notes,
 ) async {
   final productService = ProductManagementService();
 
-  // Update product status via API call
   try {
     await productService.updateProductStatus(product.id, 'approved');
-    // Also update any additional notes
-    if (notes.isNotEmpty) {
-      await productService.updateProduct(product.id, {
-        'approvalNotes': notes,
-        'approvedAt': DateTime.now().toIso8601String(),
-      });
-    }
   } catch (e) {
     // Show error message if API call fails
     if (context.mounted) {
@@ -1831,12 +1805,6 @@ void _processProductRejection(
       rejectionReason,
     );
 
-    // Also update additional rejection details
-    await productService.updateProduct(product.id, {
-      'rejectionCategory': reasonCategory,
-      'rejectionDetails': detailedReason,
-      'rejectedAt': DateTime.now().toIso8601String(),
-    });
   } catch (e) {
     // Show error message if API call fails
     if (context.mounted) {
@@ -1997,7 +1965,7 @@ class _SampleProduct {
 
   factory _SampleProduct.fromProduct(Product product) {
     final normalizedStatus = product.status.toLowerCase();
-    final isActive = normalizedStatus != 'inactive';
+    final isActive = normalizedStatus == 'approved';
 
     return _SampleProduct(
       product.id,
