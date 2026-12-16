@@ -3,12 +3,10 @@ import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/services/order_service.dart';
 import 'package:zemen/core/error/api_exception.dart';
 
-// Define a provider for the OrderService
 final orderServiceProvider = Provider<OrderService>((ref) {
   return OrderService();
 });
 
-// Define the order provider using StateNotifier
 final orderProvider = StateNotifierProvider<OrderNotifier, OrderState>((ref) {
   final orderService = ref.watch(orderServiceProvider);
   return OrderNotifier(orderService);
@@ -20,7 +18,7 @@ class OrderState {
   final bool isLoading;
   final String? error;
 
-  OrderState({
+  const OrderState({
     this.orders = const [],
     this.currentOrder,
     this.isLoading = false,
@@ -32,37 +30,46 @@ class OrderState {
     OrderModel? currentOrder,
     bool? isLoading,
     String? error,
+    bool clearCurrentOrder = false,
+    bool clearError = false,
   }) {
     return OrderState(
       orders: orders ?? this.orders,
-      currentOrder: currentOrder ?? this.currentOrder,
+      currentOrder: clearCurrentOrder ? null : (currentOrder ?? this.currentOrder),
       isLoading: isLoading ?? this.isLoading,
-      error: error ?? this.error,
+      error: clearError ? null : (error ?? this.error),
     );
   }
 }
 
 class OrderNotifier extends StateNotifier<OrderState> {
   final OrderService _orderService;
-  List<OrderModel> _localOrders = [];
+  int _ordersRequestVersion = 0;
+  int _detailRequestVersion = 0;
 
-  OrderNotifier(this._orderService) : super(OrderState());
+  OrderNotifier(this._orderService) : super(const OrderState());
 
-  // Clear orders when user changes
   void clearOrders() {
-    state = OrderState();
-    _localOrders = [];
+    _ordersRequestVersion++;
+    _detailRequestVersion++;
+    state = const OrderState();
   }
 
-  // Fetch all orders
   Future<void> fetchOrders() async {
-    // Always reset state first to ensure we're getting fresh data for the current user
-    state = state.copyWith(isLoading: true, error: null, orders: []);
+    final requestVersion = ++_ordersRequestVersion;
+    state = state.copyWith(
+      isLoading: true,
+      error: null,
+      orders: [],
+      clearError: true,
+    );
 
     try {
       final orders = await _orderService.getMyOrders();
-      state = state.copyWith(orders: orders, isLoading: false);
+      if (!mounted || requestVersion != _ordersRequestVersion) return;
+      state = state.copyWith(orders: orders, isLoading: false, clearError: true);
     } catch (e) {
+      if (!mounted || requestVersion != _ordersRequestVersion) return;
       state = state.copyWith(
         isLoading: false,
         error: e is ApiException ? e.message : 'Failed to fetch orders',
@@ -70,47 +77,35 @@ class OrderNotifier extends StateNotifier<OrderState> {
     }
   }
 
-  // Get order details
   Future<OrderModel?> getOrderDetails(String orderId) async {
-    // Using Future.microtask to ensure state is modified after the widget tree is built
-    OrderModel? result;
+    final requestVersion = ++_detailRequestVersion;
+    state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      // Set loading state outside of microtask
-      Future.microtask(() {
-        state = state.copyWith(isLoading: true, error: null);
-      });
-
-      // Fetch the order data
       final order = await _orderService.getOrderById(orderId);
-
-      // Update state after fetching
-      Future.microtask(() {
-        state = state.copyWith(currentOrder: order, isLoading: false);
-      });
-
-      result = order;
+      if (!mounted || requestVersion != _detailRequestVersion) return order;
+      state = state.copyWith(
+        currentOrder: order,
+        isLoading: false,
+        clearError: true,
+      );
+      return order;
     } catch (e) {
-      // Handle error
-      Future.microtask(() {
-        state = state.copyWith(
-          isLoading: false,
-          error:
-              e is ApiException ? e.message : 'Failed to fetch order details',
-        );
-      });
+      if (!mounted || requestVersion != _detailRequestVersion) return null;
+      state = state.copyWith(
+        isLoading: false,
+        error: e is ApiException ? e.message : 'Failed to fetch order details',
+      );
+      return null;
     }
-
-    return result;
   }
 
-  // Create a new order through the server-validated inventory transaction.
   Future<OrderModel?> createOrder({
     required List<Map<String, dynamic>> orderItems,
     required String paymentMethod,
     String? shippingAddressId,
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, clearError: true);
 
     try {
       final order = await _orderService.createOrder(
@@ -119,14 +114,16 @@ class OrderNotifier extends StateNotifier<OrderState> {
         shippingAddressId: shippingAddressId,
       );
 
+      if (!mounted) return order;
       state = state.copyWith(
         orders: [order, ...state.orders],
         currentOrder: order,
         isLoading: false,
+        clearError: true,
       );
-
       return order;
     } catch (e) {
+      if (!mounted) return null;
       state = state.copyWith(
         isLoading: false,
         error: e is ApiException ? e.message : 'Failed to create order',
@@ -134,5 +131,4 @@ class OrderNotifier extends StateNotifier<OrderState> {
       return null;
     }
   }
-
 }
