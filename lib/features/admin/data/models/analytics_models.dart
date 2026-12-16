@@ -174,7 +174,6 @@ class TopProduct {
     required this.unitsSold,
     required this.averageRating,
     this.price = 0.0,
-    this.currency = 'ETB',
   });
 
   factory TopProduct.fromJson(Map<String, dynamic> json) {
@@ -186,7 +185,6 @@ class TopProduct {
       unitsSold: json['unitsSold'] is int ? json['unitsSold'] : int.tryParse(json['unitsSold']?.toString() ?? '') ?? 0,
       averageRating: (json['averageRating'] as num?)?.toDouble() ?? 0.0,
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
-      currency: json['currency']?.toString().toUpperCase() ?? 'ETB',
     );
   }
 }
@@ -475,6 +473,7 @@ class InventoryAlert {
     required this.severity,
     this.imageUrl,
     this.price = 0.0,
+    this.currency = 'ETB',
   });
 
   factory InventoryAlert.fromJson(Map<String, dynamic> json) {
@@ -489,6 +488,7 @@ class InventoryAlert {
       ),
       imageUrl: json['imageUrl']?.toString() ?? json['image_url']?.toString(),
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      currency: json['currency']?.toString().toUpperCase() ?? 'ETB',
     );
   }
 }

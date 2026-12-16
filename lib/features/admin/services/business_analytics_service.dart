@@ -310,7 +310,6 @@ class BusinessAnalyticsService {
           'unitsSold': e.unitsSold,
           'averageRating': e.averageRating,
           'price': e.price,
-          'currency': e.currency,
         }).toList(),
         'categorySales': categorySales.map((e) => {
           'categoryName': e.categoryName,
@@ -339,6 +338,7 @@ class BusinessAnalyticsService {
           'severity': e.severity.name,
           'imageUrl': e.imageUrl,
           'price': e.price,
+          'currency': e.currency,
         }).toList(),
         'recentMovements': recentMovements.map((e) => {
           'productName': e.productName,
