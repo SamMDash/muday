@@ -12,6 +12,7 @@ on:
       - lib/features/auth/services/auth_api_service.dart
       - lib/features/auth/services/auth_service.dart
       - apps/web/app/login/**
+      - apps/web/app/account/notifications/**
       - apps/web/app/layout.tsx
       - apps/web/app/sitemap.ts
       - apps/web/.env.example

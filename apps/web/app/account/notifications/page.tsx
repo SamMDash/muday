@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { safeInternalPath } from '@/lib/safe-redirect';
 import { BellIcon, CheckIcon, TrashIcon } from '@/components/icons';
 import { deleteNotification, markAllNotificationsRead, markNotificationRead, openNotification } from './actions';
 
@@ -16,7 +17,8 @@ const pageSize = 30;
 
 function notificationHref(data: Record<string, unknown>) {
   const explicitPath = typeof data.path === 'string' ? data.path : '';
-  if (explicitPath.startsWith('/') && !explicitPath.startsWith('//')) return explicitPath;
+  const safePath = safeInternalPath(explicitPath, '');
+  if (safePath) return safePath;
   const productId = typeof data.productId === 'string' ? data.productId : '';
   if (productId) return `/product/${encodeURIComponent(productId)}`;
   const orderId = typeof data.orderId === 'string' ? data.orderId : '';
