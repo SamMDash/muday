@@ -55,9 +55,9 @@ serve(async (req) => {
       user.email?.split('@')[0] ??
       'User';
 
-    const { data: upsertedProfile, error: upsertError } = await supabase
+    const { data: insertedProfile, error: insertError } = await supabase
       .from('profiles')
-      .upsert({
+      .insert({
         id: user.id,
         email: user.email,
         name,
@@ -68,19 +68,18 @@ serve(async (req) => {
       .select('*, seller_profile:seller_profiles(*), buyer_profile:buyer_profiles(*)')
       .maybeSingle();
 
-    if (upsertError) {
-      throw upsertError;
+    if (insertError) {
+      throw insertError;
     }
 
-    // Upsert buyer_profile (insert or update if exists)
-    const { error: buyerError } = await supabase.from('buyer_profiles').upsert({
-      id: user.id,
-      registration_fee_paid: false,
-    });
-
-    if (buyerError) {
-      // Log but don't fail if buyer profile upsert has issues
-      console.error('Buyer profile upsert error:', buyerError);
+    // Initialize buyer_profile
+    try {
+      await supabase.from('buyer_profiles').insert({
+        id: user.id,
+        registration_fee_paid: false,
+      });
+    } catch (_) {
+      // Ignore if already exists
     }
 
     // Refetch to get the fully populated profile with joins
