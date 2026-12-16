@@ -5,6 +5,7 @@ import 'package:zemen/features/notifications/data/models/notification_preference
 import 'package:zemen/features/products/utils/product_notification_helper.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/features/notifications/data/services/fcm_push_service.dart';
 
 class NotificationService {
   final SupabaseClient _client;
@@ -446,15 +447,19 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   Future<void> syncPushTokenForAuthenticatedUser() async {
     try {
       final user = _ref.read(authServiceProvider).user;
-      if (user == null) return;
-      
-      // Initialize ProductNotificationHelper
+      if (user == null || _service._client.auth.currentUser?.id != user.id) return;
       await ProductNotificationHelper.init();
-    } catch (_) {}
+      final preferences = await _service.getPreferences();
+      if (!preferences.allowPushNotifications || preferences.pauseAll) return;
+      await FcmPushService.instance.registerCurrentDevice();
+    } catch (e) {
+      AppLogger.error('Push token registration failed: $e');
+    }
   }
 
   Future<void> unregisterCurrentDeviceToken() async {
     try {
+      await FcmPushService.instance.unregisterCurrentDevice();
       _service.unsubscribeFromNotifications();
       _currentUserId = null;
       state = const NotificationState();
@@ -476,6 +481,11 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     state = state.copyWith(isUpdatingPreferences: true);
     try {
       final updated = await _service.updatePreferences(preferences);
+      if (!updated.allowPushNotifications || updated.pauseAll) {
+        await FcmPushService.instance.unregisterCurrentDevice();
+      } else {
+        await FcmPushService.instance.registerCurrentDevice();
+      }
       state = state.copyWith(
         preferences: updated,
         isUpdatingPreferences: false,
