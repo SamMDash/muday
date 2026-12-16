@@ -33,6 +33,26 @@ class ChatMessage {
     this.readAt,
   });
 
+  ChatMessage copyWith({bool? isRead, DateTime? readAt}) {
+    return ChatMessage(
+      id: id,
+      productId: productId,
+      productSnapshot: productSnapshot,
+      buyerId: buyerId,
+      sellerId: sellerId,
+      senderId: senderId,
+      receiverId: receiverId,
+      senderName: senderName,
+      senderPhotoUrl: senderPhotoUrl,
+      text: text,
+      type: type,
+      isRead: isRead ?? this.isRead,
+      isMine: isMine,
+      createdAt: createdAt,
+      readAt: readAt ?? this.readAt,
+    );
+  }
+
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     return ChatMessage(
       id: json['id']?.toString() ?? '',
