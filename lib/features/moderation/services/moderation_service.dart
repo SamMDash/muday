@@ -14,8 +14,8 @@ class ModerationService {
 
   String _blockedUsersKey(String userId) => '$_blockedUsersKeyPrefix$userId';
 
-  /// Submit a report to the moderation queue. A failed network write is not
-  /// reported as success; the caller can safely offer a retry.
+  /// Submit a report to the moderation queue. Repeated reports for the same
+  /// target and content type are treated as an idempotent success.
   Future<bool> submitReport(ContentReport report) async {
     final user = _supabase.auth.currentUser;
     if (user == null) return false;
@@ -23,8 +23,20 @@ class ModerationService {
     try {
       final payload = report.toJson();
       payload['reporter_id'] = user.id;
+      payload['details'] = report.details?.trim().isEmpty == true
+          ? null
+          : report.details?.trim();
       await _supabase.from('content_reports').insert(payload);
       return true;
+    } on PostgrestException catch (e, st) {
+      // The database unique index prevents one account from repeatedly
+      // submitting the same target/type. Do not show a misleading failure.
+      if (e.code == '23505') {
+        AppLogger.warning('Duplicate content report ignored: ${e.message}');
+        return true;
+      }
+      AppLogger.error('Failed to submit content report to database: $e', e, st);
+      return false;
     } catch (e, st) {
       AppLogger.error('Failed to submit content report to database: $e', e, st);
       return false;
