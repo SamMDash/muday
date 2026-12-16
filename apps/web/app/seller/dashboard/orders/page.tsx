@@ -13,6 +13,16 @@ export const metadata: Metadata = {
 };
 
 type FulfillmentItem = { name?: string; qty?: number; price?: number };
+type ShippingAddress = {
+  full_name?: string | null;
+  phone_number?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
+};
 type Fulfillment = {
   fulfillment_id: string;
   order_id: string;
@@ -22,6 +32,9 @@ type Fulfillment = {
   created_at: string;
   payment_method: string | null;
   is_paid: boolean | null;
+  buyer_name: string | null;
+  buyer_display_name: string | null;
+  shipping_address: ShippingAddress | null;
   tracking_number: string | null;
   shipping_carrier: string | null;
   fulfillment_notes: string | null;
@@ -30,7 +43,7 @@ type Fulfillment = {
 
 const filters = ['all', 'pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 const statusLabel = (status: string) => ({
-  pending: 'Awaiting payment',
+  pending: 'Awaiting seller action',
   processing: 'Ready to fulfill',
   shipped: 'Shipped',
   delivered: 'Delivered',
@@ -64,7 +77,7 @@ export default async function SellerOrdersPage({
 
   let query = supabase
     .from('seller_order_fulfillments_view')
-    .select('fulfillment_id, order_id, fulfillment_status, subtotal, currency, created_at, payment_method, is_paid, tracking_number, shipping_carrier, fulfillment_notes, items')
+    .select('fulfillment_id, order_id, fulfillment_status, subtotal, currency, created_at, payment_method, is_paid, buyer_name, buyer_display_name, shipping_address, tracking_number, shipping_carrier, fulfillment_notes, items')
     .order('created_at', { ascending: false })
     .limit(100);
   if (activeFilter !== 'all') query = query.eq('fulfillment_status', activeFilter);
@@ -110,17 +123,40 @@ export default async function SellerOrdersPage({
           <div className="mt-5 space-y-4">
             {orders.map((order) => {
               const items = Array.isArray(order.items) ? order.items : [];
+              const canProcess = order.fulfillment_status === 'pending' && (order.payment_method === 'direct' || order.is_paid === true);
               const canShip = order.fulfillment_status === 'processing';
               const canDeliver = order.fulfillment_status === 'shipped';
+              const shippingAddress = order.shipping_address ?? {};
+              const customerName = shippingAddress.full_name || order.buyer_display_name || order.buyer_name || 'Customer';
               return (
                 <article key={order.fulfillment_id} className="rounded-[var(--radius)] border border-line bg-surface p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-semibold text-heading">Order #{order.order_id.slice(0, 8).toUpperCase()}</p>
+                      <p className="mt-1 text-xs text-muted">{customerName}</p>
                       <p className="mt-1 text-xs text-muted">{new Date(order.created_at).toLocaleString('en-ET', { dateStyle: 'medium', timeStyle: 'short' })}</p>
                     </div>
                     <span className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${statusClass(order.fulfillment_status)}`}>{statusLabel(order.fulfillment_status)}</span>
                   </div>
+
+                  <section className="mt-4 rounded-[var(--radius-sm)] border border-line-light bg-surface-variant/40 p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Delivery address</p>
+                    {order.shipping_address ? (
+                      <>
+                        <p className="mt-2 text-sm font-semibold text-heading">{customerName}</p>
+                        <p className="mt-1 text-sm leading-6 text-ink">
+                          {[shippingAddress.address_line1, shippingAddress.address_line2].filter(Boolean).join(', ')}
+                          <br />
+                          {[shippingAddress.city, shippingAddress.state, shippingAddress.postal_code].filter(Boolean).join(', ')}
+                          <br />
+                          {shippingAddress.country || 'Ethiopia'}
+                        </p>
+                        {shippingAddress.phone_number && <p className="mt-2 text-sm font-semibold text-accent">Phone: {shippingAddress.phone_number}</p>}
+                      </>
+                    ) : (
+                      <p className="mt-2 text-sm text-warning">No delivery address is available. Contact support before dispatch.</p>
+                    )}
+                  </section>
 
                   <div className="mt-4 divide-y divide-line-light border-y border-line-light">
                     {items.map((item, index) => (
@@ -143,6 +179,14 @@ export default async function SellerOrdersPage({
                   )}
                   {order.fulfillment_notes && <p className="mt-2 text-xs leading-5 text-muted">Note: {order.fulfillment_notes}</p>}
 
+                  {canProcess && (
+                    <form action={updateSellerFulfillment} className="mt-5 rounded-[var(--radius-sm)] bg-surface-variant/60 p-4">
+                      <input type="hidden" name="fulfillmentId" value={order.fulfillment_id} />
+                      <input type="hidden" name="status" value="processing" />
+                      <p className="text-xs leading-5 text-muted">Direct-settlement order. Confirm payment arrangements with the buyer, then accept the package to reserve the fulfillment workflow.</p>
+                      <button type="submit" className="mt-3 h-11 w-full rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Accept order &amp; start processing</button>
+                    </form>
+                  )}
                   {canShip && (
                     <form action={updateSellerFulfillment} className="mt-5 grid gap-3 rounded-[var(--radius-sm)] bg-surface-variant/60 p-4 sm:grid-cols-2">
                       <input type="hidden" name="fulfillmentId" value={order.fulfillment_id} />
@@ -159,6 +203,16 @@ export default async function SellerOrdersPage({
                       <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover sm:col-span-2">Mark as shipped</button>
                     </form>
                   )}
+                  {canShip && (
+                    <form action={updateSellerFulfillment} className="mt-3 flex flex-wrap items-end gap-3 rounded-[var(--radius-sm)] border border-danger/20 bg-danger-soft/30 p-4">
+                      <input type="hidden" name="fulfillmentId" value={order.fulfillment_id} />
+                      <input type="hidden" name="status" value="cancelled" />
+                      <label className="min-w-0 flex-1 text-xs font-semibold text-muted">Cancellation note (optional)
+                        <input name="notes" placeholder="Reason for cancelling this package" className="mt-1 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent" />
+                      </label>
+                      <button type="submit" className="h-11 rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger transition-colors hover:bg-danger-soft">Cancel package</button>
+                    </form>
+                  )}
                   {canDeliver && (
                     <form action={updateSellerFulfillment} className="mt-5 flex flex-wrap items-end gap-3 rounded-[var(--radius-sm)] bg-surface-variant/60 p-4">
                       <input type="hidden" name="fulfillmentId" value={order.fulfillment_id} />
@@ -171,9 +225,11 @@ export default async function SellerOrdersPage({
                   )}
                   {order.fulfillment_status === 'pending' && (
                     <p className="mt-4 rounded-lg bg-warning-soft px-4 py-3 text-xs leading-5 text-warning">
-                      {order.is_paid
-                        ? 'Payment is recorded, but the fulfillment package is not yet ready for dispatch. Refresh later or contact seller support if it remains pending.'
-                        : 'Payment confirmation is required before dispatch actions become available.'}
+                      {order.payment_method === 'direct'
+                        ? 'Direct seller settlement: confirm the arrangement with the buyer, then accept the package to begin processing.'
+                        : order.is_paid
+                          ? 'Payment is recorded, but the fulfillment package is not yet ready for dispatch.'
+                          : 'Payment confirmation is required before fulfillment can begin.'}
                     </p>
                   )}
                 </article>

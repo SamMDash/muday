@@ -14,7 +14,7 @@ export async function updateSellerFulfillment(formData: FormData) {
   const shippingCarrier = String(formData.get('shippingCarrier') ?? '').trim();
   const notes = String(formData.get('notes') ?? '').trim();
 
-  if (!fulfillmentId || !['shipped', 'delivered'].includes(status)) {
+  if (!fulfillmentId || !['processing', 'shipped', 'delivered', 'cancelled'].includes(status)) {
     return fail('Choose a valid fulfillment update.');
   }
   if (status === 'shipped' && (!trackingNumber || !shippingCarrier)) {
@@ -27,24 +27,27 @@ export async function updateSellerFulfillment(formData: FormData) {
 
   const { data: fulfillment, error: lookupError } = await supabase
     .from('seller_order_fulfillments_view')
-    .select('fulfillment_id, seller_id, fulfillment_status')
+    .select('fulfillment_id, seller_id, fulfillment_status, payment_method, is_paid')
     .eq('fulfillment_id', fulfillmentId)
     .maybeSingle();
 
   if (lookupError) {
     return fail('The order could not be verified. Please refresh and try again.');
   }
-  if (!fulfillment) {
-    return fail('That order could not be found in your seller account.');
-  }
-  if (fulfillment.seller_id !== user.id) {
+  if (!fulfillment || fulfillment.seller_id !== user.id) {
     return fail('That order could not be found in your seller account.');
   }
 
-  if (
-    (status === 'shipped' && fulfillment.fulfillment_status !== 'processing') ||
-    (status === 'delivered' && fulfillment.fulfillment_status !== 'shipped')
-  ) {
+  const current = fulfillment.fulfillment_status;
+  const canStartProcessing =
+    status === 'processing' &&
+    current === 'pending' &&
+    (fulfillment.payment_method === 'direct' || fulfillment.is_paid === true);
+  const canShip = status === 'shipped' && current === 'processing';
+  const canDeliver = status === 'delivered' && current === 'shipped';
+  const canCancel = status === 'cancelled' && current === 'processing';
+
+  if (!canStartProcessing && !canShip && !canDeliver && !canCancel) {
     return fail('This order has changed or cannot make that status transition. Refresh and try again.');
   }
 
