@@ -8,6 +8,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/core/services/crash/crash_reporting_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 /// A service for tracking analytics, events, and crashes
 /// Refactored to remove Firebase dependencies.
@@ -196,6 +197,7 @@ class AnalyticsService {
             (event['timestamp'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
             isUtc: true,
           ),
+          eventId: event['id'] as String,
         );
       } catch (e) {
         _offlineEventQueue.add(event);
@@ -260,6 +262,7 @@ class AnalyticsService {
           eventName: eventName,
           parameters: _safeProperties(parameters),
           timestamp: timestamp,
+          eventId: const Uuid().v4(),
         );
       } else {
         _queueEvent(user.id, eventName, parameters, timestamp);
@@ -285,6 +288,7 @@ class AnalyticsService {
     DateTime timestamp,
   ) {
     _offlineEventQueue.add({
+      'id': const Uuid().v4(),
       'user_id': userId,
       'name': _normalizedEventName(eventName),
       'parameters': _safeProperties(parameters),
@@ -386,15 +390,17 @@ class AnalyticsService {
     required String eventName,
     required Map<String, dynamic> parameters,
     required DateTime timestamp,
+    required String eventId,
   }) async {
-    await Supabase.instance.client.from('analytics_events').insert({
+    await Supabase.instance.client.from('analytics_events').upsert({
+      'id': eventId,
       'user_id': userId,
       'event_name': _normalizedEventName(eventName),
       'event_properties': _safeProperties(parameters),
       'platform': _platformName(),
       'app_version': _versionName(),
       'occurred_at': timestamp.toUtc().toIso8601String(),
-    });
+    }, onConflict: 'id', ignoreDuplicates: true);
   }
 
   /// Save offline event queue to preferences
