@@ -13,6 +13,9 @@ on:
       - lib/features/cart/services/cart_service.dart
       - lib/features/cart/utils/cart_quantity_policy.dart
       - test/features/cart/cart_quantity_policy_test.dart
+      - lib/features/orders/presentation/providers/order_history_provider.dart
+      - lib/features/orders/utils/order_history_cache_key.dart
+      - test/features/orders/order_history_cache_key_test.dart
       - lib/features/products/services/product_service.dart
       - lib/features/products/presentation/providers/search_provider.dart
       - lib/features/products/presentation/screens/search_screen.dart
