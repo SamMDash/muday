@@ -19,6 +19,7 @@ class OrderModel {
   final DateTime createdAt;
   final String status;
   final String? trackingNumber;
+  final Map<String, dynamic>? shippingAddress;
 
   OrderModel({
     required this.id,
@@ -35,16 +36,24 @@ class OrderModel {
     required this.createdAt,
     required this.status,
     this.trackingNumber,
+    this.shippingAddress,
   });
 
   // Getters for derived properties
   String get statusText {
-    if (isDelivered) return 'Delivered';
-    if (isPaid) return 'Processing';
-    return 'Pending';
+    switch (status.toLowerCase()) {
+      case 'processing': return 'Processing';
+      case 'shipped': return 'Shipped';
+      case 'delivered': return 'Delivered';
+      case 'cancelled': return 'Cancelled';
+      case 'pending': return 'Pending';
+      default: return status.isEmpty ? 'Pending' : status[0].toUpperCase() + status.substring(1);
+    }
   }
 
-  bool get isInProgress => isPaid && !isDelivered;
+  bool get isInProgress => const {'processing', 'shipped'}.contains(status.toLowerCase());
+
+  double get deliveryFee => _parseDouble(shippingAddress?['delivery_fee'], 0.0);
 
   String get formattedDate => DateFormat('MMM d, yyyy').format(createdAt);
 
@@ -60,7 +69,7 @@ class OrderModel {
       id.length > 8 ? id.substring(0, 8).toUpperCase() : id.toUpperCase();
 
   // Check if order has been completed (either delivered or cancelled)
-  bool get isCompleted => isDelivered || status.toLowerCase() == 'cancelled';
+  bool get isCompleted => const {'delivered', 'cancelled'}.contains(status.toLowerCase());
 
   // Factory constructor to create an OrderModel from JSON
   factory OrderModel.fromJson(Map<String, dynamic> json) {
@@ -109,6 +118,11 @@ class OrderModel {
         createdAt = DateTime.now();
       }
 
+      final rawShippingAddress = json['shippingAddress'] ?? json['shipping_address'];
+      final Map<String, dynamic>? shippingAddress = rawShippingAddress is Map
+          ? Map<String, dynamic>.from(rawShippingAddress)
+          : null;
+
       // Parse the status from JSON or derive it from other properties
       String status = 'pending';
       if (json['status'] != null && json['status'].toString().isNotEmpty) {
@@ -147,6 +161,7 @@ class OrderModel {
         status: status,
         trackingNumber:
             (json['trackingNumber'] ?? json['tracking_number'])?.toString(),
+        shippingAddress: shippingAddress,
       );
     } catch (e) {
       // Log the error for debugging but return a valid object
@@ -197,6 +212,7 @@ class OrderModel {
       'createdAt': createdAt.toIso8601String(),
       'status': status,
       'trackingNumber': trackingNumber,
+      'shipping_address': shippingAddress,
     };
   }
 
@@ -216,6 +232,7 @@ class OrderModel {
     DateTime? createdAt,
     String? status,
     String? trackingNumber,
+    Map<String, dynamic>? shippingAddress,
   }) {
     return OrderModel(
       id: id ?? this.id,
@@ -232,6 +249,7 @@ class OrderModel {
       createdAt: createdAt ?? this.createdAt,
       status: status ?? this.status,
       trackingNumber: trackingNumber ?? this.trackingNumber,
+      shippingAddress: shippingAddress ?? this.shippingAddress,
     );
   }
 }

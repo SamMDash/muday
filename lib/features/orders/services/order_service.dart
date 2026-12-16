@@ -4,6 +4,7 @@ import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 import 'package:zemen/core/error/api_exception.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:uuid/uuid.dart';
 
 final logger = AppLogger.getModuleLogger('OrderService');
 
@@ -15,44 +16,116 @@ class OrderService {
   // Keep track of order status update streams
   final Map<String, StreamController<OrderModel>> _orderStreamControllers = {};
 
-  // Create a new order
-  Future<OrderModel> createOrder({
-    required List<Map<String, dynamic>> orderItems,
-    required String paymentMethod,
-    required double taxPrice,
-    required double totalPrice,
-    String currency = 'ETB',
-    Map<String, dynamic>? paymentResult,
-  }) async {
+  /// Returns the user's default address (or most recently saved address).
+  Future<Map<String, dynamic>?> getDefaultShippingAddress() async {
     try {
       final user = _client.auth.currentUser;
       if (user == null) throw ApiException('Not authenticated');
 
-      final orderData = {
-        'user_id': user.id,
-        'order_items': orderItems,
-        'payment_method': paymentMethod,
-        'tax_price': taxPrice,
-        'total_price': totalPrice,
-        'currency': currency.toUpperCase(),
-        // Creating an order never means that money has been collected.
-        // Only a verified provider webhook/RPC may mark an order as paid.
-        'status': 'pending',
-        'is_paid': false,
-        if (paymentResult != null) 'payment_result': paymentResult,
+      final response = await _client
+          .from('addresses')
+          .select('full_name, phone_number, address_line1, address_line2, city, state, postal_code, country')
+          .eq('user_id', user.id)
+          .order('is_default', ascending: false)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+
+      return response == null ? null : Map<String, dynamic>.from(response);
+    } catch (e) {
+      logger.e('Error fetching default delivery address: $e');
+      if (e is ApiException) rethrow;
+      throw ApiException('Could not load your saved delivery address.');
+    }
+  }
+
+  // Create a new order through the database's authoritative pricing and inventory transaction.
+  Future<OrderModel> createOrder({
+    required List<Map<String, dynamic>> orderItems,
+    required String paymentMethod,
+  }) async {
+    try {
+      final user = _client.auth.currentUser;
+      if (user == null) throw ApiException('Not authenticated');
+      if (paymentMethod != 'direct') {
+        throw ApiException('Online product payments are not enabled. Choose direct seller settlement.');
+      }
+
+      final address = await getDefaultShippingAddress();
+      if (address == null) {
+        throw ApiException('Add a default delivery address in your saved addresses before placing an order.');
+      }
+
+      final lines = orderItems.map((item) {
+        final productId = (item['id'] ?? item['product_id'] ?? item['product'] ?? '').toString();
+        final quantity = int.tryParse((item['qty'] ?? item['quantity'] ?? '').toString()) ?? 0;
+        if (productId.isEmpty || quantity < 1 || quantity > 99) {
+          throw ApiException('Your cart contains an invalid product or quantity.');
+        }
+        return <String, dynamic>{'id': productId, 'quantity': quantity};
+      }).toList();
+
+      if (lines.isEmpty || lines.length > 50) {
+        throw ApiException('Your cart is empty or contains too many product lines.');
+      }
+
+      final cityAndRegion = '${address['city'] ?? ''} ${address['state'] ?? ''}'.toLowerCase();
+      final deliveryZone = cityAndRegion.contains('addis') ? 'addis' : 'regional';
+      final shippingAddress = <String, dynamic>{
+        'full_name': address['full_name'],
+        'phone_number': address['phone_number'],
+        'address_line1': address['address_line1'],
+        'address_line2': address['address_line2'],
+        'city': address['city'],
+        'state': address['state'],
+        'postal_code': address['postal_code'],
+        'country': address['country'] ?? 'Ethiopia',
+        'delivery_zone': deliveryZone,
       };
 
-      final response = await _client.from('orders').insert(orderData).select().single();
-      final order = OrderModel.fromJson(response);
+      final response = await _client.rpc(
+        'create_order_with_inventory',
+        params: {
+          'p_lines': lines,
+          'p_shipping_address': shippingAddress,
+          'p_delivery_zone': deliveryZone,
+          'p_payment_method': 'direct',
+          'p_idempotency_key': const Uuid().v4(),
+        },
+      );
 
-      // Start tracking the order
+      if (response is! Map) {
+        throw ApiException('The order service returned an invalid response. Please try again.');
+      }
+      final orderId = response['order_id']?.toString();
+      if (orderId == null || orderId.isEmpty) {
+        throw ApiException('The order could not be confirmed. Please check your orders.');
+      }
+
+      final order = await getOrderById(orderId);
       _startOrderTracking(order.id);
-
       return order;
+    } on ApiException {
+      rethrow;
+    } on PostgrestException catch (e) {
+      logger.e('Secure order creation failed: ${e.message}');
+      throw ApiException(_orderCreationError(e.message));
     } catch (e) {
       logger.e('Error creating order in Supabase: $e');
-      throw ApiException('Failed to create order');
+      throw ApiException('Failed to create order. Please try again.');
     }
+  }
+
+  String _orderCreationError(String message) {
+    if (message.contains('OUT_OF_STOCK')) return 'One or more products do not have enough stock.';
+    if (message.contains('PRODUCT_UNAVAILABLE')) return 'One or more products are no longer available.';
+    if (message.contains('ADDRESS_REQUIRED')) return 'Add a default delivery address before placing an order.';
+    if (message.contains('MEMBERSHIP_REQUIRED')) return 'An active buyer membership is required to place orders.';
+    if (message.contains('MIXED_CURRENCIES')) return 'Place separate orders for products priced in different currencies.';
+    if (message.contains('SELF_PURCHASE_NOT_ALLOWED')) return 'You cannot order a product sold by your own account.';
+    if (message.contains('INTERNATIONAL_SHIPPING_UNAVAILABLE')) return 'Checkout currently supports delivery addresses in Ethiopia only.';
+    if (message.contains('PAYMENT_METHOD_DISABLED')) return 'Online product payments are not enabled yet.';
+    return 'We could not place the order. Review your delivery address and cart, then try again.';
   }
 
   // Get order by ID

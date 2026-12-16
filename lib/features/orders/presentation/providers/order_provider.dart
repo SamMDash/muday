@@ -108,14 +108,10 @@ class OrderNotifier extends StateNotifier<OrderState> {
     return result;
   }
 
-  // Create a new order
+  // Create a new order through the server-validated inventory transaction.
   Future<OrderModel?> createOrder({
     required List<Map<String, dynamic>> orderItems,
     required String paymentMethod,
-    required double taxPrice,
-    required double totalPrice,
-    String currency = 'ETB',
-    Map<String, dynamic>? paymentResult,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
 
@@ -123,22 +119,15 @@ class OrderNotifier extends StateNotifier<OrderState> {
       final order = await _orderService.createOrder(
         orderItems: orderItems,
         paymentMethod: paymentMethod,
-        taxPrice: taxPrice,
-        totalPrice: totalPrice,
-        currency: currency,
-        paymentResult: paymentResult,
       );
 
-      // Add to orders list
       state = state.copyWith(
         orders: [order, ...state.orders],
         currentOrder: order,
         isLoading: false,
       );
 
-      // Save to local history
       await addToLocalOrderHistory(order);
-
       return order;
     } catch (e) {
       state = state.copyWith(

@@ -41,10 +41,9 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
     state = state.copyWith(paymentMethod: method);
   }
 
-  // Calculate tax (simplified: 5% of subtotal)
+  // Tax remains zero until MUDAY configures an approved server-side tax policy.
   void calculateTax(double subtotal) {
-    final tax = subtotal * 0.05; // 5% tax
-    state = state.copyWith(taxPrice: tax);
+    state = state.copyWith(taxPrice: 0.0);
   }
 
   // Reset checkout data
