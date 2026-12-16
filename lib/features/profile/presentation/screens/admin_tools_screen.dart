@@ -9,6 +9,7 @@ import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/admin/presentation/screens/professional_analytics_dashboard.dart';
 import 'package:zemen/features/admin/presentation/screens/admin_crash_reports_screen.dart';
 import 'package:zemen/features/admin/presentation/screens/admin_audit_trail_screen.dart';
+import 'package:zemen/features/admin/presentation/screens/admin_operational_health_screen.dart';
 import 'package:zemen/features/admin/presentation/screens/admin_crash_reports_screen.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
@@ -80,6 +81,15 @@ class AdminToolsScreen extends ConsumerWidget {
         onTap: () => context.pushNamed(
           'sellerRegistration',
           queryParameters: const {'adminCreated': 'true'},
+        ),
+      ),
+      _AdminTool(
+        icon: Icons.speed_rounded,
+        title: 'Operational health',
+        description: 'Monitor marketplace activity, crash rates and database performance.',
+        accent: const Color(0xFF477C9B),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const AdminOperationalHealthScreen()),
         ),
       ),
       _AdminTool(
