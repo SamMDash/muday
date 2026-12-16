@@ -148,3 +148,6 @@ jobs:
 
       - name: Verify Apple and Google purchase security modules
         run: node --experimental-strip-types test/security/edge_functions_test.mjs
+
+      - name: Verify web buyer redirect security
+        run: node --experimental-strip-types --test test/security/web_buyer_flow_test.mjs
