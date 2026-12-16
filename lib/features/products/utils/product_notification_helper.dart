@@ -32,6 +32,16 @@ class ProductNotificationHelper {
         initializationSettings,
         onDidReceiveNotificationResponse: _onNotificationTapped,
       );
+      final androidPlugin = _notifications.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      await androidPlugin?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          'muday_notifications',
+          'MUDAY Notifications',
+          description: 'Order, message, account and marketplace updates',
+          importance: Importance.high,
+        ),
+      );
       _isInitialized = true;
     } catch (e) {
       _logger.e('Error initializing notifications: $e');
