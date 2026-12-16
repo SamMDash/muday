@@ -27,6 +27,14 @@ on:
       - lib/features/orders/presentation/providers/order_history_provider.dart
       - lib/features/orders/utils/order_history_cache_key.dart
       - test/features/orders/order_history_cache_key_test.dart
+      - lib/features/sellers/**
+      - lib/features/products/services/product_draft_service.dart
+      - lib/features/products/presentation/screens/drafts_screen.dart
+      - lib/features/products/utils/product_draft_storage_key.dart
+      - test/features/products/product_draft_storage_key_test.dart
+      - lib/features/admin/presentation/screens/admin_dashboard.dart
+      - apps/web/app/seller/dashboard/**
+      - supabase/migrations/*stage7*
       - lib/features/products/services/product_service.dart
       - lib/features/products/presentation/providers/search_provider.dart
       - lib/features/products/presentation/screens/search_screen.dart

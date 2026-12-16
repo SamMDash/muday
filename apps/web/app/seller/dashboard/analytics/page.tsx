@@ -86,7 +86,7 @@ export default async function SellerAnalyticsPage() {
           ].map(([label, value]) => (
             <div key={label} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{label}</p>
-              <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-heading">{value.toLocaleString('en')}</p>
+              <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-heading">{Number(value).toLocaleString('en')}</p>
             </div>
           ))}
         </section>

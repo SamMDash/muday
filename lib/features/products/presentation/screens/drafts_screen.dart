@@ -25,6 +25,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
   }
 
   Future<void> _loadDrafts() async {
+    if (!mounted) return;
     setState(() {
       _isLoading = true;
     });
@@ -59,7 +60,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
           ),
     );
 
-    if (confirmed == true) {
+    if (confirmed == true && mounted) {
       await _draftService.deleteDraft(id);
       _loadDrafts();
 
@@ -97,7 +98,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
           ),
     );
 
-    if (confirmed == true) {
+    if (confirmed == true && mounted) {
       await _draftService.clearAllDrafts();
       _loadDrafts();
 
