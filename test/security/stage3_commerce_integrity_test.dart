@@ -57,6 +57,11 @@ void main() {
       expect(restockMigration.contains('RETURN_INVENTORY_LEDGER_MISMATCH'), isTrue);
     });
 
+    test('only delivered packages are eligible for returns', () {
+      expect(commerceMigration.contains("v_f.status <> 'delivered'"), isTrue);
+      expect(commerceMigration.contains('RETURN_NOT_ELIGIBLE'), isTrue);
+    });
+
     test('requires carrier and tracking information before dispatch', () {
       expect(commerceMigration.contains('SHIPPING_DETAILS_REQUIRED'), isTrue);
     });
