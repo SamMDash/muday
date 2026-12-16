@@ -212,22 +212,30 @@ class ProductManagementService {
     String? rejectionReason,
   ]) async {
     try {
+      const allowedStatuses = {'pending', 'approved', 'rejected'};
+      if (!allowedStatuses.contains(status)) {
+        throw ArgumentError.value(status, 'status', 'Unsupported product moderation status');
+      }
+      if (status == 'rejected' && (rejectionReason == null || rejectionReason.trim().isEmpty)) {
+        throw ArgumentError.value(rejectionReason, 'rejectionReason', 'A rejection reason is required');
+      }
       if (!await _isCurrentUserAdmin()) {
         throw Exception('Only admins can approve or reject products');
       }
 
-      final data = {
-        'status': status,
-        if (rejectionReason != null) 'rejection_reason': rejectionReason,
-      };
-
-      final response =
-          await _client
-              .from('products')
-              .update(data)
-              .eq('id', productId)
-              .select()
-              .single();
+      final response = await _client
+          .from('products')
+          .update({
+            'status': status,
+            'rejection_reason': status == 'rejected' ? rejectionReason!.trim() : null,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', productId)
+          .select()
+          .maybeSingle();
+      if (response == null) {
+        throw StateError('Product was not updated. Check administrator access.');
+      }
       return Product.fromJson(response);
     } catch (e) {
       logger.e('Update product status error in Supabase: $e');
