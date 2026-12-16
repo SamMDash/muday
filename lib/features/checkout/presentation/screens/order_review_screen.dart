@@ -66,10 +66,6 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       final checkoutState = ref.read(checkoutProviderNotifier);
       final orderNotifier = ref.read(orderProvider.notifier);
 
-      if (checkoutState.paymentMethod != null && checkoutState.paymentMethod != 'direct') {
-        throw Exception('Only direct seller-arranged settlement is currently available.');
-      }
-
       if (cartNotifier.cartItems.isEmpty) {
         throw Exception('Your cart is empty');
       }

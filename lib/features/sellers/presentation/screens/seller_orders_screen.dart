@@ -256,15 +256,18 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                   children: [
                     Text('DELIVERY ADDRESS', style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.7, color: theme.colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 5),
-                    Text(
-                      [
-                        shippingAddress['address_line1'],
-                        shippingAddress['address_line2'],
-                        [shippingAddress['city'], shippingAddress['state'], shippingAddress['postal_code']].where((v) => v != null && v.toString().isNotEmpty).join(', '),
-                        shippingAddress['country'],
-                      ].where((v) => v != null && v.toString().isNotEmpty).join('\n'),
-                      style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
-                    ),
+                    if (shippingAddress.isEmpty)
+                      Text('Delivery address unavailable. Contact the buyer before dispatch.', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error))
+                    else
+                      Text(
+                        [
+                          shippingAddress['address_line1'],
+                          shippingAddress['address_line2'],
+                          [shippingAddress['city'], shippingAddress['state'], shippingAddress['postal_code']].where((v) => v != null && v.toString().isNotEmpty).join(', '),
+                          shippingAddress['country'],
+                        ].where((v) => v != null && v.toString().isNotEmpty).join('\n'),
+                        style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+                      ),
                     if ((shippingAddress['phone_number'] ?? '').toString().isNotEmpty) ...[
                       const SizedBox(height: 5),
                       Text('Phone: ${shippingAddress['phone_number']}', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.primary)),
