@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../auth/services/auth_service.dart';
-import '../../../core/design/app_design_system.dart';
+import '../../../../core/design/app_design_system.dart';
 
 /// Quick access widget for product management actions
 /// Can be placed on any screen to provide quick access to add/manage products

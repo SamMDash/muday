@@ -1919,6 +1919,7 @@ void _showRejectionDetails(
         ),
   );
 }
+}
 
 // Sample product class for demonstration
 class _SampleProduct {
