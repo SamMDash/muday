@@ -8,6 +8,7 @@ import '../../../auth/services/auth_service.dart';
 import '../../../../core/sync/sync_manager.dart';
 import '../../utils/cart_storage.dart';
 import '../../services/cart_service.dart';
+import '../../utils/cart_quantity_policy.dart';
 
 /// CartState holds the current state of the cart, including items, loading, and error info
 class CartState {
@@ -172,6 +173,17 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Add item to cart
   Future<void> addItem(Product product, {int quantity = 1}) async {
+    final existingItem = state.items.where((item) => item.productId == product.id).firstOrNull;
+    final requestedTotal = (existingItem?.quantity ?? 0) + quantity;
+    final validationError = CartQuantityPolicy.validate(
+      quantity: requestedTotal,
+      availableStock: product.countInStock,
+    );
+    if (validationError != null) {
+      state = state.copyWith(error: validationError);
+      return;
+    }
+
     final authState = _ref.read(authServiceProvider);
     
     // Update local state first for instant UI response
@@ -254,6 +266,18 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Update item quantity
   Future<void> updateQuantity(String productId, int quantity) async {
+    final currentItem = state.items.where((item) => item.productId == productId).firstOrNull;
+    if (currentItem == null) return;
+    final validationError = CartQuantityPolicy.validate(
+      quantity: quantity,
+      availableStock: currentItem.countInStock,
+      allowZero: true,
+    );
+    if (validationError != null) {
+      state = state.copyWith(error: validationError);
+      return;
+    }
+
     final authState = _ref.read(authServiceProvider);
     
     final updatedItems = state.items.map((item) {
@@ -302,7 +326,17 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Add item to cart (compatibility alias for CartItem)
   Future<void> addToCart(CartItem item) async {
-    // Convert CartItem to Product-like data for addItem
+    final existingItem = state.items.where((i) => i.productId == item.productId).firstOrNull;
+    final requestedTotal = (existingItem?.quantity ?? 0) + item.quantity;
+    final validationError = CartQuantityPolicy.validate(
+      quantity: requestedTotal,
+      availableStock: item.countInStock,
+    );
+    if (validationError != null) {
+      state = state.copyWith(error: validationError);
+      return;
+    }
+
     final authState = _ref.read(authServiceProvider);
     
     final updatedItems = List<CartItem>.from(state.items);
