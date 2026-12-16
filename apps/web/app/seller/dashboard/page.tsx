@@ -45,22 +45,31 @@ export default async function SellerDashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login?next=/seller/dashboard');
 
-  const [{ data: profile }, { data: shop, error: shopError }, { data: products, error: productsError }, { count: productCount, error: productCountError }, { data: fulfillments, error: fulfillmentError }] = await Promise.all([
+  const [{ data: profile }, { data: shop, error: shopError }, { data: products, error: productsError }, { count: productCount, error: productCountError }, { data: fulfillments, error: fulfillmentError }, { data: sellerMetrics, error: sellerMetricsError }] = await Promise.all([
     supabase.from('profiles').select('name, role').eq('id', user.id).maybeSingle(),
     supabase.from('seller_profiles').select('shop_name, approval_status, is_verified, rating, total_sales').eq('id', user.id).maybeSingle(),
     supabase.from('products').select('id, name, price, currency, status, count_in_stock, thumbnail_url, created_at').eq('seller_id', user.id).order('created_at', { ascending: false }).limit(8),
     supabase.from('products').select('id', { count: 'exact', head: true }).eq('seller_id', user.id),
     supabase.from('seller_order_fulfillments_view').select('fulfillment_id, order_id, fulfillment_status, subtotal, currency, created_at, is_paid, payment_method, tracking_number, items').order('created_at', { ascending: false }).limit(8),
+    supabase.rpc('get_seller_fulfillment_summary'),
   ]);
 
   if (profile?.role !== 'seller' || !shop) redirect('/seller');
   const approval = shop.approval_status ?? 'pending';
   const verified = shop.is_verified === true;
   const orderRows = (fulfillments ?? []) as Fulfillment[];
-  const totalOrders = orderRows.length;
-  const activeOrders = orderRows.filter((row) => ['processing', 'shipped'].includes(row.fulfillment_status)).length;
-  const revenue = orderRows.filter((row) => ['processing', 'shipped', 'delivered'].includes(row.fulfillment_status)).reduce((sum, row) => sum + Number(row.subtotal || 0), 0);
-  const hasQueryError = Boolean(shopError || productsError || productCountError || fulfillmentError);
+  const metrics = (sellerMetrics ?? {}) as Record<string, unknown>;
+  const totalOrders = Number(metrics.total_orders ?? 0);
+  const activeOrders = Number(metrics.active_orders ?? 0);
+  const revenueByCurrency = metrics.revenue_by_currency && typeof metrics.revenue_by_currency === 'object'
+    ? Object.entries(metrics.revenue_by_currency as Record<string, number>)
+        .filter(([, amount]) => Number.isFinite(Number(amount)) && Number(amount) > 0)
+        .sort((a, b) => Number(b[1]) - Number(a[1]))
+    : [];
+  const revenueLabel = revenueByCurrency.length
+    ? `${money(Number(revenueByCurrency[0][1]), revenueByCurrency[0][0])}${revenueByCurrency.length > 1 ? ` +${revenueByCurrency.length - 1} more` : ''}`
+    : '—';
+  const hasQueryError = Boolean(shopError || productsError || productCountError || fulfillmentError || sellerMetricsError);
 
   return (
     <>
@@ -72,7 +81,10 @@ export default async function SellerDashboardPage() {
             <h1 className="mt-2 font-display text-[32px] tracking-tight text-heading sm:text-[40px]">Seller dashboard</h1>
             <p className="mt-2 text-sm text-muted">Welcome back, {profile.name || shop.shop_name}.</p>
           </div>
-          <Link href="/seller" className="text-sm font-semibold text-accent hover:underline">Seller resources</Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/seller/dashboard/analytics" className="text-sm font-semibold text-accent hover:underline">Sales & reports</Link>
+            <Link href="/seller" className="text-sm font-semibold text-accent hover:underline">Seller resources</Link>
+          </div>
         </div>
 
         {hasQueryError && (
@@ -107,9 +119,9 @@ export default async function SellerDashboardPage() {
         <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
             ['Products listed', String(productCount ?? products?.length ?? 0), 'Latest 8 shown below'],
-            ['Recent orders', String(totalOrders), 'Latest 8 fulfillment packages'],
-            ['Active fulfillment', String(activeOrders), 'Processing or shipped · latest 8'],
-            ['Recent sales', money(revenue, 'ETB'), 'Based on recent packages'],
+            ['Orders', String(totalOrders), 'All seller orders'],
+            ['Active fulfillment', String(activeOrders), 'Processing or shipped'],
+            ['Settled sales', revenueLabel, 'Confirmed settlements and paid orders'],
           ].map(([label, value, hint]) => (
             <div key={label} className="rounded-[var(--radius)] border border-line bg-surface p-5">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{label}</p>
@@ -126,7 +138,10 @@ export default async function SellerDashboardPage() {
                 <h2 className="font-semibold text-heading">Your products</h2>
                 <p className="mt-0.5 text-xs text-muted">Most recently updated listings</p>
               </div>
-              <Link href="/seller/dashboard/products" className="text-xs font-semibold text-accent hover:underline">Manage products</Link>
+              <div className="flex gap-3">
+                <Link href="/seller/dashboard/products/create" className="text-xs font-semibold text-accent hover:underline">Add product</Link>
+                <Link href="/seller/dashboard/products" className="text-xs font-semibold text-accent hover:underline">Manage products</Link>
+              </div>
             </div>
             {!products?.length ? (
               <div className="px-5 py-10 text-center">
@@ -183,7 +198,7 @@ export default async function SellerDashboardPage() {
         </div>
 
         <p className="mt-6 text-xs leading-5 text-muted-2">
-          This dashboard is an overview. You can manage your shop profile, update product details and fulfill orders from this dashboard. Product creation and image uploads for product listings are still handled in the MUDAY app.
+          This dashboard is an overview. You can manage your shop profile, create and update product listings, review orders and manage fulfillment from the web portal or MUDAY app.
         </p>
       </main>
       <SiteFooter />

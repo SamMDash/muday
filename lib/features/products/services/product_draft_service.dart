@@ -1,41 +1,38 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import '../utils/product_draft_storage_key.dart';
 
-/// Service for managing product drafts with local storage
+/// Manages locally saved product drafts, isolated to the authenticated account.
 class ProductDraftService {
-  static const String _draftKey = 'product_drafts';
-  static const String _lastDraftKey = 'last_product_draft';
-  static const int _maxDrafts = 10; // Maximum number of drafts to keep
+  static const int _maxDrafts = 10;
 
-  /// Save a draft to local storage
+  String? get _currentUserId => Supabase.instance.client.auth.currentUser?.id;
+
   Future<bool> saveDraft(ProductDraft draft) async {
+    final userId = _currentUserId;
+    if (userId == null) return false;
     try {
       final prefs = await SharedPreferences.getInstance();
-
-      // Get existing drafts
-      final drafts = await getAllDrafts();
-
-      // Add or update draft
-      final existingIndex = drafts.indexWhere((d) => d.id == draft.id);
-      if (existingIndex != -1) {
-        drafts[existingIndex] = draft;
+      final drafts = await _getAllDraftsForUser(userId);
+      final existingIndex = drafts.indexWhere((item) => item.id == draft.id);
+      if (existingIndex == -1) {
+        drafts.insert(0, draft);
       } else {
-        drafts.insert(0, draft); // Add to beginning
+        drafts[existingIndex] = draft;
       }
-
-      // Keep only max number of drafts
       if (drafts.length > _maxDrafts) {
         drafts.removeRange(_maxDrafts, drafts.length);
       }
-
-      // Save to shared preferences
-      final draftJsonList = drafts.map((d) => d.toJson()).toList();
-      await prefs.setString(_draftKey, jsonEncode(draftJsonList));
-
-      // Save as last draft for auto-recovery
-      await prefs.setString(_lastDraftKey, jsonEncode(draft.toJson()));
-
+      await prefs.setString(
+        ProductDraftStorageKey.drafts(userId),
+        jsonEncode(drafts.map((item) => item.toJson()).toList()),
+      );
+      await prefs.setString(
+        ProductDraftStorageKey.lastDraft(userId),
+        jsonEncode(draft.toJson()),
+      );
       return true;
     } catch (e, stackTrace) {
       AppLogger.error('Error saving draft', e, stackTrace);
@@ -43,17 +40,22 @@ class ProductDraftService {
     }
   }
 
-  /// Get all saved drafts
   Future<List<ProductDraft>> getAllDrafts() async {
+    final userId = _currentUserId;
+    if (userId == null) return [];
+    return _getAllDraftsForUser(userId);
+  }
+
+  Future<List<ProductDraft>> _getAllDraftsForUser(String userId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final draftsJson = prefs.getString(_draftKey);
-
+      final draftsJson = prefs.getString(ProductDraftStorageKey.drafts(userId));
       if (draftsJson == null) return [];
-
-      final List<dynamic> draftList = jsonDecode(draftsJson);
-      return draftList
-          .map((json) => ProductDraft.fromJson(json as Map<String, dynamic>))
+      final decoded = jsonDecode(draftsJson);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map>()
+          .map((json) => ProductDraft.fromJson(Map<String, dynamic>.from(json)))
           .toList();
     } catch (e, stackTrace) {
       AppLogger.error('Error loading drafts', e, stackTrace);
@@ -61,41 +63,48 @@ class ProductDraftService {
     }
   }
 
-  /// Get a specific draft by ID
   Future<ProductDraft?> getDraft(String id) async {
     final drafts = await getAllDrafts();
-    try {
-      return drafts.firstWhere((d) => d.id == id);
-    } catch (e) {
-      return null;
+    for (final draft in drafts) {
+      if (draft.id == id) return draft;
     }
+    return null;
   }
 
-  /// Get the last auto-saved draft
   Future<ProductDraft?> getLastDraft() async {
+    final userId = _currentUserId;
+    if (userId == null) return null;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final draftJson = prefs.getString(_lastDraftKey);
-
+      final draftJson = prefs.getString(ProductDraftStorageKey.lastDraft(userId));
       if (draftJson == null) return null;
-
-      return ProductDraft.fromJson(jsonDecode(draftJson));
+      final decoded = jsonDecode(draftJson);
+      if (decoded is! Map) return null;
+      return ProductDraft.fromJson(Map<String, dynamic>.from(decoded));
     } catch (e, stackTrace) {
       AppLogger.error('Error loading last draft', e, stackTrace);
       return null;
     }
   }
 
-  /// Delete a draft
   Future<bool> deleteDraft(String id) async {
+    final userId = _currentUserId;
+    if (userId == null) return false;
     try {
-      final drafts = await getAllDrafts();
-      drafts.removeWhere((d) => d.id == id);
-
+      final drafts = await _getAllDraftsForUser(userId);
+      drafts.removeWhere((draft) => draft.id == id);
       final prefs = await SharedPreferences.getInstance();
-      final draftJsonList = drafts.map((d) => d.toJson()).toList();
-      await prefs.setString(_draftKey, jsonEncode(draftJsonList));
-
+      await prefs.setString(
+        ProductDraftStorageKey.drafts(userId),
+        jsonEncode(drafts.map((draft) => draft.toJson()).toList()),
+      );
+      final lastDraftJson = prefs.getString(ProductDraftStorageKey.lastDraft(userId));
+      if (lastDraftJson != null) {
+        final decoded = jsonDecode(lastDraftJson);
+        if (decoded is Map && decoded['id'] == id) {
+          await prefs.remove(ProductDraftStorageKey.lastDraft(userId));
+        }
+      }
       return true;
     } catch (e, stackTrace) {
       AppLogger.error('Error deleting draft', e, stackTrace);
@@ -103,12 +112,13 @@ class ProductDraftService {
     }
   }
 
-  /// Clear all drafts
   Future<bool> clearAllDrafts() async {
+    final userId = _currentUserId;
+    if (userId == null) return false;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_draftKey);
-      await prefs.remove(_lastDraftKey);
+      await prefs.remove(ProductDraftStorageKey.drafts(userId));
+      await prefs.remove(ProductDraftStorageKey.lastDraft(userId));
       return true;
     } catch (e, stackTrace) {
       AppLogger.error('Error clearing drafts', e, stackTrace);
@@ -116,15 +126,10 @@ class ProductDraftService {
     }
   }
 
-  /// Check if there's a recent auto-save (within last 24 hours)
   Future<bool> hasRecentDraft() async {
     final lastDraft = await getLastDraft();
     if (lastDraft == null) return false;
-
-    final now = DateTime.now();
-    final draftAge = now.difference(lastDraft.updatedAt);
-
-    return draftAge.inHours < 24; // Draft is less than 24 hours old
+    return DateTime.now().difference(lastDraft.updatedAt).inHours < 24;
   }
 }
 

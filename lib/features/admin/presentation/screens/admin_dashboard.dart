@@ -22,6 +22,9 @@ class AdminDashboard extends ConsumerStatefulWidget {
 
 class _AdminDashboardState extends ConsumerState<AdminDashboard> {
   int _selectedIndex = 0;
+  String _productSearchQuery = '';
+  String _selectedProductBrand = 'All';
+  String _selectedProductStatus = 'all';
 
   @override
   Widget build(BuildContext context) {
@@ -293,6 +296,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           Column(
             children: [
               TextField(
+                onChanged: (value) => setState(() => _productSearchQuery = value),
                 decoration: InputDecoration(
                   hintText: 'Search products...',
                   prefixIcon: const Icon(Icons.search),
@@ -310,6 +314,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                       builder: (context, snapshot) {
                         final brands = snapshot.hasData ? snapshot.data! : [];
                         return DropdownButtonFormField<String>(
+                          key: ValueKey('product-brand-$_selectedProductBrand'),
+                          initialValue: _selectedProductBrand,
                           decoration: InputDecoration(
                             labelText: 'Brand',
                             border: OutlineInputBorder(
@@ -325,9 +331,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                               child: Text(brand, overflow: TextOverflow.ellipsis),
                             );
                           }).toList(),
-                          onChanged: (value) {
-                            // Existing filtering behavior is unchanged.
-                          },
+                          onChanged: (value) => setState(() => _selectedProductBrand = value ?? 'All'),
                         );
                       },
                     ),
@@ -335,6 +339,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<String>(
+                      key: ValueKey('product-status-$_selectedProductStatus'),
+                      initialValue: _selectedProductStatus,
                       decoration: InputDecoration(
                         labelText: 'Status',
                         border: OutlineInputBorder(
@@ -347,9 +353,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                         DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
                         DropdownMenuItem(value: 'low_stock', child: Text('Low Stock')),
                       ],
-                      onChanged: (value) {
-                        // Existing filtering behavior is unchanged.
-                      },
+                      onChanged: (value) => setState(() => _selectedProductStatus = value ?? 'all'),
                     ),
                   ),
                 ],
@@ -365,6 +369,9 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
               onChanged: () {
                 if (mounted) setState(() {});
               },
+              searchQuery: _productSearchQuery,
+              brandFilter: _selectedProductBrand,
+              statusFilter: _selectedProductStatus,
             ),
           ),
         ],
@@ -535,7 +542,12 @@ Widget _buildActionCard(
   );
 }
 
-Widget _buildProductsTable({required VoidCallback onChanged}) {
+Widget _buildProductsTable({
+  required VoidCallback onChanged,
+  required String searchQuery,
+  required String brandFilter,
+  required String statusFilter,
+}) {
   return ValueListenableBuilder<int>(
     valueListenable: _productsRefreshTick,
     builder: (context, tick, _) {
@@ -556,8 +568,31 @@ Widget _buildProductsTable({required VoidCallback onChanged}) {
           }
 
           final products = snapshot.data ?? const <_SampleProduct>[];
-          if (products.isEmpty) {
-            return const Center(child: Text('No products found'));
+          final query = searchQuery.trim().toLowerCase();
+          final filteredProducts = products.where((product) {
+            final searchable = [
+              product.name,
+              product.brand,
+              product.category,
+              product.section,
+            ].join(' ').toLowerCase();
+            final matchesSearch = query.isEmpty || searchable.contains(query);
+            final matchesBrand = brandFilter == 'All' ||
+                product.brand.toLowerCase() == brandFilter.toLowerCase();
+            final matchesStatus = switch (statusFilter) {
+              'active' => product.isActive,
+              'inactive' => !product.isActive,
+              'low_stock' => product.stock <= 5,
+              _ => true,
+            };
+            return matchesSearch && matchesBrand && matchesStatus;
+          }).toList(growable: false);
+          if (filteredProducts.isEmpty) {
+            return Center(
+              child: Text(
+                products.isEmpty ? 'No products found' : 'No products match these filters',
+              ),
+            );
           }
 
           return Card(
@@ -574,7 +609,7 @@ Widget _buildProductsTable({required VoidCallback onChanged}) {
                   DataColumn(label: Text('Actions')),
                 ],
                 rows:
-                    products.map((product) {
+                    filteredProducts.map((product) {
                       return DataRow(
                         cells: [
                           DataCell(Text(product.name)),

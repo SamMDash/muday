@@ -45,9 +45,18 @@ class SellerDashboardScreen extends ConsumerWidget {
     final ordersCountStr = summaryAsync.isLoading || summary == null || summary['total_orders'] == null
         ? '—'
         : summary['total_orders'].toString();
-    final salesStr = summaryAsync.isLoading || summary == null || summary['total_revenue'] == null
+    final rawRevenueByCurrency = summary?['revenue_by_currency'];
+    final revenueEntries = rawRevenueByCurrency is Map
+        ? rawRevenueByCurrency.entries
+            .where((entry) => entry.value is num && (entry.value as num) > 0)
+            .toList()
+        : <MapEntry<dynamic, dynamic>>[];
+    final salesStr = summaryAsync.isLoading || summary == null
         ? '—'
-        : 'ETB ${(summary['total_revenue'] as num).toStringAsFixed(0)}';
+        : revenueEntries.isEmpty
+            ? '—'
+            : '${revenueEntries.first.key} ${(revenueEntries.first.value as num).toStringAsFixed(0)}'
+                '${revenueEntries.length > 1 ? ' +${revenueEntries.length - 1} more' : ''}';
     final ratingVal = sellerProfile?['rating'];
     final ratingStr = ratingVal is num && ratingVal > 0 ? ratingVal.toStringAsFixed(1) : '—';
 

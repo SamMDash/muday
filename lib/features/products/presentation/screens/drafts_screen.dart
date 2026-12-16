@@ -31,6 +31,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
 
     final drafts = await _draftService.getAllDrafts();
 
+    if (!mounted) return;
     setState(() {
       _drafts = drafts;
       _isLoading = false;
