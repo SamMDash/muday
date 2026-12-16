@@ -32,6 +32,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
   final Ref _ref;
   final _client = Supabase.instance.client;
+  String? get _currentUserId => _client.auth.currentUser?.id;
 
   void clearError() {
     state = WishlistState(items: state.items);
@@ -39,7 +40,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
   /// Load wishlist on initialization - starts with local storage
   Future<void> _loadInitialWishlist() async {
-    final localItems = await WishlistStorage.getLocalWishlist();
+    final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
     if (localItems.isNotEmpty) {
       state = WishlistState(items: localItems);
     }
@@ -57,7 +58,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       final user = _client.auth.currentUser;
 
       if (user == null) {
-        final localItems = await WishlistStorage.getLocalWishlist();
+        final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
         state = WishlistState(items: localItems, isLoading: false);
         return;
       }
@@ -88,13 +89,13 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         );
 
         state = WishlistState(items: mergedItems);
-        await WishlistStorage.saveLocalWishlist(mergedItems);
+        await WishlistStorage.saveLocalWishlist(mergedItems, userId: _currentUserId);
       } else {
-        final localItems = await WishlistStorage.getLocalWishlist();
+        final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
         state = WishlistState(items: localItems);
       }
     } catch (e) {
-      final localItems = await WishlistStorage.getLocalWishlist();
+      final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
       final fallbackItems = state.items.isNotEmpty ? state.items : localItems;
 
       // If there are no items to show, treat fetch failures as an empty state
@@ -127,8 +128,8 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       if (user == null) return;
 
       // Add to local storage first
-      await WishlistStorage.addToLocalWishlist(item);
-      final localItems = await WishlistStorage.getLocalWishlist();
+      await WishlistStorage.addToLocalWishlist(item, userId: _currentUserId);
+      final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
       state = WishlistState(items: localItems);
 
       // Update Supabase
@@ -158,8 +159,8 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
   Future<void> removeFromWishlist(String productId) async {
     try {
-      await WishlistStorage.removeFromLocalWishlist(productId);
-      final localItems = await WishlistStorage.getLocalWishlist();
+      await WishlistStorage.removeFromLocalWishlist(productId, userId: _currentUserId);
+      final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
       state = WishlistState(items: localItems);
 
       final user = _client.auth.currentUser;
@@ -202,7 +203,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     state = WishlistState(items: const [], isLoading: false);
 
     try {
-      await WishlistStorage.clearLocalWishlist();
+      await WishlistStorage.clearLocalWishlist(userId: _currentUserId);
       final user = _client.auth.currentUser;
       if (user != null) {
         await _client.from('wishlists').update({
@@ -220,7 +221,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       final user = _client.auth.currentUser;
       if (user == null) return;
 
-      final localItems = await WishlistStorage.getLocalWishlist();
+      final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
       if (localItems.isEmpty) return;
 
       await _client.from('wishlists').upsert({

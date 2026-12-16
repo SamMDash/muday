@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/marketing/data/models/coupon_models.dart';
@@ -80,6 +81,7 @@ class CartNotifier extends StateNotifier<CartState> {
 
   final Ref _ref;
   final CartService _cartService;
+  String? get _currentUserId => Supabase.instance.client.auth.currentUser?.id;
   final SyncManager _syncManager = SyncManager.instance;
 
   // UUID for generating unique cart item IDs
@@ -88,7 +90,7 @@ class CartNotifier extends StateNotifier<CartState> {
   /// Load cart on initialization - starts with local storage
   Future<void> _loadInitialCart() async {
     try {
-      final localItems = await CartStorage.getLocalCart();
+      final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
       if (localItems.isNotEmpty) {
         state = CartState(items: localItems);
       }
@@ -117,7 +119,7 @@ class CartNotifier extends StateNotifier<CartState> {
 
       if (!authState.isAuthenticated) {
         // User not signed in - just use local storage
-        final localItems = await CartStorage.getLocalCart();
+        final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
         final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
         state = CartState(items: cleanItems, isLoading: false);
         return;
@@ -157,16 +159,16 @@ class CartNotifier extends StateNotifier<CartState> {
         state = CartState(items: mergedItems);
 
         // Update local storage with merged items
-        await CartStorage.saveLocalCart(mergedItems);
+        await CartStorage.saveLocalCart(mergedItems, userId: _currentUserId);
       } else {
         // No server items, just use local items
-        final localItems = await CartStorage.getLocalCart();
+        final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
         final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
         state = CartState(items: cleanItems);
       }
     } catch (e) {
       // Fall back to local storage
-      final localItems = await CartStorage.getLocalCart();
+      final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
       final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
       state = state.copyWith(items: cleanItems, isLoading: false);
     }
@@ -225,7 +227,7 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems);
+    await CartStorage.saveLocalCart(updatedItems, userId: _currentUserId);
 
     // Sync with Supabase if authenticated
     if (authState.isAuthenticated) {
@@ -251,7 +253,7 @@ class CartNotifier extends StateNotifier<CartState> {
     ).toList();
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems);
+    await CartStorage.saveLocalCart(updatedItems, userId: _currentUserId);
 
     if (authState.isAuthenticated) {
       try {
@@ -291,7 +293,7 @@ class CartNotifier extends StateNotifier<CartState> {
     }).where((item) => item.quantity > 0).toList();
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems);
+    await CartStorage.saveLocalCart(updatedItems, userId: _currentUserId);
 
     if (authState.isAuthenticated) {
       try {
@@ -358,7 +360,7 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems);
+    await CartStorage.saveLocalCart(updatedItems, userId: _currentUserId);
 
     if (authState.isAuthenticated) {
       try {
@@ -378,7 +380,7 @@ class CartNotifier extends StateNotifier<CartState> {
     final authState = _ref.read(authServiceProvider);
     
     state = state.copyWith(items: []);
-    await CartStorage.saveLocalCart([]);
+    await CartStorage.saveLocalCart([], userId: _currentUserId);
 
     if (authState.isAuthenticated) {
       try {
@@ -439,7 +441,7 @@ class CartNotifier extends StateNotifier<CartState> {
   }
 
   Future<List<CartItem>> _mergeWithServerCart(List<CartItem> serverItems) async {
-    final localItems = await CartStorage.getLocalCart();
+    final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
     final Map<String, CartItem> merged = {};
 
     // Add server items first

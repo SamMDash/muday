@@ -7,11 +7,14 @@ import '../data/models/cart_item.dart';
 class CartStorage {
   static const String _cartKey = 'local_cart_items';
 
+  static String _keyForUser(String? userId) =>
+      userId == null ? _cartKey : '${_cartKey}_${userId}';
+
   /// Get cart items from local storage
-  static Future<List<CartItem>> getLocalCart() async {
+  static Future<List<CartItem>> getLocalCart({String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final cartJson = prefs.getString(_cartKey);
+      final cartJson = prefs.getString(_keyForUser(userId));
 
       if (cartJson == null) {
         return [];
@@ -26,19 +29,19 @@ class CartStorage {
   }
 
   /// Save cart items to local storage
-  static Future<void> saveLocalCart(List<CartItem> items) async {
+  static Future<void> saveLocalCart(List<CartItem> items, {String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cartJson = json.encode(items.map((item) => item.toJson()).toList());
-      await prefs.setString(_cartKey, cartJson);
+      await prefs.setString(_keyForUser(userId), cartJson);
     } catch (e) {
       // Handle error silently
     }
   }
 
   /// Add item to local cart
-  static Future<void> addToLocalCart(CartItem item) async {
-    final currentItems = await getLocalCart();
+  static Future<void> addToLocalCart(CartItem item, {String? userId}) async {
+    final currentItems = await getLocalCart(userId: userId);
 
     // Check if item already exists
     final existingIndex = currentItems.indexWhere(
@@ -55,11 +58,11 @@ class CartStorage {
       currentItems.add(item);
     }
 
-    await saveLocalCart(currentItems);
+    await saveLocalCart(currentItems, userId: userId);
   }
 
   /// Remove item from local cart
-  static Future<void> removeFromLocalCart(String productId) async {
+  static Future<void> removeFromLocalCart(String productId, {String? userId}) async {
     final currentItems = await getLocalCart();
     currentItems.removeWhere(
       (item) => item.productId == productId || item.id == productId,
@@ -70,8 +73,9 @@ class CartStorage {
   /// Update item quantity in local cart
   static Future<void> updateLocalCartQuantity(
     String productId,
-    int quantity,
-  ) async {
+    int quantity, {
+    String? userId,
+  }) async {
     final currentItems = await getLocalCart();
     final itemIndex = currentItems.indexWhere(
       (item) => item.productId == productId || item.id == productId,
@@ -92,16 +96,16 @@ class CartStorage {
   }
 
   /// Check if item is in local cart
-  static Future<bool> isInLocalCart(String productId) async {
-    final items = await getLocalCart();
+  static Future<bool> isInLocalCart(String productId, {String? userId}) async {
+    final items = await getLocalCart(userId: userId);
     return items.any((item) => item.productId == productId);
   }
 
   /// Clear local cart (used when syncing with server)
-  static Future<void> clearLocalCart() async {
+  static Future<void> clearLocalCart({String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_cartKey);
+      await prefs.remove(_keyForUser(userId));
     } catch (e) {
       // Handle error silently
     }
@@ -110,9 +114,10 @@ class CartStorage {
   /// Sync local cart with server cart
   /// This merges local items with server items, preferring server data but validating it
   static Future<List<CartItem>> mergeWithServerCart(
-    List<CartItem> serverItems,
-  ) async {
-    final localItems = await getLocalCart();
+    List<CartItem> serverItems, {
+    String? userId,
+  }) async {
+    final localItems = await getLocalCart(userId: userId);
     final mergedItems = <CartItem>[];
     final serverProductIds = <String, CartItem>{};
 
