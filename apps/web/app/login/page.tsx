@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { signIn, signInWithProvider } from './actions';
+import { safeInternalPath } from '@/lib/safe-redirect';
 
 export const metadata: Metadata = {
   title: 'Sign in',
@@ -17,11 +18,12 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const { error, next } = await searchParams;
+  const safeNext = safeInternalPath(next);
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) redirect(next?.startsWith('/') ? next : '/account');
+  if (user) redirect(safeNext);
 
   return (
     <>
@@ -48,7 +50,7 @@ export default async function LoginPage({
           <div className="mt-5 grid grid-cols-2 gap-3">
             <form action={signInWithProvider}>
               <input type="hidden" name="provider" value="google" />
-              <input type="hidden" name="next" value={next ?? '/account'} />
+              <input type="hidden" name="next" value={safeNext} />
               <button
                 type="submit"
                 className="flex h-11 w-full items-center justify-center rounded-full border border-line bg-surface text-sm font-semibold text-ink transition-colors hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
