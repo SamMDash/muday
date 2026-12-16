@@ -7,6 +7,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/core/services/crash/crash_reporting_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// A service for tracking analytics, events, and crashes
 /// Refactored to remove Firebase dependencies.
@@ -167,39 +168,233 @@ class AnalyticsService {
     }
   }
 
-  /// Process queued offline events
+  /// Persist queued events only for the account that created them.
   Future<void> _processOfflineEventQueue() async {
-    if (_offlineEventQueue.isEmpty) return;
+    if (_offlineEventQueue.isEmpty || !_analyticsEnabled) return;
 
-    // Check if we're online
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+
     final connectivityResults = await _connectivity.checkConnectivity();
     final isOnline =
         connectivityResults.contains(ConnectivityResult.mobile) ||
         connectivityResults.contains(ConnectivityResult.wifi);
-
     if (!isOnline) return;
 
-    // Process each event in the queue
     final eventsToProcess = List<Map<String, dynamic>>.from(_offlineEventQueue);
     _offlineEventQueue = [];
 
     for (final event in eventsToProcess) {
+      // Never transfer queued activity from one signed-in account to another.
+      if (event['user_id'] != user.id) continue;
       try {
-        final eventName = event['name'] as String;
-        final parameters = event['parameters'] as Map<String, dynamic>?;
-
-        // Log to console for now as Firebase is removed
-        AppLogger.debug(
-          'Processing Offline Event: $eventName, Params: $parameters',
+        await _insertEvent(
+          userId: user.id,
+          eventName: event['name'] as String,
+          parameters: Map<String, dynamic>.from(event['parameters'] as Map? ?? {}),
+          timestamp: DateTime.fromMillisecondsSinceEpoch(
+            (event['timestamp'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
+            isUtc: true,
+          ),
         );
       } catch (e) {
-        // If there's an error, add back to queue
         _offlineEventQueue.add(event);
+        AppLogger.debug('Queued analytics event will be retried: $e');
       }
     }
 
-    // Save updated queue
-    _saveOfflineEventQueue();
+    await _saveOfflineEventQueue();
+  }
+
+  String _normalizedEventName(String value) {
+    var name = value.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]+'), '_');
+    name = name.replaceAll(RegExp(r'_+'), '_').replaceAll(RegExp(r'^_|_
+
+  /// Save offline event queue to preferences
+  Future<void> _saveOfflineEventQueue() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'offline_analytics_queue',
+        json.encode(_offlineEventQueue),
+      );
+    } catch (e) {
+      AppLogger.debug('Error saving offline analytics queue: $e');
+    }
+  }
+
+  /// Track a screen view as a privacy-filtered analytics event.
+  Future<void> logScreenView(String screenName, {String? screenClass}) async {
+    try {
+      CrashReportingService.addBreadcrumb('Screen: $screenName', category: 'navigation');
+      await logEvent('screen_view', parameters: {
+        'screen_name': screenName,
+        if (screenClass != null) 'screen_class': screenClass,
+      });
+    } catch (e) {
+      AppLogger.debug('Error logging screen view: $e');
+    }
+  }
+
+  /// Record consented events in Supabase; queue them only for the current account.
+  Future<void> logEvent(
+    String eventName, {
+    Map<String, dynamic>? parameters,
+  }) async {
+    try {
+      CrashReportingService.addBreadcrumb('Event: $eventName', category: 'action');
+      if (!_analyticsEnabled) return;
+
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) return;
+
+      final connectivityResults = await _connectivity.checkConnectivity();
+      final isOnline =
+          connectivityResults.contains(ConnectivityResult.mobile) ||
+          connectivityResults.contains(ConnectivityResult.wifi);
+      final timestamp = DateTime.now().toUtc();
+
+      if (isOnline) {
+        await _insertEvent(
+          userId: user.id,
+          eventName: eventName,
+          parameters: _safeProperties(parameters),
+          timestamp: timestamp,
+        );
+      } else {
+        _queueEvent(user.id, eventName, parameters, timestamp);
+        await _saveOfflineEventQueue();
+      }
+    } catch (e) {
+      AppLogger.debug('Error recording analytics event: $e');
+      try {
+        final user = Supabase.instance.client.auth.currentUser;
+        if (user == null || !_analyticsEnabled) return;
+        _queueEvent(user.id, eventName, parameters, DateTime.now().toUtc());
+        await _saveOfflineEventQueue();
+      } catch (queueError) {
+        AppLogger.debug('Failed to queue analytics event: $queueError');
+      }
+    }
+  }
+
+  void _queueEvent(
+    String userId,
+    String eventName,
+    Map<String, dynamic>? parameters,
+    DateTime timestamp,
+  ) {
+    _offlineEventQueue.add({
+      'user_id': userId,
+      'name': _normalizedEventName(eventName),
+      'parameters': _safeProperties(parameters),
+      'timestamp': timestamp.millisecondsSinceEpoch,
+    });
+    if (_offlineEventQueue.length > 500) {
+      _offlineEventQueue.removeRange(0, _offlineEventQueue.length - 500);
+    }
+  }
+
+  /// Log a purchase event
+  Future<void> logPurchase({
+    required String orderId,
+    required double value,
+    required String currency,
+    int? itemCount,
+    double? tax,
+    double? shipping,
+  }) async {
+    await logEvent(
+      'purchase',
+      parameters: {
+        'transaction_id': orderId,
+        'value': value,
+        'currency': currency,
+        if (itemCount != null) 'item_count': itemCount,
+        if (tax != null) 'tax': tax,
+        if (shipping != null) 'shipping': shipping,
+      },
+    );
+  }
+
+  /// Log a non-fatal error
+  Future<void> logError(
+    dynamic error, {
+    StackTrace? stackTrace,
+    String? reason,
+  }) async {
+    try {
+      if (!_crashReportingEnabled) return;
+
+      AppLogger.error('Error Tracked: $error', error, stackTrace);
+      CrashReportingService.recordError(
+        error,
+        stackTrace: stackTrace,
+        reason: reason,
+        fatal: false,
+      );
+    } catch (e) {
+      AppLogger.debug('Error logging error event: $e');
+    }
+  }
+}
+), '');
+    if (name.isEmpty) name = 'app_event';
+    if (!RegExp(r'^[a-z]').hasMatch(name)) name = 'event_$name';
+    return name.length > 64 ? name.substring(0, 64) : name;
+  }
+
+  Map<String, dynamic> _safeProperties(Map<String, dynamic>? parameters) {
+    const sensitive = {
+      'email', 'phone', 'name', 'full_name', 'address', 'message',
+      'message_body', 'password', 'token', 'access_token', 'refresh_token',
+      'transaction_id', 'user_id', 'payment_method', 'account_number',
+    };
+    final safe = <String, dynamic>{};
+    for (final entry in (parameters ?? {}).entries) {
+      final key = entry.key.trim().toLowerCase();
+      final value = entry.value;
+      if (key.isEmpty || sensitive.contains(key)) continue;
+      if (value is num || value is bool) {
+        safe[key] = value;
+      } else if (value is String && value.length <= 120) {
+        safe[key] = value;
+      }
+      if (safe.length >= 30) break;
+    }
+    return safe;
+  }
+
+  String _platformName() {
+    if (kIsWeb) return 'web';
+    final name = defaultTargetPlatform.name;
+    return const {'android', 'ios', 'windows', 'macos', 'linux'}.contains(name)
+        ? name
+        : 'unknown';
+  }
+
+  String _versionName() {
+    try {
+      return _appVersion;
+    } catch (_) {
+      return 'unknown';
+    }
+  }
+
+  Future<void> _insertEvent({
+    required String userId,
+    required String eventName,
+    required Map<String, dynamic> parameters,
+    required DateTime timestamp,
+  }) async {
+    await Supabase.instance.client.from('analytics_events').insert({
+      'user_id': userId,
+      'event_name': _normalizedEventName(eventName),
+      'event_properties': _safeProperties(parameters),
+      'platform': _platformName(),
+      'app_version': _versionName(),
+      'occurred_at': timestamp.toUtc().toIso8601String(),
+    });
   }
 
   /// Save offline event queue to preferences
