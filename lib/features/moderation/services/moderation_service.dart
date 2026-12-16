@@ -10,86 +10,90 @@ final moderationServiceProvider = Provider<ModerationService>((ref) {
 });
 
 class ModerationService {
-  static const String _blockedUsersKey = 'user_blocked_ids';
+  static const String _blockedUsersKeyPrefix = 'user_blocked_ids_';
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  /// Submit a content report to Supabase for moderator review
+  String _blockedUsersKey(String userId) => '$_blockedUsersKeyPrefix$userId';
+
+  /// Submit a report to the moderation queue. A failed network write is not
+  /// reported as success; the caller can safely offer a retry.
   Future<bool> submitReport(ContentReport report) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return false;
+
     try {
-      AppLogger.info('Submitting content report for ${report.contentType.name}:${report.targetId}');
-      
-      await _supabase.from('content_reports').insert(report.toJson());
+      final payload = report.toJson();
+      payload['reporter_id'] = user.id;
+      await _supabase.from('content_reports').insert(payload);
       return true;
     } catch (e, st) {
       AppLogger.error('Failed to submit content report to database: $e', e, st);
-      // Fallback: Store locally so no report is dropped
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        final localReports = prefs.getStringList('local_pending_reports') ?? [];
-        localReports.add(jsonEncode(report.toJson()));
-        await prefs.setStringList('local_pending_reports', localReports);
-        return true;
-      } catch (_) {
-        return false;
-      }
+      return false;
     }
   }
 
-  /// Block a user / seller to filter out their content and messages
+  /// Persist a block server-side before confirming it locally.
   Future<void> blockUser(String userId) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final blocked = prefs.getStringList(_blockedUsersKey) ?? [];
-      if (!blocked.contains(userId)) {
-        blocked.add(userId);
-        await prefs.setStringList(_blockedUsersKey, blocked);
-      }
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw StateError('Sign in to block a user.');
+    if (user.id == userId) throw ArgumentError('You cannot block your own account.');
 
-      // Sync block to database if user is logged in
-      final currentUser = _supabase.auth.currentUser;
-      if (currentUser != null) {
-        await _supabase.from('user_blocks').upsert({
-          'blocker_id': currentUser.id,
-          'blocked_id': userId,
-          'created_at': DateTime.now().toIso8601String(),
-        });
-      }
-    } catch (e) {
-      AppLogger.warning('Failed to sync user block to backend: $e');
+    await _supabase.from('user_blocks').upsert({
+      'blocker_id': user.id,
+      'blocked_id': userId,
+    }, onConflict: 'blocker_id,blocked_id');
+
+    final prefs = await SharedPreferences.getInstance();
+    final key = _blockedUsersKey(user.id);
+    final blocked = prefs.getStringList(key) ?? [];
+    if (!blocked.contains(userId)) {
+      blocked.add(userId);
+      await prefs.setStringList(key, blocked);
     }
   }
 
-  /// Unblock a previously blocked user
+  /// Remove a block on the authenticated account only.
   Future<void> unblockUser(String userId) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final blocked = prefs.getStringList(_blockedUsersKey) ?? [];
-      blocked.remove(userId);
-      await prefs.setStringList(_blockedUsersKey, blocked);
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw StateError('Sign in to manage blocked users.');
 
-      final currentUser = _supabase.auth.currentUser;
-      if (currentUser != null) {
-        await _supabase
-            .from('user_blocks')
-            .delete()
-            .match({'blocker_id': currentUser.id, 'blocked_id': userId});
-      }
+    await _supabase
+        .from('user_blocks')
+        .delete()
+        .match({'blocker_id': user.id, 'blocked_id': userId});
+
+    final prefs = await SharedPreferences.getInstance();
+    final key = _blockedUsersKey(user.id);
+    final blocked = prefs.getStringList(key) ?? [];
+    blocked.remove(userId);
+    await prefs.setStringList(key, blocked);
+  }
+
+  /// Fetch the server's authoritative block list and cache it per account.
+  Future<Set<String>> getBlockedUserIds() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return <String>{};
+
+    final prefs = await SharedPreferences.getInstance();
+    final key = _blockedUsersKey(user.id);
+    try {
+      final rows = await _supabase
+          .from('user_blocks')
+          .select('blocked_id')
+          .eq('blocker_id', user.id);
+      final blocked = rows
+          .map((row) => row['blocked_id'].toString())
+          .toSet();
+      await prefs.setStringList(key, blocked.toList());
+      return blocked;
     } catch (e) {
-      AppLogger.warning('Failed to unblock user on backend: $e');
+      AppLogger.warning('Using this account\'s cached block list: $e');
+      return (prefs.getStringList(key) ?? []).toSet();
     }
   }
 
-  /// Check if a user is blocked
   Future<bool> isUserBlocked(String userId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final blocked = prefs.getStringList(_blockedUsersKey) ?? [];
+    final blocked = await getBlockedUserIds();
     return blocked.contains(userId);
-  }
-
-  /// Get list of all blocked user IDs
-  Future<Set<String>> getBlockedUserIds() async {
-    final prefs = await SharedPreferences.getInstance();
-    final blocked = prefs.getStringList(_blockedUsersKey) ?? [];
-    return blocked.toSet();
   }
 }
