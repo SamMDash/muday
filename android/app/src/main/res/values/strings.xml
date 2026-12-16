@@ -2,4 +2,5 @@
 <resources>
     <!-- Fallback app name; overridden per build type via resValue in build.gradle.kts -->
     <string name="app_name">MUDAY</string>
+    <string name="muday_notifications">MUDAY Notifications</string>
 </resources>
