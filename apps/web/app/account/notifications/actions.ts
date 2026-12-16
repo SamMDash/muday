@@ -65,7 +65,7 @@ export async function markAllNotificationsRead() {
   const { error } = await supabase.from('notifications')
     .update({ is_read: true, read_at: new Date().toISOString() })
     .eq('user_id', user.id)
-    .eq('is_read', false);
+    .or('is_read.eq.false,is_read.is.null');
   if (error) redirect('/account/notifications?error=' + encodeURIComponent('Notifications could not be marked as read.'));
 
   revalidatePath('/account/notifications');
