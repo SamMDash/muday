@@ -76,6 +76,7 @@ import 'core/services/data_preloader.dart'; // Added for background data preload
 import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
 import 'core/services/analytics/analytics_service.dart';
 import 'core/services/crash/crash_reporting_service.dart';
+import 'features/notifications/data/services/fcm_push_service.dart';
 
 // ProviderContainer will be created at app launch so preload runs in same container
 
@@ -497,7 +498,11 @@ Future<void> _initializePathProvider() async {
 /// Initialize notification services
 Future<void> _initializeNotifications() async {
   try {
-    // Bounded so a slow or blocked push SDK never holds the splash screen.
+    // Initialize FCM in the background; absent Firebase app config never blocks startup.
+    await FcmPushService.instance.initialize().timeout(
+      const Duration(seconds: 8),
+    );
+    // Bounded so a slow or blocked notification SDK never holds the splash screen.
     await ProductNotificationHelper.init().timeout(
       const Duration(seconds: 6),
     );
