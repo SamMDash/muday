@@ -150,7 +150,7 @@ class OrderFulfillmentModel {
       buyerDisplayName: json['buyer_display_name']?.toString(),
       shippingAddress: shippingAddress,
       directSettlementMethod: json['direct_settlement_method']?.toString(),
-      directSettlementAmount: parseDouble(json['direct_settlement_amount']),
+      directSettlementAmount: json['direct_settlement_amount'] == null ? null : parseDouble(json['direct_settlement_amount']),
       directSettlementConfirmedAt: parseNullableDate(json['direct_settlement_confirmed_at']),
     );
   }

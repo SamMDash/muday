@@ -617,56 +617,61 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(Icons.inventory_2_outlined, size: 16, color: AppDesignSystem.heading),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
                 children: [
-                  Text(
-                    'Package $packageNum (${fulfillment.items.length} items)',
-                    style: AppDesignSystem.bodySmall.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppDesignSystem.heading,
-                    ),
-                  ),
-                  if (fulfillment.shippingCarrier != null && fulfillment.trackingNumber != null)
-                    Text(
-                      '${fulfillment.shippingCarrier}: ${fulfillment.trackingNumber}',
-                      style: AppDesignSystem.labelSmall.copyWith(
-                        color: AppDesignSystem.warmGold,
-                        fontWeight: FontWeight.w700,
+                  Icon(Icons.inventory_2_outlined, size: 16, color: AppDesignSystem.heading),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Package $packageNum (${fulfillment.items.length} items)',
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppDesignSystem.heading,
+                        ),
                       ),
-                    ),
+                      if (fulfillment.shippingCarrier != null && fulfillment.trackingNumber != null)
+                        Text(
+                          '${fulfillment.shippingCarrier}: ${fulfillment.trackingNumber}',
+                          style: AppDesignSystem.labelSmall.copyWith(
+                            color: AppDesignSystem.warmGold,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
+              _buildStatusBadge(fulfillment.status),
             ],
           ),
-          _buildStatusBadge(fulfillment.status),
+          if (fulfillment.directSettlementConfirmedAt != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Seller confirmed receipt · ${fulfillment.directSettlementMethod ?? 'Direct'} · ${fulfillment.currency} ${(fulfillment.directSettlementAmount ?? fulfillment.subtotal).toStringAsFixed(2)}',
+              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.success, fontWeight: FontWeight.w700),
+            ),
+          ],
+          if (fulfillment.status == 'delivered') ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _requestPackageReturn(fulfillment),
+                icon: const Icon(Icons.assignment_return_outlined, size: 17),
+                label: const Text('Request return'),
+              ),
+            ),
+          ],
         ],
       ),
-      if (fulfillment.directSettlementConfirmedAt != null) ...[
-        const SizedBox(height: 6),
-        Text(
-          'Seller confirmed receipt · ${fulfillment.directSettlementMethod ?? 'Direct'} · ${fulfillment.currency} ${(fulfillment.directSettlementAmount ?? fulfillment.subtotal).toStringAsFixed(2)}',
-          style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.success, fontWeight: FontWeight.w700),
-        ),
-      ],
-      if (fulfillment.status == 'delivered') ...[
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: () => _requestPackageReturn(fulfillment),
-            icon: const Icon(Icons.assignment_return_outlined, size: 17),
-            label: const Text('Request return'),
-          ),
-        ),
-      ],
     );
   }
 
