@@ -25,6 +25,8 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
   String _productSearchQuery = '';
   String _selectedProductBrand = 'All';
   String _selectedProductStatus = 'all';
+  Future<List<_SampleProduct>>? _productsFuture;
+  int _lastProductsRefreshVersion = -1;
 
   @override
   Widget build(BuildContext context) {
@@ -367,7 +369,10 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           Expanded(
             child: _buildProductsTable(
               onChanged: () {
-                if (mounted) setState(() {});
+                if (mounted) {
+                  _triggerProductsRefresh();
+                  setState(() {});
+                }
               },
               searchQuery: _productSearchQuery,
               brandFilter: _selectedProductBrand,
@@ -551,8 +556,12 @@ Widget _buildProductsTable({
   return ValueListenableBuilder<int>(
     valueListenable: _productsRefreshTick,
     builder: (context, tick, _) {
+      if (_productsFuture == null || _lastProductsRefreshVersion != tick) {
+        _lastProductsRefreshVersion = tick;
+        _productsFuture = _fetchDashboardProducts(tick);
+      }
       return FutureBuilder<List<_SampleProduct>>(
-        future: _fetchDashboardProducts(tick),
+        future: _productsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
