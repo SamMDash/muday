@@ -272,6 +272,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   final NotificationService _service;
   final Ref _ref;
   String? _currentUserId;
+  final Set<String> _realtimeNotificationIds = {};
 
   Future<void> initialize() async {
     final authState = _ref.read(authServiceProvider);
@@ -281,6 +282,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     if (_currentUserId != authState.user!.id) {
       _service.unsubscribeFromNotifications();
       _currentUserId = authState.user!.id;
+      _realtimeNotificationIds.clear();
       state = const NotificationState();
     }
 
@@ -305,6 +307,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     // Realtime can overlap with an initial fetch or a refresh response.
     if (state.notifications.any((item) => item.id == notification.id)) return;
 
+    _realtimeNotificationIds.add(notification.id);
     final updatedList = [notification, ...state.notifications];
     final newUnreadCount = state.unreadCount + (notification.isRead ? 0 : 1);
 
@@ -353,15 +356,17 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
       // Preserve Realtime inserts that arrived after the server snapshot was
       // read. Older entries remain governed by the paginated server result.
       final realtimeOnly = state.notifications.where((item) =>
+          _realtimeNotificationIds.contains(item.id) &&
           !fetchedIds.contains(item.id) &&
-          newestFetchedAt != null &&
-          !item.createdAt.isBefore(newestFetchedAt));
+          (newestFetchedAt == null ||
+              !item.createdAt.isBefore(newestFetchedAt)));
       final merged = <String, NotificationItemModel>{
         for (final item in result.notifications) item.id: item,
         for (final item in realtimeOnly) item.id: item,
       }.values.toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
+      _realtimeNotificationIds.removeAll(fetchedIds);
       state = state.copyWith(
         notifications: merged,
         unreadCount: result.unreadCount,
