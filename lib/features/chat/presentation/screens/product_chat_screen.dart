@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -45,6 +46,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   Timer? _fallbackRefreshTimer;
   RealtimeChannel? _conversationChannel;
   bool _isLoadingMessages = false;
+  bool _refreshQueued = false;
   List<ChatMessage> _messages = const [];
   ChatConversationSummary? _conversation;
   bool _isLoading = true;
@@ -75,7 +77,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     _fallbackRefreshTimer?.cancel();
     final channel = _conversationChannel;
     if (channel != null) {
-      _chatService.disposeConversationChannel(channel);
+      unawaited(_chatService.disposeConversationChannel(channel));
     }
     _controller.dispose();
     _listController.dispose();
@@ -86,7 +88,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   void _subscribeToConversation() {
     final previous = _conversationChannel;
     if (previous != null) {
-      _chatService.disposeConversationChannel(previous);
+      unawaited(_chatService.disposeConversationChannel(previous));
     }
     _conversationChannel = _chatService.subscribeToConversationChanges(
       productId: widget.productId,
@@ -187,7 +189,10 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     bool initial = false,
     bool silent = false,
   }) async {
-    if (_isLoadingMessages) return;
+    if (_isLoadingMessages) {
+      _refreshQueued = true;
+      return;
+    }
     _isLoadingMessages = true;
     final wasNearBottom = _isNearBottom();
 
@@ -260,6 +265,10 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
       });
     } finally {
       _isLoadingMessages = false;
+      if (_refreshQueued && mounted) {
+        _refreshQueued = false;
+        _loadMessages(silent: true);
+      }
     }
   }
 
