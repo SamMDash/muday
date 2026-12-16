@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/marketing/data/models/coupon_models.dart';
-import 'package:zemen/features/marketing/services/marketing_service.dart';
 import 'package:uuid/uuid.dart';
 import '../../../auth/services/auth_service.dart';
 import '../../../../core/sync/sync_manager.dart';
 import '../../utils/cart_storage.dart';
 import '../../services/cart_service.dart';
 import '../../utils/cart_quantity_policy.dart';
+import '../../utils/coupon_redemption_policy.dart';
 
 /// CartState holds the current state of the cart, including items, loading, and error info
 class CartState {
@@ -27,12 +27,13 @@ class CartState {
   CartState copyWith({
     List<CartItem>? items,
     CouponApplication? appliedCoupon,
+    bool clearAppliedCoupon = false,
     bool? isLoading,
     String? error,
   }) {
     return CartState(
       items: items ?? this.items,
-      appliedCoupon: appliedCoupon ?? this.appliedCoupon,
+      appliedCoupon: clearAppliedCoupon ? null : appliedCoupon ?? this.appliedCoupon,
       isLoading: isLoading ?? this.isLoading,
       error: error,
     );
@@ -391,43 +392,19 @@ class CartNotifier extends StateNotifier<CartState> {
     }
   }
 
-  /// Apply a discount coupon
+  /// Coupon redemption is unavailable until the server order transaction
+  /// validates and records discounts atomically.
   Future<void> applyCoupon(String code) async {
-    state = state.copyWith(isLoading: true);
-    
-    try {
-      final authState = _ref.read(authServiceProvider);
-      if (!authState.isAuthenticated) {
-        state = state.copyWith(isLoading: false, error: 'Authentication required to apply coupons');
-        return;
-      }
-
-      // We'll use MarketingService for coupon validation
-      final marketingService = MarketingService.instance;
-      final result = await marketingService.applyCoupon(
-        couponCode: code,
-        orderValue: state.subtotal,
-        productIds: state.items.map((e) => e.productId).toList(),
-        userId: authState.user!.id,
-      );
-
-      if (result.isSuccessful) {
-        state = state.copyWith(
-          isLoading: false,
-          appliedCoupon: result,
-          error: null,
-        );
-      } else {
-        state = state.copyWith(isLoading: false, error: result.errorMessage);
-      }
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Failed to apply coupon');
-    }
+    state = state.copyWith(
+      isLoading: false,
+      clearAppliedCoupon: true,
+      error: CouponRedemptionPolicy.unavailableMessage,
+    );
   }
 
-  /// Remove applied discount
+  /// Remove any previously applied coupon from the local cart.
   void removeCoupon() {
-    state = state.copyWith(appliedCoupon: null);
+    state = state.copyWith(clearAppliedCoupon: true, error: null);
   }
 
   /// Sync local cart items to server after login

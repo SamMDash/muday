@@ -10,6 +10,9 @@ on:
       - test/security/edge_functions_test.mjs
       - test/security/web_buyer_flow_test.mjs
       - lib/features/cart/presentation/providers/cart_provider.dart
+      - lib/features/cart/presentation/widgets/coupon_input_widget.dart
+      - lib/features/cart/utils/coupon_redemption_policy.dart
+      - test/features/cart/coupon_redemption_policy_test.dart
       - lib/features/cart/services/cart_service.dart
       - lib/features/cart/utils/cart_quantity_policy.dart
       - test/features/cart/cart_quantity_policy_test.dart

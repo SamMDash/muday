@@ -361,14 +361,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Order information refreshes periodically while this screen is open.',
-                  style: AppDesignSystem.labelSmall.copyWith(
-                    color: AppDesignSystem.onSurfaceSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Order information is checked periodically while this page is open.',
+                  'Order information refreshes every 25 seconds while this screen is open.',
                   style: AppDesignSystem.labelSmall.copyWith(
                     color: AppDesignSystem.onSurfaceSecondary,
                   ),
