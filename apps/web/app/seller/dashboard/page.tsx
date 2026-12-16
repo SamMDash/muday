@@ -56,7 +56,7 @@ export default async function SellerDashboardPage() {
 
   if (profile?.role !== 'seller' || !shop) redirect('/seller');
   const approval = shop.approval_status ?? 'pending';
-  const verified = shop.is_verified === true;
+  const verified = shop.is_verified === true || approval === 'approved';
   const orderRows = (fulfillments ?? []) as Fulfillment[];
   const metrics = (sellerMetrics ?? {}) as Record<string, unknown>;
   const totalOrders = Number(metrics.total_orders ?? 0);
@@ -111,7 +111,7 @@ export default async function SellerDashboardPage() {
               ? 'Your shop is approved. Keep product information, stock levels and order fulfillment up to date.'
               : approval === 'rejected'
                 ? 'Your application was not approved. Contact seller support for clarification and next steps.'
-                : 'Your application is under review. You can prepare your catalogue, but your storefront remains unpublished until approval.'}
+                : 'Your application is under review. You can prepare your shop profile; product submissions open after approval.'}
           </p>
           {approval === 'rejected' && <a href="mailto:sellers@muday.et" className="mt-4 inline-flex text-sm font-semibold text-accent hover:underline">Contact seller support</a>}
         </section>
@@ -139,14 +139,14 @@ export default async function SellerDashboardPage() {
                 <p className="mt-0.5 text-xs text-muted">Most recently updated listings</p>
               </div>
               <div className="flex gap-3">
-                <Link href="/seller/dashboard/products/create" className="text-xs font-semibold text-accent hover:underline">Add product</Link>
+                {verified && <Link href="/seller/dashboard/products/create" className="text-xs font-semibold text-accent hover:underline">Add product</Link>}
                 <Link href="/seller/dashboard/products" className="text-xs font-semibold text-accent hover:underline">Manage products</Link>
               </div>
             </div>
             {!products?.length ? (
               <div className="px-5 py-10 text-center">
                 <p className="text-sm text-muted">No products are listed yet.</p>
-                <p className="mt-1 text-xs text-muted-2">Use the MUDAY app to create your first listing.</p>
+                <p className="mt-1 text-xs text-muted-2">{verified ? 'Create your first listing from the web portal or MUDAY app.' : 'Product submissions unlock after your seller application is approved.'}</p>
               </div>
             ) : (
               <ul className="divide-y divide-line-light">
@@ -198,7 +198,7 @@ export default async function SellerDashboardPage() {
         </div>
 
         <p className="mt-6 text-xs leading-5 text-muted-2">
-          This dashboard is an overview. You can manage your shop profile, create and update product listings, review orders and manage fulfillment from the web portal or MUDAY app.
+          This dashboard is an overview. Once your seller application is approved, you can create and manage product listings, review orders and manage fulfillment from the web portal or MUDAY app.
         </p>
       </main>
       <SiteFooter />

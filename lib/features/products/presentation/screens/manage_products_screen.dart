@@ -946,7 +946,12 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   Widget _buildAddButton() {
     final authState = ref.read(authServiceProvider);
     final user = authState.user;
-    if (user?.isSeller == true || user?.isAdmin == true) {
+    final sellerProfile = user?.sellerProfile;
+    final sellerApproved = sellerProfile?['approvalStatus'] == 'approved' ||
+        sellerProfile?['approval_status'] == 'approved' ||
+        sellerProfile?['isVerified'] == true ||
+        sellerProfile?['isVerified'] == 'true';
+    if (user?.isAdmin == true || (user?.isSeller == true && sellerApproved)) {
       return FloatingActionButton.extended(
         onPressed: () {
           context.pushNamed('addProduct');

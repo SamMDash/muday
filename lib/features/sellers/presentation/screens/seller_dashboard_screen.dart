@@ -17,13 +17,14 @@ class SellerDashboardScreen extends ConsumerWidget {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;
     final sellerProfile = user?.sellerProfile;
-    final isVerified =
-        sellerProfile?['isVerified'] == true ||
-        sellerProfile?['isVerified'] == 'true';
     final approvalStatus =
         (sellerProfile?['approvalStatus'] ?? sellerProfile?['approval_status'])
             ?.toString()
             .toLowerCase();
+    final isVerified =
+        sellerProfile?['isVerified'] == true ||
+        sellerProfile?['isVerified'] == 'true' ||
+        approvalStatus == 'approved';
     final verificationTitle = isVerified
         ? 'Verified Seller'
         : (approvalStatus == 'rejected'
@@ -33,7 +34,7 @@ class SellerDashboardScreen extends ConsumerWidget {
         ? 'Your seller profile is approved. Keep your shop details and product information up to date.'
         : (approvalStatus == 'rejected'
               ? 'Your application was not approved. Contact support for guidance on the next steps.'
-              : 'Your seller profile is awaiting review. You can continue preparing your shop while you wait.');
+              : 'Your seller profile is awaiting review. You can prepare your shop profile; product submissions open after approval.');
     final verificationColor = isVerified
         ? AppDesignSystem.success
         : (approvalStatus == 'rejected'
@@ -187,21 +188,40 @@ class SellerDashboardScreen extends ConsumerWidget {
                       // Quick Actions
                       Text('Quick Actions', style: AppDesignSystem.titleLarge),
                       SizedBox(height: AppDesignSystem.spaceMD),
-                      _buildQuickActionCard(
-                        context,
-                        icon: Icons.add_circle_outline,
-                        title: 'Add Product',
-                        subtitle: 'List a new product in your store',
-                        onTap: () {
-                          context.pushNamed('addProduct');
-                        },
-                      ),
-                      SizedBox(height: AppDesignSystem.spaceSM),
+                      if (isVerified) ...[
+                        _buildQuickActionCard(
+                          context,
+                          icon: Icons.add_circle_outline,
+                          title: 'Add Product',
+                          subtitle: 'Submit a new listing for moderation',
+                          onTap: () {
+                            context.pushNamed('addProduct');
+                          },
+                        ),
+                        SizedBox(height: AppDesignSystem.spaceSM),
+                      ] else ...[
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: verificationColor.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: verificationColor.withValues(alpha: 0.25)),
+                          ),
+                          child: Text(
+                            'Product submissions unlock after your seller application is approved.',
+                            style: AppDesignSystem.bodySmall.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: AppDesignSystem.spaceSM),
+                      ],
                       _buildQuickActionCard(
                         context,
                         icon: Icons.inventory_outlined,
                         title: 'Manage Products',
-                        subtitle: 'View and edit your product listings',
+                        subtitle: isVerified ? 'View and edit your product listings' : 'Review your existing listings and moderation status',
                         onTap: () {
                           context.pushNamed('manageProducts');
                         },
