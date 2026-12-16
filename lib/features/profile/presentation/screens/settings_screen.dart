@@ -149,6 +149,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _handleSignOutEverywhere() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sign out everywhere?'),
+        content: const Text(
+          'This will revoke your active refresh-token sessions on all devices and browsers. Any access token already issued may remain valid until it expires. You will need to sign in again.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Sign out everywhere'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isProcessing = true);
+    try {
+      final success = await ref
+          .read(authServiceProvider.notifier)
+          .logoutEverywhere();
+      if (!mounted) return;
+
+      if (success) {
+        context.go('/login');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not revoke all sessions. Please try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
@@ -239,6 +283,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         if (authState.isAuthenticated) ...[
           _buildSectionLabel(context, 'Account actions'),
           _buildSettingsGroup([
+            _buildSettingItem(
+              icon: Icons.devices_rounded,
+              title: 'Sign out everywhere',
+              subtitle: 'Revoke active sessions on all your devices and browsers',
+              onTap: _isProcessing ? () {} : _handleSignOutEverywhere,
+              trailing: _isProcessing
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.chevron_right_rounded, size: 21),
+            ),
             _buildSettingItem(
               icon: Icons.delete_outline_rounded,
               title: 'Delete account',

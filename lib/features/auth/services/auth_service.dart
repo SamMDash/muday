@@ -262,6 +262,18 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
+  /// Revoke refresh-token sessions on every device and browser for this user.
+  /// Already-issued access tokens remain valid until their JWT expiry.
+  Future<bool> logoutEverywhere() async {
+    try {
+      await _client.auth.signOut(scope: SignOutScope.global);
+      return true;
+    } catch (e) {
+      _logger.e('Global session revocation failed: $e');
+      return false;
+    }
+  }
+
   /// Sign in with phone number via OTP (SMS)
   Future<bool> signInWithPhone(String phoneNumber) async {
     state = state.withLoading();
