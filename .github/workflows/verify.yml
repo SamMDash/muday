@@ -9,6 +9,13 @@ on:
       - test/security/stage3_commerce_integrity_test.dart
       - test/security/edge_functions_test.mjs
       - test/security/web_buyer_flow_test.mjs
+      - lib/features/cart/presentation/providers/cart_provider.dart
+      - lib/features/cart/services/cart_service.dart
+      - lib/features/cart/utils/cart_quantity_policy.dart
+      - test/features/cart/cart_quantity_policy_test.dart
+      - lib/features/products/services/product_service.dart
+      - lib/features/products/presentation/providers/search_provider.dart
+      - lib/features/products/presentation/screens/search_screen.dart
       - lib/features/auth/services/auth_api_service.dart
       - lib/features/auth/services/auth_service.dart
       - apps/web/app/login/**
