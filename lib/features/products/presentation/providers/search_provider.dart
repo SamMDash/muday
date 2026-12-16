@@ -73,7 +73,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
     state = state.copyWith(isLoading: true, hasError: false);
 
     try {
-      final products = await _productService.getProducts();
+      final products = await _productService.getApprovedProducts();
 
       final availableFilters = {
         'categories': ProductFilter.getUniqueCategories(products),

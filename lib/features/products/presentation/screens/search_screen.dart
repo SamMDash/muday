@@ -202,7 +202,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
   Future<void> _loadProducts() async {
     try {
-      final products = await _productService.getProducts();
+      final products = await _productService.getApprovedProducts();
       ref.read(searchProvider.notifier).setProducts(products);
 
       // If initial query was provided, perform search

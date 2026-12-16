@@ -31,6 +31,31 @@ class ProductService {
     }
   }
 
+  /// Fetches the complete public catalogue, excluding products that have
+  /// not passed seller/admin moderation. The query remains paginated so large
+  /// catalogues do not silently stop at the first page.
+  Future<List<Product>> getApprovedProducts({int pageSize = 100}) async {
+    final approved = <Product>[];
+    var page = 1;
+    var totalPages = 1;
+
+    do {
+      final result = await fetchProducts(
+        filter: ProductFilter(status: 'approved'),
+        page: page,
+        limit: pageSize,
+      );
+      final pageProducts = result['products'] as List<Product>;
+      approved.addAll(
+        pageProducts.where((product) => product.status.toLowerCase() == 'approved'),
+      );
+      totalPages = (result['pages'] as num?)?.toInt() ?? page;
+      page++;
+    } while (page <= totalPages && page <= 50);
+
+    return approved;
+  }
+
   /// Fetch all products from Supabase
   Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
     try {
@@ -225,6 +250,7 @@ class ProductService {
         .from('products')
         .select('name')
         .ilike('name', '%$query%')
+        .eq('status', 'approved')
         .limit(5);
     final List<dynamic> data = response;
     return data.map((item) => item['name'] as String).toList();
