@@ -211,8 +211,49 @@ class AnalyticsService {
 
   String _normalizedEventName(String value) {
     var name = value.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]+'), '_');
-    name = name.replaceAll(RegExp(r'_+'), '_').replaceAll(RegExp(r'^_|_
+    name = name.replaceAll(RegExp(r'_+'), '_');
+    name = name.replaceAll(RegExp(r'^_|_$'), '');
+    if (name.isEmpty) name = 'app_event';
+    if (!RegExp(r'^[a-z]').hasMatch(name)) name = 'event_$name';
+    return name.length > 64 ? name.substring(0, 64) : name;
+  }
 
+  Map<String, dynamic> _safeProperties(Map<String, dynamic>? parameters) {
+    const sensitive = {
+      'email', 'phone', 'name', 'full_name', 'address', 'message',
+      'message_body', 'password', 'token', 'access_token', 'refresh_token',
+      'transaction_id', 'user_id', 'payment_method', 'account_number',
+    };
+    final safe = <String, dynamic>{};
+    for (final entry in (parameters ?? {}).entries) {
+      final key = entry.key.trim().toLowerCase();
+      final value = entry.value;
+      if (key.isEmpty || sensitive.contains(key)) continue;
+      if (value is num || value is bool) {
+        safe[key] = value;
+      } else if (value is String && value.length <= 120) {
+        safe[key] = value;
+      }
+      if (safe.length >= 30) break;
+    }
+    return safe;
+  }
+
+  String _platformName() {
+    if (kIsWeb) return 'web';
+    final name = defaultTargetPlatform.name;
+    return const {'android', 'ios', 'windows', 'macos', 'linux'}.contains(name)
+        ? name
+        : 'unknown';
+  }
+
+  String _versionName() {
+    try {
+      return _appVersion;
+    } catch (_) {
+      return 'unknown';
+    }
+  }
   /// Save offline event queue to preferences
   Future<void> _saveOfflineEventQueue() async {
     try {
