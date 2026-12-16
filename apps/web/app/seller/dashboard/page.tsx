@@ -64,7 +64,7 @@ export default async function SellerDashboardPage() {
   const revenueByCurrency = metrics.revenue_by_currency && typeof metrics.revenue_by_currency === 'object'
     ? Object.entries(metrics.revenue_by_currency as Record<string, number>)
         .filter(([, amount]) => Number.isFinite(Number(amount)) && Number(amount) > 0)
-        .sort((a, b) => Number(b[1]) - Number(a[1]))
+        .sort((a, b) => a[0] === 'ETB' ? -1 : b[0] === 'ETB' ? 1 : a[0].localeCompare(b[0]))
     : [];
   const revenueLabel = revenueByCurrency.length
     ? `${money(Number(revenueByCurrency[0][1]), revenueByCurrency[0][0])}${revenueByCurrency.length > 1 ? ` +${revenueByCurrency.length - 1} more` : ''}`

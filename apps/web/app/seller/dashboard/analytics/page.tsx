@@ -51,7 +51,7 @@ export default async function SellerAnalyticsPage() {
   const revenueByCurrency = metrics.revenue_by_currency && typeof metrics.revenue_by_currency === 'object'
     ? Object.entries(metrics.revenue_by_currency as Record<string, number>)
         .filter(([, value]) => amount(value) > 0)
-        .sort((a, b) => amount(b[1]) - amount(a[1]))
+        .sort((a, b) => a[0] === 'ETB' ? -1 : b[0] === 'ETB' ? 1 : a[0].localeCompare(b[0]))
     : [];
   const fulfillments = (recentResult.data ?? []) as Fulfillment[];
   const hasError = Boolean(metricsResult.error || recentResult.error || totalProducts.error || approvedProducts.error || pendingProducts.error || lowStock.error || outOfStock.error);

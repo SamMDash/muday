@@ -52,6 +52,13 @@ class SellerDashboardScreen extends ConsumerWidget {
             .where((entry) => entry.value is num && (entry.value as num) > 0)
             .toList()
         : <MapEntry<dynamic, dynamic>>[];
+    revenueEntries.sort((a, b) {
+      final aCurrency = a.key.toString().toUpperCase();
+      final bCurrency = b.key.toString().toUpperCase();
+      if (aCurrency == 'ETB') return -1;
+      if (bCurrency == 'ETB') return 1;
+      return aCurrency.compareTo(bCurrency);
+    });
     final salesStr = summaryAsync.isLoading || summary == null
         ? '—'
         : revenueEntries.isEmpty
