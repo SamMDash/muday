@@ -32,23 +32,13 @@ class AnalyticsService {
   late String _appVersion;
   late String _buildNumber;
 
-  /// Singleton instance
+  /// Singleton instance and shared initialization future.
   static AnalyticsService? _instance;
+  Future<void>? _initialization;
 
   static AnalyticsService get instance {
-    if (_instance == null) {
-      // If not initialized, create a temporary instance or handle gracefully
-      // But for safety, let's just create it here (even though it's async)
-      // We'll add a warning log
-      if (kDebugMode) {
-        print(
-          'Warning: AnalyticsService accessed before getInstance() called. Initializing on demand.',
-        );
-      }
-    }
-    // Since getInstance() is async, we can't fully initialize here, but we can at least not throw
-    // Let's modify to allow accessing even if not fully initialized, with a fallback
     _instance ??= AnalyticsService._();
+    unawaited(_instance!._ensureInitialized());
     return _instance!;
   }
 
@@ -59,11 +49,13 @@ class AnalyticsService {
 
   /// Get singleton instance of the service
   static Future<AnalyticsService> getInstance() async {
-    if (_instance == null) {
-      _instance = AnalyticsService._();
-      await _instance!._initialize();
-    }
-    return _instance!;
+    final service = _instance ??= AnalyticsService._();
+    await service._ensureInitialized();
+    return service;
+  }
+
+  Future<void> _ensureInitialized() {
+    return _initialization ??= _initialize();
   }
 
   /// Initialize the service
@@ -109,6 +101,7 @@ class AnalyticsService {
     bool? analyticsEnabled,
     bool? crashReportingEnabled,
   }) async {
+    await _ensureInitialized();
     final prefs = await SharedPreferences.getInstance();
 
     if (analyticsEnabled != null) {
@@ -306,6 +299,7 @@ class AnalyticsService {
   }) async {
     String? eventId;
     try {
+      await _ensureInitialized();
       CrashReportingService.addBreadcrumb('Event: $eventName', category: 'action');
       if (!_analyticsEnabled) return;
 
@@ -392,6 +386,7 @@ class AnalyticsService {
     String? reason,
   }) async {
     try {
+      await _ensureInitialized();
       if (!_crashReportingEnabled) return;
 
       AppLogger.error('Error Tracked: $error', error, stackTrace);
