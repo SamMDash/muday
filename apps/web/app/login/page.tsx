@@ -113,7 +113,7 @@ export default async function LoginPage({
               <Link href="/forgot-password" className="text-muted hover:text-accent">
                 Forgot password?
               </Link>
-              <Link href="/register" className="font-semibold text-accent hover:underline">
+              <Link href={`/register?next=${encodeURIComponent(safeNext)}`} className="font-semibold text-accent hover:underline">
                 Create account
               </Link>
             </div>
@@ -121,7 +121,7 @@ export default async function LoginPage({
 
           <p className="mt-6 text-sm text-muted">
             New to MUDAY?{' '}
-            <Link href="/register" className="font-semibold text-accent hover:underline">
+            <Link href={`/register?next=${encodeURIComponent(safeNext)}`} className="font-semibold text-accent hover:underline">
               Create your account
             </Link>{' '}
             Your account keeps your saved pieces and order information together.
