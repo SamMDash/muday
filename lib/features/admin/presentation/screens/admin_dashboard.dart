@@ -1427,7 +1427,7 @@ void _showProductApprovalDialog(BuildContext context, _SampleProduct product) {
                       ),
                       _buildDetailRow(
                         'Price:',
-                        '\$${product.price.toStringAsFixed(2)}',
+                        '${product.currency} ${product.price.toStringAsFixed(2)}',
                       ),
                       _buildDetailRow('Stock:', '${product.stock} units'),
                     ],
@@ -1570,7 +1570,7 @@ void _showProductRejectionDialog(BuildContext context, _SampleProduct product) {
                               ),
                               _buildDetailRow(
                                 'Price:',
-                                '\$${product.price.toStringAsFixed(2)}',
+                                '${product.currency} ${product.price.toStringAsFixed(2)}',
                               ),
                             ],
                           ),
