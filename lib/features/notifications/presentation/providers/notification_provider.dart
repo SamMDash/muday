@@ -80,11 +80,13 @@ class NotificationService {
   }
 
   Future<void> markAsRead(String notificationId) async {
+    final user = _client.auth.currentUser;
+    if (user == null) throw Exception('Not authenticated');
     await _client
         .from('notifications')
-        .update({'is_read': true, 'read_at': DateTime.now().toIso8601String()})
+        .update({'is_read': true, 'read_at': DateTime.now().toUtc().toIso8601String()})
         .eq('id', notificationId)
-        .eq('user_id', _client.auth.currentUser!.id);
+        .eq('user_id', user.id);
   }
 
   Future<void> markAllAsRead() async {
