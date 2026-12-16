@@ -33,7 +33,7 @@ class NotificationService {
     var query = _client.from('notifications').select().eq('user_id', user.id);
 
     if (unreadOnly) {
-      query = query.eq('is_read', false);
+      query = query.or('is_read.eq.false,is_read.is.null');
     }
 
     final from = (page - 1) * limit;
@@ -49,7 +49,7 @@ class NotificationService {
         .from('notifications')
         .select('id')
         .eq('user_id', user.id)
-        .eq('is_read', false)
+        .or('is_read.eq.false,is_read.is.null')
         .count(CountOption.exact);
 
     // Track processed IDs to avoid duplicate local notifications
@@ -73,7 +73,7 @@ class NotificationService {
         .from('notifications')
         .select('id')
         .eq('user_id', user.id)
-        .eq('is_read', false)
+        .or('is_read.eq.false,is_read.is.null')
         .count(CountOption.exact);
     
     return response.count;
@@ -97,7 +97,7 @@ class NotificationService {
         .from('notifications')
         .update({'is_read': true, 'read_at': DateTime.now().toIso8601String()})
         .eq('user_id', user.id)
-        .eq('is_read', false);
+        .or('is_read.eq.false,is_read.is.null');
   }
 
   Future<void> deleteNotification(String notificationId) async {
@@ -401,6 +401,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
   Future<void> markAsRead(String id) async {
     try {
+      final wasUnread = state.notifications.any((n) => n.id == id && !n.isRead);
       await _service.markAsRead(id);
       final updatedList = state.notifications.map((n) {
         if (n.id == id) {
@@ -410,7 +411,9 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
       }).toList();
       state = state.copyWith(
         notifications: updatedList,
-        unreadCount: (state.unreadCount - 1).clamp(0, 999999),
+        unreadCount: wasUnread
+            ? (state.unreadCount - 1).clamp(0, 999999)
+            : state.unreadCount,
       );
     } catch (_) {}
   }
