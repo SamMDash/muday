@@ -142,8 +142,8 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
 
   Future<void> fetchOrderHistory() async {
     final userId = _currentUserId;
-    final requestGeneration = ++_requestGeneration;
     if (userId == null) {
+      _requestGeneration++;
       _cacheUserId = null;
       state = OrderHistoryState(
         isOffline: state.isOffline,
@@ -152,10 +152,12 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       return;
     }
     if (_cacheUserId != userId) {
+      _requestGeneration++;
       _cacheUserId = userId;
       state = OrderHistoryState(isOffline: state.isOffline);
     }
     if (state.isLoading) return;
+    final requestGeneration = ++_requestGeneration;
 
     state = state.copyWith(isLoading: true, error: null);
 
@@ -243,6 +245,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
         );
       }
     } catch (e) {
+      if (!_isCurrentRequest(userId, requestGeneration)) return;
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to load order history',
