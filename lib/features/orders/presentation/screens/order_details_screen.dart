@@ -92,7 +92,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DropdownButtonFormField<String>(
-                value: productId,
+                initialValue: productId,
                 decoration: const InputDecoration(labelText: 'Product'),
                 items: fulfillment.items.where((item) => item.productId != null).map((item) =>
                   DropdownMenuItem(value: item.productId, child: Text(item.name, overflow: TextOverflow.ellipsis))
@@ -101,7 +101,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<int>(
-                value: quantity,
+                initialValue: quantity,
                 decoration: const InputDecoration(labelText: 'Quantity'),
                 items: List.generate(
                   fulfillment.items.where((item) => item.productId == productId).fold<int>(0, (sum, item) => sum + item.qty),

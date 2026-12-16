@@ -74,7 +74,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
               Text('Record the direct payment for package #${fulfillment.shortOrderId}. This does not mark a platform payment as paid.'),
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
-                value: method,
+                initialValue: method,
                 decoration: const InputDecoration(labelText: 'Payment method'),
                 items: const [
                   DropdownMenuItem(value: 'cash', child: Text('Cash')),
