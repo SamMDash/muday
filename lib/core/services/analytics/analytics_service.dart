@@ -254,6 +254,25 @@ class AnalyticsService {
       return 'unknown';
     }
   }
+  Future<void> _insertEvent({
+    required String userId,
+    required String eventName,
+    required Map<String, dynamic> parameters,
+    required DateTime timestamp,
+    required String eventId,
+  }) async {
+    await Supabase.instance.client.from('analytics_events').upsert({
+      'id': eventId,
+      'user_id': userId,
+      'event_name': _normalizedEventName(eventName),
+      'event_properties': _safeProperties(parameters),
+      'platform': _platformName(),
+      'app_version': _versionName(),
+      'occurred_at': timestamp.toUtc().toIso8601String(),
+    }, onConflict: 'id', ignoreDuplicates: true);
+  }
+
+
   /// Save offline event queue to preferences
   Future<void> _saveOfflineEventQueue() async {
     try {
@@ -341,182 +360,6 @@ class AnalyticsService {
     });
     if (_offlineEventQueue.length > 500) {
       _offlineEventQueue.removeRange(0, _offlineEventQueue.length - 500);
-    }
-  }
-
-  /// Log a purchase event
-  Future<void> logPurchase({
-    required String orderId,
-    required double value,
-    required String currency,
-    int? itemCount,
-    double? tax,
-    double? shipping,
-  }) async {
-    await logEvent(
-      'purchase',
-      parameters: {
-        'transaction_id': orderId,
-        'value': value,
-        'currency': currency,
-        if (itemCount != null) 'item_count': itemCount,
-        if (tax != null) 'tax': tax,
-        if (shipping != null) 'shipping': shipping,
-      },
-    );
-  }
-
-  /// Log a non-fatal error
-  Future<void> logError(
-    dynamic error, {
-    StackTrace? stackTrace,
-    String? reason,
-  }) async {
-    try {
-      if (!_crashReportingEnabled) return;
-
-      AppLogger.error('Error Tracked: $error', error, stackTrace);
-      CrashReportingService.recordError(
-        error,
-        stackTrace: stackTrace,
-        reason: reason,
-        fatal: false,
-      );
-    } catch (e) {
-      AppLogger.debug('Error logging error event: $e');
-    }
-  }
-}
-), '');
-    if (name.isEmpty) name = 'app_event';
-    if (!RegExp(r'^[a-z]').hasMatch(name)) name = 'event_$name';
-    return name.length > 64 ? name.substring(0, 64) : name;
-  }
-
-  Map<String, dynamic> _safeProperties(Map<String, dynamic>? parameters) {
-    const sensitive = {
-      'email', 'phone', 'name', 'full_name', 'address', 'message',
-      'message_body', 'password', 'token', 'access_token', 'refresh_token',
-      'transaction_id', 'user_id', 'payment_method', 'account_number',
-    };
-    final safe = <String, dynamic>{};
-    for (final entry in (parameters ?? {}).entries) {
-      final key = entry.key.trim().toLowerCase();
-      final value = entry.value;
-      if (key.isEmpty || sensitive.contains(key)) continue;
-      if (value is num || value is bool) {
-        safe[key] = value;
-      } else if (value is String && value.length <= 120) {
-        safe[key] = value;
-      }
-      if (safe.length >= 30) break;
-    }
-    return safe;
-  }
-
-  String _platformName() {
-    if (kIsWeb) return 'web';
-    final name = defaultTargetPlatform.name;
-    return const {'android', 'ios', 'windows', 'macos', 'linux'}.contains(name)
-        ? name
-        : 'unknown';
-  }
-
-  String _versionName() {
-    try {
-      return _appVersion;
-    } catch (_) {
-      return 'unknown';
-    }
-  }
-
-  Future<void> _insertEvent({
-    required String userId,
-    required String eventName,
-    required Map<String, dynamic> parameters,
-    required DateTime timestamp,
-    required String eventId,
-  }) async {
-    await Supabase.instance.client.from('analytics_events').upsert({
-      'id': eventId,
-      'user_id': userId,
-      'event_name': _normalizedEventName(eventName),
-      'event_properties': _safeProperties(parameters),
-      'platform': _platformName(),
-      'app_version': _versionName(),
-      'occurred_at': timestamp.toUtc().toIso8601String(),
-    }, onConflict: 'id', ignoreDuplicates: true);
-  }
-
-  /// Save offline event queue to preferences
-  Future<void> _saveOfflineEventQueue() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        'offline_analytics_queue',
-        json.encode(_offlineEventQueue),
-      );
-    } catch (e) {
-      AppLogger.debug('Error saving offline analytics queue: $e');
-    }
-  }
-
-  /// Track a screen view
-  Future<void> logScreenView(String screenName, {String? screenClass}) async {
-    try {
-      CrashReportingService.addBreadcrumb('Screen: $screenName', category: 'navigation');
-      if (!_analyticsEnabled) return;
-
-      AppLogger.debug('Screen View: $screenName, Class: $screenClass');
-    } catch (e) {
-      AppLogger.debug('Error logging screen view: $e');
-    }
-  }
-
-  /// Log a custom event with parameters
-  Future<void> logEvent(
-    String eventName, {
-    Map<String, dynamic>? parameters,
-  }) async {
-    try {
-      CrashReportingService.addBreadcrumb('Event: $eventName', category: 'action');
-      if (!_analyticsEnabled) return;
-
-      // Check if we're online
-      final connectivityResults = await _connectivity.checkConnectivity();
-      final isOnline =
-          connectivityResults.contains(ConnectivityResult.mobile) ||
-          connectivityResults.contains(ConnectivityResult.wifi);
-
-      if (isOnline) {
-        // Log to console for now
-        AppLogger.debug('Event: $eventName, Params: $parameters');
-      } else {
-        // Save event to send later
-        _offlineEventQueue.add({
-          'name': eventName,
-          'parameters': parameters ?? {},
-          'timestamp': DateTime.now().millisecondsSinceEpoch,
-        });
-
-        // Save updated queue
-        await _saveOfflineEventQueue();
-      }
-    } catch (e) {
-      AppLogger.debug('Error logging event: $e');
-
-      // If logging fails, try to add to offline queue
-      try {
-        _offlineEventQueue.add({
-          'name': eventName,
-          'parameters': parameters ?? {},
-          'timestamp': DateTime.now().millisecondsSinceEpoch,
-        });
-
-        await _saveOfflineEventQueue();
-      } catch (queueError) {
-        AppLogger.debug('Failed to save event to offline queue: $queueError');
-      }
     }
   }
 
