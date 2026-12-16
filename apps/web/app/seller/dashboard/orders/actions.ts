@@ -66,3 +66,59 @@ export async function updateSellerFulfillment(formData: FormData) {
   revalidatePath('/orders');
   redirect('/seller/dashboard/orders?updated=1');
 }
+
+
+export async function confirmDirectSettlement(formData: FormData) {
+  const fulfillmentId = String(formData.get('fulfillmentId') ?? '').trim();
+  const method = String(formData.get('method') ?? '').trim().toLowerCase();
+  const reference = String(formData.get('reference') ?? '').trim();
+  const notes = String(formData.get('notes') ?? '').trim();
+  if (!fulfillmentId || !['cash', 'bank_transfer', 'telebirr', 'mobile_money', 'other'].includes(method)) {
+    return fail('Choose a valid direct-payment method.');
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=%2Fseller%2Fdashboard%2Forders');
+  const { data, error } = await supabase.rpc('confirm_direct_settlement', {
+    p_fulfillment_id: fulfillmentId,
+    p_method: method,
+    p_reference: reference || null,
+    p_notes: notes || null,
+  });
+  if (error || !data?.success) return fail(error?.message || 'Direct settlement could not be recorded.');
+  revalidatePath('/seller/dashboard/orders');
+  revalidatePath('/orders');
+  redirect('/seller/dashboard/orders?settlement=confirmed');
+}
+
+export async function reviewOrderReturn(formData: FormData) {
+  const returnId = String(formData.get('returnId') ?? '').trim();
+  const decision = String(formData.get('decision') ?? '').trim().toLowerCase();
+  const response = String(formData.get('response') ?? '').trim();
+  if (!returnId || !['approved', 'rejected'].includes(decision)) return fail('Choose a valid return decision.');
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=%2Fseller%2Fdashboard%2Forders');
+  const { error } = await supabase.rpc('review_order_return', {
+    p_return_id: returnId,
+    p_decision: decision,
+    p_response: response || null,
+  });
+  if (error) return fail(error.message || 'The return decision could not be saved.');
+  revalidatePath('/seller/dashboard/orders');
+  revalidatePath('/orders');
+  redirect('/seller/dashboard/orders?return=updated');
+}
+
+export async function restockOrderReturn(formData: FormData) {
+  const returnId = String(formData.get('returnId') ?? '').trim();
+  if (!returnId) return fail('The return request could not be identified.');
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=%2Fseller%2Fdashboard%2Forders');
+  const { error } = await supabase.rpc('restock_received_order_return', { p_return_id: returnId });
+  if (error) return fail(error.message || 'Returned items could not be restocked.');
+  revalidatePath('/seller/dashboard/orders');
+  revalidatePath('/orders');
+  redirect('/seller/dashboard/orders?return=restocked');
+}

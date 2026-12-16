@@ -15,7 +15,7 @@ import {
   statusTone,
 } from '@/lib/orders';
 import { ORDER_STATUS_LABELS } from '@/lib/shop';
-import { cancelOrder } from '../actions';
+import { cancelOrder, requestOrderReturn } from '../actions';
 import { canAccessFullBuyerExperience } from '@/lib/membership';
 import { CheckIcon, TruckIcon } from '@/components/icons';
 
@@ -31,10 +31,10 @@ export default async function OrderDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ placed?: string; cancelled?: string; error?: string }>;
+  searchParams: Promise<{ placed?: string; cancelled?: string; error?: string; return_requested?: string }>;
 }) {
   const { id } = await params;
-  const { placed, cancelled, error } = await searchParams;
+  const { placed, cancelled, error, return_requested } = await searchParams;
 
   const supabase = await createClient();
   const {
@@ -65,10 +65,23 @@ export default async function OrderDetailPage({
       .maybeSingle(),
     supabase
       .from('order_fulfillments')
-      .select('id, status, tracking_number, shipping_carrier, shipped_at, delivered_at, created_at')
+      .select('id, status, tracking_number, shipping_carrier, shipped_at, delivered_at, created_at, items, subtotal, currency')
       .eq('order_id', order.id)
       .order('created_at', { ascending: true }),
   ]);
+
+  const fulfillmentIds = (fulfillments ?? []).map((entry) => entry.id);
+  const [{ data: settlements }, { data: returnCases }] = fulfillmentIds.length
+    ? await Promise.all([
+        supabase.from('direct_settlement_confirmations')
+          .select('fulfillment_id, amount, currency, method, confirmed_at')
+          .in('fulfillment_id', fulfillmentIds),
+        supabase.from('order_returns')
+          .select('id, fulfillment_id, status, reason, items, seller_response, requested_at')
+          .in('fulfillment_id', fulfillmentIds)
+          .order('requested_at', { ascending: false }),
+      ])
+    : [{ data: [] }, { data: [] }];
 
   const shippingAddress = (
     order.shipping_address && typeof order.shipping_address === 'object'
@@ -136,6 +149,8 @@ export default async function OrderDetailPage({
           </p>
         )}
 
+        {return_requested && <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">Your return request has been submitted to the seller.</p>}
+
         {cancelled && (
           <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-surface-variant px-4 py-3 text-sm text-ink">
             This order is marked as cancelled.
@@ -196,20 +211,69 @@ export default async function OrderDetailPage({
                   </p>
                 </div>
                 <ul className="divide-y divide-line-light">
-                  {fulfillments.map((fulfillment, index) => (
-                    <li key={fulfillment.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-                      <div>
-                        <p className="text-sm font-semibold text-heading">Package {index + 1}</p>
-                        <p className="mt-1 text-xs text-muted">
-                          {fulfillment.shipping_carrier || 'Delivery partner'}
-                          {fulfillment.tracking_number ? ` · ${fulfillment.tracking_number}` : ' · Tracking details pending'}
-                        </p>
-                      </div>
-                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase ${statusTone(fulfillment.status)}`}>
-                        {ORDER_STATUS_LABELS[fulfillment.status ?? 'pending'] ?? 'Processing'}
-                      </span>
-                    </li>
-                  ))}
+                  {fulfillments.map((fulfillment, index) => {
+                    const settlement = (settlements ?? []).find((entry) => entry.fulfillment_id === fulfillment.id);
+                    const packageReturns = (returnCases ?? []).filter((entry) => entry.fulfillment_id === fulfillment.id);
+                    const packageItems = Array.isArray(fulfillment.items) ? fulfillment.items as Array<{ id?: string; product_id?: string; name?: string; qty?: number; quantity?: number }> : [];
+                    return (
+                      <li key={fulfillment.id} className="flex flex-col gap-3 px-6 py-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-semibold text-heading">Package {index + 1}</p>
+                            <p className="mt-1 text-xs text-muted">
+                              {fulfillment.shipping_carrier || 'Delivery partner'}
+                              {fulfillment.tracking_number ? ` · ${fulfillment.tracking_number}` : ' · Tracking details pending'}
+                            </p>
+                          </div>
+                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase ${statusTone(fulfillment.status)}`}>
+                            {ORDER_STATUS_LABELS[fulfillment.status ?? 'pending'] ?? 'Processing'}
+                          </span>
+                        </div>
+                        {order.payment_method === 'direct' && (
+                          <p className="text-xs text-muted">
+                            {settlement
+                              ? `Seller confirmed ${money(Number(settlement.amount), settlement.currency)} received by ${settlement.method.replaceAll('_', ' ')}.`
+                              : 'Direct payment is arranged with the seller; MUDAY does not collect product payments.'}
+                          </p>
+                        )}
+                        {packageReturns.map((returnCase) => (
+                          <p key={returnCase.id} className="rounded-lg bg-surface-variant px-3 py-2 text-xs text-muted">
+                            Return request: <strong className="capitalize text-ink">{returnCase.status}</strong> · {returnCase.reason}
+                            {returnCase.seller_response ? ` · Seller: ${returnCase.seller_response}` : ''}
+                          </p>
+                        ))}
+                        {fulfillment.status === 'delivered' && packageItems.length > 0 && (
+                          <div className="rounded-lg border border-line-light bg-surface-variant/30 p-3">
+                            <p className="text-xs font-semibold text-heading">Request a return</p>
+                            <div className="mt-2 space-y-3">
+                              {packageItems.map((item, itemIndex) => {
+                                const productId = item.product_id || item.id || '';
+                                const maxQuantity = Number(item.qty ?? item.quantity ?? 0);
+                                if (!productId || maxQuantity < 1) return null;
+                                return (
+                                  <form action={requestOrderReturn} key={productId} className="grid gap-2 border-t border-line-light pt-3 sm:grid-cols-[1fr_90px]">
+                                    <input type="hidden" name="orderId" value={order.id} />
+                                    <input type="hidden" name="fulfillmentId" value={fulfillment.id} />
+                                    <input type="hidden" name="productId" value={productId} />
+                                    <div>
+                                      <p className="text-xs font-medium text-ink">{item.name || `Product ${itemIndex + 1}`} · delivered {maxQuantity}</p>
+                                      <label className="mt-2 block text-[11px] font-semibold text-muted">Reason
+                                        <input name="reason" required maxLength={2000} placeholder="Describe the issue" className="mt-1 h-9 w-full rounded-lg border border-line bg-surface px-3 text-xs font-normal text-ink" />
+                                      </label>
+                                    </div>
+                                    <label className="text-[11px] font-semibold text-muted">Quantity
+                                      <input name="quantity" type="number" required min={1} max={maxQuantity} defaultValue={1} className="mt-1 h-9 w-full rounded-lg border border-line bg-surface px-2 text-sm font-normal text-ink" />
+                                    </label>
+                                    <button type="submit" className="h-9 rounded-full border border-line px-4 text-xs font-semibold text-ink hover:border-accent sm:col-span-2">Submit return request</button>
+                                  </form>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             )}

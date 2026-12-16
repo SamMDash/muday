@@ -32,3 +32,28 @@ export async function cancelOrder(formData: FormData) {
   revalidatePath(`/orders/${orderId}`);
   redirect(`/orders/${orderId}?cancelled=1`);
 }
+
+export async function requestOrderReturn(formData: FormData) {
+  const orderId = String(formData.get('orderId') ?? '').trim();
+  const fulfillmentId = String(formData.get('fulfillmentId') ?? '').trim();
+  const productId = String(formData.get('productId') ?? '').trim();
+  const quantity = Number(formData.get('quantity'));
+  const reason = String(formData.get('reason') ?? '').trim();
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(orderId) || !uuid.test(fulfillmentId) || !uuid.test(productId) ||
+      !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || !reason || reason.length > 2000) {
+    redirect(`/orders/${orderId}?error=${encodeURIComponent('Enter a valid return quantity and reason.')}`);
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/orders/${orderId}`)}`);
+  const { error } = await supabase.rpc('request_order_return', {
+    p_fulfillment_id: fulfillmentId,
+    p_items: [{ product_id: productId, quantity }],
+    p_reason: reason,
+  });
+  if (error) redirect(`/orders/${orderId}?error=${encodeURIComponent(error.message)}`);
+  revalidatePath('/orders');
+  revalidatePath(`/orders/${orderId}`);
+  redirect(`/orders/${orderId}?return_requested=1`);
+}
