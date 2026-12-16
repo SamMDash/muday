@@ -330,7 +330,6 @@ class AuthApiService {
     // Extract core profile keys (email and role are intentionally excluded).
     final Map<String, dynamic> profileUpdates = {};
     if (data.containsKey('name')) profileUpdates['name'] = data['name'];
-    if (data.containsKey('role')) profileUpdates['role'] = data['role'];
     if (data.containsKey('display_name')) {
       profileUpdates['display_name'] = data['display_name'];
     }
@@ -353,7 +352,7 @@ class AuthApiService {
     }
 
     if (profileUpdates.isNotEmpty) {
-      _logger.i('Updating profiles table with: $profileUpdates');
+      _logger.i('Updating profiles table fields: ${profileUpdates.keys.join(', ')}');
       await _client.from('profiles').update(profileUpdates).eq('id', user.id);
     }
 
