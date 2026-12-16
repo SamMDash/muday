@@ -5,6 +5,7 @@ class NotificationPreferencesModel {
   final bool promotions;
   final bool restockAlerts;
   final bool securityAlerts;
+  final bool messageAlerts;
 
   const NotificationPreferencesModel({
     required this.allowPushNotifications,
@@ -13,6 +14,7 @@ class NotificationPreferencesModel {
     required this.promotions,
     required this.restockAlerts,
     required this.securityAlerts,
+    required this.messageAlerts,
   });
 
   factory NotificationPreferencesModel.fromJson(Map<String, dynamic> json) {
@@ -23,6 +25,7 @@ class NotificationPreferencesModel {
       promotions: json['promotions'] != false,
       restockAlerts: json['restockAlerts'] != false,
       securityAlerts: json['securityAlerts'] != false,
+      messageAlerts: json['messageAlerts'] != false,
     );
   }
 
@@ -34,6 +37,7 @@ class NotificationPreferencesModel {
       'promotions': promotions,
       'restockAlerts': restockAlerts,
       'securityAlerts': securityAlerts,
+      'messageAlerts': messageAlerts,
     };
   }
 
@@ -44,6 +48,7 @@ class NotificationPreferencesModel {
     bool? promotions,
     bool? restockAlerts,
     bool? securityAlerts,
+    bool? messageAlerts,
   }) {
     return NotificationPreferencesModel(
       allowPushNotifications:
@@ -53,6 +58,7 @@ class NotificationPreferencesModel {
       promotions: promotions ?? this.promotions,
       restockAlerts: restockAlerts ?? this.restockAlerts,
       securityAlerts: securityAlerts ?? this.securityAlerts,
+      messageAlerts: messageAlerts ?? this.messageAlerts,
     );
   }
 
@@ -64,5 +70,6 @@ class NotificationPreferencesModel {
         promotions: true,
         restockAlerts: true,
         securityAlerts: true,
+        messageAlerts: true,
       );
 }
