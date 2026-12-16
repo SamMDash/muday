@@ -25,6 +25,8 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   bool _isPlacingOrder = false;
   bool _isLoadingAddress = true;
   Map<String, dynamic>? _defaultAddress;
+  List<Map<String, dynamic>> _shippingAddresses = [];
+  String? _selectedAddressId;
 
   @override
   void initState() {
@@ -36,10 +38,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       checkoutNotifier.calculateTax(cartNotifier.cartTotal);
 
       try {
-        final address = await ref.read(orderServiceProvider).getDefaultShippingAddress();
+        final addresses = await ref.read(orderServiceProvider).getShippingAddresses();
         if (mounted) {
           setState(() {
-            _defaultAddress = address;
+            _shippingAddresses = addresses;
+            _defaultAddress = addresses.isEmpty ? null : addresses.first;
+            _selectedAddressId = _defaultAddress?['id']?.toString();
             _isLoadingAddress = false;
           });
         }
@@ -49,6 +53,43 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
     });
   }
 
+  Widget _buildDeliveryAddressPicker() {
+    if (_isLoadingAddress) {
+      return const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator());
+    }
+    if (_shippingAddresses.isEmpty) {
+      return Text('No saved delivery address. Add one in Profile → Addresses.', style: TextStyle(color: AppDesignSystem.error, fontSize: 12));
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: PopupMenuButton<String>(
+        tooltip: 'Choose delivery address',
+        onSelected: (id) {
+          final selected = _shippingAddresses.firstWhere((address) => address['id'].toString() == id);
+          setState(() { _selectedAddressId = id; _defaultAddress = selected; });
+        },
+        itemBuilder: (context) => _shippingAddresses.map((address) {
+          final id = address['id'].toString();
+          final label = '${address['full_name']} · ${address['city']}, ${address['state']}';
+          return PopupMenuItem<String>(
+            value: id,
+            child: Row(children: [
+              if (id == _selectedAddressId) Icon(Icons.check, color: Theme.of(context).primaryColor, size: 18) else const SizedBox(width: 18),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis)),
+            ]),
+          );
+        }).toList(),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.location_on_outlined, size: 16, color: Theme.of(context).primaryColor),
+          const SizedBox(width: 4),
+          Text('Change address', style: TextStyle(color: Theme.of(context).primaryColor, fontWeight: FontWeight.w600)),
+          const SizedBox(width: 4),
+          const Icon(Icons.keyboard_arrow_down, size: 18),
+        ]),
+      ),
+    );
+  }
   Future<void> _placeOrder() async {
     if (_defaultAddress == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -81,6 +122,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       final order = await orderNotifier.createOrder(
         orderItems: orderItems,
         paymentMethod: 'direct',
+        shippingAddressId: _selectedAddressId,
       );
 
       // Handle success
@@ -417,6 +459,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                         : 'Delivering to ${_defaultAddress?['city']}, ${_defaultAddress?['state']}',
                                 style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12),
                               ),
+                              _buildDeliveryAddressPicker(),
                               const SizedBox(height: 20),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -633,6 +676,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                     : 'Delivering to ${_defaultAddress?['city']}, ${_defaultAddress?['state']}',
                             style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12),
                           ),
+                          _buildDeliveryAddressPicker(),
                           const SizedBox(height: 12),
                           Card(
                             child: Padding(

@@ -112,6 +112,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
   Future<OrderModel?> createOrder({
     required List<Map<String, dynamic>> orderItems,
     required String paymentMethod,
+    String? shippingAddressId,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
 
@@ -119,6 +120,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
       final order = await _orderService.createOrder(
         orderItems: orderItems,
         paymentMethod: paymentMethod,
+        shippingAddressId: shippingAddressId,
       );
 
       state = state.copyWith(

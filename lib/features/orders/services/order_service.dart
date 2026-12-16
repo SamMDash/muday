@@ -16,26 +16,47 @@ class OrderService {
   // Keep track of order status update streams
   final Map<String, StreamController<OrderModel>> _orderStreamControllers = {};
 
-  /// Returns the user's default address (or most recently saved address).
-  Future<Map<String, dynamic>?> getDefaultShippingAddress() async {
+  /// Returns all delivery addresses owned by the signed-in buyer.
+  Future<List<Map<String, dynamic>>> getShippingAddresses() async {
     try {
       final user = _client.auth.currentUser;
       if (user == null) throw ApiException('Not authenticated');
+      final response = await _client
+          .from('addresses')
+          .select('id, full_name, phone_number, address_line1, address_line2, city, state, postal_code, country, is_default')
+          .eq('user_id', user.id)
+          .order('is_default', ascending: false)
+          .order('created_at', ascending: false);
+      return response.map((row) => Map<String, dynamic>.from(row)).toList();
+    } catch (e) {
+      logger.e('Error fetching delivery addresses: $e');
+      if (e is ApiException) rethrow;
+      throw ApiException('Could not load your saved delivery addresses.');
+    }
+  }
 
+  /// Returns the user's default address (or most recently saved address).
+  Future<Map<String, dynamic>?> getDefaultShippingAddress() async {
+    final addresses = await getShippingAddresses();
+    if (addresses.isEmpty) return null;
+    return addresses.first;
+  }
+
+  Future<Map<String, dynamic>?> _getOwnedShippingAddress(
+    String addressId,
+    String userId,
+  ) async {
+    try {
       final response = await _client
           .from('addresses')
           .select('full_name, phone_number, address_line1, address_line2, city, state, postal_code, country')
-          .eq('user_id', user.id)
-          .order('is_default', ascending: false)
-          .order('created_at', ascending: false)
-          .limit(1)
+          .eq('id', addressId)
+          .eq('user_id', userId)
           .maybeSingle();
-
       return response == null ? null : Map<String, dynamic>.from(response);
     } catch (e) {
-      logger.e('Error fetching default delivery address: $e');
-      if (e is ApiException) rethrow;
-      throw ApiException('Could not load your saved delivery address.');
+      logger.e('Error resolving selected delivery address: $e');
+      throw ApiException('Could not verify the selected delivery address.');
     }
   }
 
@@ -43,6 +64,7 @@ class OrderService {
   Future<OrderModel> createOrder({
     required List<Map<String, dynamic>> orderItems,
     required String paymentMethod,
+    String? shippingAddressId,
   }) async {
     try {
       final user = _client.auth.currentUser;
@@ -51,9 +73,11 @@ class OrderService {
         throw ApiException('Online product payments are not enabled. Choose direct seller settlement.');
       }
 
-      final address = await getDefaultShippingAddress();
+      final address = shippingAddressId == null
+          ? await getDefaultShippingAddress()
+          : await _getOwnedShippingAddress(shippingAddressId, user.id);
       if (address == null) {
-        throw ApiException('Add a default delivery address in your saved addresses before placing an order.');
+        throw ApiException('Choose a saved delivery address before placing your order.');
       }
 
       final lines = orderItems.map((item) {
