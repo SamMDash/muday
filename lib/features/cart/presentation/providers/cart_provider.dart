@@ -173,10 +173,14 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Add item to cart
   Future<void> addItem(Product product, {int quantity = 1}) async {
-    final existingItem = state.items.where((item) => item.productId == product.id).firstOrNull;
-    final requestedTotal = (existingItem?.quantity ?? 0) + quantity;
-    final validationError = CartQuantityPolicy.validate(
-      quantity: requestedTotal,
+    final existingIndex = state.items.indexWhere((item) => item.productId == product.id);
+    final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
+    final incrementError = CartQuantityPolicy.validate(
+      quantity: quantity,
+      availableStock: product.countInStock,
+    );
+    final validationError = incrementError ?? CartQuantityPolicy.validate(
+      quantity: existingQuantity + quantity,
       availableStock: product.countInStock,
     );
     if (validationError != null) {
@@ -266,8 +270,9 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Update item quantity
   Future<void> updateQuantity(String productId, int quantity) async {
-    final currentItem = state.items.where((item) => item.productId == productId).firstOrNull;
-    if (currentItem == null) return;
+    final currentIndex = state.items.indexWhere((item) => item.productId == productId);
+    if (currentIndex < 0) return;
+    final currentItem = state.items[currentIndex];
     final validationError = CartQuantityPolicy.validate(
       quantity: quantity,
       availableStock: currentItem.countInStock,
@@ -326,10 +331,14 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Add item to cart (compatibility alias for CartItem)
   Future<void> addToCart(CartItem item) async {
-    final existingItem = state.items.where((i) => i.productId == item.productId).firstOrNull;
-    final requestedTotal = (existingItem?.quantity ?? 0) + item.quantity;
-    final validationError = CartQuantityPolicy.validate(
-      quantity: requestedTotal,
+    final existingIndex = state.items.indexWhere((i) => i.productId == item.productId);
+    final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
+    final incrementError = CartQuantityPolicy.validate(
+      quantity: item.quantity,
+      availableStock: item.countInStock,
+    );
+    final validationError = incrementError ?? CartQuantityPolicy.validate(
+      quantity: existingQuantity + item.quantity,
       availableStock: item.countInStock,
     );
     if (validationError != null) {
