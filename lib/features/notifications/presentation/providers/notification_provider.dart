@@ -447,7 +447,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   Future<void> syncPushTokenForAuthenticatedUser() async {
     try {
       final user = _ref.read(authServiceProvider).user;
-      if (user == null || _service._client.auth.currentUser?.id != user.id) return;
+      if (user == null || Supabase.instance.client.auth.currentUser?.id != user.id) return;
       await ProductNotificationHelper.init();
       final preferences = await _service.getPreferences();
       if (!preferences.allowPushNotifications || preferences.pauseAll) return;
