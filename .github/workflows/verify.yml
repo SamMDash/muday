@@ -27,6 +27,13 @@ on:
       - lib/features/orders/presentation/providers/order_history_provider.dart
       - lib/features/orders/utils/order_history_cache_key.dart
       - test/features/orders/order_history_cache_key_test.dart
+      - lib/features/chat/**
+      - lib/features/notifications/**
+      - lib/features/moderation/**
+      - lib/core/services/analytics/**
+      - test/features/notifications/**
+      - test/features/moderation/**
+      - supabase/migrations/*stage8*
       - lib/features/sellers/**
       - lib/features/products/services/product_draft_service.dart
       - lib/features/products/presentation/screens/drafts_screen.dart
