@@ -24,7 +24,6 @@ class _AdminContentReportsScreenState
   bool _loading = false;
   bool _hasMore = true;
   String? _error;
-  String? _updatingId;
 
   @override
   void initState() {
@@ -73,7 +72,7 @@ class _AdminContentReportsScreenState
 
   Future<void> _review(Map<String, dynamic> report) async {
     final id = report['id']?.toString() ?? '';
-    if (id.isEmpty || _updatingId != null) return;
+    if (id.isEmpty) return;
     final notesController = TextEditingController(
       text: report['admin_notes']?.toString() ?? '',
     );
@@ -273,7 +272,7 @@ class _AdminContentReportsScreenState
               ..._reports.map((report) => Card(
                     margin: const EdgeInsets.only(bottom: 9),
                     child: ListTile(
-                      onTap: _updatingId == report['id'] ? null : () => _review(report),
+                      onTap: () => _review(report),
                       leading: CircleAvatar(
                         backgroundColor: theme.colorScheme.secondaryContainer,
                         child: Icon(Icons.flag_outlined, color: theme.colorScheme.onSecondaryContainer),
