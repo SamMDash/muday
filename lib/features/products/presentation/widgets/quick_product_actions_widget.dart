@@ -111,7 +111,7 @@ class QuickProductActionsWidget extends ConsumerWidget {
             label: const Text('Manage'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppDesignSystem.secondary,
-              foregroundColor: AppDesignSystem.onSecondary,
+              foregroundColor: AppDesignSystem.onPrimary,
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -155,7 +155,7 @@ class CompactProductActionsWidget extends ConsumerWidget {
       },
       itemBuilder:
           (context) => [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'add',
               child: ListTile(
                 leading: Icon(Icons.add, color: AppDesignSystem.primary),
