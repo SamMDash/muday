@@ -42,7 +42,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
         : 'Offline for ${_formatDuration(offlineDuration)}.';
 
     return Material(
-      color: AppDesignSystem.warning,
+      color: AppDesignSystem.warningContainer,
       child: SafeArea(
         bottom: false,
         child: Semantics(
@@ -52,7 +52,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
             child: Row(
               children: [
-                const Icon(Icons.cloud_off, color: Colors.white, size: 18),
+                Icon(Icons.cloud_off, color: AppDesignSystem.onSurface, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -62,7 +62,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                       const Text(
                         'Offline mode',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppDesignSystem.onSurface,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -70,7 +70,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: AppDesignSystem.onSurface,
                           fontSize: 11,
                         ),
                       ),
@@ -80,7 +80,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                 TextButton(
                   onPressed: _checking ? null : _handleRetry,
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppDesignSystem.onSurface,
                     minimumSize: const Size(48, 48),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
@@ -90,7 +90,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppDesignSystem.onSurface,
                           ),
                         )
                       : const Text('Retry'),
