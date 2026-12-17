@@ -270,10 +270,13 @@ class CacheService {
       // prefs.clear() would silently reset unrelated account preferences.
       final cacheKeys = <String>[];
       for (final key in prefs.getKeys()) {
-        final encoded = prefs.getString(key);
-        if (encoded == null) continue;
+        // Preferences can be strings, booleans, numbers or string lists.
+        // Read the raw value first; getString() throws for non-string keys.
+        final rawValue = prefs.get(key);
+        if (rawValue is! String) continue;
+
         try {
-          final entry = json.decode(encoded);
+          final entry = json.decode(rawValue);
           if (entry is Map<String, dynamic> &&
               entry.containsKey(_timestampKey) &&
               entry.containsKey(_dataKey)) {
