@@ -261,6 +261,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
         ]),
+        if (authState.isAuthenticated) ...[
+          _buildSectionLabel(context, 'Privacy & safety'),
+          _buildSettingsGroup([
+            _buildSettingItem(
+              icon: Icons.block_rounded,
+              title: 'Blocked accounts',
+              subtitle: 'Review blocked users and restore access',
+              onTap: () => context.push('/blocked-accounts'),
+            ),
+          ]),
+        ],
         _buildSectionLabel(context, 'Preferences'),
         _buildSettingsGroup([
           _buildSettingItem(

@@ -24,6 +24,7 @@ class _AdminContentReportsScreenState
   bool _loading = false;
   bool _hasMore = true;
   String? _error;
+  int _requestGeneration = 0;
 
   @override
   void initState() {
@@ -32,11 +33,14 @@ class _AdminContentReportsScreenState
   }
 
   Future<void> _load({bool reset = false}) async {
-    if (_loading || (!reset && !_hasMore)) return;
-    if (ref.read(authServiceProvider).user?.isAdmin != true) {
+    if (!reset && (_loading || !_hasMore)) return;
+    final adminUserId = ref.read(authServiceProvider).user?.id;
+    if (ref.read(authServiceProvider).user?.isAdmin != true || adminUserId == null) {
       setState(() => _error = 'Administrator access is required.');
       return;
     }
+    if (reset) _requestGeneration++;
+    final requestGeneration = _requestGeneration;
     setState(() {
       _loading = true;
       _error = null;
@@ -54,7 +58,9 @@ class _AdminContentReportsScreenState
       final rows = await query
           .order('created_at', ascending: false)
           .range(offset, offset + _pageSize - 1);
-      if (!mounted) return;
+      if (!mounted ||
+          requestGeneration != _requestGeneration ||
+          ref.read(authServiceProvider).user?.id != adminUserId) return;
       final page = List<Map<String, dynamic>>.from(rows);
       setState(() {
         _reports.addAll(page);
@@ -62,7 +68,9 @@ class _AdminContentReportsScreenState
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted ||
+          requestGeneration != _requestGeneration ||
+          ref.read(authServiceProvider).user?.id != adminUserId) return;
       setState(() {
         _error = error.toString();
         _loading = false;

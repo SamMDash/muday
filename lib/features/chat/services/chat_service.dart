@@ -28,6 +28,22 @@ class ChatService {
   /// Listens only to rows for the active product. The screen performs its
   /// exact buyer/seller-pair query after an event so unrelated conversations
   /// for the same product are never merged into the visible thread.
+  /// Keeps inbox previews and conversation unread badges synchronized.
+  RealtimeChannel subscribeToInboxChanges({
+    required String userId,
+    required void Function() onChange,
+  }) {
+    return _client
+        .channel('chat-inbox-$userId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'chat_messages',
+          callback: (_) => onChange(),
+        )
+        .subscribe();
+  }
+
   RealtimeChannel subscribeToConversationChanges({
     required String? productId,
     required void Function() onChange,

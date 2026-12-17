@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -28,16 +30,146 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   String? _error;
   int _page = 1;
   bool _hasMore = true;
+  bool _isRefreshingRealtime = false;
+  bool _refreshQueued = false;
+  int _inboxGeneration = 0;
+  String? _activeUserId;
+  RealtimeChannel? _inboxChannel;
+  Timer? _realtimeRefreshDebounce;
 
   ChatService get _chatService => ref.read(chatServiceProvider);
 
   @override
   void initState() {
     super.initState();
+    _activeUserId = ref.read(authServiceProvider).user?.id;
+    if (_activeUserId != null) _subscribeToInbox(_activeUserId!);
     _loadConversations(initial: true);
   }
 
+  void _subscribeToInbox(String userId) {
+    _inboxChannel = _chatService.subscribeToInboxChanges(
+      userId: userId,
+      onChange: _handleRealtimeMessage,
+    );
+  }
+
+  @override
+  void dispose() {
+    _realtimeRefreshDebounce?.cancel();
+    final channel = _inboxChannel;
+    if (channel != null) {
+      unawaited(_chatService.disposeConversationChannel(channel));
+    }
+    super.dispose();
+  }
+
+  void _handleRealtimeMessage() {
+    _realtimeRefreshDebounce?.cancel();
+    _realtimeRefreshDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      if (_isLoading || _isLoadingMore || _isRefreshingRealtime) {
+        _refreshQueued = true;
+        return;
+      }
+      unawaited(_refreshLatestConversations());
+    });
+  }
+
+  Future<void> _refreshLatestConversations() async {
+    if (!mounted) return;
+    if (_isLoading || _isLoadingMore || _isRefreshingRealtime) {
+      _refreshQueued = true;
+      return;
+    }
+
+    final requestUserId = ref.read(authServiceProvider).user?.id;
+    final requestGeneration = _inboxGeneration;
+    if (requestUserId == null) return;
+    _isRefreshingRealtime = true;
+    try {
+      final latest = await _chatService.getConversations(page: 1, limit: 20);
+      if (!mounted ||
+          requestGeneration != _inboxGeneration ||
+          requestUserId != ref.read(authServiceProvider).user?.id) {
+        return;
+      }
+      final latestIds = latest.map((item) => item.conversationId).toSet();
+      final older = _conversations.where(
+        (item) => !latestIds.contains(item.conversationId),
+      );
+      final merged = <String, ChatConversationSummary>{
+        for (final item in latest) item.conversationId: item,
+        for (final item in older) item.conversationId: item,
+      }.values.toList()
+        ..sort((a, b) => (b.lastMessageCreatedAt ?? DateTime(0)).compareTo(
+          a.lastMessageCreatedAt ?? DateTime(0),
+        ));
+      setState(() {
+        _conversations
+          ..clear()
+          ..addAll(merged);
+        _hasMore = latest.length >= 20 || older.isNotEmpty;
+      });
+      await ref.read(chatProvider.notifier).fetchUnreadCount();
+    } catch (_) {
+      // Preserve the current snapshot; a later event or pull-to-refresh retries.
+    } finally {
+      if (requestGeneration == _inboxGeneration) {
+        _isRefreshingRealtime = false;
+        _drainQueuedRealtimeRefresh();
+      }
+    }
+  }
+
+  void _drainQueuedRealtimeRefresh() {
+    if (!_refreshQueued ||
+        !mounted ||
+        _isLoading ||
+        _isLoadingMore ||
+        _isRefreshingRealtime) {
+      return;
+    }
+    _refreshQueued = false;
+    unawaited(_refreshLatestConversations());
+  }
+
+  void _handleAccountChange(String? userId) {
+    if (userId == _activeUserId || !mounted) return;
+    _activeUserId = userId;
+    _inboxGeneration++;
+    _realtimeRefreshDebounce?.cancel();
+    _isRefreshingRealtime = false;
+    _refreshQueued = false;
+
+    final previous = _inboxChannel;
+    _inboxChannel = null;
+    if (previous != null) {
+      unawaited(_chatService.disposeConversationChannel(previous));
+    }
+
+    setState(() {
+      _conversations.clear();
+      _page = 1;
+      _hasMore = true;
+      _isLoading = userId != null;
+      _isLoadingMore = false;
+      _error = null;
+    });
+
+    if (userId != null) {
+      _subscribeToInbox(userId);
+      unawaited(_loadConversations(initial: true));
+    }
+  }
+
   Future<void> _loadConversations({bool initial = false}) async {
+    final requestUserId = ref.read(authServiceProvider).user?.id;
+    final requestGeneration = _inboxGeneration;
+    if (requestUserId == null) {
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
     if (initial) {
       setState(() {
         _isLoading = true;
@@ -46,6 +178,9 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         _hasMore = true;
       });
       await ref.read(chatProvider.notifier).fetchUnreadCount();
+      if (!mounted ||
+          requestGeneration != _inboxGeneration ||
+          requestUserId != ref.read(authServiceProvider).user?.id) return;
     }
 
     try {
@@ -54,7 +189,9 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         limit: 20,
       );
 
-      if (!mounted) return;
+      if (!mounted ||
+          requestGeneration != _inboxGeneration ||
+          requestUserId != ref.read(authServiceProvider).user?.id) return;
       setState(() {
         if (initial) {
           _conversations
@@ -68,13 +205,17 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         _error = null;
         _hasMore = conversations.length >= 20;
       });
+      _drainQueuedRealtimeRefresh();
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted ||
+          requestGeneration != _inboxGeneration ||
+          requestUserId != ref.read(authServiceProvider).user?.id) return;
       setState(() {
         _isLoading = false;
         _isLoadingMore = false;
         _error = 'Failed to load your conversations';
       });
+      _drainQueuedRealtimeRefresh();
     }
   }
 
@@ -124,6 +265,14 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
+    ref.listen(authServiceProvider, (previous, next) {
+      final nextUserId = next.user?.id;
+      if (nextUserId != _activeUserId) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleAccountChange(nextUserId);
+        });
+      }
+    });
     final unreadCount = ref.watch(chatProvider).unreadCount;
 
     return Scaffold(

@@ -33,6 +33,7 @@ import 'features/products/presentation/screens/add_product_screen.dart'; // Main
 import 'features/shop/presentation/screens/product_grid_screen.dart';
 import 'features/profile/presentation/screens/country_region_screen.dart'; // Added import for CountryRegionScreen
 import 'features/profile/presentation/screens/settings_screen.dart'; // Added import for SettingsScreen
+import 'features/moderation/presentation/screens/blocked_accounts_screen.dart';
 import 'features/profile/presentation/screens/size_guide_screen.dart'; // Added import for SizeGuideScreen
 import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
 import 'features/profile/presentation/screens/payment_methods_screen.dart';
@@ -987,6 +988,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/settings',
         name: 'settings',
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/blocked-accounts',
+        name: 'blocked-accounts',
+        builder: (context, state) => const BlockedAccountsScreen(),
       ),
       GoRoute(
         path: '/size-guide',

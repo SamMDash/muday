@@ -157,10 +157,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   void _reportProduct(Product product, {required bool isLimitedAccess}) {
-    if (isLimitedAccess) {
-      _openRegistrationFeeGate();
-      return;
-    }
+    // Safety reporting must remain available to every signed-in account,
+    // including users with limited marketplace access.
     showReportContentDialog(
       context,
       targetId: product.id,

@@ -67,9 +67,21 @@ class _ReportContentDialogState extends ConsumerState<ReportContentDialog> {
   }
 
   Future<void> _handleSubmit() async {
-    setState(() => _isSubmitting = true);
     final authState = ref.read(authServiceProvider);
-    final reporterId = authState.user?.id ?? 'anonymous';
+    final reporterId = authState.user?.id;
+    if (reporterId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sign in to submit a content report.')),
+      );
+      return;
+    }
+    if (widget.targetId.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This content cannot be reported right now.')),
+      );
+      return;
+    }
+    setState(() => _isSubmitting = true);
 
     final report = ContentReport(
       reporterId: reporterId,
@@ -83,6 +95,12 @@ class _ReportContentDialogState extends ConsumerState<ReportContentDialog> {
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
+    if (ref.read(authServiceProvider).user?.id != reporterId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Your account changed. Please reopen the report and try again.')),
+      );
+      return;
+    }
 
     Navigator.of(context).pop(success);
 
@@ -90,7 +108,7 @@ class _ReportContentDialogState extends ConsumerState<ReportContentDialog> {
       SnackBar(
         content: Text(
           success
-              ? 'Thank you. Our moderation team will review this report within 24 hours.'
+              ? 'Thank you. Your report has been submitted for moderation review.'
               : 'Unable to submit report. Please try again.',
         ),
         backgroundColor: success ? Colors.green : Colors.red,

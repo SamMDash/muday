@@ -63,6 +63,47 @@ class ModerationService {
     }
   }
 
+  /// Returns the authenticated user's blocked accounts with safe public
+  /// profile fields for the account-management screen.
+  Future<List<Map<String, dynamic>>> getBlockedUsers() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return const [];
+
+    final rows = await _supabase
+        .from('user_blocks')
+        .select('blocked_id,created_at')
+        .eq('blocker_id', user.id)
+        .order('created_at', ascending: false);
+    if (rows.isEmpty) return const [];
+
+    final blockedIds = rows
+        .map((row) => row['blocked_id'].toString())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    if (blockedIds.isEmpty) return const [];
+
+    final profiles = await _supabase
+        .from('public_profiles')
+        .select('id,name,display_name,photo_url,role,shop_name')
+        .inFilter('id', blockedIds);
+    if (_supabase.auth.currentUser?.id != user.id) return const [];
+
+    final profilesById = <String, Map<String, dynamic>>{
+      for (final profile in profiles)
+        profile['id'].toString(): Map<String, dynamic>.from(profile),
+    };
+
+    return rows.map((row) {
+      final id = row['blocked_id'].toString();
+      return <String, dynamic>{
+        'blocked_id': id,
+        'created_at': row['created_at'],
+        ...?profilesById[id],
+      };
+    }).toList();
+  }
+
   /// Remove a block on the authenticated account only.
   Future<void> unblockUser(String userId) async {
     final user = _supabase.auth.currentUser;

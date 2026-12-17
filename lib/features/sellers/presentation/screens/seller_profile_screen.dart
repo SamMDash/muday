@@ -390,7 +390,8 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
             );
           },
         ),
-        PopupMenuButton<String>(
+        if (ref.watch(authServiceProvider).user?.id != seller.id)
+          PopupMenuButton<String>(
           icon: ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: BackdropFilter(

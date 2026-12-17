@@ -697,18 +697,46 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                 tooltip: 'Chat Options',
                 onSelected: (value) async {
                   final targetSellerId = _resolvedSellerId ?? widget.sellerId;
+                  final currentUserId = ref.read(authServiceProvider).user?.id;
+                  final otherParticipantId = currentUserId == targetSellerId
+                      ? (_resolvedBuyerId ?? widget.buyerId)
+                      : targetSellerId;
+                  final otherParticipantName = currentUserId == targetSellerId
+                      ? (_conversation?.buyerName ?? 'Buyer')
+                      : (titleName ?? 'Seller');
                   if (value == 'report') {
+                    final reportTargetId = currentUserId == targetSellerId
+                        ? otherParticipantId
+                        : targetSellerId;
+                    if (reportTargetId == null || reportTargetId.trim().isEmpty ||
+                        reportTargetId == currentUserId) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('The other participant could not be identified.')),
+                      );
+                      return;
+                    }
                     await showReportContentDialog(
                       context,
-                      targetId: targetSellerId,
-                      contentType: ReportContentType.seller,
-                      contentTitle: title,
+                      targetId: reportTargetId,
+                      contentType: currentUserId == targetSellerId
+                          ? ReportContentType.user
+                          : ReportContentType.seller,
+                      contentTitle: otherParticipantName,
                     );
                   } else if (value == 'block') {
+                    if (currentUserId == null ||
+                        otherParticipantId == null ||
+                        otherParticipantId.trim().isEmpty ||
+                        otherParticipantId == currentUserId) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('The other participant could not be identified.')),
+                      );
+                      return;
+                    }
                     final blocked = await showBlockUserDialog(
                       context,
-                      userId: targetSellerId,
-                      userName: title,
+                      userId: otherParticipantId,
+                      userName: otherParticipantName,
                     );
                     if (blocked == true && mounted) {
                       context.pop();
@@ -727,7 +755,12 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                               size: 20,
                             ),
                             SizedBox(width: 8),
-                            Text('Report Seller / Chat'),
+                            Text(
+                              ref.read(authServiceProvider).user?.id ==
+                                      (_resolvedSellerId ?? widget.sellerId)
+                                  ? 'Report Buyer'
+                                  : 'Report Seller',
+                            ),
                           ],
                         ),
                       ),
@@ -741,7 +774,12 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                               size: 20,
                             ),
                             SizedBox(width: 8),
-                            Text('Block Seller'),
+                            Text(
+                              ref.read(authServiceProvider).user?.id ==
+                                      (_resolvedSellerId ?? widget.sellerId)
+                                  ? 'Block Buyer'
+                                  : 'Block Seller',
+                            ),
                           ],
                         ),
                       ),

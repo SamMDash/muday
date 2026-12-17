@@ -4,6 +4,8 @@ import 'package:zemen/features/products/data/models/review.dart';
 import 'package:zemen/features/reviews/presentation/review_service.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/features/moderation/data/models/report_model.dart';
+import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
 
 /// Merged and enhanced ReviewCard.
 ///
@@ -256,67 +258,17 @@ class _ReviewCardState extends State<ReviewCard> {
   }
 
   Future<void> _showReportDialog() async {
-    final controller = TextEditingController();
-    final result = await showDialog<bool>(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Report Review'),
-            content: TextField(
-              controller: controller,
-              maxLines: 3,
-              decoration: const InputDecoration(hintText: 'Reason for report'),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Report'),
-              ),
-            ],
-          ),
+    final result = await showReportContentDialog(
+      context,
+      targetId: _review.id,
+      contentType: ReportContentType.review,
+      contentTitle: _review.title.isNotEmpty ? _review.title : _review.comment,
     );
-
-    if (result == true && controller.text.trim().isNotEmpty) {
-      if (!mounted) return;
-
-      // Get token from TokenStorage
-      final token = await TokenStorage.getAccessToken();
-      if (token == null || token.isEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('You must be signed in to report')),
-          );
-        }
-        return;
-      }
-
-      setState(() => _isLoading = true);
-      try {
-        final service = await _reviewServiceFuture;
-        await service.reportReview(_review.id, controller.text.trim());
-
-        if (!mounted) return;
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Reported')));
-        widget.onActionComplete?.call();
-      } catch (e) {
-        if (!mounted) return;
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to report: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+    if (result == true && mounted) {
+      widget.onActionComplete?.call();
     }
   }
+
 
   void _handleShare() {
     showDialog(
@@ -358,18 +310,6 @@ class _ReviewCardState extends State<ReviewCard> {
                   onTap: () {
                     Navigator.of(context).pop();
                     _showReportDialog();
-                  },
-                ),
-              if (widget.canEdit)
-                ListTile(
-                  leading: const Icon(Icons.block),
-                  title: const Text('Block user'),
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('User blocked')),
-                    );
-                    widget.onActionComplete?.call();
                   },
                 ),
               SizedBox(height: AppDesignSystem.spaceSM),

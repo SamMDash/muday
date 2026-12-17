@@ -122,7 +122,7 @@ class _PushNotificationsScreenState
                       _sectionHeader('GENERAL SETTINGS'),
                       _buildGlassSwitchTile(
                         title: 'Notification Preferences',
-                        subtitle: 'Allow local alerts while MUDAY is active',
+                        subtitle: 'Allow push alerts and notification banners on this device',
                         icon: Icons.notifications_none_rounded,
                         value: prefs.allowPushNotifications,
                         onChanged: state.isUpdatingPreferences
@@ -142,7 +142,7 @@ class _PushNotificationsScreenState
                       Padding(
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 20),
                         child: Text(
-                          'In-app and local alerts are active. Remote push delivery is not connected yet.',
+                          'Remote push is active on configured Android devices. iOS delivery requires APNs configuration in Firebase; in-app notifications remain available.',
                           style: TextStyle(
                             color: AppDesignSystem.heading.withValues(alpha: 0.55),
                             fontSize: 12,

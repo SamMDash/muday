@@ -27,7 +27,8 @@ class _AdminOperationalHealthScreenState
 
   Future<void> _load() async {
     if (_loading) return;
-    if (ref.read(authServiceProvider).user?.isAdmin != true) {
+    final adminUserId = ref.read(authServiceProvider).user?.id;
+    if (ref.read(authServiceProvider).user?.isAdmin != true || adminUserId == null) {
       setState(() => _error = 'Administrator access is required.');
       return;
     }
@@ -39,13 +40,14 @@ class _AdminOperationalHealthScreenState
       final result = await Supabase.instance.client.rpc(
         'get_admin_operational_metrics',
       );
-      if (!mounted) return;
+      if (!mounted || ref.read(authServiceProvider).user?.id != adminUserId ||
+          ref.read(authServiceProvider).user?.isAdmin != true) return;
       setState(() {
         _data = Map<String, dynamic>.from(result as Map);
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || ref.read(authServiceProvider).user?.id != adminUserId) return;
       setState(() {
         _error = error.toString();
         _loading = false;

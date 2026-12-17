@@ -112,13 +112,6 @@ class ReviewService {
     });
   }
 
-  Future<void> reportReview(String reviewId, String reason) async {
-    await _client.rpc('report_review', params: {
-      'r_id': reviewId,
-      'reason': reason,
-    });
-  }
-
   Future<void> editReview({
     required String reviewId,
     required String title,
