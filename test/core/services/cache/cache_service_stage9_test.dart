@@ -30,6 +30,8 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('app_locale', 'am_ET');
     await preferences.setBool('crash_reporting_enabled', false);
+    await preferences.setInt('onboarding_version', 3);
+    await preferences.setStringList('recent_searches', ['tibeb', 'coffee']);
 
     await CacheService.set('catalogue-cache:featured', <String>['item-1']);
 
@@ -38,6 +40,8 @@ void main() {
     final refreshed = await SharedPreferences.getInstance();
     expect(refreshed.getString('app_locale'), 'am_ET');
     expect(refreshed.getBool('crash_reporting_enabled'), isFalse);
+    expect(refreshed.getInt('onboarding_version'), 3);
+    expect(refreshed.getStringList('recent_searches'), ['tibeb', 'coffee']);
     expect(refreshed.getString('catalogue-cache:featured'), isNull);
   });
 
