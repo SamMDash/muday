@@ -73,6 +73,8 @@ Existing implementation includes:
 - Address selection and delivery details.
 - Direct seller-arranged payment only.
 - Server-side checkout payload normalization.
+- Cart persistence now validates restored local data, safely handles unavailable/full browser storage, and clamps quantities to valid limits.
+- Product add-to-cart controls account for quantities already in the bag so the requested amount cannot exceed the currently reported stock.
 - Database RPC `create_order_with_inventory` as the authority for price, currency, availability, stock reservation and order creation.
 - Order confirmation, history, tracking, cancellation and return requests.
 - Product-payment processing remains disabled; no Stripe/card/online product settlement is enabled.

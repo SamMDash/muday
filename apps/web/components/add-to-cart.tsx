@@ -23,13 +23,21 @@ export function AddToCart(props: Props) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const inCart = lines.find((line) => line.id === props.id)?.quantity ?? 0;
-  const max = props.stockCount && props.stockCount > 0 ? Math.min(10, props.stockCount) : 10;
+  const remainingStock = props.stockCount == null
+    ? 10
+    : Math.max(0, props.stockCount - inCart);
+  const max = Math.min(10, remainingStock);
+
+  useEffect(() => {
+    setQuantity((current) => Math.min(current, Math.max(1, max)));
+  }, [max]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
   function handleAdd() {
+    if (max < 1) return;
     add(
       {
         id: props.id,
@@ -39,7 +47,7 @@ export function AddToCart(props: Props) {
         currency: props.currency,
         image: props.image,
       },
-      quantity,
+      Math.min(quantity, max),
     );
     setJustAdded(true);
     if (timer.current) clearTimeout(timer.current);
@@ -77,10 +85,14 @@ export function AddToCart(props: Props) {
           type="button"
           onClick={handleAdd}
           aria-label="Add to bag"
-          disabled={!props.inStock}
+          disabled={!props.inStock || max < 1}
           className="h-12 min-w-[200px] flex-1 rounded-full bg-ink px-6 text-sm font-semibold text-bg transition-colors hover:bg-ink/90 active:bg-ink disabled:cursor-not-allowed disabled:bg-surface-container disabled:text-muted"
         >
-          {!props.inStock ? 'Out of stock' : `Add to bag · ${money(props.price * quantity, props.currency)}`}
+          {!props.inStock
+            ? 'Out of stock'
+            : max < 1
+              ? 'Stock limit reached'
+              : `Add to bag · ${money(props.price * Math.min(quantity, max), props.currency)}`}
         </button>
       </div>
 

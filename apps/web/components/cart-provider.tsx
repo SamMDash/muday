@@ -34,12 +34,48 @@ type CartContextValue = {
 const STORAGE_KEY = 'muday.cart.v1';
 const CartContext = createContext<CartContextValue | null>(null);
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isSafeProductHref(value: unknown): value is string {
+  return typeof value === 'string' &&
+    value.startsWith('/product/') &&
+    !value.startsWith('//') &&
+    !value.includes('\\');
+}
+
+function isSafeProductImage(value: unknown): value is string | null {
+  if (value === null || value === undefined || value === '') return true;
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && (
+      url.hostname === 'res.cloudinary.com' ||
+      url.hostname === 'images.unsplash.com' ||
+      url.hostname.endsWith('.supabase.co')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isValidLine(value: unknown): value is CartLine {
+  if (!value || typeof value !== 'object') return false;
+  const line = value as Partial<CartLine>;
+  return typeof line.id === 'string' && UUID_PATTERN.test(line.id) &&
+    typeof line.name === 'string' && line.name.trim().length > 0 && line.name.length <= 200 &&
+    isSafeProductHref(line.href) &&
+    typeof line.price === 'number' && Number.isFinite(line.price) && line.price >= 0 &&
+    typeof line.currency === 'string' && /^[A-Z]{3}$/.test(line.currency) &&
+    isSafeProductImage(line.image) &&
+    Number.isInteger(line.quantity) && (line.quantity as number) >= 1 && (line.quantity as number) <= 99;
+}
+
 function read(): CartLine[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as CartLine[]) : [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isValidLine) : [];
   } catch {
     return [];
   }
@@ -56,27 +92,36 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    } catch {
+      // Storage may be disabled or full; the cart remains usable in memory.
+    }
   }, [lines, ready]);
 
   const add = useCallback(
     (line: Omit<CartLine, 'quantity'>, quantity = 1) => {
+      const requestedQuantity = Number.isInteger(quantity)
+        ? Math.max(1, Math.min(99, quantity))
+        : 1;
+      if (!isValidLine({ ...line, quantity: requestedQuantity })) return;
       setLines((current) => {
         const existing = current.find((item) => item.id === line.id);
         if (existing) {
           return current.map((item) =>
             item.id === line.id
-              ? { ...item, quantity: Math.min(99, item.quantity + quantity) }
+              ? { ...item, quantity: Math.min(99, item.quantity + requestedQuantity) }
               : item,
           );
         }
-        return [...current, { ...line, quantity: Math.max(1, quantity) }];
+        return [...current, { ...line, quantity: requestedQuantity }];
       });
     },
     [],
   );
 
   const setQuantity = useCallback((id: string, quantity: number) => {
+    if (!Number.isInteger(quantity)) return;
     setLines((current) =>
       quantity <= 0
         ? current.filter((item) => item.id !== id)
