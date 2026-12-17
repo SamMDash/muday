@@ -9,12 +9,28 @@ class OfflineBanner extends StatefulWidget {
 }
 
 class _OfflineBannerState extends State<OfflineBanner> {
+  bool _checking = false;
+
   Future<void> _handleRetry() async {
-    try {
-      await ConnectivityHandler.instance.initialize();
-      if (!mounted) return;
+    if (_checking) return;
+    setState(() => _checking = true);
+
+    await ConnectivityHandler.instance.refresh();
+
+    if (!mounted) return;
+    setState(() => _checking = false);
+
+    if (ConnectivityHandler.instance.isOnline) {
       ScaffoldMessenger.of(context).clearMaterialBanners();
-    } catch (_) {}
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('No network connection detected. Please try again.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -22,28 +38,34 @@ class _OfflineBannerState extends State<OfflineBanner> {
     final offlineDuration = ConnectivityHandler.instance.offlineDurationSeconds;
 
     final subtitle = offlineDuration == null
-        ? 'No internet connection.'
+        ? 'No network connection detected.'
         : 'Offline for ${_formatDuration(offlineDuration)}.';
 
     return MaterialBanner(
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'You are offline',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(subtitle),
         ],
       ),
       actions: [
         TextButton(
-          onPressed: _handleRetry,
-          child: const Text('Retry'),
+          onPressed: _checking ? null : _handleRetry,
+          child: _checking
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Retry'),
         ),
       ],
-      backgroundColor: Colors.orange.shade700,
+      backgroundColor: Theme.of(context).colorScheme.errorContainer,
       padding: const EdgeInsets.all(12),
     );
   }
