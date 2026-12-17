@@ -45,6 +45,8 @@ No Apple signing identity, provisioning profile, or APNs private key is stored i
 - [ ] Verify Supabase migration history, RLS, admin RPC authorization and Edge Function validation/replay behavior.
 - [ ] Test concurrent stock reservation, order integrity and fulfillment transitions.
 - [ ] Verify membership purchase/restore in sandbox and payment webhook idempotency; product-payment processing remains disabled until explicitly approved.
+- [ ] Run the environment-gated Flutter buyer sign-in integration test with a dedicated staging account using `--dart-define=MUDAY_E2E_EMAIL=...` and `--dart-define=MUDAY_E2E_PASSWORD=...`.
+- [ ] Add and execute seller product-creation/moderation and buyer order-checkout integration flows against a dedicated staging database; the old no-op seller integration file was removed rather than reporting false-positive passes.
 - [ ] Install signed ABI-specific Android APKs on physical devices and test clean install, upgrade, notifications, deep links, offline cart sync and account isolation.
 - [ ] Complete iOS signing, TestFlight distribution and foreground/background push tests.
 - [ ] Verify the Next.js preview on the Muday2 Vercel project without changing the primary Vercel project or production custom domains.

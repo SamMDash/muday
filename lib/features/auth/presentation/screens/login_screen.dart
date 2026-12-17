@@ -334,6 +334,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
                               // Email Field
                               TextFormField(
+                                key: const Key('loginEmailField'),
                                 controller: _emailController,
                                 focusNode: _emailFocusNode,
                                 style: TextStyle(
@@ -360,6 +361,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
 
                               // Password Field
                               TextFormField(
+                                key: const Key('loginPasswordField'),
                                 controller: _passwordController,
                                 focusNode: _passwordFocusNode,
                                 style: TextStyle(
@@ -432,6 +434,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                                             ],
                                           ),
                                           child: ElevatedButton(
+                                            key: const Key('loginButton'),
                                             onPressed: _login,
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor:

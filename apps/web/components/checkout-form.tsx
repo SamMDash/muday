@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { money } from '@/lib/catalogue';
 import { useCart } from '@/components/cart-provider';
 import { DELIVERY_ZONES, FREE_DELIVERY_THRESHOLD, deliveryFee } from '@/lib/shop';
@@ -34,6 +35,20 @@ type SavedAddress = {
 const fieldClass =
   'h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none';
 
+function PlaceOrderButton({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+      className="checkout-submit flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {pending ? 'Placing order…' : label}
+    </button>
+  );
+}
+
 export function CheckoutForm({ defaults, addresses, error, requestId }: { defaults: Defaults; addresses: SavedAddress[]; error: string | null; requestId: string }) {
   const { lines, subtotal, currency, ready } = useCart();
   const [zone, setZone] = useState<'addis' | 'regional'>('addis');
@@ -41,6 +56,49 @@ export function CheckoutForm({ defaults, addresses, error, requestId }: { defaul
     addresses.find((address) => address.is_default)?.id ?? addresses[0]?.id ?? '',
   );
   const [deliveryDetails, setDeliveryDetails] = useState(defaults);
+  const [activeRequestId, setActiveRequestId] = useState(requestId);
+  const checkoutFingerprint = JSON.stringify({
+    lines: lines
+      .map((line) => ({ id: line.id, quantity: line.quantity }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+    zone,
+    selectedAddressId,
+    deliveryDetails,
+    paymentMethod: 'direct',
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    const persistAttempt = async () => {
+      try {
+        const digest = await window.crypto.subtle.digest(
+          'SHA-256',
+          new TextEncoder().encode(checkoutFingerprint),
+        );
+        const fingerprintKey = Array.from(new Uint8Array(digest))
+          .map((byte) => byte.toString(16).padStart(2, '0'))
+          .join('');
+        const storageKey = `muday:checkout-attempt:${fingerprintKey}`;
+        const stored = window.sessionStorage.getItem(storageKey);
+        const isValidUuid =
+          typeof stored === 'string' &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(stored);
+        const nextId = isValidUuid
+          ? stored
+          : window.crypto.randomUUID?.() ?? requestId;
+        if (!isValidUuid) {
+          window.sessionStorage.setItem(storageKey, nextId);
+        }
+        if (!cancelled) setActiveRequestId(nextId);
+      } catch {
+        if (!cancelled) setActiveRequestId(requestId);
+      }
+    };
+    void persistAttempt();
+    return () => {
+      cancelled = true;
+    };
+  }, [checkoutFingerprint, requestId]);
 
   if (!ready) {
     return (
@@ -86,7 +144,7 @@ export function CheckoutForm({ defaults, addresses, error, requestId }: { defaul
         />
         <input type="hidden" name="zone" value={zone} />
         <input type="hidden" name="payment" value="direct" />
-        <input type="hidden" name="requestId" value={requestId} />
+        <input type="hidden" name="requestId" value={activeRequestId} />
         <input type="hidden" name="addressId" value={selectedAddressId} />
 
         {error && (
@@ -315,12 +373,7 @@ export function CheckoutForm({ defaults, addresses, error, requestId }: { defaul
           </div>
         </section>
 
-        <button
-          type="submit"
-          className="checkout-submit flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Place order · {money(total, currency)}
-        </button>
+        <PlaceOrderButton label={`Place order · ${money(total, currency)}`} />
 
         <p className="text-xs leading-relaxed text-muted">Review your delivery details and order total before placing the order. Delivery charges shown here are based on the selected delivery area.</p>
       </form>
