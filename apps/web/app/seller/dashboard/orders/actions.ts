@@ -59,7 +59,10 @@ export async function updateSellerFulfillment(formData: FormData) {
     ...(notes ? { p_notes: notes } : {}),
   });
 
-  if (error) return fail(error.message || 'The fulfillment update could not be saved.');
+  if (error) {
+    console.error('seller fulfillment update failed:', error.message);
+    return fail('The fulfillment update could not be saved. Refresh and try again.');
+  }
 
   revalidatePath('/seller/dashboard');
   revalidatePath('/seller/dashboard/orders');
@@ -85,7 +88,10 @@ export async function confirmDirectSettlement(formData: FormData) {
     p_reference: reference || null,
     p_notes: notes || null,
   });
-  if (error || !data?.success) return fail(error?.message || 'Direct settlement could not be recorded.');
+  if (error || !data?.success) {
+    console.error('direct settlement confirmation failed:', error?.message ?? 'No success result');
+    return fail('Direct settlement could not be recorded. Verify the payment details and try again.');
+  }
   revalidatePath('/seller/dashboard/orders');
   revalidatePath('/orders');
   redirect('/seller/dashboard/orders?settlement=confirmed');
@@ -104,7 +110,10 @@ export async function reviewOrderReturn(formData: FormData) {
     p_decision: decision,
     p_response: response || null,
   });
-  if (error) return fail(error.message || 'The return decision could not be saved.');
+  if (error) {
+    console.error('seller return review failed:', error.message);
+    return fail('The return decision could not be saved. Refresh and try again.');
+  }
   revalidatePath('/seller/dashboard/orders');
   revalidatePath('/orders');
   redirect('/seller/dashboard/orders?return=updated');
@@ -117,7 +126,10 @@ export async function restockOrderReturn(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login?next=%2Fseller%2Fdashboard%2Forders');
   const { error } = await supabase.rpc('restock_received_order_return', { p_return_id: returnId });
-  if (error) return fail(error.message || 'Returned items could not be restocked.');
+  if (error) {
+    console.error('seller return restock failed:', error.message);
+    return fail('Returned items could not be restocked. Refresh and try again.');
+  }
   revalidatePath('/seller/dashboard/orders');
   revalidatePath('/orders');
   redirect('/seller/dashboard/orders?return=restocked');

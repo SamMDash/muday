@@ -106,7 +106,9 @@ export default async function ProductPage({
       <script
         type="application/ld+json"
         // Structured data mirrors the visible page content.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
       />
       <SiteHeader userEmail={user?.email} />
       <main id="main" className="product-detail-page">

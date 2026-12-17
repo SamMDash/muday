@@ -59,6 +59,7 @@ Existing implementation includes:
 Live data check:
 - The approved product catalogue currently contains ETB-priced items only, so the catalogue's ETB price bands match the current live inventory.
 - Product and seller queries use approved/published records for public storefronts.
+- Product JSON-LD serializes seller-controlled text with script-breakout escaping before insertion into the structured-data script element.
 
 Outstanding:
 - [ ] Browser-test search, filters, sorting, pagination, product gallery and seller storefront links.
@@ -90,6 +91,7 @@ Existing implementation includes:
 - Seller order and fulfillment management.
 - Direct settlement confirmation.
 - Return review and restocking.
+- Seller fulfillment/settlement/return action errors are logged server-side and returned to users as generic actionable messages rather than raw database errors.
 - Shop profile and public storefront.
 
 Outstanding:
