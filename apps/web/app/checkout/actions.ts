@@ -5,13 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { DELIVERY_ZONES } from '@/lib/shop';
 import { canAccessFullBuyerExperience } from '@/lib/membership';
-
-type IncomingLine = {
-  id?: unknown;
-  quantity?: unknown;
-};
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid, normalizeCheckoutLines } from '@/lib/checkout-validation.mjs';
 
 export async function placeOrder(formData: FormData) {
   const supabase = await createClient();
@@ -37,31 +31,16 @@ export async function placeOrder(formData: FormData) {
     return back('Your bag could not be read. Refresh the page and try again.');
   }
 
-  if (!Array.isArray(parsedLines) || parsedLines.length === 0 || parsedLines.length > 50) {
-    return back('Your bag is empty or contains too many items. Review it and try again.');
+  let requested: ReturnType<typeof normalizeCheckoutLines>;
+  try {
+    requested = normalizeCheckoutLines(parsedLines);
+  } catch (validationError) {
+    return back(
+      validationError instanceof Error
+        ? validationError.message
+        : 'Your bag contains an invalid item. Refresh it and try again.',
+    );
   }
-
-  const quantitiesById = new Map<string, number>();
-  for (const entry of parsedLines) {
-    if (!entry || typeof entry !== 'object') {
-      return back('Your bag contains an invalid item. Refresh it and try again.');
-    }
-
-    const line = entry as IncomingLine;
-    const id = typeof line.id === 'string' ? line.id.trim() : '';
-    const quantity = Number(line.quantity);
-    if (!UUID_PATTERN.test(id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
-      return back('Your bag contains an invalid product or quantity. Update it and try again.');
-    }
-
-    const combinedQuantity = (quantitiesById.get(id) ?? 0) + quantity;
-    if (combinedQuantity > 99) {
-      return back('A piece cannot be ordered in a combined quantity greater than 99.');
-    }
-    quantitiesById.set(id, combinedQuantity);
-  }
-
-  const requested = Array.from(quantitiesById, ([id, quantity]) => ({ id, quantity }));
 
   const fullName = String(formData.get('fullName') ?? '').trim();
   const phone = String(formData.get('phone') ?? '').trim();
@@ -87,7 +66,7 @@ export async function placeOrder(formData: FormData) {
   if (paymentMethod !== 'direct') {
     return back('Online product payments are not enabled. Please arrange payment directly with the seller.');
   }
-  if (!UUID_PATTERN.test(requestId)) {
+  if (!isUuid(requestId)) {
     return back('Your checkout session expired. Refresh the page and try again.');
   }
 
@@ -144,7 +123,7 @@ export async function placeOrder(formData: FormData) {
 
   const result = rpcResult as { order_id?: string };
   const orderId = typeof result.order_id === 'string' ? result.order_id : '';
-  if (!UUID_PATTERN.test(orderId)) {
+  if (!isUuid(orderId)) {
     return back('The order could not be confirmed. Please check your orders before retrying.');
   }
 

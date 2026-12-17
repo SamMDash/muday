@@ -280,6 +280,9 @@ jobs:
             - name: Install Next.js dependencies
               run: npm ci
 
+            - name: Test checkout input validation
+              run: npm run test:checkout
+
             - name: Typecheck Next.js
               run: npm run typecheck
 

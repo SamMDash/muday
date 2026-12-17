@@ -6,7 +6,7 @@
 - The GitHub release workflow validates the keystore password and alias before building. It never falls back to a debug-signed APK.
 - Release tags must use semantic versions such as `v1.2.3`.
 - iOS output from the current workflow is an unsigned verification artifact only. It is not attached to a GitHub Release and is not suitable for TestFlight or App Store distribution.
-- The web verification job builds and typechecks the Next.js application. It does not build Flutter Web or deploy to GitHub Pages. The actual web deployment remains on the separate Vercel project.
+- The web verification job runs Node checkout-input tests, typechecks and builds the Next.js application. It does not build Flutter Web or deploy to GitHub Pages. The actual web deployment remains on the separate Vercel project.
 - The normal verification workflow is manual-only. Routine commits do not consume GitHub Actions minutes.
 
 ## Required GitHub Actions secrets for Android signing
@@ -40,7 +40,7 @@ No Apple signing identity, provisioning profile, or APNs private key is stored i
 ## Integration acceptance checklist
 
 - [ ] Run Flutter static analysis, unit tests, widget tests and integration tests.
-- [ ] Run Next.js typecheck and production build.
+- [ ] Run the Node checkout-validation test suite, Next.js typecheck and production build.
 - [ ] Exercise buyer and seller web workflows in a real browser against a staging/preview environment.
 - [ ] Verify Supabase migration history, RLS, admin RPC authorization and Edge Function validation/replay behavior.
 - [ ] Test concurrent stock reservation, order integrity and fulfillment transitions.
@@ -58,6 +58,7 @@ No Apple signing identity, provisioning profile, or APNs private key is stored i
 - Cart lines are consolidated by product ID and quantities above the per-product limit are rejected before the authoritative database RPC.
 - The order provider prevents concurrent duplicate submissions.
 - The Flutter payment service now rejects both payment-intent creation and payment confirmation while product payments remain disabled.
+- The web checkout action uses a separately tested normalizer that canonicalizes UUIDs, aggregates duplicate product lines, rejects invalid quantities, and discards all client-supplied price/name fields.
 
 ## Current release status
 
