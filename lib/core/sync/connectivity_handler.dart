@@ -94,6 +94,21 @@ class ConnectivityHandler {
     }
   }
 
+  /// Re-check network interfaces on demand without creating a second
+  /// connectivity subscription. Useful for explicit retry controls.
+  Future<void> refresh() async {
+    try {
+      final results = await _connectivity.checkConnectivity();
+      _updateStatus(results);
+    } catch (error, stackTrace) {
+      _logger.e(
+        'Manual connectivity refresh failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   /// Update connectivity status
   void _updateStatus(List<ConnectivityResult> results) {
     // connectivity_plus may report several active interfaces. Do not inspect
