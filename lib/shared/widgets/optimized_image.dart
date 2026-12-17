@@ -20,6 +20,8 @@ class OptimizedImage extends StatelessWidget {
   final int? cacheHeight;
   final Map<String, String>? httpHeaders;
   final double? aspectRatio;
+  /// Optional accessible description for meaningful product or seller imagery.
+  final String? semanticLabel;
   final int memCacheWidth;
   final int memCacheHeight;
 
@@ -37,6 +39,7 @@ class OptimizedImage extends StatelessWidget {
     this.cacheHeight,
     this.httpHeaders,
     this.aspectRatio,
+    this.semanticLabel,
     this.memCacheWidth = 400,
     this.memCacheHeight = 400,
   });
@@ -49,7 +52,6 @@ class OptimizedImage extends StatelessWidget {
     }
 
     final resolvedImageUrl = normalizeImageUrlForDisplay(imageUrl);
-    logger.i('Loading image: $resolvedImageUrl');
 
     Widget imageWidget = CachedNetworkImage(
       imageUrl: resolvedImageUrl,
@@ -58,8 +60,10 @@ class OptimizedImage extends StatelessWidget {
       fit: fit,
       fadeOutDuration: const Duration(milliseconds: 300),
       fadeInDuration: const Duration(milliseconds: 300),
-      memCacheWidth: memCacheWidth,
-      memCacheHeight: memCacheHeight,
+      // Honour per-image decode hints to avoid decoding full-size catalogue
+      // images into memory when a smaller thumbnail is sufficient.
+      memCacheWidth: cacheWidth ?? memCacheWidth,
+      memCacheHeight: cacheHeight ?? memCacheHeight,
       httpHeaders: httpHeaders ?? _getDefaultHeaders(),
       progressIndicatorBuilder: (context, url, progress) {
         if (useShimmerEffect) {
@@ -80,12 +84,9 @@ class OptimizedImage extends StatelessWidget {
         }
       },
       errorWidget: (context, url, error) {
-        logger.e('Image load failed: $url');
-        logger.e('Error type: ${error.runtimeType}');
-        logger.e('Error details: $error');
-
-        return errorWidget ??
-            _buildErrorWidget('Failed to load image: ${error.toString()}');
+        // Do not log signed image URLs or expose transport details to users.
+        logger.w('Image request failed (${error.runtimeType})');
+        return errorWidget ?? _buildErrorWidget('This image is unavailable.');
       },
     );
 
@@ -125,7 +126,15 @@ class OptimizedImage extends StatelessWidget {
 
     // Apply border radius if provided
     if (borderRadius != null) {
-      return ClipRRect(borderRadius: borderRadius!, child: imageWidget);
+      imageWidget = ClipRRect(borderRadius: borderRadius!, child: imageWidget);
+    }
+
+    if (semanticLabel != null && semanticLabel!.trim().isNotEmpty) {
+      imageWidget = Semantics(
+        image: true,
+        label: semanticLabel!.trim(),
+        child: imageWidget,
+      );
     }
 
     return imageWidget;
@@ -137,7 +146,6 @@ class OptimizedImage extends StatelessWidget {
       'User-Agent': 'MudayApp/1.0.0 Flutter',
       'Accept': 'image/webp,image/apng,image/*,*/*;q=0.8',
       'Accept-Encoding': 'gzip, deflate, br',
-      'Cache-Control': 'no-cache',
     };
   }
 
