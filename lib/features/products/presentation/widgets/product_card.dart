@@ -6,6 +6,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../data/models/product.dart';
 import '../../../sellers/presentation/widgets/trust_indicators.dart';
 
@@ -282,9 +283,9 @@ class ProductCardState extends ConsumerState<ProductCard>
           }
         },
         child: Semantics(
-          label: '$businessName, ${widget.name}, Price: \$${widget.price.toStringAsFixed(2)}${hasDiscount ? ", On Sale" : ""}',
+          label: '${businessName}, ${widget.name}, ${AppLocalization.of(context)!.price}: ${widget.product?.currency ?? 'ETB'} ${widget.price.toStringAsFixed(2)}${widget.rating > 0 ? ", ${AppLocalization.of(context)!.rating}: ${widget.rating.toStringAsFixed(1)} / 5, ${widget.numReviews} ${AppLocalization.of(context)!.reviews}" : ""}${hasDiscount ? ", ${AppLocalization.of(context)!.onSale}" : ""}',
           button: true,
-          hint: 'Double tap to open product details',
+          hint: AppLocalization.of(context)!.openProductHint,
           child: GestureDetector(
             onTap: widget.onPress,
             child: ScaleTransition(
@@ -420,6 +421,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                     child: _buildNavButton(
                       icon: Icons.chevron_left,
                       onTap: _previousImage,
+                      semanticLabel: AppLocalization.of(context)!.previousImage,
                     ),
                   ),
                 const Spacer(),
@@ -429,6 +431,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                     child: _buildNavButton(
                       icon: Icons.chevron_right,
                       onTap: _nextImage,
+                      semanticLabel: AppLocalization.of(context)!.nextImage,
                     ),
                   ),
               ],
@@ -556,7 +559,8 @@ class ProductCardState extends ConsumerState<ProductCard>
                   icon: Icons.shopping_bag_outlined,
                   onPressed: widget.onAddToCart,
                   color: AppDesignSystem.primary,
-                  semanticLabel: 'Add ${widget.name} to cart',
+                  semanticLabel:
+                          '${AppLocalization.of(context)!.addToCart}: ${widget.name}',
                 )
               else
                 const SizedBox(width: 28),
@@ -572,8 +576,8 @@ class ProductCardState extends ConsumerState<ProductCard>
                           ? AppDesignSystem.error
                           : AppDesignSystem.onSurfaceVariant,
                   semanticLabel: widget.isFavorite
-                      ? 'Remove ${widget.name} from wishlist'
-                      : 'Add ${widget.name} to wishlist',
+                      ? '${AppLocalization.of(context)!.removeFromWishlist}: ${widget.name}'
+                      : '${AppLocalization.of(context)!.wishlist}: ${widget.name}',
                 )
               else
                 const SizedBox(width: 28),
@@ -595,7 +599,7 @@ class ProductCardState extends ConsumerState<ProductCard>
       height: 28,
       child: IconButton(
         onPressed: onPressed,
-        icon: Icon(icon, color: color, size: 16),
+        icon: Icon(icon, color: color, size: 18),
         tooltip: semanticLabel,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -654,7 +658,7 @@ class ProductCardState extends ConsumerState<ProductCard>
         if (hasDiscount) ...[
           PriceDisplay(
             _calculateOriginalPrice(),
-            sourceCurrency: 'ETB',
+            sourceCurrency: widget.product?.currency ?? 'ETB',
             style: AppDesignSystem.bodySmall.copyWith(
               decoration: TextDecoration.lineThrough,
               color: AppDesignSystem.onSurfaceVariant,
@@ -664,7 +668,7 @@ class ProductCardState extends ConsumerState<ProductCard>
         ],
         PriceDisplay(
           widget.price,
-          sourceCurrency: 'ETB',
+          sourceCurrency: widget.product?.currency ?? 'ETB',
           style: AppDesignSystem.bodyLarge.copyWith(
             fontWeight: FontWeight.bold,
             color: AppDesignSystem.primary,
@@ -677,18 +681,26 @@ class ProductCardState extends ConsumerState<ProductCard>
   Widget _buildNavButton({
     required IconData icon,
     required VoidCallback onTap,
+    required String semanticLabel,
   }) {
-    return Material(
-      color: AppDesignSystem.background.withValues(alpha: 0.8),
-      borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-        child: Container(
-          width: 28,
-          height: 28,
-          alignment: Alignment.center,
-          child: Icon(icon, size: 20, color: AppDesignSystem.primary),
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: Tooltip(
+        message: semanticLabel,
+        child: Material(
+          color: AppDesignSystem.background.withValues(alpha: 0.8),
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              child: Icon(icon, size: 20, color: AppDesignSystem.primary),
+            ),
+          ),
         ),
       ),
     );

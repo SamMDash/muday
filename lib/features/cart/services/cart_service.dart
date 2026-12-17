@@ -121,6 +121,67 @@ class CartService {
     }
   }
 
+
+  /// Set an exact cart quantity for an authenticated account.
+  /// This is idempotent and safe to replay after an uncertain network result.
+  Future<void> setQuantityForUser({
+    required String expectedUserId,
+    required String productId,
+    required int quantity,
+  }) async {
+    if (productId.trim().isEmpty || quantity < 0 || quantity > 99) {
+      throw ArgumentError('Invalid cart quantity operation.');
+    }
+    if (_client.auth.currentUser?.id != expectedUserId) {
+      throw StateError('The active account changed before cart synchronization.');
+    }
+
+    final cart = await getCart();
+    if (_client.auth.currentUser?.id != expectedUserId) {
+      throw StateError('The active account changed during cart synchronization.');
+    }
+
+    final items = List<dynamic>.from(cart?['cart_items'] ?? const []);
+    final index = items.indexWhere(
+      (item) => item is Map && item['product_id'] == productId,
+    );
+    if (quantity == 0) {
+      if (index >= 0) items.removeAt(index);
+    } else if (index >= 0) {
+      items[index] = Map<String, dynamic>.from(items[index] as Map)
+        ..['qty'] = quantity;
+    } else {
+      items.add({'product_id': productId, 'qty': quantity});
+    }
+
+    if (_client.auth.currentUser?.id != expectedUserId) {
+      throw StateError('The active account changed before cart update.');
+    }
+    if (cart == null) {
+      if (items.isNotEmpty) {
+        await _client.from('carts').insert({
+          'user_id': expectedUserId,
+          'cart_items': items,
+        });
+      }
+    } else {
+      await _client.from('carts').update({
+        'cart_items': items,
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('user_id', expectedUserId);
+    }
+  }
+
+  Future<void> clearCartForUser(String expectedUserId) async {
+    if (_client.auth.currentUser?.id != expectedUserId) {
+      throw StateError('The active account changed before cart clearing.');
+    }
+    await _client.from('carts').update({
+      'cart_items': [],
+      'updated_at': DateTime.now().toIso8601String(),
+    }).eq('user_id', expectedUserId);
+  }
+
   /// Clears the cart
   Future<void> clearCart() async {
     try {

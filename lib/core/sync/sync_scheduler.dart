@@ -78,6 +78,9 @@ class SyncScheduler {
 
     _isInitialized = true;
     _logger.d('SyncScheduler initialized');
+    if (_config.syncOnConnect && _connectivity.isOnline) {
+      unawaited(_performSync());
+    }
   }
 
   /// Start periodic sync timer
@@ -180,6 +183,7 @@ class SyncScheduler {
   void dispose() {
     _syncTimer?.cancel();
     _cleanupTimer?.cancel();
+    _connectivity.removeOnlineCallback(_handleOnline);
     _isInitialized = false;
     _logger.d('SyncScheduler disposed');
   }

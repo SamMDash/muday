@@ -1202,6 +1202,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     try {
       final themeMode = ref.watch(themeModeProvider);
+      final appLocale = ref.watch(appLocaleProvider);
       final isDarkMode = ref.watch(isDarkModeProvider);
       ref.watch(screenshotProtectionProvider);
       final router = ref.watch(routerProvider);
@@ -1214,6 +1215,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         theme: AppDesignSystem.lightTheme,
         darkTheme: AppDesignSystem.darkTheme,
         themeMode: themeMode,
+        locale: appLocale,
         routerConfig: router,
         localizationsDelegates: AppLocalization.localizationsDelegates,
         supportedLocales: AppLocalization.supportedLocales,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AppLocalization {
   final Locale locale;
@@ -47,6 +49,19 @@ class AppLocalization {
       'blockUser': 'Block User',
       'membershipFee': 'Yearly Membership',
       'restorePurchases': 'Restore Purchases',
+      'tab': 'tab',
+      'items': 'items',
+      'openTabHint': 'Double tap to open',
+      'systemLanguage': 'System default',
+      'language': 'Language',
+      'price': 'Price',
+      'onSale': 'On sale',
+      'openProductHint': 'Double tap to open product details',
+      'removeFromWishlist': 'Remove from wishlist',
+      'previousImage': 'Previous product image',
+      'nextImage': 'Next product image',
+      'rating': 'Rating',
+      'reviews': 'reviews',
     },
     'am': {
       'appTitle': 'ሙዳይ',
@@ -70,6 +85,19 @@ class AppLocalization {
       'blockUser': 'ተጠቃሚ አግድ',
       'membershipFee': 'ዓመታዊ የአባልነት ክፍያ',
       'restorePurchases': 'ግዢዎችን መልስ',
+      'tab': 'ትር',
+      'items': 'ዕቃዎች',
+      'openTabHint': 'ለመክፈት ሁለት ጊዜ ይንኩ',
+      'systemLanguage': 'የስርዓት ቋንቋ',
+      'language': 'ቋንቋ',
+      'price': 'ዋጋ',
+      'onSale': 'በቅናሽ',
+      'openProductHint': 'የዕቃውን ዝርዝር ለማየት ሁለት ጊዜ ይንኩ',
+      'removeFromWishlist': 'ከተወዳጆች አስወግድ',
+      'previousImage': 'ያለፈው የዕቃ ምስል',
+      'nextImage': 'ቀጣዩ የዕቃ ምስል',
+      'rating': 'ደረጃ',
+      'reviews': 'ግምገማዎች',
     },
   };
 
@@ -100,6 +128,73 @@ class AppLocalization {
   String get blockUser => translate('blockUser');
   String get membershipFee => translate('membershipFee');
   String get restorePurchases => translate('restorePurchases');
+  String get tab => translate('tab');
+  String get items => translate('items');
+  String get openTabHint => translate('openTabHint');
+  String get systemLanguage => translate('systemLanguage');
+  String get language => translate('language');
+  String get price => translate('price');
+  String get onSale => translate('onSale');
+  String get openProductHint => translate('openProductHint');
+  String get removeFromWishlist => translate('removeFromWishlist');
+  String get previousImage => translate('previousImage');
+  String get nextImage => translate('nextImage');
+  String get rating => translate('rating');
+  String get reviews => translate('reviews');
+}
+
+final appLocaleProvider =
+    StateNotifierProvider<AppLocaleNotifier, Locale?>((ref) {
+  return AppLocaleNotifier();
+});
+
+class AppLocaleNotifier extends StateNotifier<Locale?> {
+  AppLocaleNotifier() : super(null) {
+    _loadSavedLocale();
+  }
+
+  static const _preferenceKey = 'app_locale';
+  bool _hasUserSelectedLocale = false;
+
+  Future<void> _loadSavedLocale() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_preferenceKey);
+      if (_hasUserSelectedLocale) return;
+      if (saved == null || saved == 'system') {
+        state = null;
+        return;
+      }
+      final parts = saved.split('_');
+      if (parts.isEmpty || !['en', 'am'].contains(parts.first)) {
+        state = null;
+        return;
+      }
+      state = Locale(
+        parts.first,
+        parts.length > 1 && parts[1].isNotEmpty ? parts[1] : null,
+      );
+    } catch (_) {
+      state = null;
+    }
+  }
+
+  Future<void> setLocale(Locale? locale) async {
+    if (locale != null && !['en', 'am'].contains(locale.languageCode)) {
+      throw ArgumentError.value(locale, 'locale', 'Unsupported MUDAY locale.');
+    }
+    _hasUserSelectedLocale = true;
+    state = locale;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final value = locale == null
+          ? 'system'
+          : '${locale.languageCode}_${locale.countryCode ?? ''}';
+      await prefs.setString(_preferenceKey, value);
+    } catch (_) {
+      // Keep the in-memory locale even if local persistence is unavailable.
+    }
+  }
 }
 
 class _AppLocalizationDelegate extends LocalizationsDelegate<AppLocalization> {

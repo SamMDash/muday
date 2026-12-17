@@ -74,8 +74,21 @@ class CrashReportingService {
     unawaited(_flushOfflineCrashReports());
   }
 
+  static Future<void> setEnabled(bool enabled) async {
+    _crashReportingEnabled = enabled;
+    if (!enabled) _breadcrumbs.clear();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('crash_reporting_enabled', enabled);
+      if (!enabled) await prefs.remove(_crashReportsKey);
+    } catch (error) {
+      AppLogger.warning('Could not persist crash reporting preference: $error');
+    }
+  }
+
   /// Add a breadcrumb for diagnosing crash contexts
   static void addBreadcrumb(String message, {String? category}) {
+    if (!_crashReportingEnabled) return;
     final timestamp = DateTime.now().toIso8601String();
     final breadcrumb = '[$timestamp] ${category != null ? "[$category] " : ""}$message';
     _breadcrumbs.add(breadcrumb);
@@ -127,6 +140,7 @@ class CrashReportingService {
 
   /// Send report to remote backend or save to offline queue
   static Future<void> _sendOrQueueCrashReport(Map<String, dynamic> report) async {
+    if (!_crashReportingEnabled) return;
     if (_remoteCrashTableAvailable) {
       try {
         final supabase = Supabase.instance.client;
@@ -141,7 +155,8 @@ class CrashReportingService {
       }
     }
 
-    // If offline or table not configured yet, persist locally
+    // If offline or table not configured yet, persist locally only with consent.
+    if (!_crashReportingEnabled) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final queue = prefs.getStringList(_crashReportsKey) ?? [];
@@ -153,7 +168,7 @@ class CrashReportingService {
 
   /// Flush saved offline reports when connectivity is restored
   static Future<void> _flushOfflineCrashReports() async {
-    if (!_remoteCrashTableAvailable) return;
+    if (!_remoteCrashTableAvailable || !_crashReportingEnabled) return;
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -164,6 +179,10 @@ class CrashReportingService {
       final remaining = <String>[];
 
       for (final reportStr in queue) {
+        if (!_crashReportingEnabled) {
+          remaining.clear();
+          break;
+        }
         try {
           final reportMap = jsonDecode(reportStr);
           await supabase.from('app_crash_logs').insert(reportMap).timeout(const Duration(seconds: 3));
@@ -177,7 +196,11 @@ class CrashReportingService {
         }
       }
 
-      await prefs.setStringList(_crashReportsKey, remaining);
+      if (!_crashReportingEnabled) {
+        await prefs.remove(_crashReportsKey);
+      } else {
+        await prefs.setStringList(_crashReportsKey, remaining);
+      }
     } catch (_) {}
   }
 }

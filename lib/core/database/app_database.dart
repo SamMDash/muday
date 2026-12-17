@@ -263,7 +263,7 @@ class AppDatabase {
     return await db.query(
       'sync_queue',
       where: 'retries < maxRetries',
-      orderBy: 'priority DESC, createdAt ASC',
+      orderBy: 'priority DESC, createdAt ASC, id ASC',
     );
   }
 

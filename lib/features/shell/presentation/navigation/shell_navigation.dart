@@ -8,6 +8,7 @@ import 'package:zemen/features/shell/presentation/providers/navigation_provider.
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/core/design/muday_brand_tokens.dart';
+import 'package:zemen/core/localization/app_localizations.dart';
 
 /// Floating, theme-aware navigation dock for the primary app destinations.
 class ShellNavigation extends ConsumerWidget {
@@ -31,6 +32,7 @@ class ShellNavigation extends ConsumerWidget {
     final cartItemsCount = ref.watch(cartProviderNotifier).items.length;
     final wishlistItemsCount = ref.watch(wishlistProvider).items.length;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalization.of(context)!;
 
     final dockFill = isDark
         ? MudayBrandTokens.darkElevated.withValues(alpha: 0.88)
@@ -83,7 +85,7 @@ class ShellNavigation extends ConsumerWidget {
                         _NavItem(
                           activeIcon: Icons.home_rounded,
                           inactiveIcon: Icons.home_outlined,
-                          label: 'Home',
+                          label: l10n.home,
                           isSelected: selectedIndex == 0,
                           isDark: isDark,
                           onTap: () => _selectTab(context, ref, 0),
@@ -91,7 +93,7 @@ class ShellNavigation extends ConsumerWidget {
                         _NavItem(
                           activeIcon: Icons.storefront_rounded,
                           inactiveIcon: Icons.storefront_outlined,
-                          label: 'Shop',
+                          label: l10n.shop,
                           isSelected: selectedIndex == 1,
                           isDark: isDark,
                           onTap: () => _selectTab(context, ref, 1),
@@ -99,7 +101,7 @@ class ShellNavigation extends ConsumerWidget {
                         _NavItem(
                           activeIcon: Icons.shopping_bag_rounded,
                           inactiveIcon: Icons.shopping_bag_outlined,
-                          label: 'Bag',
+                          label: l10n.cart,
                           isSelected: selectedIndex == 2,
                           isDark: isDark,
                           badgeCount: cartItemsCount,
@@ -108,7 +110,7 @@ class ShellNavigation extends ConsumerWidget {
                         _NavItem(
                           activeIcon: Icons.favorite_rounded,
                           inactiveIcon: Icons.favorite_border_rounded,
-                          label: 'Wishlist',
+                          label: l10n.wishlist,
                           isSelected: selectedIndex == 3,
                           isDark: isDark,
                           badgeCount: wishlistItemsCount,
@@ -117,7 +119,7 @@ class ShellNavigation extends ConsumerWidget {
                         _NavItem(
                           activeIcon: Icons.person_rounded,
                           inactiveIcon: Icons.person_outline_rounded,
-                          label: 'Me',
+                          label: l10n.profile,
                           isSelected: selectedIndex == 4,
                           isDark: isDark,
                           onTap: () => _selectTab(context, ref, 4),
@@ -162,6 +164,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalization.of(context)!;
     final inactiveColor = isDark
         ? MudayBrandTokens.darkMuted
         : MudayBrandTokens.mutedInk;
@@ -174,10 +177,10 @@ class _NavItem extends StatelessWidget {
 
     return Expanded(
       child: Semantics(
-        label: '$label tab${badgeCount != null && badgeCount! > 0 ? ", $badgeCount items" : ""}',
+        label: '$label ${l10n.tab}${badgeCount != null && badgeCount! > 0 ? ", $badgeCount ${l10n.items}" : ""}',
         selected: isSelected,
         button: true,
-        hint: 'Double tap to open $label tab',
+        hint: '${l10n.openTabHint} $label',
         child: Tooltip(
           message: label,
           child: Material(

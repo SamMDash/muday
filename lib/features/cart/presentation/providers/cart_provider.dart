@@ -1,5 +1,6 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/marketing/data/models/coupon_models.dart';
@@ -76,6 +77,12 @@ final cartProviderNotifier = StateNotifierProvider<CartNotifier, CartState>((
 
 class CartNotifier extends StateNotifier<CartState> {
   CartNotifier(this._ref, this._cartService) : super(CartState()) {
+    _syncManager.registerOperationHandler('cart', _processQueuedCartOperation);
+    _ref.listen<AuthState>(authServiceProvider, (previous, next) {
+      if (previous?.user?.id != next.user?.id) {
+        unawaited(_handleAccountChange(next.user?.id));
+      }
+    });
     _loadInitialCart();
   }
 
@@ -87,16 +94,63 @@ class CartNotifier extends StateNotifier<CartState> {
   // UUID for generating unique cart item IDs
   final _uuid = Uuid();
 
+
+  Future<void> _processQueuedCartOperation(SyncOperation operation) async {
+    final data = operation.data ?? const <String, dynamic>{};
+    final ownerUserId = data['ownerUserId']?.toString() ?? '';
+    if (ownerUserId.isEmpty ||
+        Supabase.instance.client.auth.currentUser?.id != ownerUserId) {
+      throw const SyncOperationDeferred(
+        'Waiting for the account that created this cart change.',
+      );
+    }
+    if (operation.endpoint == 'cart/clear') {
+      await _cartService.clearCartForUser(ownerUserId);
+      return;
+    }
+    final productId = data['productId']?.toString() ?? '';
+    final quantity = int.tryParse(data['quantity']?.toString() ?? '');
+    if (productId.isEmpty || quantity == null) {
+      throw FormatException('Invalid queued cart operation.');
+    }
+    await _cartService.setQuantityForUser(
+      expectedUserId: ownerUserId,
+      productId: productId,
+      quantity: quantity,
+    );
+  }
+
+  Future<void> _handleAccountChange(String? userId) async {
+    state = CartState(isLoading: true);
+    try {
+      final localItems = await CartStorage.getLocalCart(userId: userId);
+      if (_currentUserId != userId) return;
+      state = CartState(items: _filterCorruptedItems(localItems));
+      await fetchCart();
+    } catch (_) {
+      if (_currentUserId != userId) return;
+      state = CartState(items: const [], error: 'Unable to load this account cart.');
+    }
+  }
+
+  @override
+  void dispose() {
+    _syncManager.unregisterOperationHandler('cart');
+    super.dispose();
+  }
+
   /// Load cart on initialization - starts with local storage
   Future<void> _loadInitialCart() async {
+    final ownerUserId = _currentUserId;
     try {
-      final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
+      final localItems = await CartStorage.getLocalCart(userId: ownerUserId);
+      if (_currentUserId != ownerUserId) return;
       if (localItems.isNotEmpty) {
         state = CartState(items: localItems);
       }
-      // Then try to fetch from server to sync
       await fetchCart();
     } catch (e) {
+      if (_currentUserId != ownerUserId) return;
       state = state.copyWith(error: 'Failed to load cart: $e');
     }
   }
@@ -109,6 +163,7 @@ class CartNotifier extends StateNotifier<CartState> {
 
   // Fetch cart data from Supabase or local storage
   Future<void> fetchCart() async {
+    final requestUserId = _currentUserId;
     // Don't set isLoading if we already have items to prevent UI flicker
     if (state.items.isEmpty) {
       state = state.copyWith(isLoading: true);
@@ -119,13 +174,15 @@ class CartNotifier extends StateNotifier<CartState> {
 
       if (!authState.isAuthenticated) {
         // User not signed in - just use local storage
-        final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
+        final localItems = await CartStorage.getLocalCart(userId: requestUserId);
+        if (_currentUserId != requestUserId) return;
         final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
         state = CartState(items: cleanItems, isLoading: false);
         return;
       }
 
       final cartData = await _cartService.getCart();
+      if (_currentUserId != requestUserId) return;
 
       if (cartData != null && cartData['cart_items'] != null) {
         final cartItems = cartData['cart_items'] as List;
@@ -156,19 +213,20 @@ class CartNotifier extends StateNotifier<CartState> {
           cleanServerItems,
         );
 
+        if (_currentUserId != requestUserId) return;
         state = CartState(items: mergedItems);
-
-        // Update local storage with merged items
-        await CartStorage.saveLocalCart(mergedItems, userId: _currentUserId);
+        await CartStorage.saveLocalCart(mergedItems, userId: requestUserId);
       } else {
         // No server items, just use local items
-        final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
+        final localItems = await CartStorage.getLocalCart(userId: requestUserId);
+        if (_currentUserId != requestUserId) return;
         final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
         state = CartState(items: cleanItems);
       }
     } catch (e) {
-      // Fall back to local storage
-      final localItems = await CartStorage.getLocalCart(userId: _currentUserId);
+      if (_currentUserId != requestUserId) return;
+      final localItems = await CartStorage.getLocalCart(userId: requestUserId);
+      if (_currentUserId != requestUserId) return;
       final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
       state = state.copyWith(items: cleanItems, isLoading: false);
     }
@@ -192,7 +250,8 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     final authState = _ref.read(authServiceProvider);
-    
+    final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
+
     // Update local state first for instant UI response
 
     List<CartItem> updatedItems = List.from(state.items);
@@ -227,18 +286,28 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems, userId: _currentUserId);
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId);
 
-    // Sync with Supabase if authenticated
-    if (authState.isAuthenticated) {
+    if (ownerUserId != null && _currentUserId == ownerUserId) {
+      final exactQuantity = updatedItems
+          .firstWhere((item) => item.productId == product.id)
+          .quantity;
       try {
-        await _cartService.addToCart(product.id, quantity);
-      } catch (e) {
-        // Queue for background sync if online sync fails
+        await _cartService.setQuantityForUser(
+          expectedUserId: ownerUserId,
+          productId: product.id,
+          quantity: exactQuantity,
+        );
+      } catch (_) {
         await _queueCartWrite(
-          endpoint: 'cart/add',
-          method: 'POST',
-          data: {'productId': product.id, 'quantity': quantity},
+          endpoint: 'cart/set',
+          method: 'PUT',
+          ownerUserId: ownerUserId,
+          data: {
+            'ownerUserId': ownerUserId,
+            'productId': product.id,
+            'quantity': exactQuantity,
+          },
         );
       }
     }
@@ -247,22 +316,32 @@ class CartNotifier extends StateNotifier<CartState> {
   /// Remove item from cart
   Future<void> removeItem(String productId) async {
     final authState = _ref.read(authServiceProvider);
-    
+    final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
+
     final updatedItems = state.items.where(
       (item) => item.productId != productId,
     ).toList();
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems, userId: _currentUserId);
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId);
 
-    if (authState.isAuthenticated) {
+    if (ownerUserId != null && _currentUserId == ownerUserId) {
       try {
-        await _cartService.removeFromCart(productId);
-      } catch (e) {
+        await _cartService.setQuantityForUser(
+          expectedUserId: ownerUserId,
+          productId: productId,
+          quantity: 0,
+        );
+      } catch (_) {
         await _queueCartWrite(
-          endpoint: 'cart/remove',
-          method: 'DELETE',
-          data: {'productId': productId},
+          endpoint: 'cart/set',
+          method: 'PUT',
+          ownerUserId: ownerUserId,
+          data: {
+            'ownerUserId': ownerUserId,
+            'productId': productId,
+            'quantity': 0,
+          },
         );
       }
     }
@@ -284,7 +363,8 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     final authState = _ref.read(authServiceProvider);
-    
+    final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
+
     final updatedItems = state.items.map((item) {
       if (item.productId == productId) {
         return item.copyWith(quantity: quantity);
@@ -293,16 +373,25 @@ class CartNotifier extends StateNotifier<CartState> {
     }).where((item) => item.quantity > 0).toList();
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems, userId: _currentUserId);
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId);
 
-    if (authState.isAuthenticated) {
+    if (ownerUserId != null && _currentUserId == ownerUserId) {
       try {
-        await _cartService.updateQuantity(productId, quantity);
-      } catch (e) {
+        await _cartService.setQuantityForUser(
+          expectedUserId: ownerUserId,
+          productId: productId,
+          quantity: quantity,
+        );
+      } catch (_) {
         await _queueCartWrite(
-          endpoint: 'cart/update',
+          endpoint: 'cart/set',
           method: 'PUT',
-          data: {'productId': productId, 'quantity': quantity},
+          ownerUserId: ownerUserId,
+          data: {
+            'ownerUserId': ownerUserId,
+            'productId': productId,
+            'quantity': quantity,
+          },
         );
       }
     }
@@ -347,7 +436,8 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     final authState = _ref.read(authServiceProvider);
-    
+    final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
+
     final updatedItems = List<CartItem>.from(state.items);
     final index = updatedItems.indexWhere((i) => i.productId == item.productId);
     
@@ -360,16 +450,28 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems, userId: _currentUserId);
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId);
 
-    if (authState.isAuthenticated) {
+    if (ownerUserId != null && _currentUserId == ownerUserId) {
+      final exactQuantity = updatedItems
+          .firstWhere((entry) => entry.productId == item.productId)
+          .quantity;
       try {
-        await _cartService.addToCart(item.productId, item.quantity);
-      } catch (e) {
+        await _cartService.setQuantityForUser(
+          expectedUserId: ownerUserId,
+          productId: item.productId,
+          quantity: exactQuantity,
+        );
+      } catch (_) {
         await _queueCartWrite(
-          endpoint: 'cart/add',
-          method: 'POST',
-          data: {'productId': item.productId, 'quantity': item.quantity},
+          endpoint: 'cart/set',
+          method: 'PUT',
+          ownerUserId: ownerUserId,
+          data: {
+            'ownerUserId': ownerUserId,
+            'productId': item.productId,
+            'quantity': exactQuantity,
+          },
         );
       }
     }
@@ -378,17 +480,20 @@ class CartNotifier extends StateNotifier<CartState> {
   /// Clear cart
   Future<void> clearCart() async {
     final authState = _ref.read(authServiceProvider);
-    
-    state = state.copyWith(items: []);
-    await CartStorage.saveLocalCart([], userId: _currentUserId);
+    final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
 
-    if (authState.isAuthenticated) {
+    state = state.copyWith(items: []);
+    await CartStorage.saveLocalCart([], userId: ownerUserId);
+
+    if (ownerUserId != null && _currentUserId == ownerUserId) {
       try {
-        await _cartService.clearCart();
-      } catch (e) {
+        await _cartService.clearCartForUser(ownerUserId);
+      } catch (_) {
         await _queueCartWrite(
           endpoint: 'cart/clear',
           method: 'DELETE',
+          ownerUserId: ownerUserId,
+          data: {'ownerUserId': ownerUserId},
         );
       }
     }
@@ -412,22 +517,49 @@ class CartNotifier extends StateNotifier<CartState> {
   /// Sync local cart items to server after login
   Future<void> syncLocalCartToServer() async {
     final authState = _ref.read(authServiceProvider);
-    if (!authState.isAuthenticated) return;
+    final ownerUserId = authState.user?.id;
+    if (!authState.isAuthenticated || ownerUserId == null) return;
 
     try {
-      // Get current local items
-      final localItems = state.items;
-      if (localItems.isEmpty) return;
+      final queuedOperationsApplied =
+          await _syncManager.processPendingOperationsForEntity(
+        entityType: 'cart',
+        entityIdPrefix: ownerUserId,
+      );
+      if (!queuedOperationsApplied || _currentUserId != ownerUserId) return;
 
-      // Push all items to server
-      for (final item in localItems) {
-        await _cartService.addToCart(item.productId, item.quantity);
-      }
-      
-      // Refresh cart from server to get the final merged state
       await fetchCart();
-    } catch (e) {
-      // If sync fails, it will be handled by fetchCart fallback or next attempt
+      if (_currentUserId != ownerUserId) return;
+
+      // Merge a guest cart into the signed-in account once, preserving the
+      // existing max-quantity merge rule and avoiding duplicate increments.
+      final mergedByProduct = <String, CartItem>{
+        for (final item in state.items) item.productId: item,
+      };
+      final guestItems = await CartStorage.getLocalCart();
+      if (_currentUserId != ownerUserId) return;
+      for (final guestItem in guestItems) {
+        final existing = mergedByProduct[guestItem.productId];
+        if (existing == null || guestItem.quantity > existing.quantity) {
+          mergedByProduct[guestItem.productId] = guestItem;
+        }
+      }
+
+      final mergedItems = mergedByProduct.values.toList();
+      for (final item in mergedItems) {
+        if (_currentUserId != ownerUserId) return;
+        await _cartService.setQuantityForUser(
+          expectedUserId: ownerUserId,
+          productId: item.productId,
+          quantity: item.quantity,
+        );
+      }
+      if (_currentUserId != ownerUserId) return;
+      await CartStorage.saveLocalCart(mergedItems, userId: ownerUserId);
+      await CartStorage.clearLocalCart();
+      await fetchCart();
+    } catch (_) {
+      // Local data remains intact and will be retried after reconnection.
     }
   }
 
@@ -468,16 +600,20 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> _queueCartWrite({
     required String endpoint,
     required String method,
+    required String ownerUserId,
     Map<String, dynamic>? data,
-    String? entityId,
   }) async {
     try {
+      final productId = data?['productId']?.toString();
+      final operationEntityId = productId == null
+          ? ownerUserId
+          : '$ownerUserId|$productId';
       await _syncManager.queueOperation(
         endpoint: endpoint,
         method: method,
         data: data,
         entityType: 'cart',
-        entityId: entityId,
+        entityId: operationEntityId,
         priority: 1,
       );
     } catch (_) {

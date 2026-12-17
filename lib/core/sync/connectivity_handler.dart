@@ -34,6 +34,7 @@ class ConnectivityHandler {
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   ConnectivityStatus _currentStatus = ConnectivityStatus.unknown;
+  bool _isInitializing = false;
   DateTime? _lastOfflineTime;
   DateTime? _lastOnlineTime;
 
@@ -45,22 +46,35 @@ class ConnectivityHandler {
 
   /// Initialize connectivity monitoring
   Future<void> initialize() async {
+    if (_isInitializing || _connectivitySubscription != null) return;
+    _isInitializing = true;
     try {
-      // Get initial connectivity status
-      final results = await _connectivity.checkConnectivity();
-      _updateStatus(results);
+      try {
+        final results = await _connectivity.checkConnectivity();
+        _updateStatus(results);
+      } catch (error) {
+        _logger.w('Initial connectivity check failed', error: error);
+      }
 
-      // Listen for changes
       _connectivitySubscription = _connectivity.onConnectivityChanged.listen(
         _updateStatus,
-        onError: (error) {
-          _logger.e('Connectivity stream error', error: error);
+        onError: (error, stackTrace) {
+          _logger.e(
+            'Connectivity stream error',
+            error: error,
+            stackTrace: stackTrace,
+          );
         },
       );
-
       _logger.d('Connectivity monitoring initialized');
-    } catch (e) {
-      _logger.e('Error initializing connectivity handler', error: e);
+    } catch (e, stackTrace) {
+      _logger.e(
+        'Error initializing connectivity handler',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _isInitializing = false;
     }
   }
 
@@ -75,15 +89,17 @@ class ConnectivityHandler {
       return; // No change in status
     }
 
-    final wasOffline = !isOnline;
+    final previousStatus = _currentStatus;
+    final wasOnline = previousStatus == ConnectivityStatus.online;
     _currentStatus = newStatus;
 
     _logger.d('Connectivity status changed: $_currentStatus');
 
-    if (newStatus == ConnectivityStatus.offline && wasOffline == false) {
+    if (newStatus == ConnectivityStatus.offline &&
+        previousStatus != ConnectivityStatus.offline) {
       _lastOfflineTime = DateTime.now();
       _notifyStatusChanged(newStatus);
-    } else if (newStatus == ConnectivityStatus.online && wasOffline) {
+    } else if (newStatus == ConnectivityStatus.online && !wasOnline) {
       _lastOnlineTime = DateTime.now();
       final offlineDuration =
           _lastOnlineTime!.difference(_lastOfflineTime ?? _lastOnlineTime!);
@@ -92,6 +108,8 @@ class ConnectivityHandler {
       );
 
       _notifyStatusChanged(newStatus);
+      // Initial online detection also needs to drain operations persisted
+      // during the previous app session.
       _triggerOnlineCallbacks();
     } else {
       _notifyStatusChanged(newStatus);
@@ -117,7 +135,7 @@ class ConnectivityHandler {
 
   /// Notify all listeners of status change
   void _notifyStatusChanged(ConnectivityStatus status) {
-    for (final callback in _statusCallbacks) {
+    for (final callback in List<ConnectivityStatusCallback>.from(_statusCallbacks)) {
       try {
         callback(status);
       } catch (e) {
@@ -128,12 +146,16 @@ class ConnectivityHandler {
 
   /// Trigger all online callbacks
   void _triggerOnlineCallbacks() {
-    for (final callback in _onlineCallbacks) {
-      try {
-        unawaited(callback());
-      } catch (e) {
-        _logger.e('Error in online callback', error: e);
-      }
+    for (final callback in List<OnlineCallback>.from(_onlineCallbacks)) {
+      unawaited(
+        Future<void>.sync(callback).catchError((Object error, StackTrace stackTrace) {
+          _logger.e(
+            'Error in online callback',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }),
+      );
     }
   }
 
@@ -160,9 +182,17 @@ class ConnectivityHandler {
 
   /// Register connectivity status listener
   void addStatusListener(ConnectivityStatusCallback callback) {
+    if (_statusCallbacks.contains(callback)) return;
     _statusCallbacks.add(callback);
-    // Immediately call with current status
-    callback(_currentStatus);
+    try {
+      callback(_currentStatus);
+    } catch (error, stackTrace) {
+      _logger.e(
+        'Error in initial connectivity callback',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   /// Remove connectivity status listener
@@ -172,7 +202,9 @@ class ConnectivityHandler {
 
   /// Register callback for when device comes online
   void addOnlineCallback(OnlineCallback callback) {
-    _onlineCallbacks.add(callback);
+    if (!_onlineCallbacks.contains(callback)) {
+      _onlineCallbacks.add(callback);
+    }
   }
 
   /// Remove online callback
@@ -188,7 +220,9 @@ class ConnectivityHandler {
 
   /// Dispose resources
   void dispose() {
-    _connectivitySubscription?.cancel();
+    unawaited(_connectivitySubscription?.cancel());
+    _connectivitySubscription = null;
+    _isInitializing = false;
     clearAllListeners();
   }
 }

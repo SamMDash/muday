@@ -58,8 +58,7 @@ class OfflineFirstInitializer {
 
       // 4. Initialize image cache
       _logger.d('❹ Initializing Image Cache Manager...');
-      ImageCacheManager.instance;
-      await Future.delayed(Duration(milliseconds: 500)); // Let it initialize
+      await ImageCacheManager.instance.initialize();
       _logger.d('   ✓ Image cache initialized\n');
 
       // 5. Initialize sync manager
@@ -156,11 +155,12 @@ class OfflineFirstInitializer {
   }
 
   /// Cleanup when app closes
-  static void dispose() {
+  static Future<void> dispose() async {
     _logger.d('Cleaning up OfflineFirst System...');
-    ConnectivityHandler.instance.dispose();
     SyncScheduler.instance.dispose();
-    AppDatabase.instance.close();
+    ConnectivityHandler.instance.dispose();
+    ImageCacheManager.instance.dispose();
+    await AppDatabase.instance.close();
     _logger.d('Cleanup complete');
   }
 }

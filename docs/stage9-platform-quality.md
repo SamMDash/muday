@@ -1,0 +1,55 @@
+# Stage 9 — Performance, accessibility and platform quality
+
+This stage hardens the existing Flutter application without changing the production website domains, payment enablement, or Supabase production data model.
+
+## Implemented
+
+### Offline synchronization and account isolation
+- Connectivity initialization is idempotent, handles initial network state, and safely dispatches reconnect callbacks.
+- The sync queue applies exponential retry backoff (10 seconds, doubling to a five-minute cap) and keeps backoff-delayed operations visible in pending counts.
+- Sync processing preserves queue order when operations share a timestamp.
+- Domain handlers support operations such as cart writes that cannot be replayed as arbitrary HTTP paths.
+- Cart writes now persist exact quantities instead of increment operations. This makes a retry safe when a request succeeded remotely but the response was lost.
+- Cart queue entries are account-bound. An operation for another signed-in account is deferred without consuming retry attempts.
+- Cart state is reloaded on account changes; in-flight responses are discarded when the active account changes.
+- Guest cart contents are merged into the signed-in account after that account's queued cart operations have been drained.
+- The scheduler starts a pending sync immediately when it initializes while connectivity is already online.
+
+### Performance and image caching
+- Image-cache initialization is awaitable instead of relying on a fixed startup delay.
+- Cache filenames use a stable SHA-256 URL key and a validated extension.
+- Cache-size enforcement is guarded against overlapping cleanup runs and runs after new downloads.
+- File existence checks are asynchronous in the cache manager.
+- The daily cleanup timer can be cancelled during app shutdown.
+
+### Analytics and crash-reporting privacy
+- Disabling analytics removes locally queued analytics events and prevents further queue flushing.
+- Analytics connectivity handling recognizes Wi-Fi, mobile, Ethernet and VPN connections.
+- Disabling crash reporting clears queued crash reports and breadcrumbs, and prevents future remote or local report submission.
+- A completed sync is not marked as failed merely because a UI success callback throws.
+
+### Localization and accessibility
+- English and Amharic can be selected from Settings; the selection is persisted, with a system-default option.
+- The primary navigation dock labels and accessibility hints follow the selected language.
+- Product-card semantics announce the product, currency-aware price, rating/review count and sale status.
+- Product-card image navigation and action controls use larger touch targets and semantic labels.
+
+## Automated tests added
+- Retry backoff timing and retry-limit behavior.
+- Persisted language selection.
+- Crash-report opt-out clearing the offline queue.
+
+## Platform configuration review
+- Android notification, network, camera and media permissions are present; Android screenshot protection is enabled by default until the remote policy is loaded.
+- iOS camera/photo-library usage descriptions and remote-notification background mode are present.
+- iOS push delivery still requires the account owner to configure the APNs authentication key and the matching Apple Developer push capability/provisioning profile. No signing credentials or APNs secrets are stored in this repository.
+- Production Android signing and final store artifacts belong to Stage 10; a debug-signed fallback must not be treated as a production release.
+
+## Device-level verification still required
+- Exercise add, update, remove and clear cart actions in airplane mode, then reconnect and confirm exact quantities.
+- Switch between two signed-in accounts while cart operations are queued and confirm no cross-account replay.
+- Verify the selected language survives a cold restart on Android and iOS.
+- Complete APNs setup and test foreground/background push delivery on a physical iOS device.
+- Verify VoiceOver and TalkBack on the primary navigation dock and product cards.
+
+The comprehensive GitHub Actions verification is intentionally run once after this stage's implementation is committed, not after individual edits.

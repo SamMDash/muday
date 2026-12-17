@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'dart:async';
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:dio/dio.dart';
 import 'package:sqflite/sqflite.dart';
@@ -24,7 +26,6 @@ class CachedImage {
     required this.lastAccessed,
   });
 
-  bool get fileExists => File(localPath).existsSync();
 }
 
 /// Manages image downloads and local caching
@@ -44,12 +45,18 @@ class ImageCacheManager {
   final Dio _httpClient = Dio();
 
   Directory? _cacheDir;
+  late final Future<void> _ready;
+  bool _isEnforcingMaxSize = false;
+  Timer? _cleanupTimer;
   static const int _maxCacheSizeMB = 500; // Maximum cache directory size
   static const int _oldImageThresholdDays = 30; // Delete images older than 30 days
 
   ImageCacheManager._internal() {
-    _initializeCacheDir();
+    _ready = _initializeCacheDir();
   }
+
+  /// Wait for the cache directory to be ready.
+  Future<void> initialize() => _ready;
 
   /// Initialize cache directory
   Future<void> _initializeCacheDir() async {
@@ -57,7 +64,7 @@ class ImageCacheManager {
       final appDir = await getApplicationCacheDirectory();
       _cacheDir = Directory('${appDir.path}/image_cache');
 
-      if (!_cacheDir!.existsSync()) {
+      if (!await _cacheDir!.exists()) {
         await _cacheDir!.create(recursive: true);
         _logger.d('Created image cache directory: ${_cacheDir!.path}');
       }
@@ -75,6 +82,7 @@ class ImageCacheManager {
     ProgressCallback? onProgress,
     bool force = false,
   }) async {
+    await _ready;
     if (_cacheDir == null) {
       _logger.w('Cache directory not initialized');
       return null;
@@ -83,7 +91,7 @@ class ImageCacheManager {
     try {
       // Check if already cached
       final cached = await _getCachedImage(url);
-      if (cached != null && cached.fileExists && !force) {
+      if (cached != null && await File(cached.localPath).exists() && !force) {
         _logger.d('Image already cached: $url');
         return cached.localPath;
       }
@@ -125,6 +133,7 @@ class ImageCacheManager {
       );
 
       _logger.d('Image cached successfully: $url ($size bytes)');
+      unawaited(enforceMaxCacheSize());
       return filepath;
     } catch (e) {
       _logger.e('Error downloading image', error: e);
@@ -163,8 +172,9 @@ class ImageCacheManager {
 
   /// Get local path for image (if cached)
   Future<String?> getCachedImagePath(String url) async {
+    await _ready;
     final cached = await _getCachedImage(url);
-    if (cached != null && cached.fileExists) {
+    if (cached != null && await File(cached.localPath).exists()) {
       // Update last accessed time
       await _updateLastAccessed(cached.id);
       return cached.localPath;
@@ -234,7 +244,7 @@ class ImageCacheManager {
       for (final image in oldImages) {
         try {
           final file = File(image['localPath'] as String);
-          if (file.existsSync()) {
+          if (await file.exists()) {
             await file.delete();
           }
           await db.delete('image_cache', where: 'id = ?', whereArgs: [image['id']]);
@@ -295,7 +305,11 @@ class ImageCacheManager {
 
   /// Enforce max cache size by removing least recently used
   Future<void> enforceMaxCacheSize() async {
+    if (_isEnforcingMaxSize) return;
+    _isEnforcingMaxSize = true;
     try {
+      await _ready;
+      if (_cacheDir == null) return;
       final currentSize = await getCacheSizeInMB();
       if (currentSize <= _maxCacheSizeMB) return;
 
@@ -331,28 +345,45 @@ class ImageCacheManager {
       _logger.d('Freed $freedBytes bytes from cache');
     } catch (e) {
       _logger.e('Error enforcing max cache size', error: e);
+    } finally {
+      _isEnforcingMaxSize = false;
     }
   }
 
   /// Schedule periodic cleanup
   void _scheduleCleanup() {
-    // Run cleanup daily
-    Future.delayed(Duration(hours: 24), () {
+    _cleanupTimer?.cancel();
+    _cleanupTimer = Timer(const Duration(hours: 24), () {
       unawaited(cleanupOldImages());
       unawaited(enforceMaxCacheSize());
       _scheduleCleanup();
     });
   }
 
+  void dispose() {
+    _cleanupTimer?.cancel();
+    _cleanupTimer = null;
+  }
+
   /// Generate filename from URL
   String _generateFilename(String url) {
     final id = _generateId(url);
-    final ext = url.split('.').last.split('?').first;
-    return '$id.$ext';
+    final segments = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+    final filename = segments.isEmpty ? '' : segments.last;
+    final dot = filename.lastIndexOf('.');
+    final candidate = dot < 0 ? '' : filename.substring(dot + 1);
+    final validExtension = candidate.length >= 2 &&
+        candidate.length <= 5 &&
+        candidate.runes.every((rune) =>
+            (rune >= 48 && rune <= 57) ||
+            (rune >= 65 && rune <= 90) ||
+            (rune >= 97 && rune <= 122));
+    final extension = validExtension ? candidate.toLowerCase() : 'img';
+    return '$id.$extension';
   }
 
   /// Generate unique ID for URL
   String _generateId(String url) {
-    return url.hashCode.toString().replaceAll('-', '');
+    return sha256.convert(utf8.encode(url)).toString();
   }
 }

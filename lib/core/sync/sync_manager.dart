@@ -62,6 +62,15 @@ class SyncOperation {
   }
 
   bool get canRetry => retries < maxRetries;
+
+  bool get isReadyForRetry {
+    if (lastRetryTime == null || retries == 0) return true;
+    final exponent = (retries - 1).clamp(0, 5).toInt();
+    final delaySeconds = (10 * (1 << exponent)).clamp(10, 300).toInt();
+    return DateTime.now().difference(lastRetryTime!) >=
+        Duration(seconds: delaySeconds);
+  }
+
   bool get isExpired =>
       DateTime.now().difference(createdAt).inHours > 24;
 }
@@ -75,6 +84,17 @@ typedef SyncFailureCallback = Future<void> Function(
   Object error,
   StackTrace stackTrace,
 );
+typedef SyncOperationHandler = Future<void> Function(SyncOperation operation);
+
+/// Signals that an operation belongs to another account or is temporarily
+/// ineligible. It remains queued without consuming a retry attempt.
+class SyncOperationDeferred implements Exception {
+  final String reason;
+  const SyncOperationDeferred(this.reason);
+
+  @override
+  String toString() => reason;
+}
 
 /// Manages offline sync queue and background synchronization
 /// 
@@ -101,8 +121,20 @@ class SyncManager {
   // static const Duration _initialRetryDelay = Duration(seconds: 5);
   // static const Duration _maxRetryDelay = Duration(minutes: 5);
 
-  // Track active sync operations
+  // Domain handlers process operations that cannot be represented as raw HTTP.
+  final Map<String, SyncOperationHandler> _operationHandlers = {};
   final Set<int> _activeSyncIds = {};
+
+  void registerOperationHandler(
+    String entityType,
+    SyncOperationHandler handler,
+  ) {
+    _operationHandlers[entityType] = handler;
+  }
+
+  void unregisterOperationHandler(String entityType) {
+    _operationHandlers.remove(entityType);
+  }
 
   SyncManager._internal();
 
@@ -154,16 +186,22 @@ class SyncManager {
   }
 
   /// Get all pending sync operations
-  Future<List<SyncOperation>> getPendingOperations() async {
+  Future<List<SyncOperation>> getPendingOperations({
+    bool readyOnly = false,
+  }) async {
     try {
       final db = await _database.database;
       final results = await db.query(
         'sync_queue',
         where: 'retries < maxRetries',
-        orderBy: 'priority DESC, createdAt ASC',
+        orderBy: 'priority DESC, createdAt ASC, id ASC',
       );
 
-      return results.map((map) => SyncOperation.fromMap(map)).toList();
+      final operations =
+          results.map((map) => SyncOperation.fromMap(map)).toList();
+      return readyOnly
+          ? operations.where((operation) => operation.isReadyForRetry).toList()
+          : operations;
     } catch (e) {
       _logger.e('Error fetching pending operations', error: e);
       return [];
@@ -174,7 +212,7 @@ class SyncManager {
   /// Returns number of successfully synced operations
   Future<int> processPendingOperations(Dio client) async {
     try {
-      final operations = await getPendingOperations();
+      final operations = await getPendingOperations(readyOnly: true);
 
       if (operations.isEmpty) {
         _logger.d('No pending operations to sync');
@@ -202,6 +240,47 @@ class SyncManager {
     }
   }
 
+  /// Drain queued operations for one account before reconciling its cart.
+  /// Returns false while any matching operation is deferred or still retrying.
+  Future<bool> processPendingOperationsForEntity({
+    required String entityType,
+    required String entityIdPrefix,
+  }) async {
+    bool belongsToAccount(SyncOperation operation) {
+      final id = operation.entityId;
+      return id == entityIdPrefix || (id?.startsWith('$entityIdPrefix|') ?? false);
+    }
+
+    // This is an explicit login reconciliation, so retry this account's
+    // queued writes once even if their scheduled backoff has not elapsed.
+    final ready = await getPendingOperations();
+    final matching = ready.where(
+      (operation) =>
+          operation.entityType == entityType && belongsToAccount(operation),
+    );
+    final client = Dio();
+    var allSucceeded = true;
+    try {
+      for (final operation in matching) {
+        if (_activeSyncIds.contains(operation.id)) {
+          allSucceeded = false;
+          continue;
+        }
+        final succeeded = await _processSingleOperation(operation, client);
+        if (!succeeded) allSucceeded = false;
+      }
+    } finally {
+      client.close(force: true);
+    }
+
+    if (!allSucceeded) return false;
+    final remaining = await getPendingOperations();
+    return !remaining.any(
+      (operation) =>
+          operation.entityType == entityType && belongsToAccount(operation),
+    );
+  }
+
   /// Process a single sync operation
   Future<bool> _processSingleOperation(SyncOperation op, Dio client) async {
     _activeSyncIds.add(op.id);
@@ -209,19 +288,42 @@ class SyncManager {
     try {
       _logger.d('Processing sync operation: ${op.method} ${op.endpoint}');
 
-      await _executeRequest(op, client);
+      final handler = op.entityType == null
+          ? null
+          : _operationHandlers[op.entityType];
+      if (handler != null) {
+        await handler(op);
+      } else if (op.entityType == 'cart') {
+        throw const SyncOperationDeferred(
+          'Cart synchronization handler is not initialized yet.',
+        );
+      } else {
+        await _executeRequest(op, client);
+      }
 
       // Mark as synced
       await _database.markSyncItemAsProcessed(op.id);
       _logger.d('Operation synced successfully: ${op.endpoint}');
 
-      // Call success callback
+      // A UI callback must not turn a successfully committed sync into a retry.
       if (_onSyncSuccess != null) {
-        await _onSyncSuccess!(op);
+        try {
+          await _onSyncSuccess!(op);
+        } catch (callbackError, callbackStack) {
+          _logger.e(
+            'Sync success callback failed',
+            error: callbackError,
+            stackTrace: callbackStack,
+          );
+        }
       }
 
       _activeSyncIds.remove(op.id);
       return true;
+    } on SyncOperationDeferred catch (deferred) {
+      _logger.d('Sync operation deferred: ${deferred.reason}');
+      _activeSyncIds.remove(op.id);
+      return false;
     } catch (e, st) {
       _activeSyncIds.remove(op.id);
       return await _handleSyncFailure(op, e, st, client);
@@ -276,7 +378,15 @@ class SyncManager {
 
       // Call failure callback
       if (_onSyncFailure != null) {
-        await _onSyncFailure!(op, error, st);
+        try {
+          await _onSyncFailure!(op, error, st);
+        } catch (callbackError, callbackStack) {
+          _logger.e(
+            'Sync failure callback failed',
+            error: callbackError,
+            stackTrace: callbackStack,
+          );
+        }
       }
       return false;
     }
@@ -296,15 +406,14 @@ class SyncManager {
   Future<void> clearExpiredOperations() async {
     try {
       final db = await _database.database;
-      final operations = await getPendingOperations();
-
-      int cleared = 0;
-      for (final op in operations) {
-        if (op.isExpired && op.canRetry == false) {
-          await db.delete('sync_queue', where: 'id = ?', whereArgs: [op.id]);
-          cleared++;
-        }
-      }
+      final cutoff = DateTime.now()
+          .subtract(const Duration(hours: 24))
+          .millisecondsSinceEpoch;
+      final cleared = await db.delete(
+        'sync_queue',
+        where: 'createdAt < ? AND retries >= maxRetries',
+        whereArgs: [cutoff],
+      );
 
       if (cleared > 0) {
         _logger.d('Cleared $cleared expired operations');

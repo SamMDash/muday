@@ -107,11 +107,16 @@ class AnalyticsService {
     if (analyticsEnabled != null) {
       _analyticsEnabled = analyticsEnabled;
       await prefs.setBool('analytics_enabled', analyticsEnabled);
+      if (!analyticsEnabled) {
+        _offlineEventQueue.clear();
+        await prefs.remove('offline_analytics_queue');
+      }
     }
 
     if (crashReportingEnabled != null) {
       _crashReportingEnabled = crashReportingEnabled;
       await prefs.setBool('crash_reporting_enabled', crashReportingEnabled);
+      await CrashReportingService.setEnabled(crashReportingEnabled);
     }
   }
 
@@ -155,8 +160,12 @@ class AnalyticsService {
   Future<void> _handleConnectivityChange(
     List<ConnectivityResult> results,
   ) async {
-    if (results.contains(ConnectivityResult.mobile) ||
-        results.contains(ConnectivityResult.wifi)) {
+    if (results.any(
+      (result) => result == ConnectivityResult.mobile ||
+          result == ConnectivityResult.wifi ||
+          result == ConnectivityResult.ethernet ||
+          result == ConnectivityResult.vpn,
+    )) {
       // We're back online, try to process queued events
       _processOfflineEventQueue();
     }
@@ -170,15 +179,22 @@ class AnalyticsService {
     if (user == null) return;
 
     final connectivityResults = await _connectivity.checkConnectivity();
-    final isOnline =
-        connectivityResults.contains(ConnectivityResult.mobile) ||
-        connectivityResults.contains(ConnectivityResult.wifi);
+    final isOnline = connectivityResults.any(
+      (result) => result == ConnectivityResult.mobile ||
+          result == ConnectivityResult.wifi ||
+          result == ConnectivityResult.ethernet ||
+          result == ConnectivityResult.vpn,
+    );
     if (!isOnline) return;
 
     final eventsToProcess = List<Map<String, dynamic>>.from(_offlineEventQueue);
     _offlineEventQueue = [];
 
     for (final event in eventsToProcess) {
+      if (!_analyticsEnabled) {
+        _offlineEventQueue.clear();
+        break;
+      }
       // Never transfer queued activity from one signed-in account to another.
       if (event['user_id'] != user.id) continue;
       event['id'] ??= const Uuid().v4();
@@ -270,6 +286,10 @@ class AnalyticsService {
   Future<void> _saveOfflineEventQueue() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (!_analyticsEnabled) {
+        await prefs.remove('offline_analytics_queue');
+        return;
+      }
       await prefs.setString(
         'offline_analytics_queue',
         json.encode(_offlineEventQueue),
