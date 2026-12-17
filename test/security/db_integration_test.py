@@ -100,6 +100,7 @@ def apply_migrations():
         "20261115000005_phase1_subscription_webhook_hardening.sql",
         "20261115000006_phase1_finalize_payment_security.sql",
         "20261117000000_phase2_p1_seller_fulfillment.sql",
+        "20261217075811_stage10_order_identity_immutability.sql",
     ]
 
     for mig in migrations:
@@ -147,6 +148,15 @@ def run_tests():
 
     INSERT INTO public.products (id, name, price, count_in_stock, seller_id, category, status)
     VALUES ('{product1_id}', 'Handmade Scarf', 450.00, 10, '{seller1_id}', 'CLOTHING', 'approved');
+
+    INSERT INTO public.addresses (
+        user_id, full_name, phone_number, address_line1, city, state,
+        postal_code, country, is_default
+    ) VALUES
+        ('{buyer1_id}', 'Buyer One', '+251911000001', 'Test Street 1', 'Addis Ababa',
+         'Addis Ababa', '1000', 'Ethiopia', TRUE),
+        ('{buyer2_id}', 'Buyer Two', '+251911000002', 'Test Street 2', 'Gondar',
+         'Amhara', '6200', 'Ethiopia', TRUE);
     """
     res = run_psql(setup_sql)
     assert res.returncode == 0, f"Setup fixtures failed: {res.stderr}"
@@ -288,7 +298,7 @@ def run_tests():
         '{order1_id}',
         '{buyer1_id}',
         '[{{\"product\": \"{product1_id}\", \"qty\": 2, \"price\": 450.00}}]'::jsonb,
-        'card',
+        'direct',
         900.00,
         TRUE,
         'processing',
@@ -306,8 +316,26 @@ def run_tests():
     UPDATE public.orders SET total_price = 1.00 WHERE id = '{order1_id}';
     """
     res = run_psql_allow_error(test11_sql)
-    assert res.returncode != 0 and "Order payment status, totals, and currency can only be updated" in res.stderr, f"Tampering order total should fail: {res.stderr}"
+    assert res.returncode != 0 and "Unauthorized: Order payment status, totals, and currency can only be updated by the payment service or administrator." in res.stderr, f"Tampering order total should fail: {res.stderr}"
     print("✓ Test 11: Client tampering of order total/payment status blocked by trigger")
+
+    # TEST 11B: Order ID and creation timestamp are immutable
+    test11b_created_at_sql = f"""
+    {set_auth_context('authenticated', buyer1_id)}
+    UPDATE public.orders
+    SET created_at = NOW() - INTERVAL '1 year'
+    WHERE id = '{order1_id}';
+    """
+    res_created_at = run_psql_allow_error(test11b_created_at_sql)
+    assert res_created_at.returncode != 0 and "Order identity and creation timestamp are immutable" in res_created_at.stderr, f"Creation timestamp tampering should fail: {res_created_at.stderr}"
+
+    test11b_id_sql = f"""
+    {set_auth_context('authenticated', buyer1_id)}
+    UPDATE public.orders SET id = gen_random_uuid() WHERE id = '{order1_id}';
+    """
+    res_id = run_psql_allow_error(test11b_id_sql)
+    assert res_id.returncode != 0 and "Order identity and creation timestamp are immutable" in res_id.stderr, f"Order ID tampering should fail: {res_id.stderr}"
+    print("✓ Test 11B: Client cannot rewrite order identity or creation timestamp")
 
     # TEST 12: Buyer Cancellation Policy
     test12_sql = f"""

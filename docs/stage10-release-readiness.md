@@ -58,6 +58,7 @@ No Apple signing identity, provisioning profile, or APNs private key is stored i
 - Cart lines are consolidated by product ID and quantities above the per-product limit are rejected before the authoritative database RPC.
 - The order provider prevents concurrent duplicate submissions.
 - The Flutter payment service now rejects both payment-intent creation and payment confirmation while product payments remain disabled.
+- The live orders table now normalizes buyer-supplied creation timestamps and rejects buyer changes to order IDs or creation timestamps. Existing guards continue to protect pricing, item snapshots, payment state, shipping data and fulfillment status. Migration: `20261217075811_stage10_order_identity_immutability`.
 - The web checkout action uses a separately tested normalizer that canonicalizes UUIDs, aggregates duplicate product lines, rejects invalid quantities, and discards all client-supplied price/name fields.
 
 ## Current release status
