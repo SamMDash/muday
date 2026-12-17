@@ -59,6 +59,7 @@ Existing implementation includes:
 Live data check:
 - The approved product catalogue currently contains ETB-priced items only, so the catalogue's ETB price bands match the current live inventory.
 - Product and seller queries use approved/published records for public storefronts.
+- Search suggestions cap and normalize untrusted search terms before constructing PostgREST filters.
 - Product JSON-LD serializes seller-controlled text with script-breakout escaping before insertion into the structured-data script element.
 
 Outstanding:

@@ -21,7 +21,11 @@ export type SuggestPayload = {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const term = (searchParams.get('q') ?? '').replace(/[%,()]/g, ' ').trim();
+  const term = (searchParams.get('q') ?? '')
+    .slice(0, 80)
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   if (term.length < 2) {
     return NextResponse.json({ products: [], crafts: [] } satisfies SuggestPayload);
