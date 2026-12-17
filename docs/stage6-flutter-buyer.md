@@ -38,7 +38,7 @@ Changes:
 
 ### Saved-address integrity
 
-Live Supabase migration: `20261217130000_stage6_atomic_address_defaults`.
+Live Supabase migration: `20261217125527_stage6_atomic_address_defaults`.
 
 - Added partial unique index `addresses_one_default_per_user_uidx` to enforce at most one default address per user.
 - Added `save_user_address(uuid, jsonb)` and `set_user_default_address(uuid)` SECURITY DEFINER RPCs.

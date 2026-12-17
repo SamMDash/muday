@@ -101,7 +101,7 @@ def apply_migrations():
         "20261115000006_phase1_finalize_payment_security.sql",
         "20261117000000_phase2_p1_seller_fulfillment.sql",
         "20261217075811_stage10_order_identity_immutability.sql",
-        "20261217130000_stage6_atomic_address_defaults.sql",
+        "20261217125527_stage6_atomic_address_defaults.sql",
     ]
 
     for mig in migrations:
