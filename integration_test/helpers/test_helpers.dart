@@ -24,6 +24,6 @@ class TestHelpers {
       password,
     );
     await tester.tap(find.byKey(const Key('loginButton')));
-    await tester.pumpAndSettle();
+    await tester.pump();
   }
 }

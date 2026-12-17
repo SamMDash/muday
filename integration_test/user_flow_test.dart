@@ -15,15 +15,27 @@ void main() {
     'A configured buyer can authenticate and reach the home screen',
     (WidgetTester tester) async {
       app.main();
-      await tester.pumpAndSettle();
+
+      for (var attempt = 0; attempt < 30; attempt++) {
+        await tester.pump(const Duration(seconds: 1));
+        if (find.byKey(const Key('loginEmailField')).evaluate().isNotEmpty) {
+          break;
+        }
+      }
+      expect(find.byKey(const Key('loginEmailField')), findsOneWidget);
 
       await TestHelpers.loginWithTestCredentials(
         tester,
         email: _testEmail,
         password: _testPassword,
       );
-      await tester.pumpAndSettle();
 
+      for (var attempt = 0; attempt < 60; attempt++) {
+        await tester.pump(const Duration(seconds: 1));
+        if (find.byKey(const Key('homeScreen')).evaluate().isNotEmpty) {
+          break;
+        }
+      }
       expect(find.byKey(const Key('homeScreen')), findsOneWidget);
     },
     skip: _testEmail.isEmpty || _testPassword.isEmpty

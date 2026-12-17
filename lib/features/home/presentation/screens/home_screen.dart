@@ -341,6 +341,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
 
     return FutureBuilder<List<CatalogItem>?>(
+      key: const Key('homeScreen'),
       future: DataPreloader.getPreloadedCategories(),
       builder: (context, cachedSnapshot) {
         final cachedBrands = cachedSnapshot.data;
