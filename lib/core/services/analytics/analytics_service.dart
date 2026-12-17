@@ -21,6 +21,7 @@ class AnalyticsService {
 
   /// Queue of events to send when back online
   List<Map<String, dynamic>> _offlineEventQueue = [];
+  bool _isProcessingOfflineEventQueue = false;
 
   /// Whether analytics is enabled by user preference
   bool _analyticsEnabled = true;
@@ -90,6 +91,10 @@ class AnalyticsService {
       if (queueJson != null) {
         final List<dynamic> decodedList = json.decode(queueJson);
         _offlineEventQueue = decodedList.cast<Map<String, dynamic>>();
+      }
+      if (!_analyticsEnabled) {
+        _offlineEventQueue.clear();
+        await prefs.remove('offline_analytics_queue');
       }
     } catch (e) {
       AppLogger.error('Error loading analytics preferences', e);
@@ -167,55 +172,64 @@ class AnalyticsService {
           result == ConnectivityResult.vpn,
     )) {
       // We're back online, try to process queued events
-      _processOfflineEventQueue();
+      unawaited(_processOfflineEventQueue());
     }
   }
 
   /// Persist queued events only for the account that created them.
   Future<void> _processOfflineEventQueue() async {
-    if (_offlineEventQueue.isEmpty || !_analyticsEnabled) return;
-
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user == null) return;
-
-    final connectivityResults = await _connectivity.checkConnectivity();
-    final isOnline = connectivityResults.any(
-      (result) => result == ConnectivityResult.mobile ||
-          result == ConnectivityResult.wifi ||
-          result == ConnectivityResult.ethernet ||
-          result == ConnectivityResult.vpn,
-    );
-    if (!isOnline) return;
-
-    final eventsToProcess = List<Map<String, dynamic>>.from(_offlineEventQueue);
-    _offlineEventQueue = [];
-
-    for (final event in eventsToProcess) {
-      if (!_analyticsEnabled) {
-        _offlineEventQueue.clear();
-        break;
-      }
-      // Never transfer queued activity from one signed-in account to another.
-      if (event['user_id'] != user.id) continue;
-      event['id'] ??= const Uuid().v4();
-      try {
-        await _insertEvent(
-          userId: user.id,
-          eventName: event['name'] as String,
-          parameters: Map<String, dynamic>.from(event['parameters'] as Map? ?? {}),
-          timestamp: DateTime.fromMillisecondsSinceEpoch(
-            (event['timestamp'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
-            isUtc: true,
-          ),
-          eventId: event['id'] as String,
-        );
-      } catch (e) {
-        _offlineEventQueue.add(event);
-        AppLogger.debug('Queued analytics event will be retried: $e');
-      }
+    if (_isProcessingOfflineEventQueue ||
+        _offlineEventQueue.isEmpty ||
+        !_analyticsEnabled) {
+      return;
     }
+    _isProcessingOfflineEventQueue = true;
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) return;
 
-    await _saveOfflineEventQueue();
+      final connectivityResults = await _connectivity.checkConnectivity();
+      final isOnline = connectivityResults.any(
+        (result) => result == ConnectivityResult.mobile ||
+            result == ConnectivityResult.wifi ||
+            result == ConnectivityResult.ethernet ||
+            result == ConnectivityResult.vpn,
+      );
+      if (!isOnline) return;
+
+      final eventsToProcess =
+          List<Map<String, dynamic>>.from(_offlineEventQueue);
+      _offlineEventQueue = [];
+
+      for (final event in eventsToProcess) {
+        if (!_analyticsEnabled) {
+          _offlineEventQueue.clear();
+          break;
+        }
+        if (event['user_id'] != user.id) continue;
+        event['id'] ??= const Uuid().v4();
+        try {
+          await _insertEvent(
+            userId: user.id,
+            eventName: event['name'] as String,
+            parameters:
+                Map<String, dynamic>.from(event['parameters'] as Map? ?? {}),
+            timestamp: DateTime.fromMillisecondsSinceEpoch(
+              (event['timestamp'] as num?)?.toInt() ??
+                  DateTime.now().millisecondsSinceEpoch,
+              isUtc: true,
+            ),
+            eventId: event['id'] as String,
+          );
+        } catch (error) {
+          _offlineEventQueue.add(event);
+          AppLogger.debug('Queued analytics event will be retried: $error');
+        }
+      }
+      await _saveOfflineEventQueue();
+    } finally {
+      _isProcessingOfflineEventQueue = false;
+    }
   }
 
   String _normalizedEventName(String value) {

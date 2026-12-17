@@ -267,18 +267,17 @@ class ImageCacheManager {
   /// Clear entire image cache
   Future<void> clearCache() async {
     try {
-      if (_cacheDir == null) return;
+      await _ready;
+      final cacheDir = _cacheDir;
+      if (cacheDir == null) return;
 
-      // Delete all files
-      if (_cacheDir!.existsSync()) {
-        _cacheDir!.deleteSync(recursive: true);
-        await _cacheDir!.create(recursive: true);
-      }
-
-      // Clear database
       final db = await _database.database;
       await db.delete('image_cache');
 
+      if (await cacheDir.exists()) {
+        await cacheDir.delete(recursive: true);
+      }
+      await cacheDir.create(recursive: true);
       _logger.d('Cleared entire image cache');
     } catch (e) {
       _logger.e('Error clearing cache', error: e);
@@ -331,7 +330,7 @@ class ImageCacheManager {
 
         try {
           final file = File(image['localPath'] as String);
-          if (file.existsSync()) {
+          if (await file.exists()) {
             final size = await file.length();
             await file.delete();
             freedBytes += size;

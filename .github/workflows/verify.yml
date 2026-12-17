@@ -1,68 +1,7 @@
 name: Verify MUDAY
 
-# Deliberately manual: run once after a complete implementation phase.
+# Manual only: run once after a complete implementation phase; pushes never consume CI minutes.
 on:
-  push:
-    branches:
-      - feat/ethiopian-luxe
-    paths:
-      - test/security/stage3_commerce_integrity_test.dart
-      - test/security/edge_functions_test.mjs
-      - test/security/web_buyer_flow_test.mjs
-      - lib/features/cart/presentation/providers/cart_provider.dart
-      - lib/features/cart/presentation/widgets/coupon_input_widget.dart
-      - lib/features/cart/utils/coupon_redemption_policy.dart
-      - test/features/cart/coupon_redemption_policy_test.dart
-      - lib/features/cart/services/cart_service.dart
-      - lib/features/cart/utils/cart_quantity_policy.dart
-      - lib/features/cart/utils/cart_storage.dart
-      - lib/features/wishlist/presentation/providers/wishlist_provider.dart
-      - lib/features/wishlist/utils/wishlist_storage.dart
-      - lib/features/orders/presentation/screens/order_details_screen.dart
-      - lib/features/orders/presentation/screens/order_tracking_screen.dart
-      - test/features/cart/cart_quantity_policy_test.dart
-      - lib/features/orders/services/order_service.dart
-      - lib/features/orders/presentation/providers/order_provider.dart
-      - lib/features/checkout/presentation/screens/order_review_screen.dart
-      - lib/features/orders/presentation/providers/order_history_provider.dart
-      - lib/features/orders/utils/order_history_cache_key.dart
-      - test/features/orders/order_history_cache_key_test.dart
-      - lib/features/chat/**
-      - lib/features/notifications/**
-      - lib/features/moderation/**
-      - lib/core/services/analytics/**
-      - test/features/notifications/**
-      - test/features/moderation/**
-      - supabase/migrations/*stage8*
-      - lib/features/sellers/**
-      - lib/features/products/services/product_draft_service.dart
-      - lib/features/products/presentation/screens/drafts_screen.dart
-      - lib/features/products/utils/product_draft_storage_key.dart
-      - test/features/products/product_draft_storage_key_test.dart
-      - lib/features/admin/presentation/screens/admin_dashboard.dart
-      - lib/features/admin/**
-      - lib/features/products/**
-      - test/features/admin/**
-      - test/features/products/**
-      - apps/web/app/admin/**
-      - apps/web/app/seller/dashboard/**
-      - supabase/migrations/*stage7*
-      - lib/features/products/services/product_service.dart
-      - lib/features/products/presentation/providers/search_provider.dart
-      - lib/features/products/presentation/screens/search_screen.dart
-      - lib/features/auth/services/auth_api_service.dart
-      - lib/features/auth/services/auth_service.dart
-      - apps/web/app/login/**
-      - apps/web/app/account/notifications/**
-      - apps/web/app/layout.tsx
-      - apps/web/app/sitemap.ts
-      - apps/web/.env.example
-      - supabase/functions/user-profile/**
-      - supabase/functions/validate-iap-receipt/**
-      - supabase/functions/apple-iap-webhook/**
-      - supabase/functions/google-play-webhook/**
-      - supabase/migrations/*stage4*
-      - .github/workflows/verify.yml
   workflow_dispatch:
     inputs:
       run_flutter_tests:

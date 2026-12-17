@@ -15,7 +15,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="container-page grid min-h-[60vh] place-items-center py-16 text-center">
+    <main id="main" tabIndex={-1} className="container-page grid min-h-[60vh] place-items-center py-16 text-center">
       <div className="max-w-md">
         <h1 className="font-display text-[32px] tracking-tight text-heading">
           Something went wrong on our side
@@ -40,6 +40,6 @@ export default function Error({
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

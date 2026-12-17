@@ -15,6 +15,22 @@ typedef ConnectivityStatusCallback = void Function(ConnectivityStatus status);
 /// Callback when device comes back online
 typedef OnlineCallback = Future<void> Function();
 
+/// Resolves multi-interface connectivity results without assuming that the
+/// first reported interface is the one carrying network traffic.
+ConnectivityStatus mapConnectivityResults(List<ConnectivityResult> results) {
+  final hasOnlineTransport = results.any(
+    (result) => result == ConnectivityResult.mobile ||
+        result == ConnectivityResult.wifi ||
+        result == ConnectivityResult.ethernet ||
+        result == ConnectivityResult.vpn,
+  );
+  if (hasOnlineTransport) return ConnectivityStatus.online;
+  if (results.isEmpty || results.contains(ConnectivityResult.none)) {
+    return ConnectivityStatus.offline;
+  }
+  return ConnectivityStatus.unknown;
+}
+
 /// Manages network connectivity state and provides automatic retry mechanisms
 ///
 /// Features:

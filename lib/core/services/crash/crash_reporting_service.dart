@@ -18,6 +18,7 @@ class CrashReportingService {
   static String _appVersion = 'unknown';
   static String _buildNumber = '0';
   static final List<String> _breadcrumbs = [];
+  static bool Function(Object, StackTrace)? _previousPlatformErrorHandler;
 
   /// Initialize global crash reporting handlers
   static Future<void> initialize({
@@ -57,6 +58,7 @@ class CrashReportingService {
     };
 
     // 2. Hook PlatformDispatcher for uncaught async root errors
+    _previousPlatformErrorHandler = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
       recordError(
         error,
@@ -64,7 +66,7 @@ class CrashReportingService {
         reason: 'Uncaught PlatformDispatcher Error',
         fatal: true,
       );
-      return true;
+      return _previousPlatformErrorHandler?.call(error, stack) ?? false;
     };
 
     _initialized = true;
@@ -131,7 +133,7 @@ class CrashReportingService {
 
     AppLogger.error('Recorded Crash/Error [Fatal: $fatal]: $reason - $error', error, stackTrace);
 
-    _sendOrQueueCrashReport(report);
+    unawaited(_sendOrQueueCrashReport(report));
   }
 
   // Debug builds keep reports local so an unfinished development database cannot

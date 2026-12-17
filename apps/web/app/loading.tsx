@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="container-page py-14" aria-busy="true" aria-live="polite">
+    <main id="main" tabIndex={-1} className="container-page py-14" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading</span>
       <div className="h-5 w-40 animate-pulse rounded-full bg-surface-variant" />
       <div className="mt-4 h-10 w-72 max-w-full animate-pulse rounded-full bg-surface-variant" />
@@ -13,6 +13,6 @@ export default function Loading() {
           </div>
         ))}
       </div>
-    </div>
+    </main>
   );
 }

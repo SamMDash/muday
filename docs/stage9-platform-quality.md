@@ -1,6 +1,6 @@
 # Stage 9 — Performance, accessibility and platform quality
 
-This stage hardens the existing Flutter application without changing the production website domains, payment enablement, or Supabase production data model.
+This stage hardens the Flutter and Next.js applications without changing production website domains, enabling product-payment processing, or modifying the Supabase production data model.
 
 ## Implemented
 
@@ -19,16 +19,22 @@ This stage hardens the existing Flutter application without changing the product
 - Image-cache initialization is awaitable instead of relying on a fixed startup delay.
 - Cache filenames use a stable SHA-256 URL key and a validated extension.
 - Cache-size enforcement is guarded against overlapping cleanup runs and runs after new downloads.
-- File existence checks are asynchronous in the cache manager.
+- Cache clearing waits for initialization and uses asynchronous filesystem operations.
+- File existence checks are asynchronous throughout the cache manager.
+- Next.js image optimization now negotiates AVIF/WebP and retains optimized remote images for 24 hours.
 - The daily cleanup timer can be cancelled during app shutdown.
 
 ### Analytics and crash-reporting privacy
 - Disabling analytics removes locally queued analytics events and prevents further queue flushing.
 - Analytics connectivity handling recognizes Wi-Fi, mobile, Ethernet and VPN connections.
 - Disabling crash reporting clears queued crash reports and breadcrumbs, and prevents future remote or local report submission.
+- Existing Flutter and platform-level uncaught-error handlers are preserved rather than silently replaced.
+- Analytics and crash-reporting opt-outs also clear stale persisted queues during startup.
 - A completed sync is not marked as failed merely because a UI success callback throws.
 
 ### Localization and accessibility
+- The Next.js storefront has a keyboard-accessible skip-to-content link, a focusable main landmark for loading/error states, and anchor scroll offsets that account for its sticky header.
+- The MUDAY web app shell honors reduced-motion preferences and maintains visible keyboard focus styles.
 - English and Amharic can be selected from Settings; the selection is persisted, with a system-default option.
 - The primary navigation dock labels and accessibility hints follow the selected language.
 - Product-card semantics announce the product, currency-aware price, rating/review count and sale status.
