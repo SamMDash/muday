@@ -36,6 +36,7 @@ Implemented routes and workflows:
 Changes in this stage:
 - Password-reset redirects now prefer the configured canonical site URL, validate the URL protocol, and use the request origin only as a fallback.
 - Removed literal escaped newline artifacts from the forgot-password and reset-password page headings.
+- Account password changes now require the current password for email/password accounts. Social-only accounts are directed to the email reset flow instead of being allowed to change credentials using only an existing session.
 - Seller registration callback URLs now use the configured site URL first and no longer fall back to the unrelated `https://mudayshop.com` domain.
 - The default metadata base now uses the verified Muday2 production alias instead of the unassigned `app.mudayshop.com` domain.
 

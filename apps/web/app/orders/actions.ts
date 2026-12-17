@@ -52,7 +52,10 @@ export async function requestOrderReturn(formData: FormData) {
     p_items: [{ product_id: productId, quantity }],
     p_reason: reason,
   });
-  if (error) redirect(`/orders/${orderId}?error=${encodeURIComponent(error.message)}`);
+  if (error) {
+    console.error('order return request failed:', error.message);
+    redirect(`/orders/${orderId}?error=${encodeURIComponent('Your return request could not be submitted. Please try again or contact support.')}`);
+  }
   revalidatePath('/orders');
   revalidatePath(`/orders/${orderId}`);
   redirect(`/orders/${orderId}?return_requested=1`);

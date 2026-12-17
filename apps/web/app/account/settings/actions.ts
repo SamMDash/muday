@@ -27,10 +27,14 @@ export async function updateProfile(formData: FormData) {
     .eq('id', user.id);
 
   if (profileError) {
-    redirect(`/account/settings?error=${encodeURIComponent(profileError.message)}`);
+    console.error('account profile update failed:', profileError.message);
+    redirect('/account/settings?error=' + encodeURIComponent('Your profile could not be updated. Please try again.'));
   }
 
-  await supabase.auth.updateUser({ data: { full_name: fullName } });
+  const { error: metadataError } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+  if (metadataError) {
+    console.error('account metadata update failed:', metadataError.message);
+  }
 
   revalidatePath('/account');
   redirect('/account/settings?saved=1');
@@ -54,20 +58,35 @@ export async function changePassword(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user?.email) redirect('/login?next=/account/settings');
 
-  if (current) {
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: user.email,
-      password: current,
-    });
-    if (signInError) {
-      redirect('/account/settings?error=Your%20current%20password%20is%20incorrect.');
-    }
+  const providers = Array.isArray(user.app_metadata?.providers)
+    ? user.app_metadata.providers
+    : [];
+  const hasEmailPassword = providers.includes('email');
+
+  if (!hasEmailPassword) {
+    redirect('/forgot-password?error=' + encodeURIComponent(
+      'For accounts created with Google or Apple, use the email reset link to set a password securely.',
+    ));
+  }
+
+  if (!current) {
+    redirect('/account/settings?error=' + encodeURIComponent('Enter your current password before changing it.'));
+  }
+
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: current,
+  });
+  if (signInError) {
+    redirect('/account/settings?error=' + encodeURIComponent('Your current password is incorrect.'));
   }
 
   const { error } = await supabase.auth.updateUser({ password: next });
   if (error) {
-    redirect(`/account/settings?error=${encodeURIComponent(error.message)}`);
+    console.error('account password update failed:', error.message);
+    redirect('/account/settings?error=' + encodeURIComponent('Your password could not be updated. Please try again.'));
   }
 
+  revalidatePath('/', 'layout');
   redirect('/account/settings?passwordChanged=1');
 }

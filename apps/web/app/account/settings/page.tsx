@@ -118,11 +118,12 @@ export default async function SettingsPage({
             </p>
             <form action={changePassword} className="mt-5 space-y-4">
               <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink">Current password</span>
+                <span className="mb-1.5 block text-sm font-medium text-ink">Current password *</span>
                 <input
                   name="currentPassword"
                   type="password"
                   autoComplete="current-password"
+                  required
                   className={fieldClass}
                 />
               </label>
@@ -155,6 +156,13 @@ export default async function SettingsPage({
                 Update password
               </button>
             </form>
+            <p className="mt-4 text-xs leading-5 text-muted-2">
+              If you normally sign in with Google or Apple, use the{' '}
+              <Link href="/forgot-password" className="font-semibold text-accent underline-offset-4 hover:underline">
+                email password-reset link
+              </Link>{' '}
+              to set or change a password.
+            </p>
           </section>
         </div>
 
