@@ -10,10 +10,22 @@ export async function requestReset(formData: FormData) {
     redirect('/forgot-password?error=' + encodeURIComponent('Enter the email on your account.'));
   }
 
-  const origin = (await headers()).get('origin') ?? '';
+  const requestOrigin = (await headers()).get('origin') ?? '';
+  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? requestOrigin;
+  let redirectTo: string;
+  try {
+    const parsedOrigin = new URL(configuredOrigin);
+    if (parsedOrigin.protocol !== 'https:' && parsedOrigin.hostname !== 'localhost') {
+      redirect('/forgot-password?error=' + encodeURIComponent('The password-reset URL is not configured correctly.'));
+    }
+    redirectTo = new URL('/auth/callback?next=/reset-password', parsedOrigin.origin).toString();
+  } catch {
+    redirect('/forgot-password?error=' + encodeURIComponent('The password-reset URL is not configured.'));
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/auth/callback?next=/reset-password`,
+    redirectTo,
   });
 
   if (error) {
