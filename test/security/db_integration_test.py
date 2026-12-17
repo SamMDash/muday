@@ -1384,7 +1384,65 @@ def run_tests():
     assert res38.returncode == 0 and " 0" in res38.stdout and "450.00" in res38.stdout and "succeeded" in res38.stdout, f"Payment state must remain untouched and unauthorized user blocked: {res38.stdout}"
     print("✓ Test 38: Payment state cannot be altered through seller fulfillment actions; unauthorized users blocked")
 
-    print("\nALL 38 LIVE POSTGRESQL SECURITY & FULFILLMENT INTEGRATION TESTS PASSED!\n")
+    # TEST 39: Stage 10 order identity and creation timestamp immutability.
+    # Run as the table owner to isolate trigger behavior from table grants/RLS,
+    # while retaining a normal authenticated JWT claim so the trigger must
+    # enforce the non-privileged caller path.
+    test39_change_id_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'authenticated';
+    SET request.jwt.claim.sub = '{buyer1_id}';
+    UPDATE public.orders
+    SET id = gen_random_uuid()
+    WHERE id = '{order_multi_id}';
+    """
+    res39_id = run_psql_allow_error(test39_change_id_sql)
+    assert (
+        res39_id.returncode != 0
+        and "Order identity and creation timestamp are immutable" in res39_id.stderr
+    ), f"Authenticated buyer must not change an order ID: {res39_id.stderr}"
+
+    test39_change_created_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'authenticated';
+    SET request.jwt.claim.sub = '{buyer1_id}';
+    UPDATE public.orders
+    SET created_at = created_at - INTERVAL '1 day'
+    WHERE id = '{order_multi_id}';
+    """
+    res39_created = run_psql_allow_error(test39_change_created_sql)
+    assert (
+        res39_created.returncode != 0
+        and "Order identity and creation timestamp are immutable" in res39_created.stderr
+    ), f"Authenticated buyer must not rewrite created_at: {res39_created.stderr}"
+
+    # The trigger also owns the timestamp on INSERT. A non-privileged caller
+    # cannot backdate a newly inserted order.
+    order_timestamp_id = str(uuid.uuid4())
+    test39_insert_sql = f"""
+    SET ROLE postgres;
+    SET request.jwt.claim.role = 'authenticated';
+    SET request.jwt.claim.sub = '{buyer1_id}';
+    INSERT INTO public.orders (
+        id, user_id, order_items, payment_method, total_price,
+        is_paid, status, currency, created_at
+    ) VALUES (
+        '{order_timestamp_id}', '{buyer1_id}',
+        '[{{"product": "{product1_id}", "qty": 1, "price": 450.00}}]'::jsonb,
+        'direct', 450.00, FALSE, 'pending', 'ETB',
+        NOW() - INTERVAL '10 years'
+    );
+    SELECT created_at > NOW() - INTERVAL '1 minute'
+    FROM public.orders WHERE id = '{order_timestamp_id}';
+    """
+    res39_insert = run_psql(test39_insert_sql)
+    assert (
+        res39_insert.returncode == 0 and " t" in res39_insert.stdout
+    ), f"Non-privileged inserts must receive a database-owned creation timestamp: {res39_insert.stderr} {res39_insert.stdout}"
+
+    print("✓ Test 39: Order IDs and creation timestamps are immutable; client-supplied insert timestamps are replaced")
+
+    print("\nALL 39 LIVE POSTGRESQL SECURITY & FULFILLMENT INTEGRATION TESTS PASSED!\n")
 
 if __name__ == "__main__":
     apply_migrations()
