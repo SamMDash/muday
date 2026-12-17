@@ -50,6 +50,13 @@ No Apple signing identity, provisioning profile, or APNs private key is stored i
 - [ ] Verify the Next.js preview on the Muday2 Vercel project without changing the primary Vercel project or production custom domains.
 - [ ] Resolve all critical security findings and prepare the final store-submission checklist.
 
+## Checkout retry integrity
+
+- Flutter order requests use a persisted, SHA-256-derived request fingerprint and a stable UUID idempotency key. A retry after a lost response reuses the same key rather than creating a second order.
+- Cart lines are consolidated by product ID and quantities above the per-product limit are rejected before the authoritative database RPC.
+- The order provider prevents concurrent duplicate submissions.
+- The Flutter payment service now rejects both payment-intent creation and payment confirmation while product payments remain disabled.
+
 ## Current release status
 
 A production release is not being created by this hardening change. The Android signing secrets have not been verified from their values, iOS distribution signing is not configured in this repository, and physical-device acceptance tests still require execution. The workflow now prevents an unsigned/debug artifact from being represented as a production release.

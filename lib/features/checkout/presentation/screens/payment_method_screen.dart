@@ -83,6 +83,7 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
   }
 
   Future<void> _processPayment() async {
+    if (_isLoading) return;
     if (_selectedMethod != 'direct') {
       setState(() {
         _errorMessage = 'Only direct seller-arranged settlement is currently available.';

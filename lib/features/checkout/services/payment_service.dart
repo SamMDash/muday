@@ -134,6 +134,7 @@ class PaymentService {
 
   /// Confirm payment success with the Supabase Edge Function
   Future<Map<String, dynamic>> confirmPayment(String paymentIntentId, String orderId) async {
+    _ensureProductPaymentsEnabled();
     try {
       final response = await _client.functions.invoke(
         'stripe-payment',

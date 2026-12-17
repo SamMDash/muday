@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zemen/features/orders/services/order_idempotency.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
@@ -15,6 +17,35 @@ class OrderService {
 
   // Keep track of order status update streams
   final Map<String, StreamController<OrderModel>> _orderStreamControllers = {};
+  final Map<String, Future<String>> _pendingIdempotencyKeyLoads = {};
+
+  Future<String> _getPendingIdempotencyKey(String fingerprint) async {
+    final pending = _pendingIdempotencyKeyLoads[fingerprint];
+    if (pending != null) return pending;
+
+    final load = () async {
+      final prefs = await SharedPreferences.getInstance();
+      final preferenceKey = 'pending_order_idempotency_$fingerprint';
+      final stored = prefs.getString(preferenceKey);
+      if (stored != null &&
+          RegExp(
+            r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+            caseSensitive: false,
+          ).hasMatch(stored)) {
+        return stored;
+      }
+      final generated = const Uuid().v4();
+      await prefs.setString(preferenceKey, generated);
+      return generated;
+    }();
+
+    _pendingIdempotencyKeyLoads[fingerprint] = load;
+    try {
+      return await load;
+    } finally {
+      _pendingIdempotencyKeyLoads.remove(fingerprint);
+    }
+  }
 
   /// Returns all delivery addresses owned by the signed-in buyer.
   Future<List<Map<String, dynamic>>> getShippingAddresses() async {
@@ -80,17 +111,46 @@ class OrderService {
         throw ApiException('Choose a saved delivery address before placing your order.');
       }
 
-      final lines = orderItems.map((item) {
-        final productId = (item['id'] ?? item['product_id'] ?? item['product'] ?? '').toString();
-        final quantity = int.tryParse((item['qty'] ?? item['quantity'] ?? '').toString()) ?? 0;
-        if (productId.isEmpty || quantity < 1 || quantity > 99) {
-          throw ApiException('Your cart contains an invalid product or quantity.');
+      final quantitiesByProduct = <String, int>{};
+      final productIdPattern = RegExp(
+        r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+        caseSensitive: false,
+      );
+      for (final item in orderItems) {
+        final productId =
+            (item['id'] ?? item['product_id'] ?? item['product'] ?? '')
+                .toString()
+                .trim();
+        final quantity =
+            int.tryParse((item['qty'] ?? item['quantity'] ?? '').toString()) ??
+                0;
+        if (!productIdPattern.hasMatch(productId) ||
+            quantity < 1 ||
+            quantity > 99) {
+          throw ApiException(
+            'Your cart contains an invalid product or quantity.',
+          );
         }
-        return <String, dynamic>{'id': productId, 'quantity': quantity};
-      }).toList();
+        final combined = (quantitiesByProduct[productId] ?? 0) + quantity;
+        if (combined > 99) {
+          throw ApiException(
+            'A product cannot be ordered in a combined quantity greater than 99.',
+          );
+        }
+        quantitiesByProduct[productId] = combined;
+      }
+      final lines = quantitiesByProduct.entries
+          .map((entry) => <String, dynamic>{
+                'id': entry.key,
+                'quantity': entry.value,
+              })
+          .toList()
+        ..sort((a, b) => a['id'].toString().compareTo(b['id'].toString()));
 
       if (lines.isEmpty || lines.length > 50) {
-        throw ApiException('Your cart is empty or contains too many product lines.');
+        throw ApiException(
+          'Your cart is empty or contains too many product lines.',
+        );
       }
 
       final cityAndRegion = '${address['city'] ?? ''} ${address['state'] ?? ''}'.toLowerCase();
@@ -107,6 +167,15 @@ class OrderService {
         'delivery_zone': deliveryZone,
       };
 
+      final fingerprint = orderRequestFingerprint(
+        userId: user.id,
+        lines: lines,
+        shippingAddress: shippingAddress,
+        deliveryZone: deliveryZone,
+        paymentMethod: 'direct',
+      );
+      final idempotencyKey = await _getPendingIdempotencyKey(fingerprint);
+
       final response = await _client.rpc(
         'create_order_with_inventory',
         params: {
@@ -114,7 +183,7 @@ class OrderService {
           'p_shipping_address': shippingAddress,
           'p_delivery_zone': deliveryZone,
           'p_payment_method': 'direct',
-          'p_idempotency_key': const Uuid().v4(),
+          'p_idempotency_key': idempotencyKey,
         },
       );
 
@@ -127,6 +196,8 @@ class OrderService {
       }
 
       final order = await getOrderById(orderId);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('pending_order_idempotency_$fingerprint');
       _startOrderTracking(order.id);
       return order;
     } on ApiException {

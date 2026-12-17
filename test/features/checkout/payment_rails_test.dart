@@ -52,5 +52,14 @@ void main() {
         throwsA(isA<UnsupportedError>()),
       );
     });
+
+    test('does not confirm a card payment while product payments are disabled', () async {
+      final service = PaymentService(client: FakeSupabaseClient({}));
+
+      await expectLater(
+        service.confirmPayment('pi_test_disabled', 'order-1'),
+        throwsA(isA<UnsupportedError>()),
+      );
+    });
   });
 }

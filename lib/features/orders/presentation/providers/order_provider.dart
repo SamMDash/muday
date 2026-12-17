@@ -46,6 +46,7 @@ class OrderNotifier extends StateNotifier<OrderState> {
   final OrderService _orderService;
   int _ordersRequestVersion = 0;
   int _detailRequestVersion = 0;
+  bool _isCreatingOrder = false;
 
   OrderNotifier(this._orderService) : super(const OrderState());
 
@@ -105,6 +106,8 @@ class OrderNotifier extends StateNotifier<OrderState> {
     required String paymentMethod,
     String? shippingAddressId,
   }) async {
+    if (_isCreatingOrder) return null;
+    _isCreatingOrder = true;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -129,6 +132,8 @@ class OrderNotifier extends StateNotifier<OrderState> {
         error: e is ApiException ? e.message : 'Failed to create order',
       );
       return null;
+    } finally {
+      _isCreatingOrder = false;
     }
   }
 }
