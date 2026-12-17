@@ -18,7 +18,10 @@ class SectionNavigator {
     List<CatalogItem>? categories,
   }) {
     // Get theme for this section
-    final sectionTheme = SectionStyles.getThemeForSection(title);
+    final sectionTheme = SectionStyles.getThemeForSection(
+      title,
+      isDark: Theme.of(context).brightness == Brightness.dark,
+    );
     Navigator.of(context).push(
       MaterialPageRoute(
         builder:

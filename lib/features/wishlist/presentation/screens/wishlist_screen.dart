@@ -48,7 +48,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.lightTheme.scaffoldBackgroundColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: AppDesignSystem.background,
         elevation: 0,

@@ -820,24 +820,24 @@ class AppDesignSystem {
   // Dark theme helper methods
   static ColorScheme get _darkColorScheme => ColorScheme.dark(
     primary: darkPrimary,
-    onPrimary: Colors.black, // Dark text on gold primary
+    onPrimary: darkOnPrimary,
     secondary: darkSecondary,
-    onSecondary: Colors.white, // White text on green secondary
+    onSecondary: darkOnSurface,
     tertiary: darkTertiary,
-    onTertiary: Colors.white, // White text on red tertiary
-    surface: Color(0xFF121212), // Material 3 dark surface
-    onSurface: Color(0xFFE8E8E8),
-    error: Color(0xFFFFB4AB), // Material 3 dark error color
-    onError: Color(0xFF690005),
-    outline: Color(0xFF404040), // Darker outline for dark mode
-    outlineVariant: Color(0xFF2A2A2A), // Subtle outline variant
-    onSurfaceVariant: Color(0xFFB0B0B0), // Muted text in dark mode
-    surfaceContainerHighest: Color(0xFF1E1E1E), // Slightly lighter surface
+    onTertiary: darkOnSurface,
+    surface: darkSurface,
+    onSurface: darkOnSurface,
+    error: darkError,
+    onError: darkBackground,
+    outline: darkOutline,
+    outlineVariant: darkOutlineVariant,
+    onSurfaceVariant: darkOnSurfaceVariant,
+    surfaceContainerHighest: darkSurfaceContainerHigh,
   );
 
-  static AppBarTheme get _darkAppBarTheme => const AppBarTheme(
-    backgroundColor: Color(0xFF121212),
-    foregroundColor: Color(0xFFE8E8E8),
+  static AppBarTheme get _darkAppBarTheme => AppBarTheme(
+    backgroundColor: darkSurface,
+    foregroundColor: darkOnSurface,
     elevation: 0,
     centerTitle: true,
     titleTextStyle: TextStyle(
@@ -846,15 +846,15 @@ class AppDesignSystem {
       fontWeight: FontWeight.w500,
       letterSpacing: 0,
       height: 1.4,
-      color: Color(0xFFE8E8E8),
+      color: darkOnSurface,
     ),
   );
 
   static ElevatedButtonThemeData get _darkElevatedButtonTheme =>
       ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: darkPrimary, // Gold button in dark theme
-          foregroundColor: Colors.black, // Dark text on gold button
+          backgroundColor: darkPrimary,
+          foregroundColor: darkOnPrimary,
           minimumSize: const Size(88, buttonHeightMD),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMD),
@@ -866,34 +866,32 @@ class AppDesignSystem {
       InputDecorationTheme(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMD),
-          borderSide: const BorderSide(color: Color(0xFF404040)),
+          borderSide: BorderSide(color: darkOutlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMD),
-          borderSide: const BorderSide(color: Color(0xFF404040)),
+          borderSide: BorderSide(color: darkOutlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMD),
-          borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 2),
+          borderSide: BorderSide(color: darkPrimary, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: spaceMD,
           vertical: spaceSM,
         ),
-        fillColor: const Color(0xFF1E1E1E),
+        fillColor: darkSurfaceVariant,
         filled: true,
       );
 
   static IconThemeData get _darkIconTheme =>
-      const IconThemeData(color: Color(0xFFE8E8E8), size: iconSizeMD);
+      IconThemeData(color: darkOnSurface, size: iconSizeMD);
 
-  static IconThemeData get _darkPrimaryIconTheme => const IconThemeData(
-    color: Color(0xFF1A1A1A), // Dark icons on light primary
-    size: iconSizeMD,
-  );
+  static IconThemeData get _darkPrimaryIconTheme =>
+      IconThemeData(color: darkOnPrimary, size: iconSizeMD);
 
   static CardThemeData get _darkCardTheme => CardThemeData(
-    color: const Color(0xFF1E1E1E), // Dark card surface
+    color: darkSurface,
     elevation: cardElevation,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radiusLG),
@@ -902,8 +900,8 @@ class AppDesignSystem {
 
   static SnackBarThemeData get _darkSnackBarTheme => SnackBarThemeData(
     behavior: SnackBarBehavior.floating,
-    backgroundColor: const Color(0xFF2C2C2C),
-    contentTextStyle: bodyMedium.copyWith(color: Colors.white),
+    backgroundColor: darkSurfaceContainer,
+    contentTextStyle: bodyMedium.copyWith(color: darkOnSurface),
     actionTextColor: warmGold,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radiusMD),
@@ -913,7 +911,7 @@ class AppDesignSystem {
     dismissDirection: DismissDirection.horizontal,
   );
 
-  /// Generate dark theme data with proper Material 3 dark colors
+  /// Generate the warm, theme-aware Material 3 dark palette.
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
@@ -928,11 +926,11 @@ class AppDesignSystem {
       primaryIconTheme: _darkPrimaryIconTheme,
       cardTheme: _darkCardTheme,
       snackBarTheme: _darkSnackBarTheme,
-      scaffoldBackgroundColor: const Color(0xFF0F0F0F),
-      dividerColor: const Color(0xFF2A2A2A),
-      dialogTheme: const DialogThemeData(backgroundColor: Color(0xFF1E1E1E)),
+      scaffoldBackgroundColor: darkBackground,
+      dividerColor: darkOutlineVariant,
+      dialogTheme: DialogThemeData(backgroundColor: darkSurface),
     );
-  } // ===========================================================================
+  }  } // ===========================================================================
   // LEGACY ALIASES FOR BACKWARD COMPATIBILITY
   // ===========================================================================
 

@@ -29,7 +29,7 @@ class AddToCartBottomSheet extends ConsumerStatefulWidget {
   }) {
     return showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignSystem.surface,
       constraints: const BoxConstraints(maxWidth: 540),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -144,12 +144,12 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  color: AppDesignSystem.onSurface,
                 ),
               ),
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(Icons.close, size: 24, color: Colors.black),
+                child: Icon(Icons.close, size: 24, color: AppDesignSystem.onSurface),
               ),
             ],
           ),
@@ -161,7 +161,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
               height: 120,
               child: Center(
                 child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.grey[400]!),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppDesignSystem.onSurfaceSecondary),
                 ),
               ),
             )
@@ -182,7 +182,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                     height: 120,
                     margin: const EdgeInsets.only(right: 12),
                     decoration: BoxDecoration(
-                      color: Colors.grey[200],
+                      color: AppDesignSystem.surfaceVariant,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: imageUrl.isNotEmpty
@@ -195,10 +195,10 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                               cacheHeight: 240,
                               errorBuilder: (context, error, stackTrace) {
                                 return Container(
-                                  color: Colors.grey[200],
+                                  color: AppDesignSystem.surfaceVariant,
                                   child: const Icon(
                                     Icons.image,
-                                    color: Colors.grey,
+                                    color: AppDesignSystem.onSurfaceSecondary,
                                     size: 30,
                                   ),
                                 );
@@ -207,7 +207,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                           )
                         : const Icon(
                             Icons.image,
-                            color: Colors.grey,
+                            color: AppDesignSystem.onSurfaceSecondary,
                             size: 30,
                           ),
                   );
@@ -219,10 +219,10 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
           // Product info
           Text(
             fullProduct?.name ?? widget.product.name ?? '',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: Colors.black,
+              color: AppDesignSystem.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -231,10 +231,10 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
               PriceDisplay(
                 fullProduct?.price ?? widget.product.price ?? 0.0,
                 sourceCurrency: widget.currency,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  color: AppDesignSystem.onSurface,
                 ),
               ),
               const SizedBox(width: 8),
@@ -249,7 +249,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                   sourceCurrency: widget.currency,
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[600],
+                    color: AppDesignSystem.onSurfaceSecondary,
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
@@ -263,13 +263,13 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: Colors.black,
+              color: AppDesignSystem.onSurface,
             ),
           ),
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey[300]!),
+              border: Border.all(color: AppDesignSystem.border),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -285,7 +285,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
                     '$selectedQuantity',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -321,7 +321,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                         : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          _canAddToCart() ? AppDesignSystem.primary : Colors.grey[300],
+                          _canAddToCart() ? AppDesignSystem.primary : AppDesignSystem.border,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
                       ),
@@ -329,7 +329,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                     child: Text(
                       'Add to Cart',
                       style: TextStyle(
-                        color: _canAddToCart() ? Colors.black : Colors.grey[600],
+                        color: _canAddToCart() ? AppDesignSystem.onPrimary : AppDesignSystem.onSurfaceSecondary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -344,12 +344,12 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.grey),
+                    side: BorderSide(color: AppDesignSystem.border),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(25),
                     ),
                   ),
-                  child: const Icon(Icons.close, color: Colors.black, size: 24),
+                  child: const Icon(Icons.close, color: AppDesignSystem.onSurface, size: 24),
                 ),
               ),
             ],

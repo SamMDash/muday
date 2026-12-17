@@ -117,7 +117,6 @@ class _SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     // Use static members directly from AppDesignSystem
     // Use static members directly from AppDesignSystem

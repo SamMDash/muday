@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/design/app_design_system.dart';
 
 /// Constants and styles for section detail screens
 class SectionStyles {
@@ -45,8 +46,16 @@ class SectionStyles {
   };
 
   /// Get theme for a section by title, returns default if not found
-  static SectionTheme getThemeForSection(String title) {
-    return sectionThemes[title] ?? sectionThemes["default"]!;
+  static SectionTheme getThemeForSection(String title, {bool isDark = false}) {
+    final baseTheme = sectionThemes[title] ?? sectionThemes["default"]!;
+    if (!isDark) return baseTheme;
+
+    return SectionTheme(
+      backgroundColor: AppDesignSystem.background,
+      titleColor: AppDesignSystem.heading,
+      accentColor: AppDesignSystem.warmGold,
+      backgroundImageUrl: baseTheme.backgroundImageUrl,
+    );
   }
 }
 

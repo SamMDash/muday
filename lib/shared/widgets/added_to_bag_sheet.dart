@@ -45,7 +45,7 @@ class AddedToBagSheet extends ConsumerWidget {
   }) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignSystem.surface,
       constraints: const BoxConstraints(maxWidth: 540),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -102,7 +102,7 @@ class AddedToBagSheet extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black,
+                      color: AppDesignSystem.onSurface,
                     ),
                   ),
                 ],
@@ -111,7 +111,7 @@ class AddedToBagSheet extends ConsumerWidget {
               // Close button
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(Icons.close, size: 24, color: Colors.black),
+                child: Icon(Icons.close, size: 24, color: AppDesignSystem.onSurface),
               ),
             ],
           ),
@@ -127,7 +127,7 @@ class AddedToBagSheet extends ConsumerWidget {
                 width: 80,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: Colors.grey[200],
+                  color: AppDesignSystem.surfaceVariant,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child:
@@ -155,10 +155,10 @@ class AddedToBagSheet extends ConsumerWidget {
                     // Product name
                     Text(
                       productName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: Colors.black,
+                        color: AppDesignSystem.onSurface,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -175,7 +175,7 @@ class AddedToBagSheet extends ConsumerWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: hasDiscount ? Colors.red[600] : Colors.black,
+                            color: hasDiscount ? AppDesignSystem.error : AppDesignSystem.heading,
                           ),
                         ),
                         if (hasDiscount) ...[
@@ -185,9 +185,9 @@ class AddedToBagSheet extends ConsumerWidget {
                             sourceCurrency: currency,
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey[600],
+                              color: AppDesignSystem.onSurfaceSecondary,
                               decoration: TextDecoration.lineThrough,
-                              decorationColor: Colors.grey[600],
+                              decorationColor: AppDesignSystem.onSurfaceSecondary,
                             ),
                           ),
                         ],
@@ -201,7 +201,7 @@ class AddedToBagSheet extends ConsumerWidget {
                         'Up to 80% Off Sitewide! Prices as Marked',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.red,
+                          color: AppDesignSystem.error,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -216,7 +216,7 @@ class AddedToBagSheet extends ConsumerWidget {
                           if (size != null) 'Size: $size',
                           if (color != null) 'Color: $color',
                         ].join(' | '),
-                        style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                        style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceSecondary),
                       ),
                   ],
                 ),
@@ -244,8 +244,8 @@ class AddedToBagSheet extends ConsumerWidget {
               ),
               child: Text(
                 'View Bag ($cartItemCount)',
-                style: const TextStyle(
-                  color: Colors.black, // Dark text on gold button
+                style: TextStyle(
+                  color: AppDesignSystem.darkOnPrimary, // Maintain contrast on the gold action button
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -258,7 +258,7 @@ class AddedToBagSheet extends ConsumerWidget {
           if (!authState.isAuthenticated) ...[
             const Text(
               'Don\'t lose your bag! Sync it to your email.',
-              style: TextStyle(fontSize: 14, color: Colors.grey),
+              style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -273,10 +273,10 @@ class AddedToBagSheet extends ConsumerWidget {
       width: double.infinity,
       height: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: AppDesignSystem.surfaceVariant,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Icon(Icons.image_outlined, color: Colors.grey[400], size: 30),
+      child: Icon(Icons.image_outlined, color: AppDesignSystem.onSurfaceSecondary, size: 30),
     );
   }
 }

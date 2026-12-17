@@ -19,8 +19,8 @@ final ThemeData appDarkTheme = ThemeData(
   useMaterial3: true,
   colorScheme: AppDesignSystem.darkTheme.colorScheme,
   textTheme: appTypography,
-  scaffoldBackgroundColor: AppDesignSystem.primaryVariant,
-  dividerColor: AppDesignSystem.outline,
+  scaffoldBackgroundColor: AppDesignSystem.darkBackground,
+  dividerColor: AppDesignSystem.darkOutlineVariant,
   fontFamily: AppDesignSystem.fontFamily,
   visualDensity: VisualDensity.adaptivePlatformDensity,
 );

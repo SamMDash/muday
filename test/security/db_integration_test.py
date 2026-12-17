@@ -101,6 +101,7 @@ def apply_migrations():
         "20261115000006_phase1_finalize_payment_security.sql",
         "20261117000000_phase2_p1_seller_fulfillment.sql",
         "20261217075811_stage10_order_identity_immutability.sql",
+        "20261217130000_stage6_atomic_address_defaults.sql",
     ]
 
     for mig in migrations:
@@ -131,6 +132,8 @@ def run_tests():
     seller1_id = str(uuid.uuid4())
     pending_seller_id = str(uuid.uuid4())
     product1_id = str(uuid.uuid4())
+    address1_id = str(uuid.uuid4())
+    address2_id = str(uuid.uuid4())
 
     setup_sql = f"""
     SET ROLE postgres;
@@ -150,17 +153,113 @@ def run_tests():
     VALUES ('{product1_id}', 'Handmade Scarf', 450.00, 10, '{seller1_id}', 'CLOTHING', 'approved');
 
     INSERT INTO public.addresses (
-        user_id, full_name, phone_number, address_line1, city, state,
+        id, user_id, full_name, phone_number, address_line1, city, state,
         postal_code, country, is_default
     ) VALUES
-        ('{buyer1_id}', 'Buyer One', '+251911000001', 'Test Street 1', 'Addis Ababa',
+        ('{address1_id}', '{buyer1_id}', 'Buyer One', '+251911000001', 'Test Street 1', 'Addis Ababa',
          'Addis Ababa', '1000', 'Ethiopia', TRUE),
-        ('{buyer2_id}', 'Buyer Two', '+251911000002', 'Test Street 2', 'Gondar',
+        ('{address2_id}', '{buyer1_id}', 'Buyer One', '+251911000001', 'Test Street 2', 'Addis Ababa',
+         'Addis Ababa', '1000', 'Ethiopia', FALSE),
+        (gen_random_uuid(), '{buyer2_id}', 'Buyer Two', '+251911000002', 'Test Street 3', 'Gondar',
          'Amhara', '6200', 'Ethiopia', TRUE);
     """
     res = run_psql(setup_sql)
     assert res.returncode == 0, f"Setup fixtures failed: {res.stderr}"
     print("✓ Test fixtures created")
+
+    # TEST 0B: Address defaults are atomic and restricted to the owning user.
+    test_address_default_sql = f"""
+    {set_auth_context('authenticated', buyer1_id)}
+    SELECT (public.save_user_address(
+        '{address2_id}',
+        jsonb_build_object(
+            'full_name', 'Buyer One Updated',
+            'phone_number', '+251911000001',
+            'address_line1', 'Updated Test Street 2',
+            'address_line2', NULL,
+            'city', 'Addis Ababa',
+            'state', 'Addis Ababa',
+            'postal_code', '1000',
+            'country', 'Ethiopia',
+            'is_default', TRUE
+        )
+    )).id;
+
+    DO $address_test$
+    DECLARE
+        v_count INTEGER;
+    BEGIN
+        SELECT count(*) INTO v_count
+        FROM public.addresses
+        WHERE user_id = '{buyer1_id}' AND is_default IS TRUE;
+        IF v_count <> 1 OR NOT EXISTS (
+            SELECT 1 FROM public.addresses
+            WHERE id = '{address2_id}' AND is_default IS TRUE
+        ) THEN
+            RAISE EXCEPTION 'save_user_address did not maintain exactly one default address';
+        END IF;
+    END;
+    $address_test$;
+
+    SELECT (public.set_user_default_address('{address1_id}')).id;
+
+    DO $address_test$
+    DECLARE
+        v_count INTEGER;
+    BEGIN
+        SELECT count(*) INTO v_count
+        FROM public.addresses
+        WHERE user_id = '{buyer1_id}' AND is_default IS TRUE;
+        IF v_count <> 1 OR NOT EXISTS (
+            SELECT 1 FROM public.addresses
+            WHERE id = '{address1_id}' AND is_default IS TRUE
+        ) THEN
+            RAISE EXCEPTION 'set_user_default_address did not switch the default';
+        END IF;
+    END;
+    $address_test$;
+
+    SELECT (public.save_user_address(
+        NULL,
+        jsonb_build_object(
+            'full_name', 'Buyer One New',
+            'phone_number', '+251911000001',
+            'address_line1', 'New Test Street',
+            'address_line2', NULL,
+            'city', 'Addis Ababa',
+            'state', 'Addis Ababa',
+            'postal_code', '1000',
+            'country', 'Ethiopia',
+            'is_default', TRUE
+        )
+    )).id;
+    """
+    res_address = run_psql(test_address_default_sql)
+    assert res_address.returncode == 0, f"Atomic address-default RPC test failed: {res_address.stderr}"
+    print("✓ Test 0B: Address writes and default switching are atomic")
+
+    test_address_wrong_owner_sql = f"""
+    {set_auth_context('authenticated', buyer2_id)}
+    SELECT public.set_user_default_address('{address1_id}');
+    """
+    res_address_owner = run_psql_allow_error(test_address_wrong_owner_sql)
+    assert res_address_owner.returncode != 0 and "Address not found." in res_address_owner.stderr, f"Another user must not select this address: {res_address_owner.stderr}"
+    print("✓ Test 0C: Address-default RPC rejects another user's address")
+
+    test_address_duplicate_sql = f"""
+    {set_auth_context('authenticated', buyer1_id)}
+    INSERT INTO public.addresses (
+        user_id, full_name, phone_number, address_line1, city, state,
+        postal_code, country, is_default
+    ) VALUES (
+        '{buyer1_id}', 'Buyer One Duplicate', '+251911000001',
+        'Duplicate Default', 'Addis Ababa', 'Addis Ababa',
+        '1000', 'Ethiopia', TRUE
+    );
+    """
+    res_address_duplicate = run_psql_allow_error(test_address_duplicate_sql)
+    assert res_address_duplicate.returncode != 0 and "addresses_one_default_per_user_uidx" in res_address_duplicate.stderr, f"Duplicate default address must be rejected: {res_address_duplicate.stderr}"
+    print("✓ Test 0D: Database constraint prevents duplicate default addresses")
 
     # TEST 1: Anon cannot read profiles directly
     test1_sql = f"""

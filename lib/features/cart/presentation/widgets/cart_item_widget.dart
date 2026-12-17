@@ -40,7 +40,7 @@ class CartItemWidget extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppDesignSystem.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
@@ -275,7 +275,7 @@ class CartItemWidget extends ConsumerWidget {
         child: Icon(
           icon,
           size: 16,
-          color: isPrimary ? Colors.black87 : AppDesignSystem.heading,
+          color: isPrimary ? AppDesignSystem.darkOnPrimary : AppDesignSystem.heading,
         ),
       ),
     );
@@ -342,7 +342,7 @@ class CartItemWidget extends ConsumerWidget {
   ) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignSystem.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -367,7 +367,7 @@ class CartItemWidget extends ConsumerWidget {
                       child: const Icon(
                         Icons.close,
                         size: 18,
-                        color: Colors.black54,
+                        color: AppDesignSystem.onSurfaceSecondary,
                       ),
                     ),
                   ),
@@ -379,7 +379,7 @@ class CartItemWidget extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  color: AppDesignSystem.onSurface,
                 ),
               ),
               const SizedBox(height: 32),
@@ -392,7 +392,7 @@ class CartItemWidget extends ConsumerWidget {
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
+                    backgroundColor: AppDesignSystem.error,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -400,7 +400,7 @@ class CartItemWidget extends ConsumerWidget {
                   child: const Text(
                     'Remove',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppDesignSystem.onPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -426,7 +426,7 @@ class CartItemWidget extends ConsumerWidget {
                   child: const Text(
                     'Move to Wishlist',
                     style: TextStyle(
-                      color: Colors.black,
+                      color: AppDesignSystem.onSurface,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
@@ -545,12 +545,12 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  color: AppDesignSystem.onSurface,
                 ),
               ),
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(Icons.close, size: 24, color: Colors.black),
+                child: Icon(Icons.close, size: 24, color: AppDesignSystem.onSurface),
               ),
             ],
           ),
@@ -602,7 +602,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                                     color: AppDesignSystem.surfaceContainer,
                                     child: const Icon(
                                       Icons.image,
-                                      color: Colors.grey,
+                                      color: AppDesignSystem.onSurfaceSecondary,
                                       size: 30,
                                     ),
                                   );
@@ -611,7 +611,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                             )
                             : const Icon(
                               Icons.image,
-                              color: Colors.grey,
+                              color: AppDesignSystem.onSurfaceSecondary,
                               size: 30,
                             ),
                   );
@@ -623,10 +623,10 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
           // Product info
           Text(
             widget.item.name,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: Colors.black,
+              color: AppDesignSystem.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -635,10 +635,10 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
               PriceDisplay(
                 widget.item.price,
                 sourceCurrency: widget.item.currency,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black,
+                  color: AppDesignSystem.onSurface,
                 ),
               ),
               const SizedBox(width: 8),
@@ -660,10 +660,10 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
           if (widget.item.color.isNotEmpty) ...[
             Text(
               'Color: ${selectedColor.isNotEmpty ? selectedColor : 'Select'}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: Colors.black,
+                color: AppDesignSystem.onSurface,
               ),
             ),
             const SizedBox(height: 12),
@@ -688,7 +688,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color:
-                                  isSelected ? Colors.black : AppDesignSystem.border,
+                                  isSelected ? AppDesignSystem.heading : AppDesignSystem.border,
                               width: isSelected ? 3 : 1,
                             ),
                           ),
@@ -714,7 +714,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: Colors.black,
+              color: AppDesignSystem.onSurface,
             ),
           ),
           const SizedBox(height: 12),
@@ -741,7 +741,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
                     '$selectedQuantity',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -796,7 +796,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
                           selectedQuantity > 0
-                              ? Colors.black
+                              ? AppDesignSystem.primary
                               : AppDesignSystem.border,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
@@ -807,7 +807,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                       style: TextStyle(
                         color:
                             selectedQuantity > 0
-                                ? Colors.white
+                                ? AppDesignSystem.onPrimary
                                 : AppDesignSystem.onSurfaceSecondary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -823,12 +823,12 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.grey),
+                    side: BorderSide(color: AppDesignSystem.border),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(25),
                     ),
                   ),
-                  child: const Icon(Icons.close, color: Colors.black, size: 24),
+                  child: Icon(Icons.close, color: AppDesignSystem.onSurface, size: 24),
                 ),
               ),
             ],

@@ -33,7 +33,14 @@ class AddressService {
   // Get address by ID
   Future<AddressModel> getAddressById(String addressId) async {
     try {
-      final response = await _client.from('addresses').select().eq('id', addressId).single();
+      final user = _client.auth.currentUser;
+      if (user == null) throw ApiException('Not authenticated');
+      final response = await _client
+          .from('addresses')
+          .select()
+          .eq('id', addressId)
+          .eq('user_id', user.id)
+          .single();
       return AddressModel.fromJson(response);
     } catch (e) {
       logger.e('Error fetching address from Supabase: $e');

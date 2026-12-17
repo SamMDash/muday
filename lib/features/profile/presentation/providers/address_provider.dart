@@ -70,7 +70,14 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
     try {
       final newAddress = await _service.createAddress(address);
-      final updatedList = [...state.addresses, newAddress];
+      final updatedList = [
+        ...state.addresses.map(
+          (existing) => newAddress.isDefault
+              ? existing.copyWith(isDefault: false)
+              : existing,
+        ),
+        newAddress,
+      ];
       state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
@@ -85,10 +92,13 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
     try {
       final updatedAddress = await _service.updateAddress(addressId, address);
-      final updatedList =
-          state.addresses
-              .map((a) => a.id == addressId ? updatedAddress : a)
-              .toList();
+      final updatedList = state.addresses.map((existing) {
+        if (existing.id == addressId) return updatedAddress;
+        if (updatedAddress.isDefault && existing.isDefault) {
+          return existing.copyWith(isDefault: false);
+        }
+        return existing;
+      }).toList();
       state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
@@ -105,7 +115,12 @@ class AddressNotifier extends StateNotifier<AddressState> {
       await _service.deleteAddress(addressId);
       final updatedList =
           state.addresses.where((a) => a.id != addressId).toList();
-      state = state.copyWith(addresses: updatedList, isLoading: false);
+      final clearSelected = state.selectedAddress?.id == addressId;
+      state = state.copyWith(
+        addresses: updatedList,
+        isLoading: false,
+        clearSelectedAddress: clearSelected,
+      );
       return true;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
