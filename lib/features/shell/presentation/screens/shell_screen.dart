@@ -19,6 +19,7 @@ import 'package:zemen/features/notifications/data/services/fcm_push_service.dart
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/providers/offline_providers.dart';
+import 'package:zemen/shared/widgets/offline_banner.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -126,27 +127,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     return Scaffold(
       body: Column(
         children: [
-          if (isOffline)
-            Container(
-              width: double.infinity,
-              color: AppDesignSystem.warning,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: const SafeArea(
-                bottom: false,
-                child: Row(
-                  children: [
-                    Icon(Icons.cloud_off, color: Colors.white, size: 16),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Offline mode: showing cached data',
-                        style: TextStyle(color: Colors.white, fontSize: 12),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          if (isOffline) const OfflineBanner(),
           Expanded(
             child: IndexedStack(index: selectedIndex, children: _screens),
           ),
