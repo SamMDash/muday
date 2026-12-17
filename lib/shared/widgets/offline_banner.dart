@@ -59,7 +59,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
+                      Text(
                         'Offline mode',
                         style: TextStyle(
                           color: AppDesignSystem.onSurface,
@@ -69,7 +69,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                       ),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppDesignSystem.onSurface,
                           fontSize: 11,
                         ),
@@ -85,7 +85,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                   child: _checking
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
