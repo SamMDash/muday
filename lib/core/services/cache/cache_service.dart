@@ -70,7 +70,11 @@ class CacheService {
 
       // Store in memory cache first if enabled
       if (config.useMemoryCache) {
-        _setMemoryCache(key, data);
+        _setMemoryCache(
+          key,
+          data,
+          expiresAt: config.ignoreExpiration ? null : expiresAt,
+        );
       }
 
       // Store in persistent storage
@@ -110,7 +114,10 @@ class CacheService {
     try {
       // Check memory cache first if enabled
       if (config.useMemoryCache) {
-        final memoryCached = _getMemoryCache(key);
+        final memoryCached = _getMemoryCache(
+          key,
+          ignoreExpiration: config.ignoreExpiration,
+        );
         if (memoryCached != null) {
           _memoryCacheHits++;
           if (kDebugMode) {
@@ -162,7 +169,13 @@ class CacheService {
 
       // Store in memory cache for future access
       if (config.useMemoryCache && result != null) {
-        _setMemoryCache(key, result);
+        _setMemoryCache(
+          key,
+          result,
+          expiresAt: timestamp == 0
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(timestamp as int),
+        );
       }
 
       if (kDebugMode) {
@@ -252,13 +265,33 @@ class CacheService {
       _resetStatistics();
 
       final prefs = await SharedPreferences.getInstance();
-      final result = await prefs.clear();
-
-      if (kDebugMode) {
-        AppLogger.debug('[CacheService] Cleared all cache');
+      // SharedPreferences also contains user settings, locale, theme and
+      // consent flags. Remove only entries written in CacheService's envelope;
+      // prefs.clear() would silently reset unrelated account preferences.
+      final cacheKeys = <String>[];
+      for (final key in prefs.getKeys()) {
+        final encoded = prefs.getString(key);
+        if (encoded == null) continue;
+        try {
+          final entry = json.decode(encoded);
+          if (entry is Map<String, dynamic> &&
+              entry.containsKey(_timestampKey) &&
+              entry.containsKey(_dataKey)) {
+            cacheKeys.add(key);
+          }
+        } catch (_) {
+          // Non-cache preference values are intentionally preserved.
+        }
+      }
+      for (final key in cacheKeys) {
+        await prefs.remove(key);
       }
 
-      return result;
+      if (kDebugMode) {
+        AppLogger.debug('[CacheService] Cleared ${cacheKeys.length} cache entries');
+      }
+
+      return true;
     } catch (e) {
       if (kDebugMode) {
         AppLogger.error('[CacheService] Error clearing all cache', e);
@@ -354,8 +387,16 @@ class CacheService {
   }
 
   /// Memory cache helper methods
-  static void _setMemoryCache(String key, dynamic data) {
-    _memoryCache[key] = _MemoryCacheEntry(data, DateTime.now());
+  static void _setMemoryCache(
+    String key,
+    dynamic data, {
+    DateTime? expiresAt,
+  }) {
+    _memoryCache[key] = _MemoryCacheEntry(
+      data,
+      createdAt: DateTime.now(),
+      expiresAt: expiresAt,
+    );
 
     // Remove expired entries and enforce LRU limit
     _cleanupMemoryCache();
@@ -364,8 +405,8 @@ class CacheService {
       // Remove oldest entries to maintain size limit
       final oldestKeys =
           _memoryCache.keys.toList()..sort(
-            (a, b) => _memoryCache[a]!.timestamp.compareTo(
-              _memoryCache[b]!.timestamp,
+            (a, b) => _memoryCache[a]!.lastAccessedAt.compareTo(
+              _memoryCache[b]!.lastAccessedAt,
             ),
           );
       for (int i = 0; i < oldestKeys.length - _maxMemoryCacheSize; i++) {
@@ -374,17 +415,26 @@ class CacheService {
     }
   }
 
-  static dynamic _getMemoryCache(String key) {
+  static dynamic _getMemoryCache(
+    String key, {
+    bool ignoreExpiration = false,
+  }) {
     final entry = _memoryCache[key];
     if (entry == null) return null;
 
-    // Check if expired
-    if (DateTime.now().difference(entry.timestamp).inMilliseconds >
-        _memoryCacheTtl) {
+    final now = DateTime.now();
+    final exceededMemoryTtl =
+        now.difference(entry.lastAccessedAt).inMilliseconds > _memoryCacheTtl;
+    final exceededEntryTtl = !ignoreExpiration &&
+        entry.expiresAt != null &&
+        now.isAfter(entry.expiresAt!);
+    if (exceededMemoryTtl || exceededEntryTtl) {
       _memoryCache.remove(key);
       return null;
     }
 
+    // Refresh access time so eviction is least-recently-used, not FIFO.
+    entry.lastAccessedAt = now;
     return entry.data;
   }
 
@@ -393,8 +443,10 @@ class CacheService {
     final expiredKeys = <String>[];
 
     for (final entry in _memoryCache.entries) {
-      if (now.difference(entry.value.timestamp).inMilliseconds >
-          _memoryCacheTtl) {
+      if (now.difference(entry.value.lastAccessedAt).inMilliseconds >
+              _memoryCacheTtl ||
+          (entry.value.expiresAt != null &&
+              now.isAfter(entry.value.expiresAt!))) {
         expiredKeys.add(entry.key);
       }
     }
@@ -425,7 +477,13 @@ class CacheService {
 /// Memory cache entry with timestamp
 class _MemoryCacheEntry {
   final dynamic data;
-  final DateTime timestamp;
+  final DateTime createdAt;
+  final DateTime? expiresAt;
+  DateTime lastAccessedAt;
 
-  _MemoryCacheEntry(this.data, this.timestamp);
+  _MemoryCacheEntry(
+    this.data, {
+    required this.createdAt,
+    required this.expiresAt,
+  }) : lastAccessedAt = createdAt;
 }
