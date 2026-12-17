@@ -12,14 +12,19 @@ export async function requestReset(formData: FormData) {
 
   const requestOrigin = (await headers()).get('origin') ?? '';
   const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? requestOrigin;
-  let redirectTo: string;
-  try {
-    const parsedOrigin = new URL(configuredOrigin);
-    if (parsedOrigin.protocol !== 'https:' && parsedOrigin.hostname !== 'localhost') {
-      redirect('/forgot-password?error=' + encodeURIComponent('The password-reset URL is not configured correctly.'));
+  const redirectTo = (() => {
+    try {
+      const parsedOrigin = new URL(configuredOrigin);
+      if (parsedOrigin.protocol !== 'https:' && parsedOrigin.hostname !== 'localhost') {
+        return null;
+      }
+      return new URL('/auth/callback?next=/reset-password', parsedOrigin.origin).toString();
+    } catch {
+      return null;
     }
-    redirectTo = new URL('/auth/callback?next=/reset-password', parsedOrigin.origin).toString();
-  } catch {
+  })();
+
+  if (!redirectTo) {
     redirect('/forgot-password?error=' + encodeURIComponent('The password-reset URL is not configured.'));
   }
 

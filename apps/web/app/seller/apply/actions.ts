@@ -65,16 +65,17 @@ export async function applyAsSeller(formData: FormData) {
 
   const requestOrigin = (await headers()).get('origin') ?? '';
   const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? requestOrigin;
-  let callbackOrigin: string;
-  try {
-    const parsedOrigin = new URL(configuredOrigin);
-    if (parsedOrigin.protocol !== 'https:' && parsedOrigin.hostname !== 'localhost') {
-      fail('The seller application confirmation URL is not configured correctly.');
+  const callbackOrigin = (() => {
+    try {
+      const parsedOrigin = new URL(configuredOrigin);
+      if (parsedOrigin.protocol !== 'https:' && parsedOrigin.hostname !== 'localhost') {
+        return null;
+      }
+      return parsedOrigin.origin;
+    } catch {
+      return null;
     }
-    callbackOrigin = parsedOrigin.origin;
-  } catch {
-    fail('The seller application confirmation URL is not configured.');
-  }
+  })() ?? fail('The seller application confirmation URL is not configured.');
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
