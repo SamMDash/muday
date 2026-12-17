@@ -1,10 +1,7 @@
 name: Build and Release App
 
 on:
-    # Build only on an explicit manual run or a semantic-version tag push.
-    # Ordinary commits to main must never trigger release builds.
-    # Build only on an explicit manual run or a semantic-version tag push.
-    # Ordinary commits must never trigger release builds.
+    # Release builds run only on an explicit manual dispatch or a version tag.
     push:
         tags:
             - "v*.*.*"
@@ -20,25 +17,15 @@ on:
                 required: true
                 default: true
             build_ios:
-                description: "Build iOS Unsigned IPA"
+                description: "Build an unsigned iOS verification artifact (not for distribution)"
                 type: boolean
                 required: true
                 default: true
             build_web:
-                description: "Build and Deploy Web Application"
+                description: "Build and verify the Next.js website; deployment remains on Vercel"
                 type: boolean
                 required: true
                 default: true
-            web_base_href:
-                description: "Base path for the web app (use / for a custom domain)"
-                type: string
-                required: false
-                default: "/zemen-flutter/"
-            web_app_origin:
-                description: "Public web-app URL for OAuth (include trailing /; leave empty for GitHub Pages)"
-                type: string
-                required: false
-                default: ""
 
 jobs:
     build-android:
@@ -97,13 +84,35 @@ jobs:
                   CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
                   EOF
 
+            - name: Validate Android release signing credentials
+              env:
+                  ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+                  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+              run: |
+                  for name in ANDROID_KEYSTORE ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+                    if [ -z "${!name}" ]; then
+                      echo "::error::Required Android release signing secret $name is not configured."
+                      exit 1
+                    fi
+                  done
+
             - name: Decode keystore
-              if: ${{ env.KEYSTORE_BASE64 != '' }}
               working-directory: android
               run: echo "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
 
+            - name: Verify keystore password and alias
+              env:
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+              run: |
+                  keytool -list \
+                    -keystore android/zemen_release.keystore \
+                    -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+                    -alias "$ANDROID_KEY_ALIAS" > /dev/null
+
             - name: Create key.properties
-              if: ${{ env.KEYSTORE_BASE64 != '' }}
               working-directory: android
               run: |
                   cat > key.properties << 'EOF'
@@ -113,45 +122,41 @@ jobs:
                   storeFile=zemen_release.keystore
                   EOF
 
-            - name: Build APK
+            - name: Build signed release APKs
               env:
                   _JAVA_OPTIONS: -Xmx4g
                   GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
               run: |
                   VERSION="${{ steps.version.outputs.tag }}"
-                  BUILD_NAME="${VERSION#v}"
-                  if [ -f "android/key.properties" ]; then
-                    flutter build apk --release \
-                      --split-per-abi \
-                      --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-                      --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
-                      --dart-define=GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }} \
-                      --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }} \
-                      --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }} \
-                      --dart-define=CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }} \
-                      --build-name="$BUILD_NAME" \
-                      --build-number="${{ github.run_number }}"
-                  else
-                    flutter build apk --debug \
-                      --build-name="$BUILD_NAME" \
-                      --build-number="${{ github.run_number }}"
-                  fi
-
-            - name: Rename APK
-              run: |
-                  VERSION="${{ steps.version.outputs.tag }}"
-                  if ls build/app/outputs/flutter-apk/app-*-release.apk > /dev/null 2>&1; then
-                    for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
-                      abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
-                      mv "$apk" "build/app/outputs/flutter-apk/zemen-${VERSION}-${abi}.apk"
-                    done
-                  elif [ -f "build/app/outputs/flutter-apk/app-debug.apk" ]; then
-                    mv build/app/outputs/flutter-apk/app-debug.apk \
-                       "build/app/outputs/flutter-apk/zemen-${VERSION}-debug.apk"
-                  else
-                    echo "Release APK files not found."
+                  if [[ ! "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                    echo "::error::Release version must use semantic versioning, for example v1.2.3."
                     exit 1
                   fi
+                  BUILD_NAME="${VERSION#v}"
+                  flutter build apk --release \
+                    --split-per-abi \
+                    --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+                    --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+                    --dart-define=GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }} \
+                    --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }} \
+                    --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }} \
+                    --dart-define=CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }} \
+                    --build-name="$BUILD_NAME" \
+                    --build-number="${{ github.run_number }}"
+
+            - name: Rename signed APKs
+              run: |
+                  VERSION="${{ steps.version.outputs.tag }}"
+                  shopt -s nullglob
+                  apks=(build/app/outputs/flutter-apk/app-*-release.apk)
+                  if [ ${#apks[@]} -eq 0 ]; then
+                    echo "::error::No signed release APKs were produced."
+                    exit 1
+                  fi
+                  for apk in "${apks[@]}"; do
+                    abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
+                    mv "$apk" "build/app/outputs/flutter-apk/zemen-${VERSION}-${abi}.apk"
+                  done
 
             - name: Upload APKs to Workflow Storage
               uses: actions/upload-artifact@v4
@@ -247,71 +252,46 @@ jobs:
                   path: build/ios/ipa-release/zemen-*.ipa
                   retention-days: 1
 
-    deploy-web:
+    verify-nextjs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_web == true }}
         runs-on: ubuntu-latest
-        permissions:
-            contents: write
-        concurrency:
-            group: "pages"
-            cancel-in-progress: true
-        env:
-            WEB_BASE_HREF: ${{ inputs.web_base_href || format('/{0}/', github.event.repository.name) }}
-            WEB_APP_ORIGIN: ${{ inputs.web_app_origin || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
-            SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-            SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-            GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-            CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
-            CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-            CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+        defaults:
+            run:
+                working-directory: apps/web
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
 
-            - name: Set up Flutter
-              uses: subosito/flutter-action@v2
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
               with:
-                  channel: stable
-                  cache: true
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: apps/web/package-lock.json
 
-            - name: Get Flutter dependencies
-              run: flutter pub get
-
-            - name: Generate platform logo assets
-              run: bash tool/refresh_brand_assets.sh
-
-            - name: Build Web Application
+            - name: Create verification environment
               run: |
-                  flutter build web --release \
-                    --base-href "$WEB_BASE_HREF" \
-                    --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-                    --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
-                    --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
-                    --dart-define=GOOGLE_WEB_ORIGIN="$WEB_APP_ORIGIN" \
-                    --dart-define=ENVIRONMENT=production \
-                    --dart-define=CLOUDINARY_CLOUD_NAME="$CLOUDINARY_CLOUD_NAME" \
-                    --dart-define=CLOUDINARY_UPLOAD_PRESET="$CLOUDINARY_UPLOAD_PRESET" \
-                    --dart-define=CLOUDINARY_AVATAR_PRESET="$CLOUDINARY_AVATAR_PRESET"
+                  cat > .env.local << 'EOF'
+                  NEXT_PUBLIC_SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+                  NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+                  NEXT_PUBLIC_SITE_URL=https://verification.invalid
+                  EOF
 
-            - name: Verify web bundle
-              run: |
-                  test -s build/web/index.html
-                  test -s build/web/flutter_bootstrap.js
-                  test -d build/web/assets
+            - name: Install Next.js dependencies
+              run: npm ci
 
-            - name: Deploy to GitHub Pages Branch
-              uses: JamesIves/github-pages-deploy-action@v4
-              with:
-                  branch: gh-pages
-                  folder: build/web
-                  clean: true
+            - name: Typecheck Next.js
+              run: npm run typecheck
+
+            - name: Build Next.js production bundle
+              run: npm run build
 
     publish-release:
         runs-on: ubuntu-latest
-        # Branch-push builds publish workflow artifacts only. Create GitHub
-        # Releases only for an explicit manual release or a version-tag push.
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) && (needs.build-android.result == 'success' || needs.build-ios.result == 'success') }}
-        needs: [build-android, build-ios]
+        # Publish only a signed Android release. Unsigned iOS output is never
+        # attached to a GitHub Release; the Next.js app is deployed separately by Vercel.
+        if: ${{ always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) && needs.build-android.result == 'success' && (needs.verify-nextjs.result == 'success' || needs.verify-nextjs.result == 'skipped') }}
+        needs: [build-android, build-ios, verify-nextjs]
         permissions:
             contents: write
         steps:
@@ -323,13 +303,6 @@ jobs:
               uses: actions/download-artifact@v4
               with:
                   name: android-apks
-                  path: release-artifacts
-
-            - name: Download iOS Artifacts
-              if: ${{ needs.build-ios.result == 'success' }}
-              uses: actions/download-artifact@v4
-              with:
-                  name: ios-ipa
                   path: release-artifacts
 
             - name: Determine Final Release Tag
@@ -352,19 +325,25 @@ jobs:
                   body: |
                       ## Zemen App Release
 
-                      ### Android APKs
-                      This release includes ABI-specific split APKs when the Android build is enabled:
+                      ### Android signed APKs
+                      This release contains ABI-specific, release-signed APKs:
                       - **ARM64 (arm64-v8a):** recommended for most modern Android phones.
                       - **ARMv7 (armeabi-v7a):** for compatible 32-bit ARM devices.
                       - **x86_64:** for compatible x86-64 devices and emulators.
 
                       Download the APK matching your device architecture. Do not install multiple ABI variants together.
 
+                      ### iOS
+                      No iOS binary is attached. The workflow can create an unsigned verification artifact, but distribution requires Apple signing, provisioning, and APNs configuration.
+
+                      ### Website
+                      The Next.js production build is verified here; the actual website deployment remains on the separate Vercel project.
+
                       ### Source code
                       GitHub automatically provides **Source code (zip)** and **Source code (tar.gz)** archives for this release tag. These archives correspond to the exact commit built for this release.
 
                       ### Build matrix
                       - Android: `${{ needs.build-android.result }}`
-                      - iOS: `${{ needs.build-ios.result }}`
+                      - iOS verification: `${{ needs.build-ios.result }}`
                   files: release-artifacts/*
                   draft: false

@@ -1,0 +1,55 @@
+# Stage 10 — Full integration testing and production release
+
+## Release safety decisions
+
+- The Flutter Android release task requires a real release keystore and all four signing properties. The Gradle build now fails closed if the keystore, properties, or referenced file is missing.
+- The GitHub release workflow validates the keystore password and alias before building. It never falls back to a debug-signed APK.
+- Release tags must use semantic versions such as `v1.2.3`.
+- iOS output from the current workflow is an unsigned verification artifact only. It is not attached to a GitHub Release and is not suitable for TestFlight or App Store distribution.
+- The web verification job builds and typechecks the Next.js application. It does not build Flutter Web or deploy to GitHub Pages. The actual web deployment remains on the separate Vercel project.
+- The normal verification workflow is manual-only. Routine commits do not consume GitHub Actions minutes.
+
+## Required GitHub Actions secrets for Android signing
+
+Configure these under GitHub repository Settings → Secrets and variables → Actions:
+
+| Secret | Purpose |
+|---|---|
+| `ANDROID_KEYSTORE` | Base64-encoded release keystore file |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_PASSWORD` | Private-key password |
+| `ANDROID_KEY_ALIAS` | Alias of the release key |
+
+The keystore must be backed up securely outside GitHub. Never commit the keystore, `android/key.properties`, or signing passwords. Do not paste signing secrets into chat.
+
+The release workflow also uses the existing app configuration secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GOOGLE_ANDROID_RELEASE_CLIENT_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET`, and `CLOUDINARY_AVATAR_PRESET`.
+
+## iOS distribution prerequisites
+
+Before a signed iOS archive can be produced:
+
+1. Configure Apple Developer team, distribution certificate and provisioning profile for bundle ID `com.hibir.zemen`.
+2. Enable Push Notifications and Background Modes → Remote notifications for the Runner target.
+3. Add the `aps-environment` entitlement through the correct provisioning profile.
+4. Upload the APNs authentication key, Key ID and Team ID to Firebase Cloud Messaging.
+5. Verify the Apple Sign In capability and associated-domain entitlement against the actual production domain.
+6. Build and test a signed archive on macOS, then distribute through TestFlight before App Store submission.
+
+No Apple signing identity, provisioning profile, or APNs private key is stored in the repository.
+
+## Integration acceptance checklist
+
+- [ ] Run Flutter static analysis, unit tests, widget tests and integration tests.
+- [ ] Run Next.js typecheck and production build.
+- [ ] Exercise buyer and seller web workflows in a real browser against a staging/preview environment.
+- [ ] Verify Supabase migration history, RLS, admin RPC authorization and Edge Function validation/replay behavior.
+- [ ] Test concurrent stock reservation, order integrity and fulfillment transitions.
+- [ ] Verify membership purchase/restore in sandbox and payment webhook idempotency; product-payment processing remains disabled until explicitly approved.
+- [ ] Install signed ABI-specific Android APKs on physical devices and test clean install, upgrade, notifications, deep links, offline cart sync and account isolation.
+- [ ] Complete iOS signing, TestFlight distribution and foreground/background push tests.
+- [ ] Verify the Next.js preview on the Muday2 Vercel project without changing the primary Vercel project or production custom domains.
+- [ ] Resolve all critical security findings and prepare the final store-submission checklist.
+
+## Current release status
+
+A production release is not being created by this hardening change. The Android signing secrets have not been verified from their values, iOS distribution signing is not configured in this repository, and physical-device acceptance tests still require execution. The workflow now prevents an unsigned/debug artifact from being represented as a production release.

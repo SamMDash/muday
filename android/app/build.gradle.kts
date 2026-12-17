@@ -19,6 +19,31 @@ if (keystorePropertiesFile.exists()) {
 val isReleaseTaskRequested = gradle.startParameter.taskNames.any {
     it.contains("Release", ignoreCase = true)
 }
+if (isReleaseTaskRequested) {
+    if (!keystorePropertiesFile.exists()) {
+        throw GradleException(
+            "A release build requires android/key.properties and a valid release keystore."
+        )
+    }
+    val requiredSigningFields = listOf(
+        "storeFile",
+        "storePassword",
+        "keyAlias",
+        "keyPassword",
+    )
+    val missingSigningFields = requiredSigningFields.filter {
+        keystoreProperties.getProperty(it).isNullOrBlank()
+    }
+    if (missingSigningFields.isNotEmpty()) {
+        throw GradleException(
+            "Release signing configuration is incomplete. Missing: ${missingSigningFields.joinToString()}"
+        )
+    }
+    val releaseKeystore = rootProject.file(keystoreProperties.getProperty("storeFile"))
+    if (!releaseKeystore.isFile) {
+        throw GradleException("The configured Android release keystore file does not exist.")
+    }
+}
 
 android {
     namespace = "com.hibir.zemen"
@@ -78,11 +103,7 @@ android {
         }
 
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            signingConfig = signingConfigs.getByName("release")
 
             // Security and Optimization
             isMinifyEnabled = true
