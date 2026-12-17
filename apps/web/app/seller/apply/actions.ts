@@ -63,7 +63,19 @@ export async function applyAsSeller(formData: FormData) {
   }
   if (website && !/^https?:\/\//i.test(website)) fail('Enter a website URL beginning with http:// or https://.');
 
-  const origin = (await headers()).get('origin') ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mudayshop.com';
+  const requestOrigin = (await headers()).get('origin') ?? '';
+  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? requestOrigin;
+  let callbackOrigin: string;
+  try {
+    const parsedOrigin = new URL(configuredOrigin);
+    if (parsedOrigin.protocol !== 'https:' && parsedOrigin.hostname !== 'localhost') {
+      fail('The seller application confirmation URL is not configured correctly.');
+    }
+    callbackOrigin = parsedOrigin.origin;
+  } catch {
+    fail('The seller application confirmation URL is not configured.');
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -91,7 +103,7 @@ export async function applyAsSeller(formData: FormData) {
           socialMedia: { instagram, facebook, telegram },
         },
       },
-      emailRedirectTo: `${origin}/auth/callback?next=/seller/application-submitted`,
+      emailRedirectTo: new URL('/auth/callback?next=/seller/application-submitted', callbackOrigin).toString(),
     },
   });
 
