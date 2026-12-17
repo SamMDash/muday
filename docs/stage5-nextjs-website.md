@@ -63,7 +63,8 @@ Live data check:
 - Product JSON-LD serializes seller-controlled text with script-breakout escaping before insertion into the structured-data script element.
 
 Outstanding:
-- [ ] Browser-test search, filters, sorting, pagination, product gallery and seller storefront links.
+- [x] Smoke-tested the live homepage, catalogue, category page, search, product detail, seller directory, seller storefront and search-suggestion API on the verified Muday2 deployment.
+- [ ] Browser-test interactive search suggestions, filters, sorting, pagination and product gallery behavior.
 - [ ] Verify empty, loading, error and out-of-stock states with representative data.
 
 ## W4 — Buyer commerce
@@ -74,7 +75,7 @@ Existing implementation includes:
 - Address selection and delivery details.
 - Direct seller-arranged payment only.
 - Server-side checkout payload normalization.
-- Cart persistence now validates restored local data, safely handles unavailable/full browser storage, and clamps quantities to valid limits.
+- Cart and wishlist persistence now validate restored local data, safely handle unavailable/full browser storage, and clamp cart quantities to valid limits.
 - Product add-to-cart controls account for quantities already in the bag so the requested amount cannot exceed the currently reported stock.
 - Database RPC `create_order_with_inventory` as the authority for price, currency, availability, stock reservation and order creation.
 - Order confirmation, history, tracking, cancellation and return requests.
@@ -112,6 +113,7 @@ Existing implementation includes:
 - Loading/error/empty states across core commerce routes.
 
 Outstanding:
+- [x] Smoke-tested public and protected route responses on the live deployment; unauthenticated account, orders and checkout requests redirect to login.
 - [ ] Run browser-level desktop, tablet and mobile checks.
 - [ ] Perform accessibility checks for keyboard navigation, labels, focus order and contrast.
 - [ ] Check image loading, caching and Core Web Vitals on the verified Muday2 deployment.

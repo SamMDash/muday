@@ -32,17 +32,49 @@ type WishlistContextValue = {
 const STORAGE_KEY = 'muday.wishlist.v1';
 const WishlistContext = createContext<WishlistContextValue | null>(null);
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isSafeWishlistHref(value: unknown): value is string {
+  return typeof value === 'string' &&
+    value.startsWith('/product/') &&
+    !value.startsWith('//') &&
+    !value.includes('\\');
+}
+
+function isSafeWishlistImage(value: unknown): value is string | null {
+  if (value === null || value === undefined || value === '') return true;
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && (
+      url.hostname === 'res.cloudinary.com' ||
+      url.hostname === 'images.unsplash.com' ||
+      url.hostname.endsWith('.supabase.co')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isValidWishLine(value: unknown): value is WishLine {
+  if (!value || typeof value !== 'object') return false;
+  const line = value as Partial<WishLine>;
+  return typeof line.id === 'string' && UUID_PATTERN.test(line.id) &&
+    typeof line.name === 'string' && line.name.trim().length > 0 && line.name.length <= 200 &&
+    isSafeWishlistHref(line.href) &&
+    typeof line.price === 'number' && Number.isFinite(line.price) && line.price >= 0 &&
+    typeof line.currency === 'string' && /^[A-Z]{3}$/.test(line.currency) &&
+    isSafeWishlistImage(line.image) &&
+    typeof line.addedAt === 'number' && Number.isFinite(line.addedAt) && line.addedAt >= 0;
+}
+
 function readStored(): WishLine[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (line): line is WishLine =>
-        line && typeof line.id === 'string' && typeof line.name === 'string',
-    );
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isValidWishLine) : [];
   } catch {
     return [];
   }
@@ -77,6 +109,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const has = useCallback((id: string) => items.some((line) => line.id === id), [items]);
 
   const toggle = useCallback((line: Omit<WishLine, 'addedAt'>) => {
+    if (!isValidWishLine({ ...line, addedAt: Date.now() })) return;
     setItems((current) =>
       current.some((item) => item.id === line.id)
         ? current.filter((item) => item.id !== line.id)
