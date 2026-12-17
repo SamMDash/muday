@@ -96,10 +96,9 @@ class ConnectivityHandler {
 
   /// Update connectivity status
   void _updateStatus(List<ConnectivityResult> results) {
-    final connectivityResult =
-        results.isNotEmpty ? results.first : ConnectivityResult.none;
-
-    final newStatus = _mapConnectivityResult(connectivityResult);
+    // connectivity_plus may report several active interfaces. Do not inspect
+    // only the first item: an inactive interface can precede Wi-Fi/mobile.
+    final newStatus = mapConnectivityResults(results);
 
     if (newStatus == _currentStatus && newStatus != ConnectivityStatus.unknown) {
       return; // No change in status
@@ -129,23 +128,6 @@ class ConnectivityHandler {
       _triggerOnlineCallbacks();
     } else {
       _notifyStatusChanged(newStatus);
-    }
-  }
-
-  /// Map ConnectivityResult to ConnectivityStatus
-  ConnectivityStatus _mapConnectivityResult(ConnectivityResult result) {
-    switch (result) {
-      case ConnectivityResult.mobile:
-      case ConnectivityResult.wifi:
-      case ConnectivityResult.ethernet:
-      case ConnectivityResult.vpn:
-        return ConnectivityStatus.online;
-      case ConnectivityResult.none:
-        return ConnectivityStatus.offline;
-      case ConnectivityResult.other:
-      case ConnectivityResult.bluetooth:
-      case ConnectivityResult.satellite:
-        return ConnectivityStatus.unknown;
     }
   }
 
