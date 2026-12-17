@@ -364,7 +364,7 @@ class CartItemWidget extends ConsumerWidget {
                         color: AppDesignSystem.surfaceVariant,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.close,
                         size: 18,
                         color: AppDesignSystem.onSurfaceSecondary,
@@ -374,7 +374,7 @@ class CartItemWidget extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Are you sure?',
                 style: TextStyle(
                   fontSize: 20,
@@ -397,7 +397,7 @@ class CartItemWidget extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(24),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Remove',
                     style: TextStyle(
                       color: AppDesignSystem.onPrimary,
@@ -423,7 +423,7 @@ class CartItemWidget extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(24),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Move to Wishlist',
                     style: TextStyle(
                       color: AppDesignSystem.onSurface,
@@ -540,7 +540,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Edit Item',
                 style: TextStyle(
                   fontSize: 18,
@@ -600,7 +600,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                                 errorBuilder: (context, error, stackTrace) {
                                   return Container(
                                     color: AppDesignSystem.surfaceContainer,
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.image,
                                       color: AppDesignSystem.onSurfaceSecondary,
                                       size: 30,
@@ -609,7 +609,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                                 },
                               ),
                             )
-                            : const Icon(
+                            : Icon(
                               Icons.image,
                               color: AppDesignSystem.onSurfaceSecondary,
                               size: 30,
@@ -694,7 +694,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                           ),
                           child:
                               isSelected
-                                  ? const Icon(
+                                  ? Icon(
                                     Icons.check,
                                     color: Colors.white,
                                     size: 24,
@@ -709,7 +709,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
           ],
 
           // Quantity Selection
-          const Text(
+          Text(
             'Quantity',
             style: TextStyle(
               fontSize: 16,
@@ -727,7 +727,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.remove),
+                  icon: Icon(Icons.remove),
                   onPressed:
                       selectedQuantity > 1
                           ? () {
@@ -748,7 +748,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.add),
+                  icon: Icon(Icons.add),
                   onPressed:
                       selectedQuantity < (product?.countInStock ?? 10)
                           ? () {

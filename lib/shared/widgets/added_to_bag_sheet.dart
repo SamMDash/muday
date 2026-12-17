@@ -97,7 +97,7 @@ class AddedToBagSheet extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     'Added To Bag',
                     style: TextStyle(
                       fontSize: 18,
@@ -197,7 +197,7 @@ class AddedToBagSheet extends ConsumerWidget {
                     // Discount text (if applicable)
                     if (hasDiscount) ...[
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Up to 80% Off Sitewide! Prices as Marked',
                         style: TextStyle(
                           fontSize: 12,
@@ -256,7 +256,7 @@ class AddedToBagSheet extends ConsumerWidget {
 
           // Sync message - only show if user is not authenticated
           if (!authState.isAuthenticated) ...[
-            const Text(
+            Text(
               'Don\'t lose your bag! Sync it to your email.',
               style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceSecondary),
               textAlign: TextAlign.center,

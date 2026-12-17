@@ -139,7 +139,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Add to Cart',
                 style: TextStyle(
                   fontSize: 18,
@@ -196,7 +196,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                               errorBuilder: (context, error, stackTrace) {
                                 return Container(
                                   color: AppDesignSystem.surfaceVariant,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.image,
                                     color: AppDesignSystem.onSurfaceSecondary,
                                     size: 30,
@@ -205,7 +205,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                               },
                             ),
                           )
-                        : const Icon(
+                        : Icon(
                             Icons.image,
                             color: AppDesignSystem.onSurfaceSecondary,
                             size: 30,
@@ -258,7 +258,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
           const SizedBox(height: 24),
 
           // Quantity selector
-          const Text(
+          Text(
             'Quantity',
             style: TextStyle(
               fontSize: 16,
@@ -276,7 +276,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.remove),
+                  icon: Icon(Icons.remove),
                   onPressed: selectedQuantity > 1
                       ? () => setState(() => selectedQuantity--)
                       : null,
@@ -292,7 +292,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.add),
+                  icon: Icon(Icons.add),
                   onPressed: selectedQuantity < (fullProduct?.countInStock ?? 10)
                       ? () => setState(() => selectedQuantity++)
                       : null,
@@ -349,7 +349,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                       borderRadius: BorderRadius.circular(25),
                     ),
                   ),
-                  child: const Icon(Icons.close, color: AppDesignSystem.onSurface, size: 24),
+                  child: Icon(Icons.close, color: AppDesignSystem.onSurface, size: 24),
                 ),
               ),
             ],
