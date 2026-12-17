@@ -139,3 +139,24 @@ jobs:
 
       - name: Verify web buyer redirect security
         run: node --experimental-strip-types --test test/security/web_buyer_flow_test.mjs
+
+      - name: Start isolated PostgreSQL integration database
+        run: docker run --name pg-test -e POSTGRES_PASSWORD=postgres -d postgres:15
+
+      - name: Wait for PostgreSQL
+        run: |
+          for attempt in {1..30}; do
+            if docker exec pg-test pg_isready -U postgres >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs pg-test
+          exit 1
+
+      - name: Run PostgreSQL RLS and order-integrity integration tests
+        run: python3 test/security/db_integration_test.py
+
+      - name: Remove PostgreSQL integration database
+        if: always()
+        run: docker rm -f pg-test || true

@@ -39,6 +39,7 @@ No Apple signing identity, provisioning profile, or APNs private key is stored i
 
 ## Integration acceptance checklist
 
+- [ ] Run the manual verification workflow: it executes the purchase/web security tests and a fresh PostgreSQL 15 container with the RLS, payment, fulfillment and order-integrity integration suite.
 - [ ] Run Flutter static analysis, unit tests, widget tests and integration tests.
 - [ ] Run the Node checkout-validation test suite, Next.js typecheck and production build.
 - [ ] Exercise buyer and seller web workflows in a real browser against a staging/preview environment.
