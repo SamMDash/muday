@@ -170,7 +170,7 @@ export function AdminUsersClient({
                 </div>
 
                 <div className="mt-5 grid gap-3 border-t border-line pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-                  <form action={updateAdminManagedUserRole} onSubmit={(event) => { if (!window.confirm(`Change the role for ${displayName}? Seller promotion also activates the seller profile.`)) event.preventDefault(); }} className="flex min-w-0 items-end gap-2">
+                  <form action={updateAdminManagedUserRole} onSubmit={(event) => { if (!window.confirm(`Change the role for ${displayName}? Promoting to seller activates the storefront; changing an existing seller to another role disables their public storefront.`)) event.preventDefault(); }} className="flex min-w-0 items-end gap-2">
                     <input type="hidden" name="userId" value={user.id} />
                     <label className="min-w-0 flex-1 text-[11px] font-semibold text-muted">
                       Account role

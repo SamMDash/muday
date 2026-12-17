@@ -76,98 +76,87 @@ export default async function AdminAnalyticsPage({
     .maybeSingle();
   if (profileError || profile?.role !== 'admin') redirect('/');
 
-  const [ordersResult, productsResult, profilesResult, sellersResult] = await Promise.all([
-    supabase.from('orders').select('*').order('created_at', { ascending: false }),
-    supabase.from('products').select('*'),
-    supabase.from('profiles').select('*'),
-    supabase.from('seller_profiles').select('*'),
+  const [analyticsResult, engagementResult] = await Promise.all([
+    supabase.rpc('get_admin_marketplace_analytics', {
+      p_days: selectedRange.days ?? 0,
+    }),
+    supabase.rpc('get_admin_engagement_summary', {
+      p_days: Math.min(selectedRange.days ?? 90, 90),
+    }),
   ]);
-  const engagementDays = Math.min(selectedRange.days ?? 90, 90);
-  const { data: engagementData, error: engagementError } = await supabase.rpc(
-    'get_admin_engagement_summary',
-    { p_days: engagementDays },
-  );
-  const engagement = engagementData && typeof engagementData === 'object'
-    ? engagementData as Record<string, unknown>
+
+  const analytics = analyticsResult.data && typeof analyticsResult.data === 'object'
+    ? analyticsResult.data as Record<string, unknown>
     : {};
+  const engagement = engagementResult.data && typeof engagementResult.data === 'object'
+    ? engagementResult.data as Record<string, unknown>
+    : {};
+  const engagementError = engagementResult.error;
+  const engagementDays = Math.min(selectedRange.days ?? 90, 90);
+  const loadError = Boolean(analyticsResult.error);
 
-  const loadError = ordersResult.error || productsResult.error || profilesResult.error || sellersResult.error;
-  const orders = (ordersResult.data ?? []) as Row[];
-  const products = (productsResult.data ?? []) as Row[];
-  const profiles = (profilesResult.data ?? []) as Row[];
-  const sellers = (sellersResult.data ?? []) as Row[];
+  const productSummary = analytics.products && typeof analytics.products === 'object'
+    ? analytics.products as Record<string, unknown>
+    : {};
+  const userSummary = analytics.users && typeof analytics.users === 'object'
+    ? analytics.users as Record<string, unknown>
+    : {};
+  const ordersInPeriod = asNumber(analytics.orders_in_period);
+  const newUsers = asNumber(analytics.new_users);
+  const verifiedSellers = asNumber(analytics.verified_sellers);
+  const totalProducts = asNumber(productSummary.total);
+  const inStockCount = asNumber(productSummary.in_stock);
+  const lowStockCount = asNumber(productSummary.low_stock);
+  const outOfStock = asNumber(productSummary.out_of_stock);
+  const buyers = asNumber(userSummary.buyers);
+  const sellerCount = asNumber(userSummary.sellers);
+  const admins = asNumber(userSummary.admins);
+  const totalAccounts = asNumber(userSummary.total);
 
-  const now = new Date();
-  const cutoff = selectedRange.days === null
-    ? new Date('2000-01-01T00:00:00.000Z')
-    : new Date(now.getTime() - selectedRange.days * 24 * 60 * 60 * 1000);
-
-  const filteredOrders = orders.filter((order) => {
-    const created = asDate(order.created_at ?? order.createdAt);
-    return created !== null && created >= cutoff;
+  const valueByCurrency = new Map<string, number>(
+    Object.entries(
+      analytics.order_value_by_currency && typeof analytics.order_value_by_currency === 'object'
+        ? analytics.order_value_by_currency as Record<string, unknown>
+        : {},
+    ).map(([currency, amount]) => [currency, asNumber(amount)] as [string, number]),
+  );
+  const inventoryValue = new Map<string, number>(
+    Object.entries(
+      analytics.inventory_value_by_currency && typeof analytics.inventory_value_by_currency === 'object'
+        ? analytics.inventory_value_by_currency as Record<string, unknown>
+        : {},
+    ).map(([currency, amount]) => [currency, asNumber(amount)] as [string, number]),
+  );
+  const paymentMethods = (
+    Array.isArray(analytics.payment_methods) ? analytics.payment_methods : []
+  ).map((entry) => {
+    const item = entry && typeof entry === 'object' ? entry as Record<string, unknown> : {};
+    return [String(item.method ?? 'Other'), asNumber(item.count)] as [string, number];
   });
-
-  const valueByCurrency = new Map<string, number>();
-  const paymentCounts = new Map<string, number>();
-  const dailyCounts = new Map<string, number>();
-  for (const order of filteredOrders) {
-    const currency = String(order.currency ?? 'ETB').toUpperCase();
-    const amount = asNumber(order.total_price ?? order.totalPrice);
-    valueByCurrency.set(currency, (valueByCurrency.get(currency) ?? 0) + amount);
-    const method = String(order.payment_method ?? order.paymentMethod ?? 'Other');
-    paymentCounts.set(method, (paymentCounts.get(method) ?? 0) + 1);
-    const created = asDate(order.created_at ?? order.createdAt);
-    if (created) {
-      const key = created.toISOString().slice(0, 10);
-      dailyCounts.set(key, (dailyCounts.get(key) ?? 0) + 1);
-    }
-  }
-
-  const buyers = profiles.filter((item) => String(item.role ?? 'buyer').toLowerCase() === 'buyer').length;
-  const sellerCount = profiles.filter((item) => String(item.role ?? '').toLowerCase() === 'seller').length;
-  const admins = profiles.filter((item) => ['admin', 'superadmin'].includes(String(item.role ?? '').toLowerCase())).length;
-  const newUsers = profiles.filter((item) => {
-    const created = asDate(item.created_at);
-    return created !== null && created >= cutoff;
-  }).length;
-  const verifiedSellers = sellers.filter((item) => {
-    const status = String(item.approval_status ?? item.status ?? item.verification_status ?? '').toLowerCase();
-    return status === 'approved' || status === 'verified' || item.is_verified === true;
-  }).length;
-
-  const stockItems = products.map((product) => {
-    const stock = Math.max(0, Math.floor(asNumber(product.count_in_stock ?? product.countInStock ?? product.stock)));
-    const price = asNumber(product.price);
-    const currency = String(product.currency ?? 'ETB').toUpperCase();
+  const lowStock = (
+    Array.isArray(analytics.low_stock_products) ? analytics.low_stock_products : []
+  ).map((entry) => entry && typeof entry === 'object' ? entry as Row : {})
+    .map((item) => ({
+      id: String(item.id ?? ''),
+      name: String(item.name ?? 'Unnamed product'),
+      category: String(item.category ?? 'Other'),
+      stock: asNumber(item.stock),
+    }));
+  const dailySeries = (
+    Array.isArray(analytics.daily_orders) ? analytics.daily_orders : []
+  ).map((entry) => {
+    const item = entry && typeof entry === 'object' ? entry as Record<string, unknown> : {};
+    const date = asDate(item.date);
     return {
-      id: String(product.id ?? ''),
-      name: String(product.name ?? product.title ?? 'Unnamed product'),
-      category: String(product.category ?? 'Other'),
-      stock,
-      price,
-      currency,
-      value: stock * price,
+      key: date ? date.toISOString().slice(0, 10) : String(item.date ?? ''),
+      label: date ? new Intl.DateTimeFormat('en', { weekday: 'short' }).format(date) : '—',
+      count: asNumber(item.count),
     };
   });
-  const outOfStock = stockItems.filter((item) => item.stock === 0).length;
-  const lowStock = stockItems.filter((item) => item.stock > 0 && item.stock <= 5);
-  const inventoryValue = new Map<string, number>();
-  for (const item of stockItems) {
-    inventoryValue.set(item.currency, (inventoryValue.get(item.currency) ?? 0) + item.value);
-  }
-
-  const daysForChart = 14;
-  const dailySeries = Array.from({ length: daysForChart }, (_, index) => {
-    const date = new Date(now);
-    date.setDate(now.getDate() - (daysForChart - index - 1));
-    const key = date.toISOString().slice(0, 10);
-    return { key, label: new Intl.DateTimeFormat('en', { weekday: 'short' }).format(date), count: dailyCounts.get(key) ?? 0 };
-  });
+  const recentOrders = (
+    Array.isArray(analytics.recent_orders) ? analytics.recent_orders : []
+  ).map((entry) => entry && typeof entry === 'object' ? entry as Row : {});
   const maxDaily = Math.max(1, ...dailySeries.map((item) => item.count));
-  const recentOrders = [...filteredOrders]
-    .sort((a, b) => (asDate(b.created_at ?? b.createdAt)?.getTime() ?? 0) - (asDate(a.created_at ?? a.createdAt)?.getTime() ?? 0))
-    .slice(0, 8);
-  const paymentMethods = [...paymentCounts.entries()].sort((a, b) => b[1] - a[1]);
 
   return (
     <>
@@ -232,7 +221,7 @@ export default async function AdminAnalyticsPage({
             <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Orders in period</p>
-                <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-heading">{filteredOrders.length.toLocaleString('en')}</p>
+                <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-heading">{ordersInPeriod.toLocaleString('en')}</p>
                 <p className="mt-1 text-xs text-muted">Recorded orders</p>
               </div>
               <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
@@ -247,8 +236,8 @@ export default async function AdminAnalyticsPage({
               </div>
               <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Products</p>
-                <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-heading">{products.length.toLocaleString('en')}</p>
-                <p className="mt-1 text-xs text-muted">{lowStock.length} low stock · {outOfStock} out of stock</p>
+                <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-heading">{totalProducts.toLocaleString('en')}</p>
+                <p className="mt-1 text-xs text-muted">{lowStockCount} low stock · {outOfStock} out of stock</p>
               </div>
             </section>
 
@@ -259,7 +248,7 @@ export default async function AdminAnalyticsPage({
                     <h2 className="font-display text-xl font-semibold text-heading">Order activity</h2>
                     <p className="mt-1 text-xs text-muted">Daily order count · latest 14 days</p>
                   </div>
-                  <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">{filteredOrders.length} in period</span>
+                  <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">{ordersInPeriod} in period</span>
                 </div>
                 <div className="mt-7 flex h-40 items-end gap-2 sm:gap-3">
                   {dailySeries.map((item) => (
@@ -306,19 +295,19 @@ export default async function AdminAnalyticsPage({
                         <span className="tabular-nums text-muted">{item.value}</span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-bg">
-                        <div className={`h-full rounded-full ${item.tone}`} style={{ width: `${profiles.length ? item.value / profiles.length * 100 : 0}%` }} />
+                        <div className={`h-full rounded-full ${item.tone}`} style={{ width: `${totalAccounts ? item.value / totalAccounts * 100 : 0}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
-                <p className="mt-5 text-xs text-muted">{profiles.length.toLocaleString('en')} total accounts</p>
+                <p className="mt-5 text-xs text-muted">{totalAccounts.toLocaleString('en')} total accounts</p>
               </div>
 
               <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
                 <h2 className="font-display text-xl font-semibold text-heading">Inventory health</h2>
                 <p className="mt-1 text-xs text-muted">Stock availability across the catalogue</p>
                 <div className="mt-5 grid grid-cols-3 gap-2">
-                  <div className="rounded-xl bg-bg p-3"><p className="font-display text-2xl font-semibold text-heading">{stockItems.filter((item) => item.stock > 5).length}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted">In stock</p></div>
+                  <div className="rounded-xl bg-bg p-3"><p className="font-display text-2xl font-semibold text-heading">{inStockCount}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted">In stock</p></div>
                   <div className="rounded-xl bg-warning-soft p-3"><p className="font-display text-2xl font-semibold text-warning">{lowStock.length}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-warning">Low stock</p></div>
                   <div className="rounded-xl bg-danger-soft p-3"><p className="font-display text-2xl font-semibold text-danger">{outOfStock}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-danger">Out of stock</p></div>
                 </div>
@@ -366,7 +355,7 @@ export default async function AdminAnalyticsPage({
                         <span className="shrink-0 tabular-nums text-muted">{count}</span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-bg">
-                        <div className="h-full rounded-full bg-accent" style={{ width: `${filteredOrders.length ? count / filteredOrders.length * 100 : 0}%` }} />
+                        <div className="h-full rounded-full bg-accent" style={{ width: `${ordersInPeriod ? count / ordersInPeriod * 100 : 0}%` }} />
                       </div>
                     </div>
                   ))}

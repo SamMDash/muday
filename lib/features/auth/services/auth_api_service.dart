@@ -642,15 +642,23 @@ class AuthApiService {
     String role, {
     bool? markVerified,
   }) async {
-    await _client.from('profiles').update({'role': role}).eq('id', userId);
+    final normalizedRole = role.trim().toLowerCase();
+    if (userId.trim().isEmpty ||
+        !const {'buyer', 'seller', 'admin'}.contains(normalizedRole)) {
+      throw ArgumentError('A valid user and account role are required.');
+    }
 
-    if (role.toLowerCase() == 'seller') {
-      await updateSellerVerification(
-        userId: userId,
-        isVerified: true,
-        approvalStatus: 'approved',
-        registrationType: 'admin-promoted',
-      );
+    final result = await _client.rpc(
+      'admin_update_user_role',
+      params: {
+        'p_user_id': userId,
+        'p_role': normalizedRole,
+        'p_mark_verified': markVerified ?? true,
+      },
+    );
+
+    if (result is! Map || result['success'] != true) {
+      throw StateError('The account role could not be updated.');
     }
   }
 

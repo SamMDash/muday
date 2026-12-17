@@ -157,8 +157,14 @@ class ProductManagementService {
       if (user == null) throw Exception('Not authenticated');
 
       final preparedData = _prepareProductData(productData);
+      // Server-managed identity, moderation and timestamps are never accepted
+      // from the product form.
+      preparedData.remove('id');
+      preparedData.remove('rejection_reason');
+      preparedData.remove('created_at');
+      preparedData.remove('updated_at');
 
-      // Ensure the product is set to pending status when created
+      // New seller submissions always enter moderation as pending.
       preparedData['status'] = 'pending';
       preparedData['seller_id'] = user.id;
 
@@ -179,6 +185,20 @@ class ProductManagementService {
     try {
       await _ensureCanManageProduct(productId);
       final preparedData = _prepareProductData(productData);
+      // Moderation and ownership fields are changed only through dedicated,
+      // authorized workflows; ordinary seller edits cannot change them.
+      preparedData.remove('id');
+      preparedData.remove('seller_id');
+      preparedData.remove('status');
+      preparedData.remove('rejection_reason');
+      preparedData.remove('created_at');
+      preparedData.remove('updated_at');
+
+      if (preparedData.isEmpty) {
+        throw ArgumentError('There are no editable product fields to update.');
+      }
+
+      preparedData['updated_at'] = DateTime.now().toUtc().toIso8601String();
       final response =
           await _client
               .from('products')
@@ -197,7 +217,15 @@ class ProductManagementService {
   Future<bool> deleteProduct(String productId) async {
     try {
       await _ensureCanManageProduct(productId);
-      await _client.from('products').delete().eq('id', productId);
+      final deleted = await _client
+          .from('products')
+          .delete()
+          .eq('id', productId)
+          .select('id')
+          .maybeSingle();
+      if (deleted == null) {
+        throw StateError('Product was not deleted. Check account permissions and try again.');
+      }
       return true;
     } catch (e) {
       logger.e('Delete product error in Supabase: $e');

@@ -88,36 +88,48 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
 
       logger.i('Filter parameters: ${filter.toQueryParameters()}');
 
-      final result = await _productService.fetchProducts(
+      const pageSize = 1000;
+      final firstPage = await _productService.fetchProducts(
         filter: filter,
-        limit: 100,
+        page: 1,
+        limit: pageSize,
         useCache: false,
       );
+      final totalPages = int.tryParse(firstPage['pages']?.toString() ?? '') ?? 1;
+      final fetchedProducts = <Product>[];
 
-      logger.i('API result keys: ${result.keys.toList()}');
-      logger.i('Total products received: ${(result['products'] as List<dynamic>?)?.length ?? 0}');
+      for (var page = 1; page <= totalPages; page++) {
+        final result = page == 1
+            ? firstPage
+            : await _productService.fetchProducts(
+                filter: filter,
+                page: page,
+                limit: pageSize,
+                useCache: false,
+              );
+        final returnedPage = int.tryParse(result['page']?.toString() ?? '') ?? 0;
+        if (returnedPage != page) {
+          throw StateError('The complete product catalogue could not be loaded. Refresh and try again.');
+        }
+        final rows = result['products'] as List<dynamic>? ?? const [];
+        fetchedProducts.addAll(rows.map((item) {
+          if (item is Product) return item;
+          return Product.fromJson(Map<String, dynamic>.from(item as Map));
+        }));
+        if (rows.isEmpty) break;
+      }
+
+      final sellerProducts = user != null && user.isSeller && !user.isAdmin
+          ? fetchedProducts.where((product) => product.sellerId == user.id).toList()
+          : fetchedProducts;
+
+      logger.i('Loaded ${sellerProducts.length} products across ${totalPages} page(s).');
 
       if (mounted) {
         setState(() {
-            final fetchedProducts =
-              (result['products'] as List<dynamic>?)
-                  ?.map((item) {
-                    if (item is Product) return item;
-                    return Product.fromJson(Map<String, dynamic>.from(item as Map));
-                  })
-                  .toList()
-                  ?? [];
-            final allProducts =
-              user != null && user.isSeller && !user.isAdmin
-                ? fetchedProducts
-                  .where((product) => product.sellerId == user.id)
-                  .toList()
-                : fetchedProducts;
-
-          _allProducts = allProducts;
+          _allProducts = sellerProducts;
           _products = _applyFilters();
           logger.i('Applied filters; displaying ${_products.length} products');
-          logger.i('Parsed ${allProducts.length} products');
 
           for (final product in _allProducts.take(5)) {
             logger.i('Product: ${product.name}, Status: ${product.status}, Mapped: ${_mapServerStatus(product.status)}');

@@ -246,6 +246,16 @@ class SellerDashboardScreen extends ConsumerWidget {
                       SizedBox(height: AppDesignSystem.spaceSM),
                       _buildQuickActionCard(
                         context,
+                        icon: Icons.query_stats_rounded,
+                        title: 'Sales & Analytics',
+                        subtitle: 'Review confirmed sales and fulfillment performance',
+                        onTap: () {
+                          context.pushNamed('sellerAnalytics');
+                        },
+                      ),
+                      SizedBox(height: AppDesignSystem.spaceSM),
+                      _buildQuickActionCard(
+                        context,
                         icon: Icons.person_outline,
                         title: 'Edit Profile',
                         subtitle: 'Update your seller profile information',

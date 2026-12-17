@@ -1325,7 +1325,17 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
               title: Text('Change role for ${user.name}'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    selectedRole == 'seller' && !user.isSeller
+                        ? 'Promoting this account activates its seller profile and storefront.'
+                        : user.isSeller && selectedRole != 'seller'
+                            ? 'Changing this seller to another role disables the public storefront while preserving its seller records.'
+                            : 'This change updates the account permissions used across MUDAY.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: AppDesignSystem.spaceMD),
                   ...roles.map(
                     (role) => Padding(
                       padding: const EdgeInsets.only(bottom: AppDesignSystem.spaceSM),

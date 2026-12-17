@@ -25,22 +25,20 @@ class AdminToolsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDesktop = WebLayout.isDesktopWeb(context);
 
-    final productTools = <_AdminTool>[
+    final sellerTools = <_AdminTool>[
       _AdminTool(
         icon: Icons.add_box_outlined,
         title: 'Add a product',
-        description: 'Create a new listing for the marketplace.',
+        description: 'Create a new listing for your approved seller account.',
         accent: AppDesignSystem.success,
         onTap: () => context.pushNamed('addProduct'),
       ),
       _AdminTool(
         icon: Icons.inventory_2_outlined,
         title: 'Manage products',
-        description: 'Review, edit, and maintain product listings.',
+        description: 'Review, edit, and maintain your product listings.',
         accent: AppDesignSystem.info,
-        onTap: () => context.pushNamed(
-          isAdmin ? 'adminProductManagement' : 'manageProducts',
-        ),
+        onTap: () => context.pushNamed('manageProducts'),
       ),
       _AdminTool(
         icon: Icons.local_shipping_outlined,
@@ -55,6 +53,16 @@ class AdminToolsScreen extends ConsumerWidget {
         description: 'Monitor your store, sales, and activity.',
         accent: const Color(0xFF7662A8),
         onTap: () => context.pushNamed('sellerDashboard'),
+      ),
+    ];
+
+    final adminCatalogueTools = <_AdminTool>[
+      _AdminTool(
+        icon: Icons.fact_check_outlined,
+        title: 'Product moderation',
+        description: 'Review product submissions and manage marketplace visibility.',
+        accent: AppDesignSystem.info,
+        onTap: () => context.pushNamed('adminProductManagement'),
       ),
     ];
 
@@ -157,18 +165,27 @@ class AdminToolsScreen extends ConsumerWidget {
                             children: [
                               _buildHero(context, isAdmin),
                               const SizedBox(height: 28),
-                              if (isSeller || isAdmin) ...[
+                              if (isSeller) ...[
                                 _buildSectionHeading(
                                   context,
                                   title: 'STORE OPERATIONS',
                                   subtitle: 'Products, orders, and storefront activity',
-                                  count: productTools.length,
+                                  count: sellerTools.length,
                                 ),
                                 const SizedBox(height: 13),
-                                _buildToolGrid(context, productTools),
+                                _buildToolGrid(context, sellerTools),
                                 const SizedBox(height: 30),
                               ],
                               if (isAdmin) ...[
+                                _buildSectionHeading(
+                                  context,
+                                  title: 'CATALOGUE MODERATION',
+                                  subtitle: 'Review product submissions and marketplace visibility',
+                                  count: adminCatalogueTools.length,
+                                ),
+                                const SizedBox(height: 13),
+                                _buildToolGrid(context, adminCatalogueTools),
+                                const SizedBox(height: 28),
                                 _buildSectionHeading(
                                   context,
                                   title: 'PLATFORM ADMINISTRATION',

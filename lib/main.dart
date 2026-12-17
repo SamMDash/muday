@@ -58,6 +58,7 @@ import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
 import 'features/sellers/presentation/screens/seller_dashboard_screen.dart';
 import 'features/sellers/presentation/screens/seller_orders_screen.dart';
+import 'features/sellers/presentation/screens/seller_analytics_screen.dart';
 import 'features/orders/presentation/screens/order_details_screen.dart';
 import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:zemen/app/config/config.dart';
@@ -956,6 +957,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/seller/orders',
         name: 'sellerOrders',
         builder: (context, state) => const SellerOrdersScreen(),
+      ),
+      GoRoute(
+        path: '/seller/analytics',
+        name: 'sellerAnalytics',
+        builder: (context, state) => const SellerAnalyticsScreen(),
       ),
       // Product Management Routes
       GoRoute(

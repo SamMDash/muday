@@ -33,43 +33,19 @@ export async function updateAdminManagedUserRole(formData: FormData) {
   const { supabase, user } = await requireAdmin();
   if (user.id === userId) fail('You cannot change the role of your own administrator account.');
 
-  const { error: roleError } = await supabase
-    .from('profiles')
-    .update({ role })
-    .eq('id', userId);
-
-  if (roleError) fail('The account role could not be updated. Please try again.');
-
-  if (role === 'seller') {
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('name, display_name')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (profileError) fail('The role was changed, but the seller profile could not be prepared.');
-    const shopName = profile?.display_name?.trim() || profile?.name?.trim() || 'Unknown Shop';
-    const sellerData = {
-      id: userId,
-      shop_name: shopName,
-      business_name: shopName,
-      is_verified: true,
-      approval_status: 'approved',
-      registration_type: 'admin-promoted',
-    };
-
-    const { data: existingSeller, error: lookupError } = await supabase
-      .from('seller_profiles')
-      .select('id')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (lookupError) fail('The role was changed, but the seller profile could not be checked.');
-    const sellerResult = existingSeller
-      ? await supabase.from('seller_profiles').update(sellerData).eq('id', userId)
-      : await supabase.from('seller_profiles').insert(sellerData);
-
-    if (sellerResult.error) fail('The role was changed, but the seller profile could not be prepared.');
+  const { data: roleData, error: roleError } = await supabase.rpc(
+    'admin_update_user_role',
+    {
+      p_user_id: userId,
+      p_role: role,
+      p_mark_verified: true,
+    },
+  );
+  const roleResult = roleData && typeof roleData === 'object'
+    ? roleData as { success?: boolean }
+    : {};
+  if (roleError || roleResult.success !== true) {
+    fail('The account role could not be updated. Please try again.');
   }
 
   revalidatePath('/admin/users');
