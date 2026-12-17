@@ -6,6 +6,8 @@ This stage hardens the Flutter and Next.js applications without changing product
 
 ### Offline synchronization and account isolation
 - Connectivity initialization is idempotent, handles initial network state, and safely dispatches reconnect callbacks.
+- Connectivity status now evaluates every reported interface instead of trusting only the first result, preventing false-offline states when Wi-Fi/mobile appears later in the list.
+- The offline banner's Retry action performs a fresh connectivity check and only dismisses the banner when a network transport is detected.
 - The sync queue applies exponential retry backoff (10 seconds, doubling to a five-minute cap) and keeps backoff-delayed operations visible in pending counts.
 - Sync processing preserves queue order when operations share a timestamp.
 - Domain handlers support operations such as cart writes that cannot be replayed as arbitrary HTTP paths.
@@ -20,8 +22,12 @@ This stage hardens the Flutter and Next.js applications without changing product
 - Cache filenames use a stable SHA-256 URL key and a validated extension.
 - Cache-size enforcement is guarded against overlapping cleanup runs and runs after new downloads.
 - Cache clearing waits for initialization and uses asynchronous filesystem operations.
+- The shared image widget now applies per-image decode dimensions, avoids sending a forced `no-cache` request header, and never writes signed image URLs or raw transport errors to logs/user-facing error text.
+- Meaningful image instances can provide a semantic label for screen readers.
 - File existence checks are asynchronous throughout the cache manager.
 - Next.js image optimization now negotiates AVIF/WebP and retains optimized remote images for 24 hours.
+- The in-memory cache now honors each entry's configured expiration, refreshes access timestamps for actual LRU eviction, and keeps the five-minute memory residency cap.
+- Clearing the generic cache removes only cache-envelope entries; locale, theme, privacy-consent and other SharedPreferences values are preserved.
 - The daily cleanup timer can be cancelled during app shutdown.
 
 ### Analytics and crash-reporting privacy
@@ -42,6 +48,8 @@ This stage hardens the Flutter and Next.js applications without changing product
 
 ## Automated tests added
 - Retry backoff timing and retry-limit behavior.
+- Multi-interface connectivity result mapping.
+- Cache entry TTL, expired-entry bypass and safe cache clearing without preference loss.
 - Persisted language selection.
 - Crash-report opt-out clearing the offline queue.
 
