@@ -7,7 +7,7 @@ This stage hardens the Flutter and Next.js applications without changing product
 ### Offline synchronization and account isolation
 - Connectivity initialization is idempotent, handles initial network state, and safely dispatches reconnect callbacks.
 - Connectivity status now evaluates every reported interface instead of trusting only the first result, preventing false-offline states when Wi-Fi/mobile appears later in the list.
-- The native app shell now uses an accessible live-region offline banner with a 48dp Retry target. Retry performs a fresh connectivity check; restored connectivity updates the provider and removes the banner automatically.
+- The native app shell now uses an accessible live-region offline banner with a 48dp Retry target and theme-aware, higher-contrast colors. Retry performs a fresh connectivity check; restored connectivity updates the provider and removes the banner automatically.
 - The sync queue applies exponential retry backoff (10 seconds, doubling to a five-minute cap) and keeps backoff-delayed operations visible in pending counts.
 - Sync processing preserves queue order when operations share a timestamp.
 - Domain handlers support operations such as cart writes that cannot be replayed as arbitrary HTTP paths.
