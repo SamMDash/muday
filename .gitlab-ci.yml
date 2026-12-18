@@ -326,6 +326,8 @@ ios_unsigned_verification:
 
 publish_gitlab_release:
   image: registry.gitlab.com/gitlab-org/release-cli:latest
+  before_script:
+    - apk add --no-cache curl
   stage: release
   needs:
     - job: android_release
@@ -344,18 +346,33 @@ publish_gitlab_release:
         echo "Invalid release version."
         exit 1
       fi
-      APK_BASE_URL="$CI_PROJECT_URL/-/jobs/$ANDROID_RELEASE_JOB_ID/artifacts/file/build/app/outputs/flutter-apk"
+      PACKAGE_BASE_URL="$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/muday/$VERSION"
+      shopt -s nullglob
+      apks=(build/app/outputs/flutter-apk/muday-"$VERSION"-*.apk)
+      if [ "${#apks[@]}" -eq 0 ]; then
+        echo "No split APKs were passed from the Android release job."
+        exit 1
+      fi
+      for apk in "${apks[@]}"; do
+        filename=$(basename "$apk")
+        echo "Publishing $filename to GitLab Generic Package Registry"
+        curl --fail --show-error --silent \
+          --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+          --upload-file "$apk" \
+          "$PACKAGE_BASE_URL/$filename"
+      done
       release-cli create --name "Muday $VERSION" --tag-name "$VERSION" --ref "$CI_COMMIT_SHA" \
         --description "## Muday App Release
 
       ### Android signed APKs
-      Download the individual signed APK for your device architecture. Each link downloads the APK directly, not the job-artifact ZIP.
+      Download the individual signed APK for your device architecture. The APKs are stored as permanent GitLab package files and are linked directly below.
 
       ### iOS
       No iOS distribution binary is attached. The optional iOS job creates an unsigned verification artifact only; distribution requires Apple signing and provisioning.
 
       ### Website
       The Next.js production build is verified separately. Website deployment remains on Vercel." \
-        --assets-link "{\"name\":\"Android ARM64 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-arm64-v8a.apk\",\"link_type\":\"package\"}" \
-        --assets-link "{\"name\":\"Android ARMv7 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-armeabi-v7a.apk\",\"link_type\":\"package\"}" \
+        --assets-link "{\"name\":\"Android ARM64 APK\",\"url\":\"$PACKAGE_BASE_URL/muday-$VERSION-arm64-v8a.apk\",\"link_type\":\"package\"}" \
+        --assets-link "{\"name\":\"Android ARMv7 APK\",\"url\":\"$PACKAGE_BASE_URL/muday-$VERSION-armeabi-v7a.apk\",\"link_type\":\"package\"}" \
+        --assets-link "{\"name\":\"Android x86_64 APK\",\"url\":\"$PACKAGE_BASE_URL/muday-$VERSION-x86_64.apk\",\"link_type\":\"package\"}"        --assets-link "{\"name\":\"Android ARMv7 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-armeabi-v7a.apk\",\"link_type\":\"package\"}" \
         --assets-link "{\"name\":\"Android x86_64 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-x86_64.apk\",\"link_type\":\"package\"}"
