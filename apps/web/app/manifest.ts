@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Habesha dresses, chiffon, leather and home pieces from verified Ethiopian makers.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f7f3eb',
-    theme_color: '#3a281f',
+    background_color: '#000000',
+    theme_color: '#000000',
     icons: [
       { src: '/icon.png', sizes: '512x512', type: 'image/png' },
       { src: '/icon.png', sizes: '192x192', type: 'image/png' },

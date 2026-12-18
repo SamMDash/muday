@@ -1,2 +1,0 @@
-REVOKE ALL ON FUNCTION public.cancel_pending_order_fulfillments() FROM PUBLIC, anon, authenticated, service_role;
-REVOKE ALL ON FUNCTION public.release_inventory_on_fulfillment_cancel() FROM PUBLIC, anon, authenticated, service_role;
