@@ -16,13 +16,13 @@ copy_asset() {
 }
 copy_asset "$SRC/iOS / Black & gold / 1024-ios-1024.png" "$ROOT/assets/images/app_icon.png"
 copy_asset "$SRC/iOS / Black & gold / 1024-ios-1024.png" "$ROOT/ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
-copy_asset "$SRC/Android / Black & gold / foreground /108@4x.png" "$ROOT/assets/images/brand/muday-adaptive-foreground.png"
-copy_asset "$SRC/Android / Black & gold / monochrome /108@4x.png" "$ROOT/assets/images/brand/muday-adaptive-monochrome.png"
-copy_asset "$SRC/Android / Black & gold / background /108@4x.png" "$ROOT/assets/images/brand/muday-adaptive-background.png"
+copy_asset "$SRC/Android / Black & gold / foreground / 108@4x.png" "$ROOT/assets/images/brand/muday-adaptive-foreground.png"
+copy_asset "$SRC/Android / Black & gold / monochrome / 108@4x.png" "$ROOT/assets/images/brand/muday-adaptive-monochrome.png"
+copy_asset "$SRC/Android / Black & gold / background / 108@4x.png" "$ROOT/assets/images/brand/muday-adaptive-background.png"
 
 while IFS=: read -r density scale; do
   for layer in foreground background monochrome; do
-    copy_asset "$SRC/Android / Black & gold / $layer /108@$scale.png" \
+    copy_asset "$SRC/Android / Black & gold / $layer / 108@$scale.png" \
       "$ROOT/android/app/src/main/res/drawable-$density/muday_adaptive_$layer.png"
   done
 done <<'DENSITIES'
@@ -34,7 +34,7 @@ xxxhdpi:4x
 DENSITIES
 
 for layer in foreground background monochrome; do
-  copy_asset "$SRC/Android / Black & gold / $layer /108@4x.png" \
+  copy_asset "$SRC/Android / Black & gold / $layer / 108@4x.png" \
     "$ROOT/android/app/src/main/res/drawable-nodpi/muday_adaptive_$layer.png"
 done
 for icon_xml in ic_launcher.xml ic_launcher_round.xml; do
@@ -99,7 +99,7 @@ copy_asset "$SRC/One-color / reversed / Green & gold-monochrome.svg" "$ALT/monoc
 for layer in foreground background monochrome; do
   mkdir -p "$ALT/android/$layer"
   for scale in 1x 1.5x 2x 3x 4x; do
-    copy_asset "$SRC/Android / Green & gold / $layer /108@$scale.png" "$ALT/android/$layer/108@$scale.png"
+    copy_asset "$SRC/Android / Green & gold / $layer / 108@$scale.png" "$ALT/android/$layer/108@$scale.png"
   done
 done
 echo "Muday Black & Gold assets prepared from the versioned Figma ZIP."
