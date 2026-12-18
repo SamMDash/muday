@@ -336,44 +336,43 @@ publish_gitlab_release:
       artifacts: false
       optional: true
   rules:
-    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\\.[0-9]+\\.[0-9]+$/'
     - if: '$CI_PIPELINE_SOURCE == "web" && $RELEASE_VERSION != "" && $BUILD_ANDROID == "true"'
     - if: '$CI_PIPELINE_SOURCE == "api" && $RELEASE_VERSION != "" && $BUILD_ANDROID == "true"'
     - when: never
   script:
     - |
       if [ -n "${CI_COMMIT_TAG:-}" ]; then VERSION="$CI_COMMIT_TAG"; else VERSION="$RELEASE_VERSION"; fi
-      if ! printf '%s' "$VERSION" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
+      if ! printf '%s' "$VERSION" | grep -Eq '^v?[0-9]+\\.[0-9]+\\.[0-9]+$'; then
         echo "Invalid release version."
         exit 1
       fi
       PACKAGE_BASE_URL="$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/muday/$VERSION"
-      shopt -s nullglob
-      apks=(build/app/outputs/flutter-apk/muday-"$VERSION"-*.apk)
-      if [ "${#apks[@]}" -eq 0 ]; then
+      set -- build/app/outputs/flutter-apk/muday-"$VERSION"-*.apk
+      if [ ! -f "$1" ]; then
         echo "No split APKs were passed from the Android release job."
         exit 1
       fi
-      for apk in "${apks[@]}"; do
+      for apk do
+        [ -f "$apk" ] || continue
         filename=$(basename "$apk")
         echo "Publishing $filename to GitLab Generic Package Registry"
-        curl --fail --show-error --silent \
-          --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-          --upload-file "$apk" \
+        curl --fail --show-error --silent \\
+          --header "JOB-TOKEN: $CI_JOB_TOKEN" \\
+          --upload-file "$apk" \\
           "$PACKAGE_BASE_URL/$filename"
       done
-      release-cli create --name "Muday $VERSION" --tag-name "$VERSION" --ref "$CI_COMMIT_SHA" \
+      release-cli create --name "Muday $VERSION" --tag-name "$VERSION" --ref "$CI_COMMIT_SHA" \\
         --description "## Muday App Release
 
-      ### Android signed APKs
-      Download the individual signed APK for your device architecture. The APKs are stored as permanent GitLab package files and are linked directly below.
+      ### Android signed split APKs
+      Download the individual signed APK for your device architecture. The APKs are stored as permanent GitLab package files and linked below.
 
       ### iOS
       No iOS distribution binary is attached. The optional iOS job creates an unsigned verification artifact only; distribution requires Apple signing and provisioning.
 
       ### Website
-      The Next.js production build is verified separately. Website deployment remains on Vercel." \
-        --assets-link "{\"name\":\"Android ARM64 APK\",\"url\":\"$PACKAGE_BASE_URL/muday-$VERSION-arm64-v8a.apk\",\"link_type\":\"package\"}" \
-        --assets-link "{\"name\":\"Android ARMv7 APK\",\"url\":\"$PACKAGE_BASE_URL/muday-$VERSION-armeabi-v7a.apk\",\"link_type\":\"package\"}" \
-        --assets-link "{\"name\":\"Android x86_64 APK\",\"url\":\"$PACKAGE_BASE_URL/muday-$VERSION-x86_64.apk\",\"link_type\":\"package\"}"        --assets-link "{\"name\":\"Android ARMv7 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-armeabi-v7a.apk\",\"link_type\":\"package\"}" \
-        --assets-link "{\"name\":\"Android x86_64 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-x86_64.apk\",\"link_type\":\"package\"}"
+      The Next.js production build is verified separately. Website deployment remains on Vercel." \\
+        --assets-link "{\\"name\\":\\"Android ARM64 APK\\",\\"url\\":\\"$PACKAGE_BASE_URL/muday-$VERSION-arm64-v8a.apk\\",\\"link_type\\":\\"package\\"}" \\
+        --assets-link "{\\"name\\":\\"Android ARMv7 APK\\",\\"url\\":\\"$PACKAGE_BASE_URL/muday-$VERSION-armeabi-v7a.apk\\",\\"link_type\\":\\"package\\"}" \\
+        --assets-link "{\\"name\\":\\"Android x86_64 APK\\",\\"url\\":\\"$PACKAGE_BASE_URL/muday-$VERSION-x86_64.apk\\",\\"link_type\\":\\"package\\"}"
