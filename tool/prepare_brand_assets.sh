@@ -101,7 +101,13 @@ copy_asset "$SRC/Favicon / Green & gold / 16-16.png" "$ALT/favicon-16.png"
 copy_asset "$SRC/Favicon / Green & gold / 32-32.png" "$ALT/favicon-32.png"
 copy_asset "$SRC/Favicon / Green & gold / 48-48.png" "$ALT/favicon-48.png"
 copy_asset "$SRC/Web navigation lockup / Green & gold-web-lockup.png" "$ALT/web-lockup.png"
-copy_asset "$SRC/Social share / Green & gold / 1200 × 630-social-1200x630.png" "$ALT/social-share.png"
+GREEN_SOCIAL_SHARE="$SRC/Social share / Green & gold / 1200 × 630-social-1200x630.png"
+if [[ -f "$GREEN_SOCIAL_SHARE" ]]; then
+  copy_asset "$GREEN_SOCIAL_SHARE" "$ALT/social-share.png"
+else
+  echo "Warning: Green & Gold social-share export missing; reusing Black & Gold fallback." >&2
+  cp "$ROOT/apps/web/public/brand/muday-social-share.png" "$ALT/social-share.png"
+fi
 copy_asset "$SRC/Avatar / Green & gold / 320-avatar-320.png" "$ALT/avatar.png"
 copy_asset "$SRC/One-color / on white / Green & gold-monochrome.png" "$ALT/monochrome-on-white.png"
 copy_asset "$SRC/One-color / reversed / Green & gold-monochrome.png" "$ALT/monochrome-reversed.png"
