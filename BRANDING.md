@@ -1,18 +1,25 @@
 # Muday brand assets
 
-The approved Muday app icon is the black background / gold monogram export from the Figma logo master.
+The approved primary identity is the Black & Gold set in the versioned Figma ZIP at assets/Muday Logo — Refined Master (2).zip. The Green & Gold set is retained as an alternate and is not used by default.
 
-## Source
-- `assets/images/app_icon.png` — Figma-exported master icon.
-- The same master is used by `flutter_launcher_icons` for Android, iOS, Web, macOS and Windows.
-- Android adaptive icon background is black and foreground uses the logo master.
-- Native splash screens use the black/gold logo on black.
+## Source of truth
 
-## Regenerate platform assets
-Run from the repository root whenever the source icon or configuration changes:
+The Figma ZIP is the versioned master. Platform files are extracted from it by tool/prepare_brand_assets.sh; do not hand-edit generated launcher icons.
 
-```bash
-bash tool/refresh_brand_assets.sh
-```
+## Platform mapping
 
-This runs the configured Flutter icon and splash generators. Commit their generated platform outputs after checking them on devices/simulators.
+- **Android:** 108dp adaptive foreground, background and monochrome layers are installed into density-qualified drawable resources (mdpi through xxxhdpi). flutter_launcher_icons generates conventional density-specific mipmap/ic_launcher.png fallbacks. Both adaptive launcher XML resources reference the three supplied layers.
+- **iOS:** the 1024px Black & Gold export is installed as the universal AppIcon.png.
+- **Flutter web:** the supplied 192px/512px PWA icons and favicon exports are installed at the paths referenced by web/manifest.json.
+- **Next.js:** app/icon.png, app/apple-icon.png, public favicon files, PWA icon, Open Graph artwork and the gold/ink wordmarks are prepared before next build.
+- **Flutter app UI:** AppLogo uses the gold SVG wordmark in dark themes and the ink SVG wordmark in light themes. These transparent variants are derived from the supplied one-colour SVG exports by removing only their solid background rectangle and applying a high-contrast foreground colour.
+- **Alternates:** the complete Green & Gold Android, iOS, PWA, favicon, lockup, social, avatar and monochrome exports are retained under assets/images/brand/alternates/green-gold/.
+
+## Regenerate
+
+From the repository root:
+
+    bash tool/prepare_brand_assets.sh
+    bash tool/refresh_brand_assets.sh
+
+The Next.js prebuild lifecycle runs the preparation script automatically.

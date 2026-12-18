@@ -10,7 +10,6 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 });
-
 const fraunces = Fraunces({
   subsets: ['latin'],
   variable: '--font-fraunces',
@@ -28,10 +27,24 @@ export const metadata: Metadata = {
   },
   description:
     'Hand-picked habesha dresses, chiffon, leather and jewellery from verified Ethiopian makers. Honest stock, fair prices, fast delivery.',
+  icons: {
+    icon: [
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
   openGraph: {
     type: 'website',
     siteName: 'MUDAY',
     locale: 'en_ET',
+    images: [{
+      url: '/brand/muday-social-share.png',
+      width: 1200,
+      height: 630,
+      alt: 'MUDAY — Ethiopian marketplace',
+    }],
   },
   robots: { index: true, follow: true },
 };
@@ -40,7 +53,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="en" className={inter.variable + ' ' + fraunces.variable}>
       <body className="min-h-dvh antialiased">
         <SkipToContent />
         <WishlistProvider>

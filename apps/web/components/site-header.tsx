@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { CATEGORIES } from '@/lib/catalogue';
 import { SearchIcon, UserIcon } from '@/components/icons';
@@ -22,29 +23,24 @@ export function SiteHeader({ userEmail }: Props) {
           </div>
         </div>
       </div>
-
       <div className="container-page site-main-row flex h-[68px] items-center gap-3 md:h-[78px] md:gap-7">
-        <Link href="/" aria-label="MUDAY home" className="site-wordmark group flex shrink-0 items-baseline gap-2">
-          <span className="font-display text-[25px] leading-none tracking-[-0.055em] md:text-[29px]">
-            MUDAY
-          </span>
-          <span className="site-wordmark-sub hidden sm:inline">Zemen</span>
+        <Link href="/" aria-label="MUDAY home" className="site-wordmark group flex shrink-0 items-center">
+          <Image
+            src="/brand/muday-wordmark-gold.svg"
+            alt="MUDAY"
+            width={200}
+            height={32}
+            priority
+            unoptimized
+            className="h-7 w-auto md:h-8"
+          />
         </Link>
-
         <SearchBar />
-
         <nav className="ml-auto flex shrink-0 items-center gap-0.5" aria-label="Account">
-          <Link
-            href="/search"
-            className="site-icon-action grid size-10 place-items-center rounded-full md:hidden"
-            aria-label="Search"
-          >
+          <Link href="/search" className="site-icon-action grid size-10 place-items-center rounded-full md:hidden" aria-label="Search">
             <SearchIcon />
           </Link>
-          <Link
-            href={userEmail ? '/account' : '/login'}
-            className="site-account-action flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-medium"
-          >
+          <Link href={userEmail ? '/account' : '/login'} className="site-account-action flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-medium">
             <UserIcon />
             <span className="hidden lg:inline">{userEmail ? 'Account' : 'Sign in'}</span>
           </Link>
@@ -53,7 +49,6 @@ export function SiteHeader({ userEmail }: Props) {
           <MobileMenu signedIn={Boolean(userEmail)} />
         </nav>
       </div>
-
       <div className="site-category-row">
         <div className="container-page">
           <nav aria-label="Categories" className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -61,8 +56,8 @@ export function SiteHeader({ userEmail }: Props) {
             {CATEGORIES.map((category) => (
               <Link
                 key={category.slug}
-                href={`/products/${category.slug}`}
-                aria-label={`Shop ${category.label}`}
+                href={'/products/' + category.slug}
+                aria-label={'Shop ' + category.label}
                 className="site-category-link"
               >
                 {category.label}
