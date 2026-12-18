@@ -1,0 +1,597 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/design/app_design_system.dart';
+import '../../../../shared/presentation/screens/legal_document_screen.dart';
+import '../../services/auth_service.dart';
+import '../../../subscription/services/iap_service.dart';
+
+class RegistrationFeeScreen extends ConsumerStatefulWidget {
+  final double feeAmount;
+  final bool showRegistrationSuccess;
+  final bool isModalBottomSheet;
+
+  const RegistrationFeeScreen({
+    super.key,
+    this.feeAmount = 9.99, // Default registration fee
+    this.showRegistrationSuccess = false,
+    this.isModalBottomSheet = false,
+  });
+
+  @override
+  ConsumerState<RegistrationFeeScreen> createState() =>
+      _RegistrationFeeScreenState();
+}
+
+class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
+  Color get _surface => AppDesignSystem.background;
+  Color get _onSurface => AppDesignSystem.onSurface;
+  Color get _onSurfaceVariant => AppDesignSystem.onSurfaceVariant;
+  Color get _surfaceContainerLow => AppDesignSystem.surfaceVariant;
+  Color get _surfaceContainerLowest => AppDesignSystem.surface;
+  Color get _surfaceContainerHigh => AppDesignSystem.surfaceContainerHigh;
+  Color get _primary => AppDesignSystem.primary;
+  Color get _primaryContainer => AppDesignSystem.primaryPressed;
+  Color get _secondary => AppDesignSystem.success;
+  Color get _secondaryContainer => AppDesignSystem.successContainer;
+  Color get _tertiary => AppDesignSystem.onSurfaceSecondary;
+  Color get _onSecondaryContainer => AppDesignSystem.success;
+  Color get _outlineVariant => AppDesignSystem.border;
+
+  bool _isProcessing = false;
+  String? _errorMessage;
+
+  Future<void> _handleUnlockTap() async {
+    final iapState = ref.read(iapServiceProvider);
+    if (iapState.isAvailable && iapState.yearlyProduct != null) {
+      await ref.read(iapServiceProvider.notifier).buyMembership();
+    } else {
+      setState(() {
+        _errorMessage = 'In-app purchases are currently unavailable on this device. Please check your network and app store settings.';
+      });
+    }
+  }
+
+  Future<void> _handleRestorePurchases() async {
+    setState(() {
+      _errorMessage = null;
+    });
+    await ref.read(iapServiceProvider.notifier).restorePurchases();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Checking for previous purchases...'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _continueWithoutPayment() async {
+    final shouldContinue = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Continue Without Payment?'),
+          content: const Text(
+            'You can continue to the app now, but full access features will stay limited until you complete payment.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Continue'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldContinue != true || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final authService = ref.read(authServiceProvider.notifier);
+      final success = await authService.continueWithoutRegistrationFee();
+      if (!mounted) return;
+
+      if (success) {
+        if (widget.isModalBottomSheet) {
+          Navigator.of(context).pop(true);
+        } else {
+          context.go('/');
+        }
+        return;
+      }
+
+      setState(() {
+        _errorMessage = 'Unable to continue right now. Please try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<IAPState>(iapServiceProvider, (previous, next) {
+      if (next.purchaseSuccess && mounted) {
+        ref.read(iapServiceProvider.notifier).consumePurchaseSuccess();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Membership unlocked successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        if (widget.isModalBottomSheet) {
+          Navigator.of(context).pop(true);
+        } else {
+          context.go('/');
+        }
+      }
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage &&
+          mounted) {
+        setState(() {
+          _errorMessage = next.errorMessage;
+        });
+      }
+    });
+
+    final iapState = ref.watch(iapServiceProvider);
+    final isBusy = _isProcessing || iapState.isPurchasing;
+    final displayPrice = iapState.yearlyProduct?.price ?? 'Price unavailable';
+    return Scaffold(
+      backgroundColor: _surface,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: DefaultTextStyle(
+              style: GoogleFonts.manrope(color: _onSurface, fontSize: 14),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 12),
+                Center(
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: _surfaceContainerHigh,
+                      shape: BoxShape.circle,
+                    ),
+                    padding: const EdgeInsets.all(12),
+                    child: Center(
+                    child: Text(
+                      'M',
+                      style: GoogleFonts.notoSerif(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: _primary,
+                      ),
+                    ),
+                  ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Direct Access to MUDAY',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.notoSerif(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    color: _primary,
+                    height: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'Explore product listings, compare details and connect with sellers through the options available on MUDAY.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.manrope(
+                      fontSize: 16,
+                      color: _onSurfaceVariant,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _benefitTile(
+                  borderColor: _secondary,
+                  icon: Icons.grid_view_outlined,
+                  iconColor: _secondary,
+                  title: 'Explore the catalogue',
+                  description: 'Browse product listings across available categories.',
+                ),
+                const SizedBox(height: 8),
+                _benefitTile(
+                  borderColor: _tertiary,
+                  icon: Icons.share_outlined,
+                  iconColor: _tertiary,
+                  title: 'Share Items via Link',
+                  description: 'Send product links to friends and family instantly.',
+                ),
+                const SizedBox(height: 8),
+                _benefitTile(
+                  borderColor: _primary,
+                  icon: Icons.forum_outlined,
+                  iconColor: _tertiary,
+                  title: 'Seller information',
+                  description: 'Review seller profiles and the contact details they provide.',
+                ),
+                const SizedBox(height: 8),
+                _benefitTile(
+                  borderColor: _secondary,
+                  icon: Icons.draw_outlined,
+                  iconColor: _secondary,
+                  title: 'Product details',
+                  description: 'Review descriptions, images and available product information.',
+                ),
+                const SizedBox(height: 8),
+                _benefitTile(
+                  borderColor: _tertiary,
+                  icon: Icons.auto_awesome_outlined,
+                  iconColor: _tertiary,
+                  title: 'Account tools',
+                  description: 'Keep track of your account and activity in one place.',
+                ),
+                const SizedBox(height: 8),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: _surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border(
+                      top: BorderSide(color: _primaryContainer, width: 2),
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x1A000000),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _secondaryContainer,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            'YEARLY',
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w700,
+                              color: _onSecondaryContainer,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            displayPrice,
+                            style: TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                              color: _onSurface,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '/ year',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: _onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      const SizedBox(height: 16),
+                      _unlockButton(
+                        isBusy: isBusy,
+                        canPurchase: iapState.isAvailable && iapState.yearlyProduct != null,
+                      ),
+                      const SizedBox(height: 6),
+                      Center(
+                        child: TextButton(
+                          onPressed: isBusy ? null : _handleRestorePurchases,
+                          style: TextButton.styleFrom(
+                            foregroundColor: _onSurfaceVariant,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          child: Text(
+                            'Restore Purchases',
+                            style: GoogleFonts.manrope(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 46,
+                  child: OutlinedButton(
+                    onPressed: _isProcessing ? null : _continueWithoutPayment,
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(
+                        color: _outlineVariant.withValues(alpha: 0.9),
+                      ),
+                      backgroundColor: _surfaceContainerLow,
+                      foregroundColor: _onSurface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Continue Without Payment',
+                      style: GoogleFonts.manrope(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                if (_errorMessage != null) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.errorContainer,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppDesignSystem.error),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: AppDesignSystem.error,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _errorMessage!,
+                            style: TextStyle(
+                              color: AppDesignSystem.error,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                  decoration: BoxDecoration(
+                    color: _surfaceContainerLow,
+                    border: Border(
+                      top: BorderSide(
+                        color: _outlineVariant.withValues(alpha: 0.2),
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Payment will be charged to your account at purchase. Subscriptions auto-renew unless canceled 24h prior. Manage settings anytime.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 9,
+                          color: _tertiary,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const LegalDocumentScreen(
+                                  assetPath: 'assets/legal/terms_of_service.md',
+                                  title: 'Terms of Service',
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              'Terms of Service'.toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 8,
+                                color: _tertiary.withValues(alpha: 0.6),
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.6,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const LegalDocumentScreen(
+                                  assetPath: 'assets/legal/privacy_policy.md',
+                                  title: 'Privacy Policy',
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              'Privacy Policy'.toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 8,
+                                color: _tertiary.withValues(alpha: 0.6),
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.6,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '© MUDAY'.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 8,
+                          color: _tertiary.withValues(alpha: 0.6),
+                          letterSpacing: 0.8,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+}
+
+  Widget _benefitTile({
+    required Color borderColor,
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String description,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: _surfaceContainerLow,
+        borderRadius: BorderRadius.circular(8),
+        border: Border(left: BorderSide(color: borderColor, width: 4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(icon, size: 24, color: iconColor),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.notoSerif(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: _onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: _onSurfaceVariant,
+                    height: 1.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _unlockButton({bool isBusy = false, bool canPurchase = false}) {
+    return SizedBox(
+      height: 50,
+      width: double.infinity,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [_primary, _primaryContainer, _primary],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 6,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: (isBusy || !canPurchase) ? null : _handleUnlockTap,
+            borderRadius: BorderRadius.circular(8),
+            child: Center(
+              child: isBusy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : Text(
+                      canPurchase ? 'Unlock Full Access' : 'Store unavailable',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

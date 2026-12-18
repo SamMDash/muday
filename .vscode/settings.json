@@ -1,0 +1,8 @@
+{
+    "cmake.sourceDirectory": "C:/Users/Administrator/Documents/zemen-flutter/windows",
+    "dart.showTodos": false,
+    "chat.tools.terminal.autoApprove": {
+        "flutter": true,
+        "printf": true
+    }
+}

@@ -1,0 +1,372 @@
+name: Build and Release App
+
+on:
+    # Release builds run only on an explicit manual dispatch or a version tag.
+    push:
+        tags:
+            - "v*.*.*"
+    workflow_dispatch:
+        inputs:
+            tag_name:
+                description: "Release tag (e.g. v1.0.0)"
+                required: true
+                default: "v1.0.0"
+            build_android:
+                description: "Build Android APK"
+                type: boolean
+                required: true
+                default: true
+            build_ios:
+                description: "Build an unsigned iOS verification artifact (not for distribution)"
+                type: boolean
+                required: true
+                default: true
+            build_web:
+                description: "Build and verify the Next.js website; deployment remains on Vercel"
+                type: boolean
+                required: true
+                default: true
+
+jobs:
+    build-android:
+        if: ${{ github.event_name == 'push' || inputs.build_android == true }}
+        runs-on: ubuntu-latest
+        outputs:
+            tag_name: ${{ steps.version.outputs.tag }}
+        env:
+            KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Determine and validate version
+              id: version
+              env:
+                  RELEASE_TAG: ${{ inputs.tag_name }}
+              run: |
+                  if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+                    VERSION="$RELEASE_TAG"
+                  elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+                    VERSION="${GITHUB_REF#refs/tags/}"
+                  else
+                    # Branch builds need a filesystem-safe, Android-compatible version.
+                    VERSION="0.0.${GITHUB_RUN_NUMBER}"
+                  fi
+                  if [[ ! "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                    echo "::error::Release version must use semantic versioning, for example v1.2.3."
+                    exit 1
+                  fi
+                  echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+
+            - name: Set up Java 17
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: "17"
+
+            - name: Set up Flutter
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  # The Android runner is disk-constrained; avoid post-job cache archives.
+                  cache: false
+
+            - name: Get Flutter dependencies
+              run: flutter pub get
+
+            - name: Generate platform logo assets
+              run: bash tool/refresh_brand_assets.sh
+
+            - name: Create .env from secrets
+              run: |
+                  cat > .env << 'EOF'
+                  SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+                  SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+                  GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+                  GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+                  GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+                  GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+                  CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
+                  CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+                  CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+                  EOF
+
+            - name: Validate Android release signing credentials
+              env:
+                  ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+                  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+              run: |
+                  for name in ANDROID_KEYSTORE ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+                    if [ -z "${!name}" ]; then
+                      echo "::error::Required Android release signing secret $name is not configured."
+                      exit 1
+                    fi
+                  done
+
+            - name: Decode keystore
+              working-directory: android
+              run: echo "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
+
+            - name: Verify keystore password and alias
+              env:
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+              run: |
+                  keytool -list \
+                    -keystore android/zemen_release.keystore \
+                    -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+                    -alias "$ANDROID_KEY_ALIAS" > /dev/null
+
+            - name: Create key.properties
+              working-directory: android
+              run: |
+                  cat > key.properties << 'EOF'
+                  storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+                  keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+                  storeFile=zemen_release.keystore
+                  EOF
+
+            - name: Build signed release APKs
+              env:
+                  VERSION: ${{ steps.version.outputs.tag }}
+                  _JAVA_OPTIONS: -Xmx4g
+                  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
+              run: |
+                  BUILD_NAME="${VERSION#v}"
+                  flutter build apk --release \
+                    --split-per-abi \
+                    --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+                    --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+                    --dart-define=GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }} \
+                    --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }} \
+                    --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }} \
+                    --dart-define=CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }} \
+                    --build-name="$BUILD_NAME" \
+                    --build-number="$GITHUB_RUN_NUMBER"
+
+            - name: Rename signed APKs
+              env:
+                  VERSION: ${{ steps.version.outputs.tag }}
+              run: |
+                  shopt -s nullglob
+                  apks=(build/app/outputs/flutter-apk/app-*-release.apk)
+                  if [ ${#apks[@]} -eq 0 ]; then
+                    echo "::error::No signed release APKs were produced."
+                    exit 1
+                  fi
+                  for apk in "${apks[@]}"; do
+                    abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
+                    mv "$apk" "build/app/outputs/flutter-apk/zemen-${VERSION}-${abi}.apk"
+                  done
+
+            - name: Upload APKs to Workflow Storage
+              uses: actions/upload-artifact@v4
+              with:
+                  name: android-apks
+                  path: build/app/outputs/flutter-apk/zemen-*.apk
+                  retention-days: 1
+
+    build-ios:
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ios == true }}
+        runs-on: macos-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Determine and validate iOS version
+              id: version_ios
+              env:
+                  RELEASE_TAG: ${{ inputs.tag_name }}
+              run: |
+                  if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+                    VERSION="$RELEASE_TAG"
+                  else
+                    VERSION="${GITHUB_REF#refs/tags/}"
+                  fi
+                  if [[ ! "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                    echo "::error::Release version must use semantic versioning, for example v1.2.3."
+                    exit 1
+                  fi
+                  echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+
+            - name: Set up Flutter
+              uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  cache: true
+
+            - name: Get Flutter dependencies
+              run: flutter pub get
+
+            - name: Generate platform logo assets
+              run: bash tool/refresh_brand_assets.sh
+
+            - name: Create .env from secrets
+              run: |
+                  cat > .env << 'EOF'
+                  SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+                  SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+                  GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+                  GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+                  GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+                  GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+                  CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
+                  CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+                  CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+                  EOF
+
+            - name: Pre-Generate iOS Build Environments
+              run: flutter build ios --config-only --no-codesign
+
+            - name: Force Target Configurations
+              run: |
+                  cd ios
+                  sed -i '' "s/# platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+                  sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+                  sed -i '' "s/# platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+                  sed -i '' "s/platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+
+                  cat << 'EOF' >> Podfile
+
+                  post_install do |installer|
+                    installer.pods_project.targets.each do |target|
+                      flutter_additional_ios_build_settings(target)
+                      target.build_configurations.each do |config|
+                        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
+                      end
+                    end
+                  end
+                  EOF
+
+            - name: Build Unsigned IPA Archive
+              env:
+                  VERSION: ${{ steps.version_ios.outputs.tag }}
+              run: |
+                  BUILD_NAME="${VERSION#v}"
+                  flutter build ipa --no-codesign --build-name="$BUILD_NAME" --build-number="$GITHUB_RUN_NUMBER"
+
+            - name: Package and Rename IPA
+              env:
+                  VERSION: ${{ steps.version_ios.outputs.tag }}
+              run: |
+                  mkdir -p Payload
+                  mv build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app Payload/
+                  zip -r "zemen-${VERSION}-unsigned.ipa" Payload
+                  mkdir -p build/ios/ipa-release
+                  mv "zemen-${VERSION}-unsigned.ipa" build/ios/ipa-release/
+
+            - name: Upload IPA to Workflow Storage
+              uses: actions/upload-artifact@v4
+              with:
+                  name: ios-ipa
+                  path: build/ios/ipa-release/zemen-*.ipa
+                  retention-days: 1
+
+    verify-nextjs:
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_web == true }}
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: apps/web
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: apps/web/package-lock.json
+
+            - name: Create verification environment
+              run: |
+                  cat > .env.local << 'EOF'
+                  NEXT_PUBLIC_SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+                  NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+                  NEXT_PUBLIC_SITE_URL=https://verification.invalid
+                  EOF
+
+            - name: Install Next.js dependencies
+              run: npm ci
+
+            - name: Test checkout input validation
+              run: npm run test:checkout
+
+            - name: Typecheck Next.js
+              run: npm run typecheck
+
+            - name: Build Next.js production bundle
+              run: npm run build
+
+    publish-release:
+        runs-on: ubuntu-latest
+        # Publish only a signed Android release. Unsigned iOS output is never
+        # attached to a GitHub Release; the Next.js app is deployed separately by Vercel.
+        if: ${{ always() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) && needs.build-android.result == 'success' && (needs.verify-nextjs.result == 'success' || needs.verify-nextjs.result == 'skipped') }}
+        needs: [build-android, build-ios, verify-nextjs]
+        permissions:
+            contents: write
+        steps:
+            - name: Create working directory
+              run: mkdir release-artifacts
+
+            - name: Download Android Artifacts
+              if: ${{ needs.build-android.result == 'success' }}
+              uses: actions/download-artifact@v4
+              with:
+                  name: android-apks
+                  path: release-artifacts
+
+            - name: Determine Final Release Tag
+              id: final_version
+              env:
+                  RELEASE_TAG: ${{ needs.build-android.outputs.tag_name }}
+              run: |
+                  if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+                    VERSION="$RELEASE_TAG"
+                  else
+                    VERSION="${GITHUB_REF#refs/tags/}"
+                  fi
+                  if [[ ! "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                    echo "::error::Release version must use semantic versioning, for example v1.2.3."
+                    exit 1
+                  fi
+                  echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+
+            - name: Create or Update GitHub Release
+              uses: softprops/action-gh-release@v2
+              with:
+                  tag_name: ${{ steps.final_version.outputs.tag }}
+                  name: Zemen ${{ steps.final_version.outputs.tag }}
+                  # Anchor the release tag to the exact commit that was built,
+                  # including when a release is dispatched from a feature branch.
+                  target_commitish: ${{ github.sha }}
+                  body: |
+                      ## Zemen App Release
+
+                      ### Android signed APKs
+                      This release contains ABI-specific, release-signed APKs:
+                      - **ARM64 (arm64-v8a):** recommended for most modern Android phones.
+                      - **ARMv7 (armeabi-v7a):** for compatible 32-bit ARM devices.
+                      - **x86_64:** for compatible x86-64 devices and emulators.
+
+                      Download the APK matching your device architecture. Do not install multiple ABI variants together.
+
+                      ### iOS
+                      No iOS binary is attached. The workflow can create an unsigned verification artifact, but distribution requires Apple signing, provisioning, and APNs configuration.
+
+                      ### Website
+                      The Next.js production build is verified here; the actual website deployment remains on the separate Vercel project.
+
+                      ### Source code
+                      GitHub automatically provides **Source code (zip)** and **Source code (tar.gz)** archives for this release tag. These archives correspond to the exact commit built for this release.
+
+                      ### Build matrix
+                      - Android: `${{ needs.build-android.result }}`
+                      - iOS verification: `${{ needs.build-ios.result }}`
+                  files: release-artifacts/*
+                  draft: false

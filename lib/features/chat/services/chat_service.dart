@@ -1,0 +1,408 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/features/chat/data/models/chat_message.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final chatServiceProvider = Provider<ChatService>((ref) {
+  return ChatService(Supabase.instance.client);
+});
+
+class ChatService {
+  final SupabaseClient _client;
+
+  ChatService(this._client);
+
+  RealtimeChannel subscribeToMessageChanges({
+    required void Function() onChange,
+  }) {
+    return _client
+        .channel('chat-message-badge')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'chat_messages',
+          callback: (_) => onChange(),
+        )
+        .subscribe();
+  }
+
+  /// Listens only to rows for the active product. The screen performs its
+  /// exact buyer/seller-pair query after an event so unrelated conversations
+  /// for the same product are never merged into the visible thread.
+  /// Keeps inbox previews and conversation unread badges synchronized.
+  RealtimeChannel subscribeToInboxChanges({
+    required String userId,
+    required void Function() onChange,
+  }) {
+    return _client
+        .channel('chat-inbox-$userId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'chat_messages',
+          callback: (_) => onChange(),
+        )
+        .subscribe();
+  }
+
+  RealtimeChannel subscribeToConversationChanges({
+    required String? productId,
+    required void Function() onChange,
+  }) {
+    var channel = _client.channel(
+      'chat-conversation-${productId ?? 'legacy-null'}',
+    );
+    channel = channel.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'chat_messages',
+      filter: productId == null
+          ? null
+          : PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'product_id',
+              value: productId,
+            ),
+      callback: (_) => onChange(),
+    );
+    return channel.subscribe();
+  }
+
+  Future<void> disposeConversationChannel(RealtimeChannel channel) async {
+    await _client.removeChannel(channel);
+  }
+
+  /// Counts every unread message addressed to the signed-in user.
+  /// This is deliberately independent of the inbox pagination limit.
+  Future<int> getUnreadCount() async {
+    final user = _client.auth.currentUser;
+    if (user == null) return 0;
+
+    final response = await _client
+        .from('chat_messages')
+        .select('id')
+        .eq('receiver_id', user.id)
+        .or('is_read.eq.false,is_read.is.null')
+        .count(CountOption.exact);
+
+    return response.count ?? 0;
+  }
+
+  Future<List<ChatConversationSummary>> getConversations({
+    int limit = 20,
+    int page = 1,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null) return const [];
+
+    try {
+      final from = (page - 1) * limit;
+      final to = from + limit - 1;
+      final response = await _client
+          .from('chat_messages')
+          .select()
+          .or('sender_id.eq.${user.id},receiver_id.eq.${user.id}')
+          .order('created_at', ascending: false)
+          .range(from, to);
+
+      final messages =
+          (response as List)
+              .map((item) => Map<String, dynamic>.from(item as Map))
+              .toList();
+      if (messages.isEmpty) return const [];
+
+      // Fetch all unread rows separately so a conversation's badge is not
+      // limited to the latest page of messages.
+      final unreadRows = await _client
+          .from('chat_messages')
+          .select('product_id,sender_id')
+          .eq('receiver_id', user.id)
+          .or('is_read.eq.false,is_read.is.null');
+      final unreadCountsByConversation = <String, int>{};
+      for (final row in unreadRows) {
+        final key = '${row['product_id']}:${row['sender_id']}';
+        unreadCountsByConversation.update(
+          key,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+      }
+
+      final productIds =
+          messages
+              .map((m) => m['product_id'])
+              .whereType<String>()
+              .where((id) => id.trim().isNotEmpty)
+              .toSet();
+      final otherUserIds =
+          messages
+              .map(
+                (m) =>
+                    m['sender_id'] == user.id
+                        ? m['receiver_id']
+                        : m['sender_id'],
+              )
+              .whereType<String>()
+              .toSet();
+      final List<dynamic> products =
+          productIds.isEmpty
+              ? const []
+              : await _client
+                  .from('products')
+                  .select('id,name,thumbnail_url')
+                  .inFilter('id', productIds.toList());
+      final List<dynamic> profiles =
+          otherUserIds.isEmpty
+              ? const []
+              : await _client
+                  .from('public_profiles')
+                  .select('id,name,display_name,role')
+                  .inFilter('id', otherUserIds.toList());
+
+      final productsById = <String, Map<String, dynamic>>{
+        for (final product in products)
+          '${product['id']}': Map<String, dynamic>.from(product),
+      };
+      final profilesById = <String, Map<String, dynamic>>{
+        for (final profile in profiles)
+          '${profile['id']}': Map<String, dynamic>.from(profile),
+      };
+      final grouped = <String, List<Map<String, dynamic>>>{};
+      for (final message in messages) {
+        final otherId =
+            message['sender_id'] == user.id
+                ? message['receiver_id']
+                : message['sender_id'];
+        grouped['${message['product_id']}:$otherId'] ??= [];
+        grouped['${message['product_id']}:$otherId']!.add(message);
+      }
+
+      final summaries =
+          grouped.entries.map((entry) {
+            final latest = entry.value.first;
+            final productId = '${latest['product_id']}';
+            final otherId =
+                latest['sender_id'] == user.id
+                    ? '${latest['receiver_id']}'
+                    : '${latest['sender_id']}';
+            final profile = profilesById[otherId] ?? const <String, dynamic>{};
+            final otherIsSeller =
+                profile['role']?.toString().toLowerCase() == 'seller';
+            final product =
+                productsById[productId] ?? const <String, dynamic>{};
+            final unread = unreadCountsByConversation[entry.key] ?? 0;
+            return ChatConversationSummary.fromJson({
+              'conversation_id': entry.key,
+              'product_id': productId,
+              'product': product,
+              'buyer_id': otherIsSeller ? user.id : otherId,
+              'seller_id': otherIsSeller ? otherId : user.id,
+              'seller_name':
+                  otherIsSeller
+                      ? (profile['display_name'] ?? profile['name'])
+                      : null,
+              'buyer_name':
+                  otherIsSeller
+                      ? null
+                      : (profile['display_name'] ?? profile['name']),
+              'unread_count': unread,
+              'last_message': latest,
+              'is_current_user_seller': !otherIsSeller,
+            });
+          }).toList();
+
+      summaries.sort(
+        (a, b) => (b.lastMessageCreatedAt ?? DateTime(0)).compareTo(
+          a.lastMessageCreatedAt ?? DateTime(0),
+        ),
+      );
+      return summaries;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<List<ChatMessage>> getMessages({
+    required String? productId,
+    String? sellerId,
+    String? buyerId,
+    int limit = 50,
+    int page = 1,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null) return const [];
+
+    final bId = buyerId;
+    final sId = sellerId;
+
+    var query = _client.from('chat_messages').select();
+    query =
+        productId == null
+            ? query.isFilter('product_id', null)
+            : query.eq('product_id', productId);
+
+    // A conversation is the exact buyer/seller pair for one product.
+    // Filtering only by product (or by each participant independently)
+    // can mix messages from other conversations about the same listing.
+    if (bId != null && sId != null) {
+      query = query.or(
+        'and(sender_id.eq.$bId,receiver_id.eq.$sId),'
+        'and(sender_id.eq.$sId,receiver_id.eq.$bId)',
+      );
+    } else {
+      // Defensive fallback for legacy callers: never load messages that do
+      // not involve the authenticated user.
+      query = query.or('sender_id.eq.${user.id},receiver_id.eq.${user.id}');
+    }
+
+    final from = (page - 1) * limit;
+    final to = from + limit - 1;
+
+    final response = await query
+        .order('created_at', ascending: false)
+        .range(from, to);
+
+    final List<dynamic> data = response;
+    return data
+        .map((item) {
+          final msg = Map<String, dynamic>.from(item);
+          msg['isMine'] = msg['sender_id'] == user.id;
+          return ChatMessage.fromJson(msg);
+        })
+        .toList()
+        .reversed
+        .toList();
+  }
+
+  Future<ChatMessage> sendMessage({
+    required String? productId,
+    String? text,
+    String? receiverId,
+    String? sellerId,
+    String? buyerId,
+    String type = 'text',
+    ProductSnapshot? productSnapshot,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null) throw Exception('Not authenticated');
+
+    final rId = receiverId ?? sellerId ?? buyerId;
+    if (rId == null) throw Exception('Receiver ID required');
+
+    final data = {
+      'product_id': productId,
+      'sender_id': user.id,
+      'receiver_id': rId,
+      'message': text ?? '',
+      'type': type,
+      if (productSnapshot != null) 'product_snapshot': productSnapshot.toJson(),
+    };
+
+    final response =
+        await _client.from('chat_messages').insert(data).select().single();
+    final msg = Map<String, dynamic>.from(response);
+    msg['isMine'] = true;
+
+    return ChatMessage.fromJson(msg);
+  }
+
+  Stream<List<ChatMessage>> subscribeToMessages(
+    String? productId, {
+    String? sellerId,
+    String? buyerId,
+  }) {
+    final user = _client.auth.currentUser;
+    if (user == null) return Stream.value([]);
+
+    final query = _client.from('chat_messages').stream(primaryKey: ['id']);
+    final stream = query.order('created_at');
+
+    return stream.map((data) {
+      final visibleData = data.where((item) {
+        if (item['product_id']?.toString() != productId) return false;
+        final senderId = item['sender_id']?.toString();
+        final receiverId = item['receiver_id']?.toString();
+        if (sellerId != null && buyerId != null) {
+          return (senderId == buyerId && receiverId == sellerId) ||
+              (senderId == sellerId && receiverId == buyerId);
+        }
+        return senderId == user.id || receiverId == user.id;
+      });
+      return visibleData.map((item) {
+        final msg = Map<String, dynamic>.from(item);
+        msg['isMine'] = msg['sender_id'] == user.id;
+        return ChatMessage.fromJson(msg);
+      }).toList();
+    });
+  }
+
+  Future<List<String>> markMessagesRead({
+    required String? productId,
+    String? sellerId,
+    String? buyerId,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null) return const [];
+
+    final otherUserId =
+        sellerId == user.id
+            ? buyerId
+            : buyerId == user.id
+            ? sellerId
+            : sellerId ?? buyerId;
+    if (otherUserId == null) return const [];
+
+    var query = _client.from('chat_messages').update({
+      'is_read': true,
+      'read_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    query =
+        productId == null
+            ? query.isFilter('product_id', null)
+            : query.eq('product_id', productId);
+
+    // Include legacy NULL read states as unread. The database policy permits
+    // the recipient to update only the read-receipt fields.
+    final updated = await query
+        .eq('sender_id', otherUserId)
+        .eq('receiver_id', user.id)
+        .or('is_read.eq.false,is_read.is.null')
+        .select('id');
+    return updated.map<String>((row) => row['id'].toString()).toList();
+  }
+
+  Future<ChatConversationSummary?> getConversationSummary({
+    required String? productId,
+    String? sellerId,
+    String? buyerId,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null) return null;
+
+    final messages = await getMessages(
+      productId: productId,
+      sellerId: sellerId,
+      buyerId: buyerId,
+      limit: 1,
+    );
+    if (messages.isEmpty) return null;
+    final latest = messages.last;
+    return ChatConversationSummary.fromJson({
+      'conversation_id': '$productId:${sellerId ?? buyerId ?? ''}',
+      'product_id': productId,
+      'product': {'id': productId, 'name': 'Product'},
+      'buyer_id':
+          buyerId ?? (latest.senderId == user.id ? user.id : latest.senderId),
+      'seller_id':
+          sellerId ??
+          (latest.senderId == user.id ? latest.receiverId : user.id),
+      'unread_count': 0,
+      'last_message': {
+        'id': latest.id,
+        'message': latest.text,
+        'sender_id': latest.senderId,
+        'created_at': latest.createdAt.toIso8601String(),
+        'is_read': latest.isRead,
+      },
+    });
+  }
+}

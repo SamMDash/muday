@@ -1,0 +1,502 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/products/data/models/fetch_parameters.dart';
+import 'package:zemen/features/products/utils/product_filter.dart';
+import 'package:zemen/features/products/utils/trending_algorithm.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/features/products/data/repositories/product_repository.dart';
+import 'package:zemen/shared/constants/catalog_taxonomy.dart';
+
+final logger = AppLogger.getModuleLogger('ProductService');
+
+final productServiceProvider = Provider<ProductService>((ref) {
+  return ProductService(client: Supabase.instance.client);
+});
+
+/// Unified ProductService for managing product-related operations using Supabase
+class ProductService {
+  final SupabaseClient _client;
+  final ProductRepository _repository = ProductRepository();
+
+  ProductService({SupabaseClient? client})
+    : _client = client ?? Supabase.instance.client;
+
+  /// Returns locally cached products for instant first paint.
+  Future<List<Product>> getCachedProducts() async {
+    try {
+      return await _repository.getCachedProducts();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Fetches the complete public catalogue, excluding products that have
+  /// not passed seller/admin moderation. The query remains paginated so large
+  /// catalogues do not silently stop at the first page.
+  Future<List<Product>> getApprovedProducts({int pageSize = 100}) async {
+    final approved = <Product>[];
+    var page = 1;
+    var totalPages = 1;
+
+    do {
+      final result = await fetchProducts(
+        filter: ProductFilter(status: 'approved'),
+        page: page,
+        limit: pageSize,
+      );
+      final pageProducts = result['products'] as List<Product>;
+      approved.addAll(
+        pageProducts.where((product) => product.status.toLowerCase() == 'approved'),
+      );
+      totalPages = (result['pages'] as num?)?.toInt() ?? page;
+      page++;
+    } while (page <= totalPages && page <= 50);
+
+    return approved;
+  }
+
+  /// Fetch all products from Supabase
+  Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
+    try {
+      final from = (page - 1) * limit;
+      final to = from + limit - 1;
+
+      final response = await _client
+          .from('products')
+          .select('*')
+          .range(from, to)
+          .order('created_at', ascending: false);
+
+      final List<dynamic> data = response;
+      final products = data.map((json) => Product.fromJson(json)).toList();
+
+      // Cache to offline SQLite database
+      _repository.syncProducts(products).catchError((e) {
+        logger.e('Failed to sync to offline db: $e');
+      });
+
+      return products;
+    } catch (e) {
+      logger.e('Exception in getProducts: $e, falling back to offline cache');
+      try {
+        final cached = await _repository.getCachedProducts();
+        if (cached.isNotEmpty) return cached;
+      } catch (dbError) {
+        logger.e('Offline cache failed: $dbError');
+      }
+      throw Exception('Failed to load products: $e');
+    }
+  }
+
+  /// Fetch products with filtering, pagination, and caching
+  Future<Map<String, dynamic>> fetchProducts({
+    ProductFilter? filter,
+    String? exactBrand,
+    String? exactCategory,
+    String? exactSection,
+    int page = 1,
+    int limit = 20,
+    bool useCache = true,
+  }) async {
+    try {
+      dynamic query = _client.from('products').select('*');
+
+      // Apply filters
+      if (filter != null) {
+        if (filter.searchQuery != null && filter.searchQuery!.isNotEmpty) {
+          query = query.ilike('name', '%${filter.searchQuery}%');
+        }
+        if (exactBrand != null && exactBrand.isNotEmpty) {
+          query = query.ilike('brand', exactBrand);
+        }
+        if (exactCategory != null && exactCategory.isNotEmpty) {
+          query = query.ilike('category', exactCategory);
+        }
+        if (exactSection != null && exactSection.isNotEmpty) {
+          query = query.ilike('section', exactSection);
+        }
+        if (filter.categoryIds != null && filter.categoryIds!.isNotEmpty) {
+          query = query.in_('category', filter.categoryIds!);
+        }
+        if (filter.brandIds != null && filter.brandIds!.isNotEmpty) {
+          query = query.in_('brand', filter.brandIds!);
+        }
+        if (filter.sellerId != null && filter.sellerId!.isNotEmpty) {
+          query = query.eq('seller_id', filter.sellerId!);
+        }
+        if (filter.onSaleOnly == true) {
+          query = query.eq('is_on_sale', true);
+        }
+        if (filter.status != null && filter.status!.isNotEmpty) {
+          query = query.eq('status', filter.status!);
+        }
+        if (filter.minPrice != null) {
+          query = query.gte('price', filter.minPrice!);
+        }
+        if (filter.maxPrice != null) {
+          query = query.lte('price', filter.maxPrice!);
+        }
+      }
+
+      // Pagination
+      final from = (page - 1) * limit;
+      final to = from + limit - 1;
+
+      final response = await query
+          .range(from, to)
+          .order('created_at', ascending: false)
+          .count(CountOption.exact);
+
+      final List<dynamic> data = response.data;
+      final products = data.map((json) => Product.fromJson(json)).toList();
+
+      // Get total count from response
+      int total = response.count ?? products.length;
+
+      // Sync with local repository
+      _repository.syncProducts(products).catchError((e) => logger.e(e));
+
+      return {
+        'products': products,
+        'page': page,
+        'pages': (total / limit).ceil(),
+        'total': total,
+      };
+    } catch (e) {
+      logger.e(
+        'Error fetching products from Supabase: $e, falling back to cache',
+      );
+      final cached = await _repository.getCachedProducts();
+      if (cached.isNotEmpty) {
+        return {
+          'products': cached,
+          'page': 1,
+          'pages': 1,
+          'total': cached.length,
+        };
+      }
+      rethrow;
+    }
+  }
+
+  // Missing methods for compatibility
+  Future<List<String>> getMainCategories({bool useCache = true}) async {
+    try {
+      final response = await _client
+          .from('product_categories')
+          .select('category')
+          .eq('is_active', true)
+          .order('display_order');
+      final List<dynamic> data = response;
+      final brands =
+          data
+              .map((item) => (item['category'] as String?)?.trim().toUpperCase())
+              .where((brand) => brand != null && brand.isNotEmpty)
+              .cast<String>()
+              .toSet()
+              .toList();
+      if (brands.isEmpty) {
+        return CatalogTaxonomy.primaryCategories;
+      }
+      if (!brands.contains('OTHERS')) {
+        brands.add('OTHERS');
+      }
+      return brands;
+    } catch (e) {
+      logger.e('Error fetching main categories, using fallback: $e');
+      return CatalogTaxonomy.primaryCategories;
+    }
+  }
+
+  Future<List<String>> getSubCategories({
+    String? brand,
+    String? category,
+    bool useCache = true,
+  }) async {
+    final normalizedBrand =
+        brand == null ? null : CatalogTaxonomy.normalizePrimary(brand);
+    try {
+      final response = await _client
+          .from('product_categories')
+          .select('subcategory')
+          .eq('category', normalizedBrand ?? '')
+          .eq('is_active', true)
+          .order('display_order');
+      final categories =
+          (response as List)
+              .map((item) => item['subcategory'] as String)
+              .toList();
+      if (categories.isNotEmpty) return categories;
+    } catch (e) {
+      logger.w('Using local category fallback: $e');
+    }
+    if (normalizedBrand != null) {
+      return CatalogTaxonomy.subcategoriesFor(normalizedBrand);
+    }
+    return [category ?? 'GENERAL'];
+  }
+
+  Future<void> clearCache() async {
+    // SQLite cache cleanup
+  }
+
+  Future<List<String>> getCategories() async {
+    return await getMainCategories();
+  }
+
+  Future<List<String>> getSearchSuggestions(String query) async {
+    final response = await _client
+        .from('products')
+        .select('name')
+        .ilike('name', '%$query%')
+        .eq('status', 'approved')
+        .limit(5);
+    final List<dynamic> data = response;
+    return data.map((item) => item['name'] as String).toList();
+  }
+
+  Future<Map<String, List<String>>> getBrandCategoryMap({
+    bool useCache = true,
+  }) async {
+    try {
+      final response = await _client.from('products').select('brand, category');
+      final List<dynamic> data = response;
+      Map<String, List<String>> map = {};
+      for (var item in data) {
+        final brand = item['brand'] as String;
+        final category = item['category'] as String;
+        if (!map.containsKey(category)) map[category] = [];
+        if (!map[category]!.contains(brand)) map[category]!.add(brand);
+      }
+      return map;
+    } catch (e) {
+      logger.e('Error fetching brand category map, using fallback: $e');
+      return Map<String, List<String>>.from(CatalogTaxonomy.subcategories);
+    }
+  }
+
+  Future<Map<String, dynamic>> searchProductsAdvanced(
+    ProductFilter filter,
+  ) async {
+    return await fetchProducts(filter: filter);
+  }
+
+  /// Fetch products with parameters object (preferred method)
+  Future<Map<String, dynamic>> fetchProductsWithParams(
+    FetchParameters params,
+  ) async {
+    return fetchProducts(
+      filter: params.filter,
+      page: params.page,
+      limit: params.limit,
+    );
+  }
+
+  /// Fetch a single product by ID
+  Future<Product> fetchProductById(String id, {bool useCache = true}) async {
+    try {
+      final response =
+          await _client.from('products').select('*').eq('id', id).single();
+
+      Map<String, dynamic> productJson = response;
+
+      // Fetch seller profile (profiles and seller_profiles) if seller_id exists
+      final sellerId = response['seller_id'] as String?;
+      if (sellerId != null && sellerId.isNotEmpty) {
+        try {
+          final profiles =
+              await _client
+                  .from('public_profiles')
+                  .select('*')
+                  .eq('id', sellerId)
+                  .maybeSingle();
+          final sellerProfiles =
+              await _client
+                  .from('seller_profiles')
+                  .select('*')
+                  .eq('id', sellerId)
+                  .maybeSingle();
+
+          if (profiles != null && profiles['role'] == 'seller') {
+            productJson = {...productJson, 'seller': profiles};
+          }
+          if (sellerProfiles != null) {
+            productJson = {...productJson, 'sellerProfile': sellerProfiles};
+          }
+        } catch (sellerFetchError) {
+          logger.w(
+            'Failed to fetch seller profile for product $id: $sellerFetchError',
+          );
+        }
+      }
+
+      return Product.fromJson(productJson);
+    } catch (e) {
+      logger.e('Error fetching product from Supabase: $e');
+      rethrow;
+    }
+  }
+
+  /// Fetch products on sale
+  Future<List<Product>> fetchOnSaleProducts({int limit = 10}) async {
+    try {
+      final result = await fetchProducts(
+        filter: ProductFilter(onSaleOnly: true),
+        limit: limit,
+      );
+      return (result['products'] as List<Product>);
+    } catch (e) {
+      logger.w('fetchOnSaleProducts failed, returning empty list: $e');
+      return [];
+    }
+  }
+
+  /// Fetch trending products using e-commerce momentum & Bayesian ranking (strictly 6 items)
+  Future<List<Product>> fetchTrendingProducts({
+    int limit = TrendingAlgorithm.defaultLimit,
+    String? category,
+  }) async {
+    try {
+      final candidates = await getProducts(page: 1, limit: 30);
+      return TrendingAlgorithm.rankTrending(
+        candidates,
+        limit: limit,
+        category: category,
+      );
+    } catch (e) {
+      logger.w('fetchTrendingProducts failed, falling back to cache: $e');
+      try {
+        final cached = await getCachedProducts();
+        return TrendingAlgorithm.rankTrending(
+          cached,
+          limit: limit,
+          category: category,
+        );
+      } catch (_) {
+        return [];
+      }
+    }
+  }
+
+  /// Fetch products by category
+  Future<List<Product>> fetchProductsByCategory(
+    String categoryId, {
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final result = await fetchProducts(
+      filter: ProductFilter(categoryIds: [categoryId]),
+      page: page,
+      limit: limit,
+    );
+    return (result['products'] as List<Product>);
+  }
+
+  Future<Map<String, dynamic>> getProductOptions() async {
+    final categories = await getCategories();
+    final brands = await getBrandCategoryMap();
+
+    // Default options for fields we don't have distinct tables for yet
+    return {
+      'categories': categories,
+      'brands': brands.values.expand((e) => e).toSet().toList(),
+      'sizes': [
+        'XXS',
+        'XS',
+        'S',
+        'M',
+        'L',
+        'XL',
+        'XXL',
+        'XXXL',
+        'Free Size',
+        '28',
+        '30',
+        '32',
+        '34',
+        '36',
+        '38',
+        '40',
+        '42',
+        '44',
+      ],
+      'colors': [
+        'Black',
+        'White',
+        'Red',
+        'Blue',
+        'Green',
+        'Yellow',
+        'Orange',
+        'Purple',
+        'Pink',
+        'Brown',
+        'Gray',
+        'Navy',
+        'Beige',
+        'Maroon',
+        'Gold',
+        'Silver',
+      ],
+      'materials': [
+        'Cotton',
+        'Polyester',
+        'Denim',
+        'Leather',
+        'Silk',
+        'Wool',
+        'Linen',
+        'Spandex',
+        'Nylon',
+        'Canvas',
+      ],
+      'styles': [
+        'Casual',
+        'Formal',
+        'Business',
+        'Sporty',
+        'Trendy',
+        'Classic',
+        'Vintage',
+        'Minimalist',
+        'Urban',
+      ],
+      'sections': [
+        'Tops',
+        'Bottoms',
+        'Dresses',
+        'Outerwear',
+        'Underwear',
+        'Sleepwear',
+        'Activewear',
+        'Swimwear',
+      ],
+      'occasions': [
+        'Everyday',
+        'Work',
+        'Party',
+        'Wedding',
+        'Date Night',
+        'Vacation',
+        'Sports',
+        'Gym',
+        'Travel',
+      ],
+      'tags': [
+        'New Arrival',
+        'Bestseller',
+        'Sale',
+        'Limited Edition',
+        'Eco-friendly',
+        'Handmade',
+        'Premium',
+        'Local',
+      ],
+    };
+  }
+
+  void dispose() {
+    // No-op for compatibility
+  }
+}

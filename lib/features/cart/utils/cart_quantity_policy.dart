@@ -1,0 +1,35 @@
+import 'package:flutter/foundation.dart';
+
+/// Client-side guardrails for cart quantities.
+///
+/// Inventory is revalidated atomically by the order-creation RPC at checkout;
+/// this policy only prevents obviously invalid quantities in the shopping UI.
+@immutable
+class CartQuantityPolicy {
+  const CartQuantityPolicy._();
+
+  static const int maximumPerProduct = 99;
+
+  static String? validate({
+    required int quantity,
+    required int availableStock,
+    bool allowZero = false,
+  }) {
+    if (quantity < (allowZero ? 0 : 1)) {
+      return allowZero
+          ? 'Quantity cannot be negative.'
+          : 'Choose at least one item.';
+    }
+    if (quantity > maximumPerProduct) {
+      return 'You can add at most $maximumPerProduct of one product.';
+    }
+    if (quantity == 0) return null;
+    if (availableStock <= 0) {
+      return 'This product is currently out of stock.';
+    }
+    if (quantity > availableStock) {
+      return 'Only $availableStock item(s) are currently available.';
+    }
+    return null;
+  }
+}

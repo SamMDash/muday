@@ -1,0 +1,89 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Environment variables (contains sensitive credentials)
+.env
+.env.*
+!.env.example
+
+# Android signing credentials (NEVER commit these)
+*.keystore
+*.jks
+key.properties
+android/key.properties
+android/keystore.txt
+
+# iOS signing and certificates
+*.mobileprovision
+*.p12
+*.cer
+
+# Flutter folder
+flutter/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+backend
+server/
+supabase/node_modules/
+/ET_DEMO_NODE
+/ET_DEMO_PYTHON
+# Widget Preview related
+.widget_preview/
+
+# Flutter web build artifacts served by the local preview (generated)
+/web/assets/
+/web/canvaskit/
+/web/flutter.js
+/web/flutter.js.map
+/web/flutter_bootstrap.js
+/web/flutter_service_worker.js
+/web/main.dart.js
+/web/version.json
+
+# OAuth credential exports (must never be committed)
+web.json
+client_secret*.json
+
+# Supabase CLI scratch state
+supabase/.temp/
