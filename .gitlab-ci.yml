@@ -231,7 +231,7 @@ android_release:
         abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
         mv "$apk" "build/app/outputs/flutter-apk/muday-${VERSION}-${abi}.apk"
       done
-      printf 'ANDROID_ARTIFACT_URL=%s/artifacts/download\n' "$CI_JOB_URL" > android-release.env
+      printf 'ANDROID_RELEASE_JOB_ID=%s\n' "$CI_JOB_ID" > android-release.env
   artifacts:
     name: "muday-android-$CI_COMMIT_SHORT_SHA"
     expire_in: 1 day
@@ -344,15 +344,18 @@ publish_gitlab_release:
         echo "Invalid release version."
         exit 1
       fi
+      APK_BASE_URL="$CI_PROJECT_URL/-/jobs/$ANDROID_RELEASE_JOB_ID/artifacts/file/build/app/outputs/flutter-apk"
       release-cli create --name "Muday $VERSION" --tag-name "$VERSION" --ref "$CI_COMMIT_SHA" \
         --description "## Muday App Release
 
       ### Android signed APKs
-      ABI-specific signed APKs are available in the linked build artifact. Choose the APK matching your device architecture.
+      Download the individual signed APK for your device architecture. Each link downloads the APK directly, not the job-artifact ZIP.
 
       ### iOS
       No iOS distribution binary is attached. The optional iOS job creates an unsigned verification artifact only; distribution requires Apple signing and provisioning.
 
       ### Website
       The Next.js production build is verified separately. Website deployment remains on Vercel." \
-        --assets-link "{\"name\":\"Android signed APKs\",\"url\":\"$ANDROID_ARTIFACT_URL\",\"link_type\":\"package\"}"
+        --assets-link "{\"name\":\"Android ARM64 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-arm64-v8a.apk\",\"link_type\":\"package\"}" \
+        --assets-link "{\"name\":\"Android ARMv7 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-armeabi-v7a.apk\",\"link_type\":\"package\"}" \
+        --assets-link "{\"name\":\"Android x86_64 APK\",\"url\":\"$APK_BASE_URL/muday-$VERSION-x86_64.apk\",\"link_type\":\"package\"}"
