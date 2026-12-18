@@ -151,10 +151,22 @@ class SupabaseAuthProvider implements IdentityProvider {
     try {
       googleAccount = await _googleSignIn.authenticate(scopeHint: scopes);
     } on GoogleSignInException catch (e) {
-      // Handle user cancellation silently
+      final details = e.description ?? e.toString();
+      debugPrint('Google sign-in exception (${e.code}): $details');
+
       if (e.code == GoogleSignInExceptionCode.canceled) {
-        debugPrint('Google sign in canceled by user');
-        // Throw a specific exception to signal cancellation
+        // Android Credential Manager can report OAuth configuration failures
+        // as "canceled" after the user selects an account. Do not silently
+        // convert that case into a normal user cancellation.
+        if (Platform.isAndroid) {
+          throw StateError(
+            'Android Google sign-in was canceled by Credential Manager. '
+            'If you selected an account, verify that Google Cloud has an '
+            'Android OAuth client for the exact package ID and signing SHA-1 '
+            'of this build (debug: com.hibir.zemen.debug; release: '
+            'com.hibir.zemen). Details: $details',
+          );
+        }
         throw const UserCanceledSignInException();
       }
       rethrow;
