@@ -1266,22 +1266,69 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           final routedChild = child ?? const SizedBox.shrink();
           final theme = Theme.of(context);
           final isDark = theme.brightness == Brightness.dark;
+          // In light mode, use the same full-bleed Ethiopian lifestyle
+          // photograph as the original app. Keep it behind every routed screen
+          // so the treatment is consistent across the entire native app.
+          final useEthiopianBackdrop = !kIsWeb && !isDark;
           final overlayStyle = SystemUiOverlayStyle(
-            statusBarColor: theme.scaffoldBackgroundColor,
+            statusBarColor: useEthiopianBackdrop
+                ? Colors.transparent
+                : theme.scaffoldBackgroundColor,
             statusBarIconBrightness:
                 isDark ? Brightness.light : Brightness.dark,
             statusBarBrightness:
                 isDark ? Brightness.dark : Brightness.light,
-            systemNavigationBarColor: theme.scaffoldBackgroundColor,
+            systemNavigationBarColor: useEthiopianBackdrop
+                ? Colors.transparent
+                : theme.scaffoldBackgroundColor,
             systemNavigationBarIconBrightness:
                 isDark ? Brightness.light : Brightness.dark,
+          );
+
+          final nativeApp = Theme(
+            // Let the root image show through Scaffold surfaces while keeping
+            // Material cards, dialogs, and controls on their own theme colors.
+            data: theme.copyWith(
+              scaffoldBackgroundColor: useEthiopianBackdrop
+                  ? Colors.transparent
+                  : theme.scaffoldBackgroundColor,
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (useEthiopianBackdrop) ...[
+                  // Porcelain base first; the low-opacity photograph is layered
+                  // above it so the textile and lifestyle details remain visible.
+                  const Positioned.fill(
+                    child: IgnorePointer(
+                      child: ColoredBox(color: Color(0xFFF9F7F2)),
+                    ),
+                  ),
+                  const Positioned.fill(
+                    child: IgnorePointer(
+                      child: Opacity(
+                        opacity: 0.14,
+                        child: Image(
+                          image: AssetImage(
+                            'assets/images/ethiopian_pattern_bg.jpg',
+                          ),
+                          fit: BoxFit.cover,
+                          alignment: Alignment.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                routedChild,
+              ],
+            ),
           );
 
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: overlayStyle,
             child: kIsWeb
                 ? WebsiteFrame(router: router, child: routedChild)
-                : (child ?? const ManualSplashScreen()),
+                : nativeApp,
           );
         },
       );
