@@ -930,7 +930,7 @@ class AppDesignSystem {
       dividerColor: darkOutlineVariant,
       dialogTheme: DialogThemeData(backgroundColor: darkSurface),
     );
-  }  } // ===========================================================================
+  } // ===========================================================================
   // LEGACY ALIASES FOR BACKWARD COMPATIBILITY
   // ===========================================================================
 

@@ -38,8 +38,6 @@ void main() {
       }
       expect(find.byKey(const Key('homeScreen')), findsOneWidget);
     },
-    skip: _testEmail.isEmpty || _testPassword.isEmpty
-        ? 'Set MUDAY_E2E_EMAIL and MUDAY_E2E_PASSWORD with a dedicated staging buyer account.'
-        : false,
+    skip: _testEmail.isEmpty || _testPassword.isEmpty,
   );
 }

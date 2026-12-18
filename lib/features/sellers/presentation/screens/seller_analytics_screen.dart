@@ -73,7 +73,7 @@ class SellerAnalyticsScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(sellerFulfillmentSummaryProvider),
         child: summaryAsync.when(
-          loading: () => const ListView(
+          loading: () => ListView(
             physics: AlwaysScrollableScrollPhysics(),
             children: [
               SizedBox(height: 220),

@@ -69,7 +69,7 @@ class ConnectivityHandler {
         final results = await _connectivity.checkConnectivity();
         _updateStatus(results);
       } catch (error) {
-        _logger.w('Initial connectivity check failed', error: error);
+        _logger.w('Initial connectivity check failed: $error');
       }
 
       _connectivitySubscription = _connectivity.onConnectivityChanged.listen(

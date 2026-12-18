@@ -1,0 +1,352 @@
+spec:
+  inputs:
+    release_version:
+      type: string
+      default: ""
+      description: "Optional semantic version for a signed Android APK build, e.g. 1.0.0."
+---
+# Muday CI/CD — GitLab implementation of:
+#   1) .github/workflows/verify.yml
+#   2) .github/workflows/build-release-apk.yml
+# The temporary phase3-verify.yml workflow is intentionally not included.
+#
+# Run verification from Build > Pipelines > Run pipeline (source=web).
+# Configure the RUN_* variables below to select verification tasks.
+# Run a release by pushing a vX.Y.Z tag, or use Run pipeline and set
+# RELEASE_VERSION=vX.Y.Z. GitLab CI/CD variables must be configured separately.
+
+stages:
+  - verify
+  - test
+  - build
+  - release
+
+variables:
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  CI: "true"
+  RUN_FLUTTER_TESTS: "true"
+  RUN_WEB_TYPECHECK: "true"
+  RUN_ANDROID_DEBUG_APK: "false"
+  RELEASE_VERSION: "$[[ inputs.release_version ]]"
+  BUILD_ANDROID: "true"
+  BUILD_IOS: "false"
+  BUILD_WEB: "true"
+  NODE_OPTIONS: "--max-old-space-size=4096"
+
+workflow:
+  rules:
+    # The GitHub verification workflow was manual-only.
+    - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
+    # Release workflow runs on semantic-version tags.
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+    - when: never
+
+.flutter:
+  image: ghcr.io/cirruslabs/flutter:stable
+  cache:
+    key:
+      files:
+        - pubspec.lock
+    paths:
+      - .pub-cache/
+      - .gradle/caches/
+      - .gradle/wrapper/
+  before_script:
+    - flutter --version
+    - dart --version
+    - flutter pub get
+
+.flutter_env:
+  extends: .flutter
+  before_script:
+    - flutter --version
+    - dart --version
+    - |
+      {
+        printf 'SUPABASE_URL=%s\n' "${SUPABASE_URL:-}"
+        printf 'SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY:-}"
+        printf 'GOOGLE_WEB_CLIENT_ID=%s\n' "${GOOGLE_WEB_CLIENT_ID:-}"
+        printf 'GOOGLE_ANDROID_RELEASE_CLIENT_ID=%s\n' "${GOOGLE_ANDROID_RELEASE_CLIENT_ID:-}"
+        printf 'GOOGLE_ANDROID_DEBUG_CLIENT_ID=%s\n' "${GOOGLE_ANDROID_DEBUG_CLIENT_ID:-}"
+        printf 'GOOGLE_IOS_CLIENT_ID=%s\n' "${GOOGLE_IOS_CLIENT_ID:-}"
+        printf 'CLOUDINARY_CLOUD_NAME=%s\n' "${CLOUDINARY_CLOUD_NAME:-}"
+        printf 'CLOUDINARY_UPLOAD_PRESET=%s\n' "${CLOUDINARY_UPLOAD_PRESET:-}"
+        printf 'CLOUDINARY_AVATAR_PRESET=%s\n' "${CLOUDINARY_AVATAR_PRESET:-}"
+      } > .env
+    - flutter pub get
+
+# ---------------------------------------------------------------------------
+# Manual verification workflow (equivalent to verify.yml)
+# --------------------------------------------------------------------------------------
+
+flutter_verification:
+  extends: .flutter_env
+  stage: verify
+  timeout: 45m
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $RUN_FLUTTER_TESTS == "true"'
+    - when: never
+  script:
+    - flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
+    - flutter test --no-pub
+    - |
+      if [ "$RUN_ANDROID_DEBUG_APK" = "true" ]; then
+        flutter build apk --debug --no-pub
+      fi
+
+web_verification:
+  image: node:22-bookworm
+  stage: verify
+  timeout: 30m
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $RUN_WEB_TYPECHECK == "true"'
+    - when: never
+  cache:
+    key:
+      files:
+        - apps/web/package-lock.json
+    paths:
+      - apps/web/node_modules/
+  before_script:
+    - cd apps/web
+    - |
+      {
+        printf 'NEXT_PUBLIC_SUPABASE_URL=%s\n' "${SUPABASE_URL:-}"
+        printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY:-}"
+        printf 'NEXT_PUBLIC_SITE_URL=http://localhost:3000\n'
+      } > .env.local
+    - npm ci
+  script:
+    - npm run test:checkout
+    - npm run typecheck
+    - npm run build
+
+backend_security_verification:
+  image: node:22-bookworm
+  stage: test
+  timeout: 20m
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
+    - when: never
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_DRIVER: overlay2
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends docker.io python3 python3-pip
+    - docker info
+    - docker run --name pg-test -e POSTGRES_PASSWORD=postgres -d postgres:15
+    - |
+      for attempt in $(seq 1 30); do
+        if docker exec pg-test pg_isready -U postgres >/dev/null 2>&1; then
+          exit 0
+        fi
+        sleep 1
+      done
+      docker logs pg-test
+      exit 1
+  script:
+    - node --experimental-strip-types test/security/edge_functions_test.mjs
+    - node --experimental-strip-types --test test/security/web_buyer_flow_test.mjs
+    - python3 test/security/db_integration_test.py
+  after_script:
+    - docker rm -f pg-test || true
+
+# ---------------------------------------------------------------------------
+# Release workflow (equivalent to build-release-apk.yml)
+# --------------------------------------------------------------------------------------
+
+android_release:
+  extends: .flutter_env
+  stage: build
+  timeout: 60m
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+    - if: '($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $RELEASE_VERSION != "" && $BUILD_ANDROID == "true"'
+    - when: never
+  variables:
+    _JAVA_OPTIONS: "-Xmx4g"
+    GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1"
+  script:
+    - |
+      if [ -n "${CI_COMMIT_TAG:-}" ]; then VERSION="$CI_COMMIT_TAG"; else VERSION="$RELEASE_VERSION"; fi
+      if ! printf '%s' "$VERSION" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
+        echo "Invalid release version. Use v1.2.3 or 1.2.3."
+        exit 1
+      fi
+      BUILD_NAME="${VERSION#v}"
+      printf 'VERSION=%s\nBUILD_NAME=%s\n' "$VERSION" "$BUILD_NAME" > release-version.env
+    - java -version
+    - bash tool/refresh_brand_assets.sh
+    - |
+      for name in ANDROID_KEYSTORE ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+        if [ -z "${!name:-}" ]; then
+          echo "Required GitLab CI/CD variable $name is missing."
+          exit 1
+        fi
+      done
+      if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+        echo "SUPABASE_URL and SUPABASE_ANON_KEY must be configured for a release build."
+        exit 1
+      fi
+    - mkdir -p android
+    - printf '%s' "$ANDROID_KEYSTORE" | base64 --decode > android/zemen_release.keystore
+    - keytool -list -keystore android/zemen_release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+    - |
+      {
+        printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+        printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+        printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+        printf 'storeFile=zemen_release.keystore\n'
+      } > android/key.properties
+    - |
+      source release-version.env
+      flutter build apk --release --split-per-abi \
+        --dart-define="SUPABASE_URL=$SUPABASE_URL" \
+        --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" \
+        --dart-define="GOOGLE_ANDROID_RELEASE_CLIENT_ID=${GOOGLE_ANDROID_RELEASE_CLIENT_ID:-}" \
+        --dart-define="CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-}" \
+        --dart-define="CLOUDINARY_UPLOAD_PRESET=${CLOUDINARY_UPLOAD_PRESET:-}" \
+        --dart-define="CLOUDINARY_AVATAR_PRESET=${CLOUDINARY_AVATAR_PRESET:-}" \
+        --build-name="$BUILD_NAME" \
+        --build-number="$CI_PIPELINE_IID"
+    - |
+      shopt -s nullglob
+      apks=(build/app/outputs/flutter-apk/app-*-release.apk)
+      if [ "${#apks[@]}" -eq 0 ]; then
+        echo "No release APKs were produced."
+        exit 1
+      fi
+      for apk in "${apks[@]}"; do
+        abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
+        mv "$apk" "build/app/outputs/flutter-apk/muday-${VERSION}-${abi}.apk"
+      done
+      printf 'ANDROID_ARTIFACT_URL=%s/artifacts/download\n' "$CI_JOB_URL" > android-release.env
+  artifacts:
+    name: "muday-android-$CI_COMMIT_SHORT_SHA"
+    expire_in: 1 day
+    paths:
+      - build/app/outputs/flutter-apk/muday-*.apk
+    reports:
+      dotenv: android-release.env
+    when: always
+
+web_release_verification:
+  image: node:22-bookworm
+  stage: verify
+  timeout: 30m
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RELEASE_VERSION != "" && $BUILD_WEB == "true"'
+    - when: never
+  before_script:
+    - cd apps/web
+    - |
+      {
+        printf 'NEXT_PUBLIC_SUPABASE_URL=%s\n' "${SUPABASE_URL:-}"
+        printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY:-}"
+        printf 'NEXT_PUBLIC_SITE_URL=https://verification.invalid\n'
+      } > .env.local
+    - npm ci
+  script:
+    - npm run test:checkout
+    - npm run typecheck
+    - npm run build
+
+# Optional unsigned iOS verification. Requires a self-managed GitLab macOS
+# runner registered with the "macos" tag. This is not a distributable IPA.
+ios_unsigned_verification:
+  stage: build
+  tags:
+    - macos
+  timeout: 60m
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RELEASE_VERSION != "" && $BUILD_IOS == "true"'
+      when: manual
+      allow_failure: true
+    - when: never
+  before_script:
+    - flutter --version
+    - flutter pub get
+    - bash tool/refresh_brand_assets.sh
+    - |
+      {
+        printf 'SUPABASE_URL=%s\n' "${SUPABASE_URL:-}"
+        printf 'SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY:-}"
+        printf 'GOOGLE_WEB_CLIENT_ID=%s\n' "${GOOGLE_WEB_CLIENT_ID:-}"
+        printf 'GOOGLE_ANDROID_RELEASE_CLIENT_ID=%s\n' "${GOOGLE_ANDROID_RELEASE_CLIENT_ID:-}"
+        printf 'GOOGLE_ANDROID_DEBUG_CLIENT_ID=%s\n' "${GOOGLE_ANDROID_DEBUG_CLIENT_ID:-}"
+        printf 'GOOGLE_IOS_CLIENT_ID=%s\n' "${GOOGLE_IOS_CLIENT_ID:-}"
+        printf 'CLOUDINARY_CLOUD_NAME=%s\n' "${CLOUDINARY_CLOUD_NAME:-}"
+        printf 'CLOUDINARY_UPLOAD_PRESET=%s\n' "${CLOUDINARY_UPLOAD_PRESET:-}"
+        printf 'CLOUDINARY_AVATAR_PRESET=%s\n' "${CLOUDINARY_AVATAR_PRESET:-}"
+      } > .env
+  script:
+    - flutter build ios --config-only --no-codesign
+    - |
+      cd ios
+      sed -i '' "s/# platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+      sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
+      sed -i '' "s/# platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+      sed -i '' "s/platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
+      cat >> Podfile <<'RUBY'
+
+      post_install do |installer|
+        installer.pods_project.targets.each do |target|
+          flutter_additional_ios_build_settings(target)
+          target.build_configurations.each do |config|
+            config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
+          end
+        end
+      end
+      RUBY
+      cd ..
+    - |
+      VERSION="${RELEASE_VERSION#v}"
+      flutter build ipa --no-codesign --build-name="$VERSION" --build-number="$CI_PIPELINE_IID"
+    - mkdir -p Payload build/ios/ipa-release
+    - mv build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app Payload/
+    - |
+      VERSION="${RELEASE_VERSION#v}"
+      zip -r "muday-$VERSION-unsigned.ipa" Payload
+      mv "muday-$VERSION-unsigned.ipa" build/ios/ipa-release/
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - build/ios/ipa-release/muday-*.ipa
+
+publish_gitlab_release:
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  stage: release
+  needs:
+    - job: android_release
+      artifacts: true
+    - job: web_release_verification
+      artifacts: false
+      optional: true
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RELEASE_VERSION != "" && $BUILD_ANDROID == "true"'
+    - when: never
+  script:
+    - |
+      if [ -n "${CI_COMMIT_TAG:-}" ]; then VERSION="$CI_COMMIT_TAG"; else VERSION="$RELEASE_VERSION"; fi
+      if ! printf '%s' "$VERSION" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
+        echo "Invalid release version."
+        exit 1
+      fi
+      release-cli create --name "Muday $VERSION" --tag-name "$VERSION" --ref "$CI_COMMIT_SHA" \
+        --description "## Muday App Release
+
+      ### Android signed APKs
+      ABI-specific signed APKs are available in the linked build artifact. Choose the APK matching your device architecture.
+
+      ### iOS
+      No iOS distribution binary is attached. The optional iOS job creates an unsigned verification artifact only; distribution requires Apple signing and provisioning.
+
+      ### Website
+      The Next.js production build is verified separately. Website deployment remains on Vercel." \
+        --assets-link "{\"name\":\"Android signed APKs\",\"url\":\"$ANDROID_ARTIFACT_URL\",\"link_type\":\"package\"}"
