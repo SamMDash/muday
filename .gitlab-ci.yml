@@ -27,7 +27,7 @@ variables:
   CI: "true"
   RUN_FLUTTER_TESTS: "true"
   RUN_WEB_TYPECHECK: "true"
-  RUN_ANDROID_DEBUG_APK: "false"
+  RUN_ANDROID_DEBUG_APK: "true"
   RELEASE_VERSION: "$[[ inputs.release_version ]]"
   BUILD_ANDROID: "true"
   BUILD_IOS: "false"
