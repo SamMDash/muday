@@ -166,16 +166,30 @@ class SupabaseAuthProvider implements IdentityProvider {
       throw StateError('Google did not return an ID token.');
     }
 
-    // Try to get access token for standard scopes.
-    // If this fails on some platforms, Supabase might still work with just the ID token
-    // depending on the provider configuration.
+    // Supabase requires Google's access token as well as the ID token for
+    // native Google sign-in. Check existing authorization first, then request
+    // the scopes explicitly if this account has not granted them yet.
+    final authorizationClient = googleAccount.authorizationClient;
     String? accessToken;
     try {
-      final tokenInfo = await googleAccount.authorizationClient
-          .authorizationForScopes(scopes);
-      accessToken = tokenInfo?.accessToken;
+      accessToken = (await authorizationClient
+              .authorizationForScopes(scopes))
+          ?.accessToken;
     } catch (e) {
-      debugPrint('Authorization for scopes failed: $e');
+      debugPrint('Existing Google scope authorization unavailable: $e');
+    }
+
+    if (accessToken == null || accessToken.isEmpty) {
+      final authorization =
+          await authorizationClient.authorizeScopes(scopes);
+      accessToken = authorization.accessToken;
+    }
+
+    if (accessToken.isEmpty) {
+      throw StateError(
+        'Google did not grant the required access token. Check the Android '
+        'OAuth client ID, signing certificate SHA-1, and Google consent scopes.',
+      );
     }
 
     final response = await Supabase.instance.client.auth.signInWithIdToken(
