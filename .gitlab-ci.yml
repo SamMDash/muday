@@ -92,8 +92,14 @@ flutter_verification:
     - flutter test --no-pub
     - |
       if [ "$RUN_ANDROID_DEBUG_APK" = "true" ]; then
+        bash tool/refresh_brand_assets.sh
         flutter build apk --debug --no-pub
       fi
+  artifacts:
+    when: always
+    expire_in: 1 day
+    paths:
+      - build/app/outputs/flutter-apk/app-debug.apk
 
 web_verification:
   image: node:22-bookworm
