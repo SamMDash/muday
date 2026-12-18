@@ -221,10 +221,10 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  # Square, full-bleed master derived from the supplied brand artwork.
   image_path: "assets/images/app_icon.png"
   adaptive_icon_background: "#000000"
-  adaptive_icon_foreground: "assets/images/app_icon.png"
+  adaptive_icon_foreground: "assets/images/brand/muday-adaptive-foreground.png"
+  adaptive_icon_monochrome: "assets/images/brand/muday-adaptive-monochrome.png"
   web:
     generate: true
     image_path: "assets/images/app_icon.png"
