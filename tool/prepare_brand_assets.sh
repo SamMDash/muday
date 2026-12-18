@@ -41,7 +41,9 @@ for icon_xml in ic_launcher.xml ic_launcher_round.xml; do
   cat > "$ROOT/android/app/src/main/res/mipmap-anydpi-v26/$icon_xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/muday_adaptive_background" />
+    <!-- Transparent surface lets Samsung apply its glass treatment and
+         Android launchers apply themed-icon colors. -->
+    <background android:drawable="@android:color/transparent" />
     <foreground android:drawable="@drawable/muday_adaptive_foreground" />
     <monochrome android:drawable="@drawable/muday_adaptive_monochrome" />
 </adaptive-icon>
@@ -64,7 +66,16 @@ copy_asset "$SRC/Favicon / Black & gold / 48-48.png" "$ROOT/apps/web/public/favi
 
 copy_asset "$SRC/Web navigation lockup / Black & gold-web-lockup.png" "$ROOT/assets/images/brand/muday-wordmark-black-gold.png"
 copy_asset "$SRC/Web navigation lockup / Black & gold-web-lockup.png" "$ROOT/apps/web/public/brand/muday-wordmark-black-gold.png"
-copy_asset "$SRC/Social share / Black & gold / 1200 × 630-social-1200x630.png" "$ROOT/apps/web/public/brand/muday-social-share.png"
+SOCIAL_SHARE="$SRC/Social share / Black & gold / 1200 × 630-social-1200x630.png"
+if [[ -f "$SOCIAL_SHARE" ]]; then
+  copy_asset "$SOCIAL_SHARE" "$ROOT/apps/web/public/brand/muday-social-share.png"
+else
+  # This export is optional for app builds. Keep Next.js metadata resolvable
+  # with the master wordmark when the ZIP does not contain a social-share PNG.
+  echo "Warning: social-share export missing; using the master wordmark fallback." >&2
+  cp "$ROOT/apps/web/public/brand/muday-wordmark-black-gold.png" \
+    "$ROOT/apps/web/public/brand/muday-social-share.png"
+fi
 copy_asset "$SRC/Avatar / Black & gold / 320-avatar-320.png" "$ROOT/apps/web/public/brand/muday-avatar.png"
 copy_asset "$SRC/One-color / on white / Black & gold-monochrome.png" "$ROOT/assets/images/brand/muday-wordmark-on-white.png"
 copy_asset "$SRC/One-color / reversed / Black & gold-monochrome.png" "$ROOT/assets/images/brand/muday-wordmark-reversed.png"
