@@ -468,7 +468,14 @@ class SystemThemeDetector extends ConsumerWidget {
 
     // Update the system brightness provider
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(systemBrightnessProvider.notifier).state = systemBrightness;
+      // A queued frame callback can run after this ConsumerWidget is removed.
+      // Never read or mutate a provider through a disposed WidgetRef.
+      if (!context.mounted) return;
+
+      final controller = ref.read(systemBrightnessProvider.notifier);
+      if (controller.state != systemBrightness) {
+        controller.state = systemBrightness;
+      }
     });
 
     return child;
