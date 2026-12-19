@@ -81,12 +81,12 @@ class _EmailConfirmationScreenState
       backgroundColor: AppDesignSystem.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
+                padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 24),
                 decoration: BoxDecoration(
                   color: AppDesignSystem.surface,
                   borderRadius: BorderRadius.circular(28),
