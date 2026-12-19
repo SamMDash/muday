@@ -39,7 +39,7 @@ class LoginSignupScreen extends ConsumerWidget {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 480),
                       child: Container(
-                        padding: const EdgeInsets.all(36),
+                        padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 24),
                         decoration: BoxDecoration(
                           color: AppDesignSystem.surface,
                           borderRadius: BorderRadius.circular(24),
