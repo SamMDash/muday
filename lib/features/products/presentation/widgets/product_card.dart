@@ -691,7 +691,7 @@ class ProductCardState extends ConsumerState<ProductCard>
       child: Tooltip(
         message: semanticLabel,
         child: Material(
-          color: AppDesignSystem.background.withValues(alpha: 0.8),
+          color: AppDesignSystem.surface.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
           child: InkWell(
             onTap: onTap,
