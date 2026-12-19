@@ -15,8 +15,8 @@ class ResponsiveTheme {
 
   /// Minimal page-edge gutter used by responsive screen content.
   static double responsivePadding(BuildContext context) {
-    if (isMobile(context)) return 4.0;
-    if (isTablet(context)) return 8.0;
+    if (isMobile(context)) return 2.0;
+    if (isTablet(context)) return 6.0;
     return 12.0;
   }
 }
