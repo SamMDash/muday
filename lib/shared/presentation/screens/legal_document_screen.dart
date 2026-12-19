@@ -71,7 +71,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
                     WebLayout.constrain(
                       Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: isDesktop ? 32.0 : 16.0,
+                          horizontal: AppDesignSystem.getResponsivePadding(context).left,
                           vertical: isDesktop ? 40.0 : 16.0,
                         ),
                         child: Center(
