@@ -26,6 +26,7 @@ class ProductCard extends ConsumerStatefulWidget {
   final VoidCallback onPress;
   final VoidCallback? onRemove;
   final String imageUrl;
+  final double imageHeightMultiplier;
   final String? heroTag;
 
   final Product? product;
@@ -60,6 +61,7 @@ class ProductCard extends ConsumerStatefulWidget {
     this.isFavorite = false,
     this.isNew = false,
     this.onAddToCart,
+    this.imageHeightMultiplier = 1.0,
     super.key,
   });
 
@@ -310,7 +312,7 @@ class ProductCardState extends ConsumerState<ProductCard>
                   children: [
                     LayoutBuilder(
                       builder: (context, constraints) => _buildImageSection(
-                        constraints.maxWidth * 0.87,
+                        constraints.maxWidth * 0.87 * widget.imageHeightMultiplier,
                         hasDiscount,
                         showQuickActions,
                       ),
