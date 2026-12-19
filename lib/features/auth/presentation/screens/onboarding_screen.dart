@@ -131,7 +131,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           // Top controls
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 12, AppDesignSystem.getResponsivePadding(context).left, 0),
               child: Row(
                 children: [
                   Container(
@@ -190,7 +190,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             child: Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 0, AppDesignSystem.getResponsivePadding(context).left, 20),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 580),
                   child: Container(
