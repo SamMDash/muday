@@ -906,7 +906,7 @@ class _HeadlineBlock extends StatelessWidget {
     final hasDiscount = product.discountPercentage > 0;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 16, AppDesignSystem.getResponsivePadding(context).left, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1049,7 +1049,7 @@ class _TrustStrip extends StatelessWidget {
     final inStock = product.countInStock > 0;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 16, AppDesignSystem.getResponsivePadding(context).left, 0),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
@@ -1132,7 +1132,7 @@ class _ContactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 12, AppDesignSystem.getResponsivePadding(context).left, 0),
       child: Row(
         children: [
           Expanded(
@@ -1186,7 +1186,7 @@ class _SellerCard extends StatelessWidget {
     final name = product.sellerName?.trim().isNotEmpty == true ? product.sellerName!.trim() : 'Seller';
     final avatar = product.sellerAvatarUrl?.trim();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 16, AppDesignSystem.getResponsivePadding(context).left, 0),
       child: Material(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(13),
