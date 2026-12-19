@@ -72,11 +72,11 @@ class ResponsiveLayout {
 
     switch (deviceType) {
       case DeviceType.mobile:
-        return const EdgeInsets.symmetric(horizontal: 16);
+        return const EdgeInsets.symmetric(horizontal: 2);
       case DeviceType.tablet:
-        return const EdgeInsets.symmetric(horizontal: 24);
+        return const EdgeInsets.symmetric(horizontal: 6);
       case DeviceType.desktop:
-        return const EdgeInsets.symmetric(horizontal: 32);
+        return const EdgeInsets.symmetric(horizontal: 12);
     }
   }
 
