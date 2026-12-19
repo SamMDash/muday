@@ -29,7 +29,7 @@ class GiftCardsScreen extends ConsumerWidget {
                             children: [
                               WebLayout.constrain(
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+                                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 24),
                                   child: giftCards.isEmpty
                                       ? _buildEmptyState(context)
                                       : Center(
