@@ -43,7 +43,7 @@ class _PushNotificationsScreenState
                 Expanded(
                   child: ListView(
                     padding: EdgeInsets.symmetric(
-                      horizontal: WebLayout.isDesktopWeb(context) ? 24 : 20.0,
+                      horizontal: AppDesignSystem.getResponsivePadding(context).left,
                       vertical: 20.0,
                     ),
                     children: [
