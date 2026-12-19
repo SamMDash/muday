@@ -148,7 +148,7 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? 28 : 16,
+                  horizontal: AppDesignSystem.getResponsivePadding(context).left,
                   vertical: 20,
                 ),
                 children: [
