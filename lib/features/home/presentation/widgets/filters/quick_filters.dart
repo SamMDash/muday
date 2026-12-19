@@ -272,7 +272,7 @@ class _QuickFiltersState extends State<QuickFilters>
                 width: AppDesignSystem.iconSizeLG,
                 height: AppDesignSystem.iconSizeLG,
                 decoration: BoxDecoration(
-                  color: AppDesignSystem.background,
+                  color: AppDesignSystem.surfaceVariant,
                   borderRadius: BorderRadius.circular(
                     AppDesignSystem.radiusFull,
                   ),
