@@ -233,7 +233,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _buildSectionLabel(context, 'Appearance'),
         _buildSettingsGroup([
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 14, AppDesignSystem.getResponsivePadding(context).left, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
