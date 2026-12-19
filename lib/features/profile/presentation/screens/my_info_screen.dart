@@ -255,7 +255,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                     key: _formKey,
                     child: ListView(
                       padding: EdgeInsets.symmetric(
-                        horizontal: WebLayout.isDesktopWeb(context) ? 24 : 16,
+                        horizontal: AppDesignSystem.getResponsivePadding(context).left,
                         vertical: 16,
                       ),
                       children: [
