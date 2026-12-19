@@ -1587,7 +1587,7 @@ class _DesktopDetail extends ConsumerWidget {
                             onReport(product, isLimitedAccess: false),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(40, 8, 40, 0),
+                        padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 8, AppDesignSystem.getResponsivePadding(context).left, 0),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1619,7 +1619,7 @@ class _DesktopDetail extends ConsumerWidget {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(40, 40, 40, 0),
+                        padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 24, AppDesignSystem.getResponsivePadding(context).left, 0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1668,7 +1668,7 @@ class _DesktopBreadcrumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(40, 16, 40, 8),
+      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 12, AppDesignSystem.getResponsivePadding(context).left, 8),
       child: Row(
         children: [
           InkWell(
