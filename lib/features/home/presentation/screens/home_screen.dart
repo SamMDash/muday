@@ -48,13 +48,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   late TabController _tabController;
   bool _tabControllerUpdateScheduled = false;
   int? _pendingTabControllerLength;
-  bool _isLoadingMore = false;
   bool _isScrolled = false; // Track scroll state
-  // Home screen load-more behaviour
-  static const int _homeLoadBatchSize =
-      12; // how many items to load per "Load more"
-  static const int _homeMaxItems =
-      48; // maximum items to keep in home before opening full list
+  // Keep the homepage storefront concise; the complete section opens separately.
   static const int _previewProductLimit = 8;
   // Create persistent maps to store keys for each tab
   final Map<String, GlobalKey> _tabKeys = {};
@@ -246,39 +241,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   // Legacy unscoped loader removed; use brand-scoped `_loadMoreProductsForBrand` instead.
-
-  /// Load more products specifically for a brand (primary category).
-  void _loadMoreProductsForBrand(String brandName) {
-    final notifier = ref.read(productProvider.notifier);
-    final state = ref.read(productProvider);
-
-    // Determine if provider has more pages for the requested filter.
-    if (!state.hasMore) {
-      // Button will be disabled by UI; nothing to do.
-      return;
-    }
-
-    // If we've already loaded enough items for home, open the full list instead
-    final brandProducts = _filterProductsForPrimaryCategory(
-      state.products,
-      brandName,
-    );
-    if (brandProducts.length >= _homeMaxItems) {
-      context.push('/products/new-arrivals');
-      return;
-    }
-
-    setState(() => _isLoadingMore = true);
-    notifier
-        .fetchProducts(
-          append: true,
-          limit: _homeLoadBatchSize,
-          filter: ProductFilter(brandIds: [brandName], status: 'approved'),
-        )
-        .whenComplete(() {
-          if (mounted) setState(() => _isLoadingMore = false);
-        });
-  }
 
   List<dynamic> _filterProductsForPrimaryCategory(
     List<dynamic> products,
@@ -726,11 +688,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       tertiaryCategory: selectedTertiaryCategory,
     );
     final shopDisplayProducts =
-        isLimitedAccess
-            ? categoryProducts.take(_previewProductLimit).toList()
-            : (isPreview
-              ? categoryProducts.take(_previewProductLimit).toList()
-                : categoryProducts);
+        categoryProducts.take(_previewProductLimit).toList();
     final allowedLimitedProductIds =
         shopDisplayProducts.map((product) => product.id.toString()).toSet();
     final shopIsLoading = shopProductState.isLoading;
@@ -943,41 +901,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               letterSpacing: -0.3,
                             ),
                       ),
-                      TextButton(
-                        onPressed:
-                            isLimitedAccess
-                                ? () {
-                                  _openRegistrationFeeGate();
-                                }
-                                : isPreview
-                                ? () {
-                                  if (!authState.isAuthenticated) {
-                                    context.push('/login');
-                                  } else {
-                                    _openRegistrationFeeGate();
-                                  }
-                                }
-                                : () {
-                                  context.push('/products/new-arrivals');
-                                },
-                        child: Row(
-                          children: [
-                            Text(
-                              isPreview ? 'Unlock all' : 'View all',
-                              style: AppDesignSystem.labelLarge.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: AppDesignSystem.primary,
-                              ),
-                            ),
-                            SizedBox(width: AppDesignSystem.spaceXS),
-                            Icon(
-                              Icons.arrow_forward,
-                              size: AppDesignSystem.iconSizeSM,
-                              color: AppDesignSystem.primary,
-                            ),
-                          ],
-                        ),
-                      ),
+
                     ],
                   ),
                 ),
@@ -1049,6 +973,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 numReviews: product.numReviews,
                                 manufacturer: product.manufacturer,
                                 product: product,
+                                imageHeightMultiplier: 1.5,
                                 discount: (product.discount ?? 0.0).toDouble(),
                                 isNew: product.isNew,
                                 isFavorite: wishlistState.isInWishlist(
@@ -1132,19 +1057,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                 ),
 
-              // Unified banner already shown above in main content
-              // Only show "Load more" button for subscribed users with more products
-              if (!isPreview && (shopProductState.hasMore || _isLoadingMore))
+              // Keep the homepage preview short and open the full filtered section on demand.
+              if (categoryProducts.length > _previewProductLimit ||
+                  shopProductState.hasMore)
                 SliverToBoxAdapter(
                   child: Center(
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         vertical: AppDesignSystem.spaceLG,
                       ),
-                      child: LoadMoreButton(
-                        isLoading: _isLoadingMore,
-                        hasMore: shopProductState.hasMore,
-                        onPressed: () => _loadMoreProductsForBrand(brand.name),
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          if (isPreview) {
+                            if (!authState.isAuthenticated) {
+                              context.push('/login');
+                            } else {
+                              _openRegistrationFeeGate();
+                            }
+                            return;
+                          }
+                          SectionNavigator.navigateToSection(
+                            context,
+                            title: 'Shop the Latest',
+                            products: categoryProducts,
+                            categories: categories,
+                            createCartItemCallback:
+                                ProductGrid.createDefaultCartItem,
+                          );
+                        },
+                        icon: const Icon(Icons.arrow_forward),
+                        label: const Text('View all'),
                       ),
                     ),
                   ),
