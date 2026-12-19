@@ -692,13 +692,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _buildUnauthenticatedProfile(BuildContext context) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+      padding: const EdgeInsets.fromLTRB(2, 24, 2, 40),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+            padding: const EdgeInsets.fromLTRB(12, 28, 12, 24),
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(24),
