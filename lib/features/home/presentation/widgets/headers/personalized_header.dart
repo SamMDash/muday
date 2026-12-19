@@ -17,15 +17,15 @@ class PersonalizedHeader extends ConsumerWidget {
       padding: EdgeInsets.only(
         left: AppDesignSystem.getResponsiveValue(
           context,
-          mobile: AppDesignSystem.spaceLG,
-          tablet: AppDesignSystem.spaceXL,
-          desktop: AppDesignSystem.space2XL,
+          mobile: 2.0,
+          tablet: 6.0,
+          desktop: 12.0,
         ),
         right: AppDesignSystem.getResponsiveValue(
           context,
-          mobile: AppDesignSystem.spaceLG,
-          tablet: AppDesignSystem.spaceXL,
-          desktop: AppDesignSystem.space2XL,
+          mobile: 2.0,
+          tablet: 6.0,
+          desktop: 12.0,
         ),
         top: 0, // Remove top padding to eliminate space above
         bottom: 0, // Remove bottom padding to eliminate space below
