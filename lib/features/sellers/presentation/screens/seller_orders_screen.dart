@@ -180,7 +180,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
   Widget _buildAppBar(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 16, 10),
+      padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         border: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant)),
@@ -220,7 +220,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
       height: 54,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 9, 16, 8),
+        padding: const EdgeInsets.fromLTRB(2, 9, 2, 8),
         itemCount: _filterTabs.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
