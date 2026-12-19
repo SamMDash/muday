@@ -216,7 +216,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                 constraints: const BoxConstraints(maxWidth: 500),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 24.0, left: 16.0, right: 16.0),
+                  padding: EdgeInsets.only(bottom: 24.0, left: AppDesignSystem.getResponsivePadding(context).left, right: AppDesignSystem.getResponsivePadding(context).left),
                   child: Column(
                     children: [
                       // Brand logo floating above the card
