@@ -80,9 +80,9 @@ class ShopByBrandSection extends ConsumerWidget {
       padding: EdgeInsets.symmetric(
         horizontal: AppDesignSystem.getResponsiveValue(
           context,
-          mobile: AppDesignSystem.spaceLG,
-          tablet: AppDesignSystem.spaceXL,
-          desktop: AppDesignSystem.space2XL,
+          mobile: 2.0,
+          tablet: 6.0,
+          desktop: 12.0,
         ),
         vertical: AppDesignSystem.spaceMD,
       ),
@@ -238,9 +238,9 @@ class ShopByBrandSection extends ConsumerWidget {
       padding: EdgeInsets.symmetric(
         horizontal: AppDesignSystem.getResponsiveValue(
           context,
-          mobile: AppDesignSystem.spaceLG,
-          tablet: AppDesignSystem.spaceXL,
-          desktop: AppDesignSystem.space2XL,
+          mobile: 2.0,
+          tablet: 6.0,
+          desktop: 12.0,
         ),
         vertical: AppDesignSystem.spaceLG,
       ),
