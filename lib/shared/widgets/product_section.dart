@@ -242,9 +242,9 @@ class ProductSection extends ConsumerWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           vertical: AppDesignSystem.space2XL,
-          horizontal: AppDesignSystem.spaceXL,
+          horizontal: AppDesignSystem.getResponsivePadding(context).left,
         ),
         child: Container(
           padding: const EdgeInsets.all(AppDesignSystem.spaceXL),
