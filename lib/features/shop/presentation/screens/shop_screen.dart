@@ -145,7 +145,7 @@ class ShopScreen extends ConsumerWidget {
                 maxWidth: WebLayout.contentMaxWidth,
               ),
               child: Container(
-                margin: const EdgeInsets.fromLTRB(32, 28, 32, 20),
+                margin: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 16, AppDesignSystem.getResponsivePadding(context).left, 12),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
                 decoration: BoxDecoration(
@@ -239,7 +239,7 @@ class ShopScreen extends ConsumerWidget {
               ),
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                    EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
