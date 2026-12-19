@@ -91,7 +91,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                 constraints: const BoxConstraints(maxWidth: 960),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: WebLayout.isDesktopWeb(context) ? 32 : AppDesignSystem.spaceLG,
+                    horizontal: AppDesignSystem.getResponsivePadding(context).left,
                     vertical: AppDesignSystem.spaceLG,
                   ),
                   child: Column(
