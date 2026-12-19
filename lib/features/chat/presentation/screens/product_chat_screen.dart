@@ -362,7 +362,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
       onRefresh: () => _loadMessages(),
       child: ListView.builder(
         controller: _listController,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 12, AppDesignSystem.getResponsivePadding(context).left, 16),
         itemCount: _messages.length,
         itemBuilder: (context, index) {
           final message = _messages[index];
