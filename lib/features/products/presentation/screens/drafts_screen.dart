@@ -170,7 +170,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
     return RefreshIndicator(
       onRefresh: _loadDrafts,
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 12),
         itemCount: _drafts.length,
         itemBuilder: (context, index) {
           final draft = _drafts[index];
