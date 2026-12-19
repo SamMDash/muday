@@ -107,7 +107,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         WebLayout.constrain(
                           Padding(
                             padding: EdgeInsets.symmetric(
-                              horizontal: isDesktop ? 32.0 : 20.0,
+                              horizontal: AppDesignSystem.getResponsivePadding(context).left,
                               vertical: 24.0,
                             ),
                             child: Column(
