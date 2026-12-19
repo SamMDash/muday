@@ -58,7 +58,7 @@ class _AddNewAddressScreenState extends ConsumerState<AddNewAddressScreen> {
                     key: _formKey,
                     child: SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
-                        horizontal: WebLayout.isDesktopWeb(context) ? 40 : 24,
+                        horizontal: AppDesignSystem.getResponsivePadding(context).left,
                         vertical: 24,
                       ),
                       child: Column(
