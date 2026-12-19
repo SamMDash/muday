@@ -702,7 +702,7 @@ class _MobileDetail extends ConsumerWidget {
                   offset: const Offset(0, -24),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.background,
+                      color: AppDesignSystem.surface,
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(24),
                       ),
