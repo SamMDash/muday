@@ -291,7 +291,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
           child: isDesktop
               ? WebLayout.constrain(
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -308,7 +308,7 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                   ),
                 )
               : Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
