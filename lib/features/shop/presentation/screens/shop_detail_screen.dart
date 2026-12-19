@@ -107,7 +107,7 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
               constraints: const BoxConstraints(maxWidth: 800),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? 32 : 16,
+                  horizontal: AppDesignSystem.getResponsivePadding(context).left,
                   vertical: 20,
                 ),
                 child: ListView.builder(
