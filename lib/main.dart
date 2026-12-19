@@ -90,26 +90,26 @@ const String _productCacheSchemaVersionKey = 'product_cache_schema_version';
 
 // Helper functions to reduce complexity in logging filter
 bool _isLoggerBoxOutput(String message) {
-  return message.contains('┌───────────────────') ||
-      message.contains('├┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄') ||
-      message.contains('└───────────────────');
+  return message.contains('ââââââââââââââââââââ') ||
+      message.contains('âââââââââââââââââ') ||
+      message.contains('ââââââââââââââââââââ');
 }
 
 bool _isVerboseProductLog(String message) {
   final verbosePatterns = [
-    '💡 Loading products for user',
-    '💡 User is admin',
-    '💡 Filter parameters',
-    '💡 API result keys',
-    '💡 Total products received',
-    '💡 Parsed',
-    '💡 Product:',
-    '💡 Showing all',
-    '💡 Product cache cleared',
-    '💡 Scheduling token refresh',
-    '💡 Analytics error',
-    '🐛 Scheduling token refresh',
-    '� Analytics error',
+    'í½í²¡ Loading products for user',
+    'í½í²¡ User is admin',
+    'í½í²¡ Filter parameters',
+    'í½í²¡ API result keys',
+    'í½í²¡ Total products received',
+    'í½í²¡ Parsed',
+    'í½í²¡ Product:',
+    'í½í²¡ Showing all',
+    'í½í²¡ Product cache cleared',
+    'í½í²¡ Scheduling token refresh',
+    'í½í²¡ Analytics error',
+    'í½í° Scheduling token refresh',
+    'ï¿½ Analytics error',
   ];
 
   return verbosePatterns.any((pattern) => message.contains(pattern));
@@ -136,7 +136,7 @@ void _configureSilentLogging() {
     originalDebugPrint(message, wrapWidth: wrapWidth);
   };
 
-  log('🔇 Verbose logging filtered - only important messages will show');
+  log('í½í´ Verbose logging filtered - only important messages will show');
 }
 
 SemanticsHandle? _webSemanticsHandle;
@@ -1269,7 +1269,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           // In light mode, use the same full-bleed Ethiopian lifestyle
           // photograph as the original app. Keep it behind every routed screen
           // so the treatment is consistent across the entire native app.
-          final useEthiopianBackdrop = !kIsWeb && !isDark;
+          final useEthiopianBackdrop = !kIsWeb;
           final overlayStyle = SystemUiOverlayStyle(
             statusBarColor: useEthiopianBackdrop
                 ? Colors.transparent
@@ -1297,20 +1297,26 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
               fit: StackFit.expand,
               children: [
                 if (useEthiopianBackdrop) ...[
-                  // Porcelain base first; the low-opacity photograph is layered
-                  // above it so the textile and lifestyle details remain visible.
-                  const Positioned.fill(
+                  // Theme-specific Ethiopian textile backgrounds remain behind
+                  // routed screens; cards and controls keep their own surfaces.
+                  Positioned.fill(
                     child: IgnorePointer(
-                      child: ColoredBox(color: Color(0xFFF9F7F2)),
+                      child: ColoredBox(
+                        color: isDark
+                            ? const Color(0xFF211A15)
+                            : const Color(0xFFF9F7F2),
+                      ),
                     ),
                   ),
-                  const Positioned.fill(
+                  Positioned.fill(
                     child: IgnorePointer(
                       child: Opacity(
-                        opacity: 0.24,
+                        opacity: isDark ? 0.58 : 0.24,
                         child: Image(
                           image: AssetImage(
-                            'assets/images/ethiopian_pattern_bg.jpg',
+                            isDark
+                                ? 'assets/images/ethiopian_pattern_bg_dark.png'
+                                : 'assets/images/ethiopian_pattern_bg.jpg',
                           ),
                           fit: BoxFit.cover,
                           alignment: Alignment.center,
