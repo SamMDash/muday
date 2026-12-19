@@ -226,7 +226,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
             children: [
               WebLayout.constrain(
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
