@@ -685,7 +685,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ? ((contentWidth - WebLayout.contentMaxWidth) / 2)
                 .clamp(24.0, 600.0)
               .toDouble()
-          : 16.0;
+          : AppDesignSystem.getResponsivePadding(context).left;
 
       return CustomScrollView(
         slivers: [
@@ -736,7 +736,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               delegate: SliverChildBuilderDelegate((context, index) {
                 final product = filteredProducts[index];
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left),
                   child: _buildProductCard(product),
                 );
               }, childCount: filteredProducts.length),
@@ -752,7 +752,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           // Popular searches section
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+              padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 20, AppDesignSystem.getResponsivePadding(context).left, 10),
               child: Text(
                 'POPULAR CURATIONS',
                 style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading, letterSpacing: 1.5),
@@ -761,7 +761,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left),
               child: _buildPopularSearches(tabName),
             ),
           ),
@@ -769,7 +769,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+            padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 20, AppDesignSystem.getResponsivePadding(context).left, 8),
             child: Row(
               children: [
                 Text(
@@ -788,7 +788,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
 
         // Product list
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 8),
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate((context, index) {
               final product = filteredProducts[index];
