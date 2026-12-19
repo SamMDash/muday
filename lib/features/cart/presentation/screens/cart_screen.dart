@@ -340,7 +340,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                             children: [
                               WebLayout.constrain(
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(
+                                  padding: EdgeInsets.symmetric(
                                     horizontal: AppDesignSystem.getResponsivePadding(context).left,
                                     vertical: 24.0,
                                   ),
