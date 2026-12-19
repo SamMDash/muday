@@ -118,7 +118,7 @@ class _AdminCrashReportsScreenState
       body: RefreshIndicator(
         onRefresh: () => _loadReports(reset: true),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          padding: const EdgeInsets.fromLTRB(2, 8, 2, 20),
           children: [
             Text(
               'APP HEALTH',
