@@ -197,7 +197,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                 maxWidth: WebLayout.contentMaxWidth,
               ),
               child: Padding(
-                padding: const EdgeInsets.all(32),
+                padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20),
                 child: wishlistState.items.isEmpty
                     ? _buildEmptyWishlistView()
                     : ProductSection(
