@@ -328,7 +328,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 maxWidth: WebLayout.contentMaxWidth,
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(32, 24, 32, 16),
+                padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 16, AppDesignSystem.getResponsivePadding(context).left, 12),
                 child: Row(
                   children: [
                     InkWell(
@@ -381,7 +381,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                 maxWidth: WebLayout.contentMaxWidth,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+                padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 16),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
