@@ -666,104 +666,89 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
   Widget _buildEmptyCartSliver() {
     return SliverToBoxAdapter(
-      child: Builder(
-        builder: (context) {
-          return Container(
-            height: MediaQuery.of(context).size.height * 0.6,
-            padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceXL),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.6,
+        child: Center(
+          // Match the wishlist's clean empty state: no glass panel, card,
+          // border, blur, or translucent rectangular background.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                    child: Container(
-                      padding: const EdgeInsets.all(AppDesignSystem.space2XL),
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-                        border: Border.all(
-                          color: Colors.transparent,
-                          width: 1.5,
+                Container(
+                  padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.shopping_bag_outlined,
+                    size: 64,
+                    color: AppDesignSystem.warmGold,
+                  ),
+                ),
+                const SizedBox(height: AppDesignSystem.spaceXL),
+                Text(
+                  'Your bag is feeling lonely',
+                  style: AppDesignSystem.titleLarge.copyWith(
+                    color: AppDesignSystem.heading,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppDesignSystem.spaceSM),
+                Text(
+                  'Ready to add some cultural elegance to your collection?',
+                  style: AppDesignSystem.bodyMedium.copyWith(
+                    color: AppDesignSystem.heading.withValues(alpha: 0.7),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppDesignSystem.space2XL),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppDesignSystem.warmGold,
+                          AppDesignSystem.primaryVariant,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(27),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: () => TabsScreen.navigateToTab(context, 0),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(27),
                         ),
                       ),
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(AppDesignSystem.spaceLG),
-                            decoration: BoxDecoration(
-                              color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.shopping_bag_outlined,
-                              size: 64,
-                              color: AppDesignSystem.warmGold,
-                            ),
-                          ),
-                          const SizedBox(height: AppDesignSystem.spaceXL),
-                          Text(
-                            'Your bag is feeling lonely',
-                            style: AppDesignSystem.titleLarge.copyWith(
-                              color: AppDesignSystem.heading,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: AppDesignSystem.spaceSM),
-                          Text(
-                            'Ready to add some cultural elegance to your collection?',
-                            style: AppDesignSystem.bodyMedium.copyWith(
-                              color: AppDesignSystem.heading.withValues(alpha: 0.7),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: AppDesignSystem.space2XL),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 54,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
-                                ),
-                                borderRadius: BorderRadius.circular(27),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: ElevatedButton(
-                                onPressed: () => TabsScreen.navigateToTab(context, 0),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.transparent,
-                                  shadowColor: Colors.transparent,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
-                                ),
-                                child: Text(
-                                  'Explore Collection',
-                                  style: AppDesignSystem.labelLarge.copyWith(
-                                    color: Colors.black87,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                        ],
+                      child: Text(
+                        'Explore Collection',
+                        style: AppDesignSystem.labelLarge.copyWith(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
