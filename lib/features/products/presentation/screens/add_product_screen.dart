@@ -962,7 +962,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               key: _formKey,
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(
-                  horizontal: WebLayout.isDesktopWeb(context) ? 28 : 16,
+                  horizontal: AppDesignSystem.getResponsivePadding(context).left,
                   vertical: 20,
                 ),
                 child: Column(
