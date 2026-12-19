@@ -695,9 +695,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final wishlistState = ref.watch(wishlistProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobileShop = screenWidth <= 768;
+    // Keep storefront content close to the viewport edges. Desktop retains
+    // its centered maximum-width layout, with only a minimal outer gutter.
     final horizontalContentPadding = WebLayout.isDesktopWeb(context)
-        ? ((screenWidth - WebLayout.contentMaxWidth) / 2).clamp(24.0, 600.0)
-        : (isMobileShop ? AppDesignSystem.spaceMD : AppDesignSystem.space2XL);
+        ? ((screenWidth - WebLayout.contentMaxWidth) / 2).clamp(8.0, 600.0)
+        : (isMobileShop ? 4.0 : 8.0);
 
     return Stack(
       children: [
