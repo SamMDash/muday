@@ -1311,7 +1311,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Opacity(
-                        opacity: isDark ? 0.58 : 0.24,
+                        opacity: 0.24,
                         child: Image(
                           image: AssetImage(
                             isDark
