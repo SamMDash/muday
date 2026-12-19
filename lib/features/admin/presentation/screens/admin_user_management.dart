@@ -295,9 +295,9 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          WebLayout.isDesktopWeb(context) ? 28 : 16,
+          AppDesignSystem.getResponsivePadding(context).left,
           20,
-          WebLayout.isDesktopWeb(context) ? 28 : 16,
+          AppDesignSystem.getResponsivePadding(context).left,
           36,
         ),
         children: [
