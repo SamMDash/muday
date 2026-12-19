@@ -13,9 +13,10 @@ class ResponsiveTheme {
   static bool isDesktop(BuildContext context) =>
       ResponsiveLayout.getDeviceType(context) == DeviceType.desktop;
 
+  /// Minimal page-edge gutter used by responsive screen content.
   static double responsivePadding(BuildContext context) {
-    if (isMobile(context)) return AppDesignSystem.spaceSM;
-    if (isTablet(context)) return AppDesignSystem.spaceMD;
-    return AppDesignSystem.spaceLG;
+    if (isMobile(context)) return 4.0;
+    if (isTablet(context)) return 8.0;
+    return 12.0;
   }
 }
