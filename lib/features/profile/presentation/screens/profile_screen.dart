@@ -81,7 +81,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+                    EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 24),
                 child: authState.isAuthenticated
                     ? _buildDesktopAuthenticatedDashboard(
                         context,
