@@ -5,6 +5,7 @@ import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
@@ -27,6 +28,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild profile surfaces and token colors on every theme transition.
+    ref.watch(isDarkModeProvider);
     final authState = ref.watch(authServiceProvider);
     final isDesktop = WebLayout.isDesktopWeb(context);
 
