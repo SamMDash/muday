@@ -576,8 +576,8 @@ class AppDesignSystem {
     return EdgeInsets.symmetric(
       horizontal: getResponsiveValue(
         context,
-        mobile: 4.0,
-        tablet: 8.0,
+        mobile: 2.0,
+        tablet: 6.0,
         desktop: 12.0,
       ),
     );
