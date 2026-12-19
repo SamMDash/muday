@@ -240,9 +240,9 @@ class _AdminSellerApprovalsScreenState
             onRefresh: _loadApplications,
             child: ListView(
               padding: EdgeInsets.fromLTRB(
-                isDesktop ? 28 : 16,
+                isDesktop ? 12 : 2,
                 20,
-                isDesktop ? 28 : 16,
+                isDesktop ? 12 : 2,
                 36,
               ),
               children: [
