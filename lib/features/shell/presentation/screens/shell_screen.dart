@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/features/shell/presentation/navigation/shell_navigation.dart';
 import 'package:zemen/features/shell/presentation/providers/navigation_provider.dart';
@@ -85,6 +86,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Keep shell-level controls (including the contextual FAB) theme reactive.
+    ref.watch(isDarkModeProvider);
     final navigationState = ref.watch(navigationStateProvider);
     final routePath = GoRouterState.of(context).uri.path;
     final routeTabIndex = switch (routePath) {
