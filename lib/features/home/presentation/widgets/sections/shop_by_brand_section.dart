@@ -135,7 +135,7 @@ class ShopByBrandSection extends ConsumerWidget {
   Widget _buildErrorState(BuildContext context, Object error) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.spaceLG,
+        horizontal: AppDesignSystem.getResponsivePadding(context).left,
         vertical: AppDesignSystem.spaceMD,
       ),
       child: Column(
@@ -212,7 +212,7 @@ class ShopByBrandSection extends ConsumerWidget {
     if (displaySellersList.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: AppDesignSystem.spaceLG,
+          horizontal: AppDesignSystem.getResponsivePadding(context).left,
           vertical: AppDesignSystem.spaceMD,
         ),
         child: Column(
