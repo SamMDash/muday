@@ -45,7 +45,7 @@ class CategorySpotlightSection extends ConsumerWidget {
         if (categories.isEmpty && displayProducts.isEmpty) {
           return Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppDesignSystem.spaceLG,
+              horizontal: AppDesignSystem.getResponsivePadding(context).left,
               vertical: AppDesignSystem.spaceMD,
             ),
             child: GridView.builder(
