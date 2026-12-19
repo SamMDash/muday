@@ -24,7 +24,7 @@ class CatalogList extends ConsumerWidget {
         final isHighlighted = _shouldHighlightCategory(category.name);
 
         return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          margin: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 2),
           child: InkWell(
             onTap: () {
               // Navigate to category detail screen using selected primary category
@@ -39,7 +39,7 @@ class CatalogList extends ConsumerWidget {
               );
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 12),
               decoration: const BoxDecoration(
                 border: Border(
                   bottom: BorderSide(color: Colors.grey, width: 0.5),
