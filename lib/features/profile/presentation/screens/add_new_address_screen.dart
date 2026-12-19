@@ -435,7 +435,7 @@ class _AddNewAddressScreenState extends ConsumerState<AddNewAddressScreen> {
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
           decoration: BoxDecoration(
-            color: AppDesignSystem.background,
+            color: AppDesignSystem.surface,
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.border,
