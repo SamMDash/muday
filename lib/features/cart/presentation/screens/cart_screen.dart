@@ -783,7 +783,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
         if (!authState.hasLimitedAccess && !authState.pendingRegistrationFee) ...[
           // Tab bar
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
+            margin: const EdgeInsets.symmetric(horizontal: 2),
             child: TabBar(
               controller: _tabController,
               labelColor: AppDesignSystem.heading,
