@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
@@ -37,6 +38,8 @@ class ShopScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Subscribe to theme changes because this screen uses static design tokens.
+    ref.watch(isDarkModeProvider);
     final primaryAsync = ref.watch(primaryCategoryProvider);
     final isDesktop = WebLayout.isDesktopWeb(context);
 
