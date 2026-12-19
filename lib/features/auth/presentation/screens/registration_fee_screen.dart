@@ -163,7 +163,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
             child: DefaultTextStyle(
               style: GoogleFonts.manrope(color: _onSurface, fontSize: 14),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -202,7 +202,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                 ),
                 const SizedBox(height: 8),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left),
                   child: Text(
                     'Explore product listings, compare details and connect with sellers through the options available on MUDAY.',
                     textAlign: TextAlign.center,
