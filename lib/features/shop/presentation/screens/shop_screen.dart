@@ -98,7 +98,7 @@ class ShopScreen extends ConsumerWidget {
                     Expanded(
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
+                          horizontal: 2,
                           vertical: 20,
                         ),
                         itemCount: primaryCategories.length,
@@ -521,7 +521,7 @@ class _ShopLimitedAccessBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      margin: const EdgeInsets.fromLTRB(2, 16, 2, 0),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
@@ -633,7 +633,7 @@ class _SecondaryCategoryScreen extends ConsumerWidget {
 
                 return ListView.separated(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 20),
+                      horizontal: 2, vertical: 20),
                   itemCount: secondary.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 14),
                   itemBuilder: (context, index) {
@@ -697,7 +697,7 @@ class _SubCategoryCard extends StatelessWidget {
             ),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
         child: Row(
           children: [
             Expanded(
@@ -796,7 +796,7 @@ class _TertiaryOrProductScreen extends ConsumerWidget {
               SafeArea(
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 20),
+                      horizontal: 2, vertical: 20),
                   itemCount: tertiary.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 14),
                   itemBuilder: (context, index) {
