@@ -321,7 +321,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
             children: [
               WebLayout.constrain(
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 1080),
