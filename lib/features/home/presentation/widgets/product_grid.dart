@@ -300,7 +300,7 @@ class ProductGrid extends ConsumerWidget {
     // Use Row-based layout (same as Shop the Latest) to avoid unwanted spacing
     return Padding(
       padding:
-          padding ?? EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 2.0),
+          padding ?? EdgeInsets.symmetric(horizontal: isMobile ? 2.0 : 6.0),
       child: Column(
         children: List.generate((itemCount / crossAxisCount).ceil(), (
           rowIndex,
