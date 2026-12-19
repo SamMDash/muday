@@ -335,7 +335,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   Widget _buildUnauthenticatedView() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20)
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
           child: BackdropFilter(
