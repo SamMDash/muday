@@ -5,7 +5,7 @@ import { productHref, productImage, type ProductCard } from '@/lib/data/products
 import { StarIcon } from '@/components/icons';
 import { WishlistButton } from '@/components/wishlist-button';
 
-export function ProductTile({ product }: { product: ProductCard }) {
+export function ProductTile({ product, tall = false }: { product: ProductCard; tall?: boolean }) {
   const image = productImage(product);
   const onSale = product.is_on_sale || (product.discount ?? 0) > 0;
   const outOfStock = product.count_in_stock !== null && product.count_in_stock <= 0;
@@ -18,7 +18,7 @@ export function ProductTile({ product }: { product: ProductCard }) {
           aria-label={product.name}
           className="block rounded-[var(--radius-lg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          <div className="relative aspect-[4/5] overflow-hidden bg-surface-variant">
+          <div className={`relative overflow-hidden bg-surface-variant ${tall ? "aspect-[8/15]" : "aspect-[4/5]"}`}>
             {image ? (
               <Image
                 src={image}
