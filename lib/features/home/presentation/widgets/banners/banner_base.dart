@@ -54,7 +54,7 @@ class BannerBase extends StatelessWidget {
       margin:
           isMobile
               ? EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceLG,
+                horizontal: 2.0,
                 vertical: AppDesignSystem.spaceMD,
               )
               : AppDesignSystem.getResponsivePadding(context).copyWith(
@@ -665,9 +665,9 @@ class BannerOverlay extends StatelessWidget {
       padding: EdgeInsets.symmetric(
         horizontal: AppDesignSystem.getResponsiveValue(
           context,
-          mobile: AppDesignSystem.spaceLG,
-          tablet: AppDesignSystem.spaceXL,
-          desktop: AppDesignSystem.space2XL,
+          mobile: 2.0,
+          tablet: 6.0,
+          desktop: 12.0,
         ),
       ),
       child: Column(
@@ -715,7 +715,7 @@ class BannerOverlay extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceLG,
+                horizontal: 2.0,
                 vertical: AppDesignSystem.spaceSM,
               ),
               child: Text(
