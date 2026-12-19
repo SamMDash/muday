@@ -335,7 +335,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                         children: [
                           WebLayout.constrain(
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20),
                               child: Center(
                                 child: ConstrainedBox(
                                   constraints: const BoxConstraints(maxWidth: 1080),
