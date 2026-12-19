@@ -104,7 +104,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                 maxWidth: WebLayout.contentMaxWidth,
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(32, 32, 32, 20),
+                padding: const EdgeInsets.fromLTRB(2, 32, 2, 20),
                 child: Row(
                   children: [
                     Column(
