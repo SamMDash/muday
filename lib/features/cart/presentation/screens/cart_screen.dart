@@ -253,7 +253,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                 // Top Web Header
                 Container(
                   height: 60,
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left),
                   child: Row(
                     children: [
                       Text(
@@ -341,7 +341,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                               WebLayout.constrain(
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 32.0,
+                                    horizontal: AppDesignSystem.getResponsivePadding(context).left,
                                     vertical: 24.0,
                                   ),
                                   child: Row(
