@@ -1307,7 +1307,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
                   const Positioned.fill(
                     child: IgnorePointer(
                       child: Opacity(
-                        opacity: 0.14,
+                        opacity: 0.24,
                         child: Image(
                           image: AssetImage(
                             'assets/images/ethiopian_pattern_bg.jpg',
