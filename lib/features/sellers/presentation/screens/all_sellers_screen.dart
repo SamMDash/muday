@@ -565,7 +565,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
     if (isDesktop || isTablet) {
       return SliverPadding(
         padding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 32 : 16,
+          horizontal: AppDesignSystem.getResponsivePadding(context).left,
           vertical: AppDesignSystem.spaceMD,
         ),
         sliver: SliverGrid(
@@ -587,7 +587,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
     }
 
     return SliverPadding(
-      padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+      padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: AppDesignSystem.spaceMD),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate((context, index) {
           final seller = _filteredSellers[index];
