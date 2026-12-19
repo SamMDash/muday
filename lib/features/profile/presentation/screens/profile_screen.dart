@@ -965,7 +965,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 36),
+      padding: const EdgeInsets.fromLTRB(2, 12, 2, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
