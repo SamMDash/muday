@@ -200,21 +200,13 @@ export default async function HomePage() {
           <div className="container-page">
             <SectionHeading
               eyebrow="Selected for discovery"
-              title="Explore the latest"
-              action={
-                <Link
-                  href="/products"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors hover:border-accent/60 hover:bg-surface-variant"
-                >
-                  Shop all <ArrowIcon className="size-3.5" />
-                </Link>
-              }
+              title="Shop the Latest"
             />
             {products.length > 0 ? (
               <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
                 {products.map((product) => (
                   <li key={product.id}>
-                    <ProductTile product={product} />
+                    <ProductTile product={product} tall />
                   </li>
                 ))}
               </ul>
@@ -235,6 +227,14 @@ export default async function HomePage() {
                 </Link>
               </div>
             )}
+            <div className="mt-9 flex justify-center">
+              <Link
+                href="/shop-the-latest"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-6 text-sm font-semibold text-ink transition-colors hover:border-accent/60 hover:bg-surface-variant"
+              >
+                View all <ArrowIcon className="size-3.5" />
+              </Link>
+            </div>
           </div>
         </section>
 
