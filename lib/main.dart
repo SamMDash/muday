@@ -90,26 +90,26 @@ const String _productCacheSchemaVersionKey = 'product_cache_schema_version';
 
 // Helper functions to reduce complexity in logging filter
 bool _isLoggerBoxOutput(String message) {
-  return message.contains('ââââââââââââââââââââ') ||
-      message.contains('âââââââââââââââââ') ||
-      message.contains('ââââââââââââââââââââ');
+  return message.contains('┌───────────────────') ||
+      message.contains('├┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄') ||
+      message.contains('└───────────────────');
 }
 
 bool _isVerboseProductLog(String message) {
   final verbosePatterns = [
-    'í½í²¡ Loading products for user',
-    'í½í²¡ User is admin',
-    'í½í²¡ Filter parameters',
-    'í½í²¡ API result keys',
-    'í½í²¡ Total products received',
-    'í½í²¡ Parsed',
-    'í½í²¡ Product:',
-    'í½í²¡ Showing all',
-    'í½í²¡ Product cache cleared',
-    'í½í²¡ Scheduling token refresh',
-    'í½í²¡ Analytics error',
-    'í½í° Scheduling token refresh',
-    'ï¿½ Analytics error',
+    '💡 Loading products for user',
+    '💡 User is admin',
+    '💡 Filter parameters',
+    '💡 API result keys',
+    '💡 Total products received',
+    '💡 Parsed',
+    '💡 Product:',
+    '💡 Showing all',
+    '💡 Product cache cleared',
+    '💡 Scheduling token refresh',
+    '💡 Analytics error',
+    '🐛 Scheduling token refresh',
+    '� Analytics error',
   ];
 
   return verbosePatterns.any((pattern) => message.contains(pattern));
@@ -136,7 +136,7 @@ void _configureSilentLogging() {
     originalDebugPrint(message, wrapWidth: wrapWidth);
   };
 
-  log('í½í´ Verbose logging filtered - only important messages will show');
+  log('🔇 Verbose logging filtered - only important messages will show');
 }
 
 SemanticsHandle? _webSemanticsHandle;
