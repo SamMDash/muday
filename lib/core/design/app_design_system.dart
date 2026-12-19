@@ -42,7 +42,11 @@ class AppDesignSystem {
   static Color get surfaceContainerHigh => _darkMode ? darkSurfaceContainerHigh : MudayBrandTokens.stone;
 
   /// Background colors
-  static Color get background => _darkMode ? darkBackground : MudayBrandTokens.ivory;
+  // Keep light-mode page canvases transparent so the app-wide Ethiopian
+  // photographic backdrop can show through every Scaffold. The root app
+  // provides the warm ivory base; foreground cards retain opaque surfaces.
+  static Color get background =>
+      _darkMode ? darkBackground : Colors.transparent;
   static Color get backgroundVariant => _darkMode ? darkBackgroundVariant : const Color(0xFFF0E9DE);
 
   /// Border and outline colors
