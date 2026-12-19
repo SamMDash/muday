@@ -43,7 +43,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
               children: [
                 _buildAppBar(),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 8, AppDesignSystem.getResponsivePadding(context).left, 16),
                   child: Text(
                     'Saved card details are for reference. Checkout card payments are processed separately.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -211,7 +211,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
           children: [
             WebLayout.constrain(
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 20),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 880),
