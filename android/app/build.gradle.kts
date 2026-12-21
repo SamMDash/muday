@@ -46,7 +46,7 @@ if (isReleaseTaskRequested) {
 }
 
 android {
-    namespace = "com.hibir.zemen"
+    namespace = "com.mudayshop.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -64,7 +64,7 @@ android {
 
     defaultConfig {
         // Base Application ID
-        applicationId = "com.hibir.zemen"
+        applicationId = "com.mudayshop.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode ?: 1
