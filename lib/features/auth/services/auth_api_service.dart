@@ -51,7 +51,7 @@ class AuthApiService {
     await _client.auth.resend(
       type: OtpType.signup,
       email: cleanEmail,
-      emailRedirectTo: 'zemen://auth',
+      emailRedirectTo: 'muday://auth',
     );
   }
 
@@ -71,7 +71,7 @@ class AuthApiService {
       final supabase.AuthResponse response = await _client.auth.signUp(
         email: cleanEmail,
         password: password,
-        emailRedirectTo: 'zemen://auth',
+        emailRedirectTo: 'muday://auth',
         data: {
           'name': name,
           'role': role,
@@ -134,7 +134,7 @@ class AuthApiService {
       final supabase.AuthResponse response = await _client.auth.signUp(
         email: cleanEmail,
         password: password,
-        emailRedirectTo: 'zemen://auth',
+        emailRedirectTo: 'muday://auth',
         data: {
           'name': name,
           'role': 'seller',
