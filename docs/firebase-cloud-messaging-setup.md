@@ -1,57 +1,72 @@
 # MUDAY Firebase Cloud Messaging setup
 
-Firebase is used only for native remote-push transport. Supabase remains the backend for authentication, profiles, notification history, notification preferences, device-token ownership and delivery tracking. No Firebase Auth, Firestore, Analytics or Storage is used.
+Firebase is used only for native remote-push transport. Supabase remains authoritative for authentication, profiles, notification history, notification preferences, device-token ownership and delivery tracking. Firebase Authentication, Firestore, Analytics and Storage are not used by this push integration.
 
 ## Firebase project
 
-- Project name: `muday`
-- Project ID: `zemen-ecommerce`
-- Project number / Messaging Sender ID: `653942563454`
+- Project name: `Muday`
+- Project ID: `muday-shop`
+- Project number / Messaging Sender ID: `288189673228`
 - Environment: Production
+- Storage bucket: `muday-shop.firebasestorage.app`
 
-## Register the native apps
+## Registered Firebase apps
 
-In Firebase Console → Project settings → General → Your apps, add these three apps to the existing `zemen-ecommerce` project:
+All three native apps and the Web app are registered in the `muday-shop` project.
 
-| Platform | Application ID / Bundle ID |
+| Platform | Application ID / Bundle ID | Firebase App ID |
+|---|---|---|
+| Android release | `com.mudayshop.app` | `1:288189673228:android:4a03edbb24b7b06b5ae329` |
+| Android debug | `com.mudayshop.app.debug` | `1:288189673228:android:8ff83b7fc44c8d255ae329` |
+| iOS | `com.mudayshop.app` | `1:288189673228:ios:27debad40d55eac45ae329` |
+| Web | `Muday Web` | `1:288189673228:web:12dba6d153a458485ae329` |
+
+The Android release and debug registrations share the Android Firebase API key. The iOS app has its own iOS API key. The Web app has a separate Web API key. These are public client configuration values, not private credentials.
+
+## Flutter client configuration
+
+Set these values as GitLab CI/CD variables and in the local `.env` file for native Flutter builds:
+
+| Variable | Value |
 |---|---|
-| Android release | `com.hibir.zemen` | `1:653942563454:android:d880733e579739cd4dae2f` |
-| Android debug | `com.hibir.zemen.debug` | `1:653942563454:android:f3eed7ac1f54fc314dae2f` |
-| iOS | `com.hibir.zemen` | `1:653942563454:ios:eb1bbdedc2c1458b4dae2f` |
+| `FIREBASE_PROJECT_ID` | `muday-shop` |
+| `FIREBASE_MESSAGING_SENDER_ID` | `288189673228` |
+| `FIREBASE_ANDROID_API_KEY` | Android API key from the Android Firebase app configuration |
+| `FIREBASE_ANDROID_RELEASE_APP_ID` | `1:288189673228:android:4a03edbb24b7b06b5ae329` |
+| `FIREBASE_ANDROID_DEBUG_APP_ID` | `1:288189673228:android:8ff83b7fc44c8d255ae329` |
+| `FIREBASE_IOS_API_KEY` | iOS API key from `GoogleService-Info.plist` |
+| `FIREBASE_IOS_APP_ID` | `1:288189673228:ios:27debad40d55eac45ae329` |
 
-The existing Android and iOS app registrations are already present. Their platform-specific API keys and App IDs are configured in the Flutter FCM service from the supplied Firebase configuration files. These are public client configuration values, not service-account credentials.
+The Android and iOS API key values are maintained in the project's protected configuration store; do not copy service-account credentials into client configuration. Android debug and release select their matching Firebase app IDs automatically. The native FCM service reads these values from `.env` or compile-time Dart defines. If the required values are absent, native FCM remains disabled while Supabase in-app notifications continue working.
 
-## Flutter compile-time configuration
-
-No Dart defines or additional client-side secrets are required. The app uses the recovered platform-specific Firebase options. Do not add the service-account JSON to the app.
-
-The project ID, sender ID, Android release/debug App IDs, iOS App ID, and each platform's API key are configured in `lib/features/notifications/data/services/fcm_push_service.dart`. Android debug and release select the matching Firebase app registration automatically. Supabase Realtime notifications remain active alongside native FCM.
+The Web Firebase app is registered, but the current Flutter FCM service explicitly skips Web (`kIsWeb`). Web push is not enabled by this setup and no VAPID key is currently required.
 
 ## Firebase Cloud Messaging and iOS
 
-1. In Firebase Console → Messaging, ensure Firebase Cloud Messaging API (HTTP v1) is enabled for `zemen-ecommerce`.
-2. For iOS, create an APNs authentication key in the Apple Developer account and upload the `.p8` key, Key ID and Team ID under Firebase Project settings → Cloud Messaging → Apple app configuration.
-3. In the iOS Runner target, enable the Push Notifications capability and Background Modes → Remote notifications. The app's Info.plist already declares the remote-notification background mode.
+Firebase Cloud Messaging API (HTTP v1) is enabled for `muday-shop`. The legacy Cloud Messaging API remains disabled; do not enable it.
+
+For iOS remote push, an Apple Developer account and APNs authentication key are still required:
+1. Create an APNs authentication key in the Apple Developer account.
+2. Upload the `.p8` key, Key ID and Team ID under Firebase Project settings → Cloud Messaging → Apple app configuration.
+3. In the iOS Runner target, enable Push Notifications and Background Modes → Remote notifications.
+4. Test on a real iOS device after signing and provisioning are configured.
 
 ## Server-side FCM credentials
 
-Create a dedicated service account in Google Cloud IAM for this Firebase project and grant the least-privilege role that permits Firebase Cloud Messaging sends (Firebase Cloud Messaging API Admin). Generate a JSON key.
-
-Store the complete JSON only as a Supabase Edge Function secret named:
+A Firebase service-account JSON key has been generated for the `muday-shop` project. Store the complete JSON only as this Supabase Edge Function secret:
 
 - `FCM_SERVICE_ACCOUNT_JSON`
 
-Its `project_id` must be exactly `zemen-ecommerce`. Never commit this JSON, place it in Vercel client variables, or paste it into chat.
+Also configure these Supabase Edge Function secrets:
 
-Also set a long random secret as the Supabase Edge Function secret:
+- `FCM_PROJECT_ID` = `muday-shop`
+- `PUSH_DISPATCH_SECRET` = a long random secret
 
-- `PUSH_DISPATCH_SECRET`
-
-The database webhook must send the same value in the `x-push-dispatch-secret` header. Keep this value private.
+The service account's `project_id` must be exactly `muday-shop`. Grant the service account only the permissions required to send Firebase Cloud Messaging messages. Never commit the JSON, put it in Vercel client variables, or paste it into chat.
 
 ## Supabase notification webhook
 
-After setting the two Edge Function secrets, create a Database Webhook in the Supabase project `rqyudnsguyrelbgznaot`:
+After setting the three Edge Function secrets, configure a Database Webhook in Supabase project `rqyudnsguyrelbgznaot`:
 
 - Table: `public.notifications`
 - Events: INSERT only
@@ -61,8 +76,8 @@ After setting the two Edge Function secrets, create a Database Webhook in the Su
 - Header: `x-push-dispatch-secret: <the same PUSH_DISPATCH_SECRET>`
 - Payload: the default database webhook row payload (the inserted row must be under `record`).
 
-The Edge Function rejects requests without the secret, validates the project ID, honors per-user notification preferences, uses the atomic delivery-claim RPC, records delivery outcomes, and removes invalid FCM tokens.
+The Edge Function rejects requests without the dispatch secret, validates the Firebase project ID against the service account, honors per-user notification preferences, uses the atomic delivery-claim RPC, records delivery outcomes and removes invalid FCM tokens. The webhook itself must still be created and tested; adding the Edge Function secrets alone does not create it.
 
 ## Token lifecycle
 
-Flutter requests notification permission only when the user has enabled push notifications. Device tokens are registered through authenticated Supabase RPCs, not direct table writes. Tokens are refreshed automatically, and the current device token is removed before normal or global sign-out while the user's session is still valid.
+Flutter requests notification permission when device push registration is initiated. Device tokens are registered through authenticated Supabase RPCs, not direct table writes. Tokens are refreshed automatically, and the current device token is removed before normal or global sign-out while the user's session is still valid.
