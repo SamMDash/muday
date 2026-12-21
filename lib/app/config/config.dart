@@ -42,8 +42,7 @@ class ApiConfig {
 class OAuthConfig {
     // OAuth client IDs are public identifiers and are safe to embed in the app.
     // Environment values still take precedence for other Firebase/Supabase projects.
-    static const String _defaultGoogleWebClientId =
-            '1081265455818-4uf4jkd5klvdleivfhohmtj9tq7p43en.apps.googleusercontent.com';
+    static const String _defaultGoogleWebClientId = '';
 
   // Use the Web Client ID for native Google Sign-In as the 'serverClientId'
   static String get googleWebClientId =>
@@ -67,13 +66,11 @@ class OAuthConfig {
           defaultValue: '');
 
   // Supabase Redirect URL for Android
-  static const String supabaseRedirectUrl = 'zemen://auth';
+  static const String supabaseRedirectUrl = 'muday://auth';
 
   // Validate that OAuth credentials are configured
   static bool get isConfigured =>
-      googleWebClientId.isNotEmpty &&
-      googleAndroidClientId.isNotEmpty &&
-      googleIOSClientId.isNotEmpty;
+      googleWebClientId.isNotEmpty && googleIOSClientId.isNotEmpty;
 }
 
 class CloudinaryConfig {
@@ -111,13 +108,13 @@ class SupabaseConfig {
 
   // Platform and package identifiers for auth callback verification
   static String get iosBundleIdentifier =>
-      _dotenvValue('IOS_BUNDLE_ID') ?? 'com.hibir.zemen';
+      _dotenvValue('IOS_BUNDLE_ID') ?? 'com.mudayshop.app';
 
   static String get androidPackageNameRelease =>
-      _dotenvValue('ANDROID_RELEASE_PACKAGE_NAME') ?? 'com.hibir.zemen';
+      _dotenvValue('ANDROID_RELEASE_PACKAGE_NAME') ?? 'com.mudayshop.app';
 
   static String get androidPackageNameDebug =>
-      _dotenvValue('ANDROID_DEBUG_PACKAGE_NAME') ?? 'com.hibir.zemen.debug';
+      _dotenvValue('ANDROID_DEBUG_PACKAGE_NAME') ?? 'com.mudayshop.app.debug';
 
   static String get playStoreUrl =>
       'https://play.google.com/store/apps/details?id=$androidPackageNameRelease';
@@ -135,7 +132,7 @@ class SupabaseConfig {
       );
 
   // Auth callback URL scheme
-  static const String authCallbackScheme = 'zemen';
+  static const String authCallbackScheme = 'muday';
 }
 
 class AppConfig {
