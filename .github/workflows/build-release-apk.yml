@@ -140,9 +140,24 @@ jobs:
                   storeFile=zemen_release.keystore
                   EOF
 
+            - name: Validate Google OAuth build configuration
+              env:
+                  GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+              run: |
+                  if [[ -z "$GOOGLE_WEB_CLIENT_ID" ]]; then
+                    echo "::error::GOOGLE_WEB_CLIENT_ID secret is missing; refusing to build an APK with Google Sign-In disabled."
+                    exit 1
+                  fi
+                  if [[ ! "$GOOGLE_WEB_CLIENT_ID" =~ ^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$ ]]; then
+                    echo "::error::GOOGLE_WEB_CLIENT_ID is not a valid Google OAuth Web client ID."
+                    exit 1
+                  fi
+                  echo "Google OAuth Web client ID is configured (value intentionally masked)."
+
             - name: Build signed release APKs
               env:
                   VERSION: ${{ steps.version.outputs.tag }}
+                  GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
                   _JAVA_OPTIONS: -Xmx4g
                   GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
               run: |
@@ -151,7 +166,7 @@ jobs:
                     --split-per-abi \
                     --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
                     --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
-                    --dart-define=GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }} \
+                    --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
                     --dart-define=GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }} \
                     --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }} \
                     --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }} \
