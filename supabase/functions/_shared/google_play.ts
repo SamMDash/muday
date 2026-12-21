@@ -5,6 +5,8 @@
  */
 
 export const ALLOWED_GOOGLE_PACKAGE_NAMES = new Set([
+  "com.mudayshop.app",
+  "com.mudayshop.app.debug",
   "com.hibir.zemen",
   "com.hibir.zemen.debug",
 ]);
