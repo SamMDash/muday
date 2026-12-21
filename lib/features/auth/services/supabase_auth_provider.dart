@@ -163,8 +163,8 @@ class SupabaseAuthProvider implements IdentityProvider {
             'Android Google sign-in was canceled by Credential Manager. '
             'If you selected an account, verify that Google Cloud has an '
             'Android OAuth client for the exact package ID and signing SHA-1 '
-            'of this build (debug: com.hibir.zemen.debug; release: '
-            'com.hibir.zemen). Details: $details',
+            'of this build (debug: com.mudayshop.app.debug; release: '
+            'com.mudayshop.app). Details: $details',
           );
         }
         throw const UserCanceledSignInException();
