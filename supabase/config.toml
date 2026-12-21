@@ -15,7 +15,8 @@ enabled = true
 site_url = "http://localhost:3000"
 additional_redirect_urls = [
 	"https://zemen-ecommerce.supabase.co",
-	"zemen://auth",
+	"muday://auth",
+	"com.mudayshop.app://auth",
 ]
 enable_signup = true
 enable_confirmations = true
