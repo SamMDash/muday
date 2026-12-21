@@ -1,19 +1,27 @@
-# Remote push notifications (Stage 8)
+# Remote push notifications (Muday Firebase reset)
 
-## Current implementation
-- Device tokens are stored in `public.device_push_tokens`, scoped by authenticated Supabase user ID with row-level security.
-- `public.device_push_deliveries` and `claim_push_delivery` provide per-notification/per-device idempotency and safe retry after failed sends.
-- `send-push-notification` receives a Supabase Database Webhook for INSERT events on `public.notifications`, checks a shared dispatch secret, reads the recipient's notification preferences, and sends through Firebase Cloud Messaging HTTP v1.
-- Expired FCM tokens are removed automatically. Push payloads contain only the notification ID and type, not arbitrary notification data.
+The Flutter client reads Firebase public app configuration from `.env` or Dart defines. Native FCM remains disabled until valid values for the new Firebase project are supplied. Supabase in-app notifications continue to work independently.
 
-## Required Firebase setup
-1. Create/select the MUDAY Firebase project.
-2. Register Android application ID `com.hibir.zemen` and iOS bundle ID (read from Xcode project settings; do not guess).
-3. Download the Android `google-services.json` and iOS `GoogleService-Info.plist`. Keep both out of Git and provide them through the secure build environment. The Flutter client cannot obtain device FCM tokens until these native Firebase app registrations exist.
-4. Create a Firebase service account with permission to send FCM messages. Store the entire JSON as Supabase Edge Function secret `FCM_SERVICE_ACCOUNT_JSON`.
-5. Set Supabase Edge Function secret `PUSH_DISPATCH_SECRET` to a long random value. Set the same value as the Database Webhook header `x-push-dispatch-secret`.
-6. Configure the Edge Function secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` using the project values (Supabase normally injects these for Edge Functions).
-7. Create a Database Webhook for `public.notifications`, event INSERT, POST to `https://rqyudnsguyrelbgznaot.supabase.co/functions/v1/send-push-notification`, with JSON payload and the custom header above.
+## New Firebase project
 
-## Client integration still required
-The repository currently has no Firebase native configuration, `firebase_core`, or `firebase_messaging` dependency. After the Firebase project is registered and its native configuration files are supplied, add Firebase initialization, runtime permission requests, FCM token registration/refresh, foreground presentation, and token removal on sign-out or push opt-out. Do not enable a partially configured client or claim remote push is live before that step is tested on physical Android/iOS devices.
+Register these native apps in a new Firebase project:
+
+- Android release: `com.mudayshop.app`
+- Android debug: `com.mudayshop.app.debug`
+- iOS: `com.mudayshop.app`
+
+Enable Firebase Cloud Messaging (HTTP v1). For iOS, upload an APNs authentication key to the new Firebase project's iOS app configuration and enable Push Notifications plus Background Modes → Remote notifications in the Apple provisioning profile.
+
+Set these public client values as GitLab CI/CD variables and local `.env` values: `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_RELEASE_APP_ID`, `FIREBASE_ANDROID_DEBUG_APP_ID`, `FIREBASE_IOS_API_KEY`, and `FIREBASE_IOS_APP_ID`.
+
+Create a Firebase service account with Firebase Cloud Messaging send permission. Store its full JSON only as the existing Supabase Edge Function secret `FCM_SERVICE_ACCOUNT_JSON`. Set the Edge Function secret `FCM_PROJECT_ID` to the new Firebase project ID. Do not put service-account JSON or private keys in the Flutter app or Git repository.
+
+## Supabase delivery
+
+The existing Supabase project is retained. Device tokens continue to be stored in `public.device_push_tokens`; the new migration `20261219000000_allow_muday_app_identifiers.sql` adds the new package identifiers without removing legacy identifiers. Deploy that migration before distributing the new app.
+
+Keep the existing Database Webhook on INSERT to `https://rqyudnsguyrelbgznaot.supabase.co/functions/v1/send-push-notification`, POSTing to `public.notifications` with the `x-push-dispatch-secret` header. Keep the existing `PUSH_DISPATCH_SECRET`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secrets. Deploy the updated `send-push-notification` Edge Function after configuring the new Firebase service account and project ID.
+
+## Validation
+
+Test FCM token registration, token refresh, foreground/background delivery, notification taps, sign-out token removal and expired-token cleanup on physical Android and iOS devices. Do not treat FCM as live until both platforms are tested against the new Firebase project.
