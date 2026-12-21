@@ -148,11 +148,12 @@ jobs:
                     echo "::error::GOOGLE_WEB_CLIENT_ID secret is missing; refusing to build an APK with Google Sign-In disabled."
                     exit 1
                   fi
-                  if [[ ! "$GOOGLE_WEB_CLIENT_ID" =~ ^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$ ]]; then
-                    echo "::error::GOOGLE_WEB_CLIENT_ID is not a valid Google OAuth Web client ID."
+                  EXPECTED_WEB_CLIENT_ID="288189673228-vb4lsortj59rbgj3oa456gjfaaerjd5u.apps.googleusercontent.com"
+                  if [[ "$GOOGLE_WEB_CLIENT_ID" != "$EXPECTED_WEB_CLIENT_ID" ]]; then
+                    echo "::error::GOOGLE_WEB_CLIENT_ID does not match the expected Muday Web application OAuth client ID."
                     exit 1
                   fi
-                  echo "Google OAuth Web client ID is configured (value intentionally masked)."
+                  echo "GOOGLE_WEB_CLIENT_ID exactly matches the expected Muday Web OAuth client ID."
 
             - name: Build signed release APKs
               env:
