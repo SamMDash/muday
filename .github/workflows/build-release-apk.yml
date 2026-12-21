@@ -119,6 +119,17 @@ jobs:
                     -storepass "$ANDROID_KEYSTORE_PASSWORD" \
                     -alias "$ANDROID_KEY_ALIAS" > /dev/null
 
+            - name: Report Android release signing SHA-1
+              env:
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+              run: |
+                  echo "Release signing certificate SHA-1 (register this for package com.mudayshop.app):"
+                  keytool -list -v \
+                    -keystore android/zemen_release.keystore \
+                    -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+                    -alias "$ANDROID_KEY_ALIAS" | grep -i "SHA1:"
+
             - name: Create key.properties
               working-directory: android
               run: |
