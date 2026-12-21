@@ -2,6 +2,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const dispatchSecret = Deno.env.get("PUSH_DISPATCH_SECRET") ?? "";
 const serviceAccountRaw = Deno.env.get("FCM_SERVICE_ACCOUNT_JSON") ?? "";
+const fcmProjectId = Deno.env.get("FCM_PROJECT_ID") ?? "";
 
 function json(status: number, body: Record<string, unknown>) {
   return Response.json(body, { status });
@@ -86,7 +87,7 @@ function preferenceAllows(preferences: Record<string, unknown>, type: string): b
 
 Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json(405, { error: "Method not allowed" });
-  if (!supabaseUrl || !serviceRoleKey || !dispatchSecret || !serviceAccountRaw) {
+  if (!supabaseUrl || !serviceRoleKey || !dispatchSecret || !serviceAccountRaw || !fcmProjectId) {
     return json(503, { error: "Native push delivery is not configured" });
   }
   const suppliedSecret = request.headers.get("x-push-dispatch-secret") ?? "";
@@ -117,7 +118,7 @@ Deno.serve(async (request: Request) => {
 
     const account = JSON.parse(serviceAccountRaw);
     if (!account.project_id || !account.client_email || !account.private_key ||
-        account.project_id !== "zemen-ecommerce") {
+        account.project_id !== fcmProjectId) {
       throw new Error("FCM service account does not match the configured MUDAY Firebase project");
     }
     const accessToken = await getFcmAccessToken(account);
@@ -125,7 +126,7 @@ Deno.serve(async (request: Request) => {
 
     for (const device of tokens) {
       if (!["android", "ios"].includes(device.platform) ||
-          !["com.hibir.zemen", "com.hibir.zemen.debug"].includes(device.app_identifier)) continue;
+          !["com.mudayshop.app", "com.mudayshop.app.debug", "com.hibir.zemen", "com.hibir.zemen.debug"].includes(device.app_identifier)) continue;
 
       const claimResponse = await db("rpc/claim_push_delivery", {
         method: "POST",
@@ -135,7 +136,7 @@ Deno.serve(async (request: Request) => {
       if (await claimResponse.json() !== true) continue;
 
       const fcmResponse = await fetch(
-        `https://fcm.googleapis.com/v1/projects/zemen-ecommerce/messages:send`,
+        `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
