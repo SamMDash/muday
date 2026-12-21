@@ -8,6 +8,8 @@
 import crypto from "node:crypto";
 
 export const ALLOWED_APPLE_BUNDLE_IDS = new Set([
+  "com.mudayshop.app",
+  "com.mudayshop.app.debug",
   "com.hibir.zemen",
   "com.hibir.zemen.debug",
 ]);
