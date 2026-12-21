@@ -46,7 +46,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(
         _emailController.text.trim(),
-        redirectTo: 'zemen://auth',
+        redirectTo: 'muday://auth',
       );
       if (mounted) {
         setState(() {
