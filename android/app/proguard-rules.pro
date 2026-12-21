@@ -56,5 +56,5 @@
 -keep class com.riverpod.** { *; }
 
 # Prevent shrinking of important data models
--keep class com.hibir.zemen.features.**.data.models.** { *; }
--keep class com.hibir.zemen.shared.models.** { *; }
+-keep class com.mudayshop.app.features.**.data.models.** { *; }
+-keep class com.mudayshop.app.shared.models.** { *; }
