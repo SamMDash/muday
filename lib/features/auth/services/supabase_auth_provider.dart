@@ -152,7 +152,6 @@ class SupabaseAuthProvider implements IdentityProvider {
       googleAccount = await _googleSignIn.authenticate(scopeHint: scopes);
     } on GoogleSignInException catch (e) {
       final details = e.description ?? e.toString();
-      debugPrint('Google sign-in exception (${e.code}): $details');
 
       if (e.code == GoogleSignInExceptionCode.canceled) {
         // Android Credential Manager can report OAuth configuration failures
@@ -187,8 +186,8 @@ class SupabaseAuthProvider implements IdentityProvider {
       accessToken = (await authorizationClient
               .authorizationForScopes(scopes))
           ?.accessToken;
-    } catch (e) {
-      debugPrint('Existing Google scope authorization unavailable: $e');
+    } catch (_) {
+      // If no existing authorization is available, request the scopes below.
     }
 
     if (accessToken == null || accessToken.isEmpty) {
