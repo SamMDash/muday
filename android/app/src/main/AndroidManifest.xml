@@ -51,8 +51,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <!-- Handle custom scheme for in-app product links -->
-                <data android:scheme="zemen" android:host="product" />
-                <data android:scheme="zemen" android:host="auth" />
+                <data android:scheme="muday" android:host="product" />
+                <data android:scheme="muday" android:host="auth" />
                 <!-- Handle the public website domain for app links -->
                 <data android:scheme="https" android:host="muday.com" android:pathPrefix="/product/" />
                 <data android:scheme="https" android:host="muday.com" android:pathPrefix="/p/" />
