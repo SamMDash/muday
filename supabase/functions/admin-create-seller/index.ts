@@ -132,7 +132,7 @@ Deno.serve(async (req: Request) => {
     const { data: inviteData, error: inviteError } =
       await adminClient.auth.admin.inviteUserByEmail(email, {
         data: metadata,
-        redirectTo: "zemen://auth",
+        redirectTo: "muday://auth",
       });
     if (inviteError || !inviteData.user) {
       const message = inviteError?.message ?? "Could not create the seller invitation.";
