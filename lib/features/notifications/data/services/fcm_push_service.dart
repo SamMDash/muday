@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -22,15 +23,25 @@ class FcmPushService {
     return id;
   }
 
-  static const _projectId = 'zemen-ecommerce';
-  static const _senderId = '653942563454';
-  // Platform-specific Firebase client configuration recovered from the existing project.
-  static const _androidApiKey = 'AIzaSyDJ5Xpeu697tFXGLIqTLkUUrB8C_cSZgvE';
-  static const _iosApiKey = 'AIzaSyDaFi4Dp2Alv0E2c2595oMroCrEkfRXme0';
-  static const _androidReleaseAppId = '1:653942563454:android:d880733e579739cd4dae2f';
-  static const _androidDebugAppId = '1:653942563454:android:f3eed7ac1f54fc314dae2f';
-  static const _iosAppId = '1:653942563454:ios:eb1bbdedc2c1458b4dae2f';
-  static const _iosBundleId = 'com.hibir.zemen';
+  // These values belong to the new Muday Firebase project and are supplied
+  // through --dart-define in CI or the local build environment. Empty values
+  // deliberately disable native FCM until the new Firebase apps are registered.
+  static String _configValue(String key, String compileTimeValue) {
+    try {
+      return dotenv.env[key] ?? compileTimeValue;
+    } catch (_) {
+      return compileTimeValue;
+    }
+  }
+
+  static String get _projectId => _configValue('FIREBASE_PROJECT_ID', const String.fromEnvironment('FIREBASE_PROJECT_ID'));
+  static String get _senderId => _configValue('FIREBASE_MESSAGING_SENDER_ID', const String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID'));
+  static String get _androidApiKey => _configValue('FIREBASE_ANDROID_API_KEY', const String.fromEnvironment('FIREBASE_ANDROID_API_KEY'));
+  static String get _iosApiKey => _configValue('FIREBASE_IOS_API_KEY', const String.fromEnvironment('FIREBASE_IOS_API_KEY'));
+  static String get _androidReleaseAppId => _configValue('FIREBASE_ANDROID_RELEASE_APP_ID', const String.fromEnvironment('FIREBASE_ANDROID_RELEASE_APP_ID'));
+  static String get _androidDebugAppId => _configValue('FIREBASE_ANDROID_DEBUG_APP_ID', const String.fromEnvironment('FIREBASE_ANDROID_DEBUG_APP_ID'));
+  static String get _iosAppId => _configValue('FIREBASE_IOS_APP_ID', const String.fromEnvironment('FIREBASE_IOS_APP_ID'));
+  static const _iosBundleId = 'com.mudayshop.app';
 
   StreamSubscription<String>? _tokenSubscription;
   StreamSubscription<RemoteMessage>? _tapSubscription;
@@ -43,7 +54,7 @@ class FcmPushService {
       final appId = kDebugMode
           ? _androidDebugAppId
           : _androidReleaseAppId;
-      if (appId.isEmpty) return null;
+      if (appId.isEmpty || _projectId.isEmpty || _senderId.isEmpty || _androidApiKey.isEmpty) return null;
       return FirebaseOptions(
         apiKey: _androidApiKey,
         appId: appId,
@@ -52,7 +63,7 @@ class FcmPushService {
       );
     }
 
-    if (Platform.isIOS && _iosAppId.isNotEmpty) {
+    if (Platform.isIOS && _iosAppId.isNotEmpty && _projectId.isNotEmpty && _senderId.isNotEmpty && _iosApiKey.isNotEmpty) {
       return FirebaseOptions(
         apiKey: _iosApiKey,
         appId: _iosAppId,
