@@ -255,7 +255,7 @@ serve(async (req) => {
 
       const packageName = (typeof body.packageName === "string" && body.packageName.trim())
         ? body.packageName.trim()
-        : "com.hibir.zemen";
+        : "com.mudayshop.app";
 
       const apiClient = new DefaultGooglePlayApiClient(credentials);
       const googleResult = await verifyGooglePlaySubscription(
