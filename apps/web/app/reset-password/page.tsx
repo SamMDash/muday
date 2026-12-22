@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { updatePassword } from './actions';
+import { AuthPasswordField } from '@/components/auth-password-field';
 
 export const metadata: Metadata = {
   title: 'Choose a new password',
@@ -44,34 +45,21 @@ export default async function ResetPasswordPage({
           )}
 
           <form action={updatePassword} className="mt-6 space-y-4">
-            <div>
-              <label htmlFor="password" className="mb-1.5 block text-[13px] font-medium text-ink">
-                New password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-                className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface-variant px-4 text-sm text-ink transition-[border-color,box-shadow] focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
-              />
-            </div>
-            <div>
-              <label htmlFor="confirm" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Confirm new password
-              </label>
-              <input
-                id="confirm"
-                name="confirm"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-                className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink focus:border-accent focus:outline-none"
-              />
-            </div>
+            <AuthPasswordField
+              id="password"
+              name="password"
+              label="New password"
+              autoComplete="new-password"
+              minLength={8}
+              showStrength
+            />
+            <AuthPasswordField
+              id="confirm"
+              name="confirm"
+              label="Confirm new password"
+              autoComplete="new-password"
+              minLength={8}
+            />
             <button
               type="submit"
               className="h-12 w-full rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
