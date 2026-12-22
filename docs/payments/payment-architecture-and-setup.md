@@ -21,7 +21,7 @@ Current product identifiers accepted by the code:
 - `com.hibir.zemen.membership_yearly` (recommended canonical identifier for the existing app bundle/package).
 - `muday_membership_yearly` (legacy compatibility identifier).
 
-The app identifiers currently allowlisted by the server are `com.hibir.zemen` and `com.hibir.zemen.debug`. Do not change published bundle/package identifiers without planning a store migration.
+The server currently allowlists `com.mudayshop.app` and `com.mudayshop.app.debug`, while retaining `com.hibir.zemen` and `com.hibir.zemen.debug` for legacy installations. Do not change published bundle/package identifiers without planning a store migration.
 
 ### Physical product orders
 
@@ -44,6 +44,8 @@ Stripe remains in the codebase as the optional product-payment provider. It is n
 - Webhook processing remains available when new product-payment attempts are disabled, so an already-created transaction can still be reconciled.
 
 **Marketplace settlement limitation:** this Stripe path collects a card payment for the MUDAY order and marks the order paid, but it does not yet onboard sellers to Stripe Connect or transfer proceeds to seller accounts. It is therefore not ready to be enabled as a production marketplace settlement system. Before activation, MUDAY must choose its merchant-of-record and seller-payout model, including refunds, disputes, chargebacks, commissions, and settlement timing.
+
+**Additional checkout integration gate:** the current database order-creation path intentionally creates `direct` orders only, while the dormant Stripe Checkout action expects an order whose payment method is `card`. This means the Stripe path is not currently end-to-end activatable even apart from the seller-payout limitation. Keep both Stripe feature flags disabled until a reviewed server-side card-order creation flow and its inventory/payment regression tests are implemented.
 
 ### Feature flags
 
