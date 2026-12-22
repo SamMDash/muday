@@ -111,6 +111,16 @@ export default async function RegisterPage({
                   Create account
                 </button>
               </form>
+              <p className="mt-4 text-center text-xs leading-relaxed text-muted-2">
+                By creating an account, you agree to our{' '}
+                <Link href="/terms" className="font-semibold text-accent underline-offset-4 hover:underline">
+                  Terms of Service
+                </Link>{' '}
+                and{' '}
+                <Link href="/privacy" className="font-semibold text-accent underline-offset-4 hover:underline">
+                  Privacy Policy
+                </Link>.
+              </p>
               </section>
 
               <p className="mt-6 text-sm text-muted">
