@@ -56,11 +56,12 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   String? _resolvedSellerId;
   String? _resolvedBuyerId;
 
-  ChatService get _chatService => ref.read(chatServiceProvider);
+  late final ChatService _chatService;
 
   @override
   void initState() {
     super.initState();
+    _chatService = ref.read(chatServiceProvider);
     _bootstrapConversation();
     // Realtime is the primary delivery path. This low-frequency refresh is a
     // recovery path for temporary socket disconnects, not normal polling.
