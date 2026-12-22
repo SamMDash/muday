@@ -15,6 +15,7 @@ import 'features/shell/presentation/screens/tabs_screen.dart'; // Updated import
 import 'features/shell/presentation/widgets/website_frame.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
+import 'features/auth/presentation/screens/forgot_password_screen.dart';
 import 'features/auth/presentation/screens/email_confirmation_screen.dart';
 import 'features/auth/presentation/screens/registration_fee_screen.dart';
 import 'features/auth/presentation/screens/seller_registration_screen.dart';
@@ -759,6 +760,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           final email = state.extra as String?;
           return LoginScreen(initialEmail: email);
         },
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        name: 'forgotPassword',
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(
         path: '/register',
