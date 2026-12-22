@@ -120,28 +120,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Widget _buildAppBar(dynamic state) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
+    return Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.primary.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
-          ),
+          color: AppDesignSystem.background,
           child: AppBar(
-            backgroundColor: Colors.transparent,
+            backgroundColor: AppDesignSystem.background,
+            surfaceTintColor: Colors.transparent,
             elevation: 0,
             title: Text(
               'Notifications',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.heading,
-                fontWeight: FontWeight.w900,
+              style: AppDesignSystem.headlineSmall.copyWith(
+                color: AppDesignSystem.primary,
+                fontWeight: FontWeight.w600,
               ),
             ),
             leading: IconButton(
@@ -163,9 +153,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ),
             ],
           ),
-        ),
-      ),
-    );
+      );
   }
 
   Widget _buildFilterSection(dynamic state) {
