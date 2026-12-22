@@ -87,6 +87,7 @@ void main() {
   group('Phase 2 reconciliation and return-restock hardening', () {
     late String hardeningMigration;
     late String cancellationMigration;
+    late String legacyCompatibilityMigration;
 
     setUpAll(() {
       hardeningMigration = File(
@@ -94,6 +95,9 @@ void main() {
       ).readAsStringSync();
       cancellationMigration = File(
         'supabase/migrations/20261222214521_preserve_unlimited_stock_on_legacy_cancellation.sql',
+      ).readAsStringSync();
+      legacyCompatibilityMigration = File(
+        'supabase/migrations/20261222214642_support_legacy_product_ids_in_returns_and_cancellation.sql',
       ).readAsStringSync();
     });
 
@@ -223,6 +227,19 @@ void main() {
       expect(stockIncrement, greaterThan(missingLedgerGuard));
       expect(hardeningMigration.contains("v_reservation.status NOT IN ('consumed', 'restocked')"), isTrue);
       expect(hardeningMigration.contains('restocked_quantity + v_quantity > v_reservation.quantity'), isTrue);
+    });
+
+    test('recognizes legacy product UUID snapshots in return eligibility and cancellation fallback', () {
+      expect(
+        legacyCompatibilityMigration.contains("COALESCE(source.item->>'product_id', source.item->>'id', source.item->>'product')"),
+        isTrue,
+      );
+      expect(
+        legacyCompatibilityMigration.contains("NULLIF(v_item->>'product_id','')"),
+        isTrue,
+      );
+      expect(legacyCompatibilityMigration.contains("NULLIF(v_item->>'id','')"), isTrue);
+      expect(legacyCompatibilityMigration.contains("NULLIF(v_item->>'product','')"), isTrue);
     });
 
     test('preserves unlimited-stock NULL values when cancelling ledger and legacy reservations', () {
