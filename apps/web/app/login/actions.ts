@@ -2,7 +2,6 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { safeInternalPath } from '@/lib/safe-redirect';
 
@@ -37,8 +36,7 @@ export async function signInWithProvider(formData: FormData) {
     redirect('/login?error=' + encodeURIComponent('Choose a supported sign-in provider.'));
   }
 
-  const requestHeaders = await headers();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? requestHeaders.get('origin') ?? '';
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? '';
   if (!origin) {
     redirect('/login?error=' + encodeURIComponent('The sign-in callback URL is not configured.'));
   }
