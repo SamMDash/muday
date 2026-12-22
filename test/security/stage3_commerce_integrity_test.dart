@@ -62,6 +62,151 @@ void main() {
     });
   });
 
+  group('Phase 2 reconciliation and return-restock hardening', () {
+    late String hardeningMigration;
+
+    setUpAll(() {
+      hardeningMigration = File(
+        'supabase/migrations/20261223000100_harden_stripe_reconciliation_and_return_restock.sql',
+      ).readAsStringSync();
+    });
+
+    test('requires immutable Stripe event, order, user, amount and currency evidence', () {
+      expect(hardeningMigration.contains("v_rec.event_type <> 'payment_intent.succeeded'"), isTrue);
+      expect(hardeningMigration.contains("v_rec.stripe_object_id !~ '^pi_[A-Za-z0-9]+
+    late String commerceMigration;
+    late String restockMigration;
+    late String fulfillmentModel;
+
+    setUpAll(() {
+      commerceMigration = File(
+        'supabase/migrations/20261216072642_stage3_order_inventory_fulfillment_integrity.sql',
+      ).readAsStringSync();
+      restockMigration = File(
+        'supabase/migrations/20261216072727_stage3_return_restock_ledger_accounting.sql',
+      ).readAsStringSync();
+      fulfillmentModel = File(
+        'lib/features/orders/data/models/order_fulfillment_model.dart',
+      ).readAsStringSync();
+    });
+
+    test('records one stock reservation per seller fulfillment and product', () {
+      expect(commerceMigration.contains('order_inventory_reservations'), isTrue);
+      expect(commerceMigration.contains('UNIQUE (fulfillment_id, product_id)'), isTrue);
+      expect(commerceMigration.contains('pg_advisory_xact_lock'), isFalse,
+          reason: 'Idempotency locking is implemented in the pre-existing order RPC.');
+      expect(commerceMigration.contains('ON CONFLICT (fulfillment_id, product_id) DO NOTHING'), isTrue);
+    });
+
+    test('releases reservations exactly once on cancellation and consumes on delivery', () {
+      expect(commerceMigration.contains("status = 'released'"), isTrue);
+      expect(commerceMigration.contains("status = 'consumed'"), isTrue);
+      expect(commerceMigration.contains('release_inventory_on_fulfillment_cancel'), isTrue);
+      expect(commerceMigration.contains('consume_inventory_on_fulfillment_delivery'), isTrue);
+    });
+
+    test('keeps direct settlement separate from platform payment state', () {
+      expect(commerceMigration.contains('direct_settlement_confirmations'), isTrue);
+      expect(commerceMigration.contains('confirm_direct_settlement'), isTrue);
+      expect(commerceMigration.contains('SET is_paid ='), isFalse);
+      expect(commerceMigration.contains('Only the package seller can confirm receipt'), isTrue);
+    });
+
+    test('records fulfillment audit events and restricts client writes', () {
+      expect(commerceMigration.contains('order_fulfillment_events'), isTrue);
+      expect(commerceMigration.contains('record_order_fulfillment_event'), isTrue);
+      expect(commerceMigration.contains('REVOKE ALL ON TABLE public.order_fulfillment_events FROM PUBLIC, anon'), isTrue);
+    });
+
+    test('supports delivered-item returns with quantity validation and controlled restocking', () {
+      expect(commerceMigration.contains('request_order_return'), isTrue);
+      expect(commerceMigration.contains('RETURN_QUANTITY_EXCEEDED'), isTrue);
+      expect(commerceMigration.contains('review_order_return'), isTrue);
+      expect(restockMigration.contains('restocked_quantity'), isTrue);
+      expect(restockMigration.contains('RETURN_INVENTORY_LEDGER_MISMATCH'), isTrue);
+    });
+
+    test('only delivered packages are eligible for returns', () {
+      expect(commerceMigration.contains("v_f.status <> 'delivered'"), isTrue);
+      expect(commerceMigration.contains('RETURN_NOT_ELIGIBLE'), isTrue);
+    });
+
+    test('requires carrier and tracking information before dispatch', () {
+      expect(commerceMigration.contains('SHIPPING_DETAILS_REQUIRED'), isTrue);
+    });
+
+    test('parses seller-confirmed direct settlement into the fulfillment model', () {
+      expect(fulfillmentModel.contains('directSettlementConfirmedAt'), isTrue);
+      final model = OrderFulfillmentModel.fromJson({
+        'id': 'fulfillment-1',
+        'order_id': 'order-1',
+        'seller_id': 'seller-1',
+        'status': 'delivered',
+        'items': const [],
+        'subtotal': 250,
+        'currency': 'ETB',
+        'payment_method': 'direct',
+        'created_at': '2026-12-16T07:00:00Z',
+        'direct_settlement_method': 'telebirr',
+        'direct_settlement_amount': 250,
+        'direct_settlement_confirmed_at': '2026-12-16T07:10:00Z',
+      });
+      expect(model.directSettlementMethod, 'telebirr');
+      expect(model.directSettlementAmount, 250);
+      expect(model.directSettlementConfirmedAt, isNotNull);
+    });
+
+    test('leaves settlement amount absent when no confirmation exists', () {
+      final model = OrderFulfillmentModel.fromJson({
+        'id': 'fulfillment-2',
+        'order_id': 'order-2',
+        'seller_id': 'seller-1',
+        'status': 'pending',
+        'items': const [],
+        'subtotal': 100,
+        'created_at': '2026-12-16T07:00:00Z',
+      });
+      expect(model.directSettlementAmount, isNull);
+      expect(model.directSettlementConfirmedAt, isNull);
+    });
+  });
+}
+"), isTrue);
+      expect(hardeningMigration.contains('v_rec.amount IS NULL'), isTrue);
+      expect(hardeningMigration.contains('v_rec.currency IS NULL'), isTrue);
+      expect(hardeningMigration.contains('v_rec.order_id IS DISTINCT FROM p_order_id::TEXT'), isTrue);
+      expect(hardeningMigration.contains('v_rec.user_id IS DISTINCT FROM p_user_id::TEXT'), isTrue);
+      expect(hardeningMigration.contains('p_amount := v_rec.amount'), isTrue);
+      expect(hardeningMigration.contains('p_currency := v_rec.currency'), isTrue);
+      expect(hardeningMigration.contains('COALESCE(v_rec.amount, v_order.total_price)'), isFalse);
+      expect(hardeningMigration.contains('COALESCE(v_rec.currency, v_order.currency'), isFalse);
+    });
+
+    test('rejects Stripe event-ID collisions during manual reconciliation', () {
+      expect(hardeningMigration.contains('Stripe event % is already bound to a different transaction.'), isTrue);
+      expect(hardeningMigration.contains('v_existing_event.payment_intent_id IS DISTINCT FROM v_rec.stripe_object_id'), isTrue);
+      expect(hardeningMigration.contains('v_existing_event.order_id IS DISTINCT FROM p_order_id'), isTrue);
+    });
+
+    test('requires a consumed inventory ledger before any return stock increment', () {
+      final ledgerLookup = hardeningMigration.indexOf('FROM public.order_inventory_reservations');
+      final missingLedgerGuard = hardeningMigration.indexOf('RETURN_INVENTORY_LEDGER_MISSING');
+      final stockIncrement = hardeningMigration.indexOf('ELSE count_in_stock + v_quantity');
+      expect(ledgerLookup, greaterThanOrEqualTo(0));
+      expect(missingLedgerGuard, greaterThan(ledgerLookup));
+      expect(stockIncrement, greaterThan(missingLedgerGuard));
+      expect(hardeningMigration.contains("v_reservation.status NOT IN ('consumed', 'restocked')"), isTrue);
+      expect(hardeningMigration.contains('restocked_quantity + v_quantity > v_reservation.quantity'), isTrue);
+    });
+
+    test('preserves unlimited-stock NULL values when processing returns', () {
+      expect(
+        hardeningMigration.contains('CASE WHEN count_in_stock IS NULL THEN NULL ELSE count_in_stock + v_quantity END'),
+        isTrue,
+      );
+    });
+  });
+
   group('Stage 3 commerce and inventory integrity', () {
     late String commerceMigration;
     late String restockMigration;
