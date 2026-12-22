@@ -668,11 +668,16 @@ class AppDesignSystem {
   );
 
   static AppBarTheme get _lightAppBarTheme => AppBarTheme(
-    backgroundColor: surface,
-    foregroundColor: onSurface,
+    backgroundColor: background,
+    foregroundColor: primary,
     elevation: 0,
-    centerTitle: true,
-    titleTextStyle: titleLarge,
+    centerTitle: false,
+    surfaceTintColor: Colors.transparent,
+    iconTheme: IconThemeData(color: primary),
+    titleTextStyle: headlineSmall.copyWith(
+      color: primary,
+      fontWeight: FontWeight.w600,
+    ),
     systemOverlayStyle: SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark, // Dark icons for Android
@@ -839,17 +844,15 @@ class AppDesignSystem {
   );
 
   static AppBarTheme get _darkAppBarTheme => AppBarTheme(
-    backgroundColor: darkSurface,
-    foregroundColor: darkOnSurface,
+    backgroundColor: darkBackground,
+    foregroundColor: darkPrimary,
     elevation: 0,
-    centerTitle: true,
-    titleTextStyle: TextStyle(
-      fontFamily: fontFamily,
-      fontSize: 22,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0,
-      height: 1.4,
-      color: darkOnSurface,
+    centerTitle: false,
+    surfaceTintColor: Colors.transparent,
+    iconTheme: IconThemeData(color: darkPrimary),
+    titleTextStyle: headlineSmall.copyWith(
+      color: darkPrimary,
+      fontWeight: FontWeight.w600,
     ),
   );
 
