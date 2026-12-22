@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/shared/widgets/auth_brand_header.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 
 final logger = Logger();
@@ -117,53 +118,7 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   padding: EdgeInsets.only(bottom: 24.0, left: AppDesignSystem.getResponsivePadding(context).left, right: AppDesignSystem.getResponsivePadding(context).left),
                   child: Column(
                     children: [
-                      // Brand logo floating above the card
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24.0),
-                        child: Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppDesignSystem.surface,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _warmBrown.withValues(alpha: 0.1),
-                                  blurRadius: 16,
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'MUDAY',
-                                  style: TextStyle(
-                                    color: _warmBrown,
-                                    fontFamily: 'serif',
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 4.5,
-                                    height: 0.95,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  'ROOTED IN CULTURE, WORN WITH PRIDE',
-                                  style: TextStyle(
-                                    color: _warmGold,
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 1.1,
-                                    height: 1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      const AuthBrandHeader(),
 
                       // Glassmorphic Card
                       ClipRRect(
