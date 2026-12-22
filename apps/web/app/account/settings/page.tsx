@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { changePassword, updateProfile } from './actions';
+import { changeEmail, changePassword, requestEmailChangeCode, updateProfile } from './actions';
 
 export const metadata: Metadata = {
   title: 'Account settings',
@@ -17,9 +17,9 @@ const fieldClass =
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; passwordChanged?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; passwordChanged?: string; error?: string; reauthSent?: string; emailChangeSent?: string }>;
 }) {
-  const { saved, passwordChanged, error } = await searchParams;
+  const { saved, passwordChanged, error, reauthSent, emailChangeSent } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -59,6 +59,16 @@ export default async function SettingsPage({
             Password changed.
           </p>
         )}
+        {reauthSent && !emailChangeSent && (
+          <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">
+            A verification code was sent to your current email. Enter it in the email-change form below.
+          </p>
+        )}
+        {emailChangeSent && (
+          <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">
+            Confirmation links have been sent. Follow the instructions in your current and new email inboxes. Your sign-in address changes only after confirmation.
+          </p>
+        )}
         {error && (
           <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
@@ -90,18 +100,38 @@ export default async function SettingsPage({
                   className={fieldClass}
                 />
               </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink">Email</span>
+              <div className="block">
+                <span className="mb-1.5 block text-sm font-medium text-ink">Current email</span>
                 <input
                   value={user.email ?? ''}
                   readOnly
                   disabled
                   className={`${fieldClass} cursor-not-allowed bg-surface-variant text-muted`}
                 />
-                <span className="mt-1.5 block text-xs text-muted-2">
-                  Email is tied to your sign-in and cannot be changed here.
-                </span>
-              </label>
+                <p className="mt-1.5 text-xs text-muted-2">
+                  Changing your sign-in email requires a verification code sent to this address and confirmation of the new address.
+                </p>
+                <form action={requestEmailChangeCode} className="mt-3">
+                  <button type="submit" className="inline-flex h-10 items-center rounded-full border border-line px-4 text-xs font-semibold text-ink transition-colors hover:border-ink">
+                    Send email-change verification code
+                  </button>
+                </form>
+                {reauthSent && !emailChangeSent && (
+                  <form action={changeEmail} className="mt-4 space-y-3 rounded-[var(--radius-sm)] border border-line bg-surface-variant/50 p-4">
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-medium text-ink">New email address</span>
+                      <input name="newEmail" type="email" autoComplete="email" required className={fieldClass} />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-medium text-ink">Six-digit code</span>
+                      <input name="nonce" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required className={fieldClass} />
+                    </label>
+                    <button type="submit" className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-xs font-semibold text-on-accent hover:bg-accent-hover">
+                      Continue email change
+                    </button>
+                  </form>
+                )}
+              </div>
               <button
                 type="submit"
                 className="inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
