@@ -67,7 +67,7 @@ void main() {
 
     setUpAll(() {
       hardeningMigration = File(
-        'supabase/migrations/20261223000100_harden_stripe_reconciliation_and_return_restock.sql',
+        'supabase/migrations/20261222214237_harden_stripe_reconciliation_and_return_restock.sql',
       ).readAsStringSync();
     });
 
