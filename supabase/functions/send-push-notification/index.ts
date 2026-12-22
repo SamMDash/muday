@@ -2,7 +2,7 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const dispatchSecret = Deno.env.get("PUSH_DISPATCH_SECRET") ?? "";
 const serviceAccountRaw = Deno.env.get("FCM_SERVICE_ACCOUNT_JSON") ?? "";
-const fcmProjectId = Deno.env.get("FCM_PROJECT_ID") ?? "";
+const configuredFcmProjectId = Deno.env.get("FCM_PROJECT_ID") ?? "";
 
 function json(status: number, body: Record<string, unknown>) {
   return Response.json(body, { status });
@@ -87,7 +87,7 @@ function preferenceAllows(preferences: Record<string, unknown>, type: string): b
 
 Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json(405, { error: "Method not allowed" });
-  if (!supabaseUrl || !serviceRoleKey || !dispatchSecret || !serviceAccountRaw || !fcmProjectId) {
+  if (!supabaseUrl || !serviceRoleKey || !dispatchSecret || !serviceAccountRaw) {
     return json(503, { error: "Native push delivery is not configured" });
   }
   const suppliedSecret = request.headers.get("x-push-dispatch-secret") ?? "";
@@ -117,6 +117,9 @@ Deno.serve(async (request: Request) => {
     }
 
     const account = JSON.parse(serviceAccountRaw);
+    // The service account project is the safe default for existing deployments.
+    // An explicit FCM_PROJECT_ID may override it, but must match the credential.
+    const fcmProjectId = configuredFcmProjectId || account.project_id;
     if (!account.project_id || !account.client_email || !account.private_key ||
         account.project_id !== fcmProjectId) {
       throw new Error("FCM service account does not match the configured MUDAY Firebase project");
