@@ -98,6 +98,15 @@ This checks new/changed passwords against known compromised-password data. Do no
 - Flutter analyzer/tests and Next.js typecheck/build have not been run in this remote-only workflow. They must be run in a local checkout or CI environment before release.
 - Crash telemetry counts are event counts, not unique affected users. Confirm post-release recurrence using new versioned telemetry rather than assuming these fixes eliminate all historical events.
 
-## Next work in Phase 1
+## Phase 1 completion gates
 
-Continue the per-function audit of authenticated-callable `SECURITY DEFINER` RPCs, then address the remaining auth setting and relevant crash clusters. Do not start a new feature phase until the security and crash-remediation scope is verified.
+- [x] Review all 18 authenticated-callable `SECURITY DEFINER` functions and retain only the intended authenticated RPC grants.
+- [x] Revoke `CREATE` on `public` from API roles and verify the effective privileges.
+- [x] Align live push-token registration with the new Muday package identifiers while preserving legacy IDs.
+- [x] Make helpful-vote toggling atomic.
+- [x] Optimize the chat read-receipt RLS policy and verify the advisor warning is cleared.
+- [x] Patch the inspected Flutter async-disposal crash paths in chat, product detail and notifications.
+- [ ] Run Flutter analyzer, targeted tests and full test suite in a local environment; verify Next.js build/typecheck as part of the browser storefront release track.
+- [ ] After a new native build is installed by testers, inspect fresh crash telemetry to confirm whether the historical banner and notification clusters recur.
+
+Phase 1 remains in progress until the local test gate and post-build verification can be completed. Do not start a new feature phase before those checks.
