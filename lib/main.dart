@@ -656,6 +656,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isPublicRoute = !_isProtectedRoute(path);
       final isPendingFeeRoute = routesForPendingFee.contains(path);
 
+      // A verified recovery link must reach the password form before the
+      // ordinary protected-route redirect sends the user back to login.
+      if (authState.isPasswordRecovery) {
+        return path == '/reset-password' ? null : '/reset-password';
+      }
+
       // Keep the web surface neutral while Supabase restores the session.
       // Once auth settles, the loading route resolves to the storefront or login.
       if (path == '/loading') {
