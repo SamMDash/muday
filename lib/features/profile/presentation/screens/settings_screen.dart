@@ -42,6 +42,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
   }
 
+  /// Normalizes loosely typed maps returned by platform storage APIs.
+  /// SharedPreferences/SQLite adapters may deserialize nested maps with
+  /// dynamic keys, which cannot safely be cast directly to Map<String, dynamic>.
+  Map<String, dynamic> _asStringKeyedMap(Object? value) {
+    if (value is Map<String, dynamic>) return value;
+    if (value is Map) {
+      return value.map(
+        (key, entryValue) => MapEntry(key.toString(), entryValue),
+      );
+    }
+    return <String, dynamic>{};
+  }
+
   Future<void> _loadPrivacyPreference() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
@@ -524,8 +537,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       }),
       builder: (context, snapshot) {
         final isOnline = ConnectivityHandler.instance.isOnline;
-        final cache = (snapshot.data?['cache'] ?? {}) as Map<String, dynamic>;
-        final db = (snapshot.data?['db'] ?? {}) as Map<String, dynamic>;
+        final cache = _asStringKeyedMap(snapshot.data?['cache']);
+        final db = _asStringKeyedMap(snapshot.data?['db']);
         final totalEntries = cache['totalEntries'] ?? 0;
         final totalSize = _formatBytes(cache['totalSizeBytes'] as int? ?? 0);
         final pendingSync = db['pendingSync'] ?? 0;
