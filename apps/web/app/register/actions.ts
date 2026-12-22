@@ -37,7 +37,10 @@ export async function signUp(formData: FormData) {
   });
 
   if (error) {
-    redirect('/register?error=' + encodeURIComponent(error.message));
+    console.error('account signup failed:', error.code ?? 'auth_error');
+    redirect('/register?error=' + encodeURIComponent(
+      'We could not create the account with those details. If you already have an account, sign in or reset your password.',
+    ));
   }
 
   if (data.session) {
