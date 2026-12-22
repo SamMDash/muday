@@ -75,8 +75,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     if (user == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Reset Password')),
-        body: const Center(
-          child: Text('Sign in first to change your password.'),
+        body: Center(
+          child: authState.isLoading || authState.isPasswordRecovery
+              ? const CircularProgressIndicator()
+              : const Text('Sign in first to change your password.'),
         ),
       );
     }
