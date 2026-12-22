@@ -100,3 +100,27 @@ Migration:
 `supabase/migrations/20261222214642_support_legacy_product_ids_in_returns_and_cancellation.sql`
 
 The return-eligibility calculation and legacy cancellation fallback now recognize product UUIDs in `product_id`, `id`, or the legacy `product` field. Route/slug values in `product` are not treated as UUIDs. This keeps older order snapshots from silently failing return eligibility or missing a cancellation stock release when no reservation ledger exists. The cancellation path continues to preserve NULL unlimited-stock semantics.
+
+### Final checkout and payment-event consistency
+
+Migrations:
+- `supabase/migrations/20261222214800_allow_unlimited_stock_checkout.sql`
+- `supabase/migrations/20261222214900_serialize_manual_stripe_reconciliation.sql`
+
+Checkout now consistently treats `products.count_in_stock IS NULL` as unlimited: it does not reject such a product as out of stock and does not convert its stock value to zero/negative during reservation. Finite stock remains row-locked, validated, and decremented in the same checkout transaction.
+
+Manual reconciliation now takes the same transaction-scoped advisory lock keyed by Stripe event ID as webhook fulfillment. This closes the race where a webhook and manual reconciliation could otherwise observe an event as unprocessed simultaneously. The webhook RPC also rejects an already-recorded event ID if the order, PaymentIntent, event type, amount, or currency differs from the original ledger binding.
+
+The dormant hosted Checkout Session path now fails closed when an existing session cannot be retrieved or is in an unresolved state. A replacement is permitted only after Stripe reports the previous session as expired; open sessions are reused and completed/paid sessions are blocked.
+
+### Provider deployment state
+
+The linked Supabase project currently lists `telebirr-webhook` as ACTIVE, but the deployed function source was retrieved and verified to return HTTP 410 with `payment_method_disabled`; it does not mark orders or memberships paid. Its `verify_jwt` setting is also true. The repository and deployed source match. This is a disabled tombstone endpoint, not an enabled Telebirr payment integration.
+
+The linked project does not list a Stripe payment Edge Function among its active functions. Stripe product payment code remains dormant in the repository and blocked by the database order-creation guard. No payment provider calls, live payments, or order mutations were performed.
+
+## Phase 2 implementation completion
+
+The planned code/database hardening work for checkout inventory, fulfillment reservations, cancellation, delivery, return/restock accounting, Stripe retry safety, webhook concurrency, and manual reconciliation has been implemented on the working branch and applied to the linked Supabase project where applicable.
+
+**Release verification is still outstanding:** GitHub Actions execution, Flutter/Next.js automated checks, provider sandbox testing, and a real-device regression pass have not been completed. This phase is implementation-complete but is not a production payment activation approval. Stripe and Telebirr must remain disabled until the separate seller-settlement/merchant-of-record design and provider validation are approved.
