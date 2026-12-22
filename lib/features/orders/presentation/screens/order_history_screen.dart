@@ -99,21 +99,16 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   }
 
   Widget _buildAppBar(bool isLoading) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          decoration: const BoxDecoration(color: Colors.transparent),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
+    return AppBar(
+            backgroundColor: AppDesignSystem.background,
             elevation: 0,
-            centerTitle: true,
+            surfaceTintColor: Colors.transparent,
+            centerTitle: false,
             title: Text(
-              'MY ORDERS',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.heading,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2.0,
+              'My Orders',
+              style: AppDesignSystem.headlineSmall.copyWith(
+                color: AppDesignSystem.primary,
+                fontWeight: FontWeight.w600,
               ),
             ),
             leading: IconButton(
@@ -142,10 +137,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
               ),
               const SizedBox(width: 8),
             ],
-          ),
-        ),
-      ),
-    );
+          );
   }
 
   Widget _buildLoadingShimmer() {
