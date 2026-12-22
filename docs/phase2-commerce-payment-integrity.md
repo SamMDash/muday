@@ -20,6 +20,7 @@ Two defects remained in the dormant Stripe fulfillment path:
 
 1. **Double inventory deduction:** current checkout decrements product stock in `protect_order_insert()` and sets `orders.inventory_reserved = true`. The old `fulfill_order()` decremented the same stock again after Stripe payment succeeded. This could incorrectly reduce stock twice and cause valid payments to enter reconciliation or fail fulfillment.
 2. **Wrong product identifier source:** checkout snapshots store the UUID in `product_id` (and `id`) while the `product` field can contain a route such as `/product/<slug>`. The old `fulfill_order()` cast `product` directly to UUID, which fails for current order snapshots.
+3. **Card-order creation mismatch:** the current database checkout path deliberately accepts only `direct` orders, while the dormant Stripe hosted-checkout action rejects any order not already marked `card`. No approved server-side card-order creation path bridges those states. This is a separate activation blocker, and remains intentionally unresolved while the merchant-of-record and seller-payout model is undecided.
 
 ## Fix applied
 
