@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { signUp } from './actions';
 import { safeInternalPath } from '@/lib/safe-redirect';
+import { AuthPasswordField } from '@/components/auth-password-field';
 
 export const metadata: Metadata = {
   title: 'Create account',
@@ -95,24 +96,14 @@ export default async function RegisterPage({
                     className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink focus:border-accent focus:outline-none"
                   />
                 </div>
-                <div>
-                  <label
-                    htmlFor="password"
-                    className="mb-1.5 block text-[13px] font-medium text-ink"
-                  >
-                    Password
-                  </label>
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete="new-password"
-                    minLength={8}
-                    required
-                    className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                  <p className="mt-1.5 text-xs text-muted-2">At least 8 characters.</p>
-                </div>
+                <AuthPasswordField
+                  id="password"
+                  name="password"
+                  label="Password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  showStrength
+                />
                 <button
                   type="submit"
                   className="h-12 w-full rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
