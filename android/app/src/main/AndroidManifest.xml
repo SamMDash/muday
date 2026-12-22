@@ -45,17 +45,22 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Supabase OAuth callback deep link -->
+            <!-- Supabase custom-scheme callback for email and OAuth auth flows. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="muday" android:host="auth" />
+            </intent-filter>
+            <!-- Verified links use the canonical Muday app storefront host. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <!-- Handle custom scheme for in-app product links -->
-                <data android:scheme="muday" android:host="product" />
-                <data android:scheme="muday" android:host="auth" />
-                <!-- Handle the public website domain for app links -->
-                <data android:scheme="https" android:host="muday.com" android:pathPrefix="/product/" />
-                <data android:scheme="https" android:host="muday.com" android:pathPrefix="/p/" />
+                <data android:scheme="https" android:host="app.mudayshop.com" android:pathPrefix="/product/" />
+                <data android:scheme="https" android:host="app.mudayshop.com" android:pathPrefix="/p/" />
+                <data android:scheme="https" android:host="app.mudayshop.com" android:pathPrefix="/reset-password" />
+                <data android:scheme="https" android:host="app.mudayshop.com" android:pathPrefix="/auth/callback" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
