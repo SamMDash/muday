@@ -2,7 +2,6 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { safeInternalPath } from '@/lib/safe-redirect';
 
@@ -23,7 +22,7 @@ export async function signUp(formData: FormData) {
     redirect('/register?error=' + encodeURIComponent('Your passwords do not match.'));
   }
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? (await headers()).get('origin') ?? '';
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? '';
   if (!origin) redirect('/register?error=' + encodeURIComponent('The account confirmation URL is not configured.'));
   const callbackUrl = new URL('/auth/callback', origin);
   callbackUrl.searchParams.set('next', next);
