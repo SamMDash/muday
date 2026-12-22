@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { signUp } from './actions';
+import { resendConfirmation, signUp } from './actions';
 import { safeInternalPath } from '@/lib/safe-redirect';
 import { AuthPasswordField } from '@/components/auth-password-field';
 
@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; sent?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; sent?: string; resent?: string; next?: string }>;
 }) {
-  const { error, sent, next } = await searchParams;
+  const { error, sent, resent, next } = await searchParams;
   const safeNext = safeInternalPath(next);
   const supabase = await createClient();
   const {
@@ -37,9 +37,28 @@ export default async function RegisterPage({
                 Check your inbox
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                We sent a confirmation link to <strong className="text-ink">{sent}</strong>.
-                Open it to finish setting up your MUDAY account.
+                If the address can be registered, a confirmation link has been sent. Check your inbox and spam folder.
               </p>
+              {resent && (
+                <p role="status" className="mt-4 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">
+                  If the address is eligible, a new confirmation link has been sent.
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">
+                  {error}
+                </p>
+              )}
+              <form action={resendConfirmation} className="mt-6 space-y-3 text-left">
+                <input type="hidden" name="next" value={safeNext} />
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-medium text-ink">Email address</span>
+                  <input name="email" type="email" autoComplete="email" required className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink" />
+                </label>
+                <button type="submit" className="h-11 w-full rounded-full border border-line px-5 text-sm font-semibold text-ink hover:border-ink">
+                  Resend confirmation email
+                </button>
+              </form>
               <Link
                 href={`/login?next=${encodeURIComponent(safeNext)}`}
                 className="mt-6 inline-flex h-11 items-center rounded-full bg-accent px-6 text-sm font-semibold text-on-accent hover:bg-accent-hover"
