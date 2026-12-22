@@ -24,6 +24,15 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - Signup confirmation and resend redirects now select the web origin for browser builds and `muday://auth` for native builds. Removed the redundant second confirmation-email send immediately after signup.
 - Added canonical production web callback URLs to the repository's local Supabase Auth redirect allowlist. Hosted Auth URL configuration still needs to be checked/updated in the Supabase Dashboard.
 
+### Next.js storefront authentication
+
+- The Next.js storefront uses server-side Supabase clients and a PKCE `/auth/callback` route; return destinations are restricted to same-site paths.
+- OAuth and signup callbacks now require the configured `NEXT_PUBLIC_SITE_URL` instead of trusting the incoming `Origin` header.
+- Password-reset responses are intentionally generic to prevent account enumeration.
+- Added a two-step email-change flow: send a reauthentication code to the current email, then submit the code with the new address; Supabase sends the confirmation links and the callback returns to account settings.
+- Signup and login errors no longer reveal whether an email address is registered.
+- Added a Node security test suite for the web authentication paths.
+
 ### Notifications and app links
 
 - Removed invalid `mounted` references from `NotificationService`; lifecycle checks remain in the StateNotifier.
@@ -39,7 +48,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 2. **Android App Links:** publish `/.well-known/assetlinks.json` on `app.mudayshop.com` with the correct package name and release signing-certificate SHA-256 fingerprint. The manifest's `autoVerify` entry is not proof of domain verification.
 3. **Firebase/APNs:** Firebase configuration files are intentionally not committed. Confirm the CI secrets/build variables for `FIREBASE_PROJECT_ID`, Android app IDs/API keys, iOS app ID/API key, and the APNs configuration. Confirm the server's `FCM_SERVICE_ACCOUNT_JSON` project matches the client Firebase project. Do not infer this from the old Zemen project identifier.
 4. **FCM end-to-end:** send test pushes to Android and iOS sandbox/test devices; verify foreground, background, terminated-state, opt-out, pause-all, expired-token cleanup, duplicate webhook delivery and cross-account isolation.
-5. **Auth end-to-end:** verify email signup, resend, recovery on web and native app, email-change confirmation, reauthentication-required password/email updates, Google sign-in, Apple sign-in, account switching and logout.
+5. **Auth end-to-end:** verify email signup, resend, recovery on web and native app, email-change reauthentication and confirmation on both inboxes, reauthentication-required password updates, Google sign-in, Apple sign-in, account switching and logout.
 6. **Automated verification:** run Flutter analysis/tests and relevant Supabase/Edge Function checks through GitHub Actions when the Actions quota is available. These tests have not been run as part of this change.
 
 ## Security notes
