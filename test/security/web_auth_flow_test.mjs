@@ -43,7 +43,7 @@ test('OAuth callback exchanges PKCE code and restricts the return path', () => {
 test('email change requires an authenticated session and a reauthentication nonce', () => {
   assert.match(settingsActions, /supabase\.auth\.reauthenticate\(\)/);
   assert.match(settingsActions, /if \(!user\?\.email\)/);
-  assert.match(settingsActions, /!\^\\d\{6\}\$/.source === false/); // keeps the nonce validator explicit
+  assert.ok(settingsActions.includes(String.raw`if (!/^\d{6}$/.test(nonce))`));
   assert.match(settingsActions, /supabase\.auth\.updateUser\([\s\S]*\{ email, nonce \}/);
   assert.match(settingsActions, /emailRedirectTo/);
   assert.match(settingsActions, /NEXT_PUBLIC_SITE_URL/);
