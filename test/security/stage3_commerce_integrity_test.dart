@@ -427,6 +427,25 @@ void main() {
       );
     });
 
+    test('ignores empty legacy product fields when validating return quantities', () {
+      final migration = File(
+        'supabase/migrations/20261222215600_ignore_empty_legacy_return_product_ids.sql',
+      ).readAsStringSync();
+      expect(
+        migration.contains("COALESCE(NULLIF(source.item->>'product_id',''), NULLIF(source.item->>'id',''), NULLIF(source.item->>'product',''))"),
+        isTrue,
+      );
+    });
+
+    test('adds indexes for Phase 2 return and reconciliation foreign keys', () {
+      final migration = File(
+        'supabase/migrations/20261222215500_index_commerce_reconciliation_foreign_keys.sql',
+      ).readAsStringSync();
+      expect(migration.contains('idx_order_returns_fulfillment_id'), isTrue);
+      expect(migration.contains('idx_order_returns_order_id'), isTrue);
+      expect(migration.contains('idx_stripe_reconciliation_reconciled_by'), isTrue);
+    });
+
     test('keeps Telebirr webhook disabled in repository source', () {
       expect(telebirrWebhookSource.contains('payment_method_disabled'), isTrue);
       expect(telebirrWebhookSource.contains('status: 410'), isTrue);
