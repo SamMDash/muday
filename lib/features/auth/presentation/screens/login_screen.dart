@@ -352,7 +352,24 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                                     (value) =>
                                         SecurityService.validatePassword(value),
                               ),
-                              const SizedBox(height: 32),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: _isLoading || authState.isLoading
+                                      ? null
+                                      : () => context.pushNamed('forgotPassword'),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: _warmBrown,
+                                    minimumSize: const Size(44, 44),
+                                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  ),
+                                  child: const Text(
+                                    'Forgot password?',
+                                    style: TextStyle(fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
 
                               // Login Button
                               SizedBox(
