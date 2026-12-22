@@ -51,6 +51,16 @@ test('email change requires an authenticated session and a reauthentication nonc
   assert.match(settingsPage, /name="nonce"/);
 });
 
+test('account settings does not nest server-action forms', () => {
+  let depth = 0;
+  for (const match of settingsPage.matchAll(/<\\/?form\\b/g)) {
+    if (match[0].startsWith('</')) depth -= 1;
+    else depth += 1;
+    assert.ok(depth >= 0 && depth <= 1, 'HTML forms must not be nested');
+  }
+  assert.equal(depth, 0);
+});
+
 test('password reset action only updates a signed-in recovery session', () => {
   assert.match(resetPage, /supabase\.auth\.updateUser\(\{ password \}\)/);
   assert.match(read('apps/web/app/reset-password/page.tsx'), /if \(!user\) redirect\('\/forgot-password'\)/);
