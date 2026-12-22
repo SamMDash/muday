@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/services/auth_api_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
 import 'package:zemen/features/auth/services/identity_provider.dart';
@@ -284,6 +285,9 @@ class AuthService extends StateNotifier<AuthState> {
         await FcmPushService.instance.unregisterCurrentDevice();
         await _client.auth.signOut();
       } else {
+        // Even a local-only sign-out should detach this device from the old
+        // account before clearing the session, when the network is available.
+        await FcmPushService.instance.unregisterCurrentDevice();
         await _handleSignOut();
       }
       return true;
@@ -511,6 +515,9 @@ class AuthService extends StateNotifier<AuthState> {
     try {
       final response = await _client.auth.updateUser(
         UserAttributes(email: normalizedEmail, nonce: nonce),
+        emailRedirectTo: kIsWeb
+            ? SupabaseConfig.webOrigin
+            : OAuthConfig.supabaseRedirectUrl,
       );
       return response.user != null;
     } catch (e) {
