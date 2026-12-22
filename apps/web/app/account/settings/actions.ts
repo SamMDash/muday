@@ -39,10 +39,10 @@ export async function changeEmail(formData: FormData) {
   const email = String(formData.get('newEmail') ?? '').trim().toLowerCase();
   const nonce = String(formData.get('nonce') ?? '').trim();
 
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     redirect('/account/settings?reauthSent=1&error=' + encodeURIComponent('Enter a valid new email address.'));
   }
-  if (!/^\\d{6}$/.test(nonce)) {
+  if (!/^\d{6}$/.test(nonce)) {
     redirect('/account/settings?reauthSent=1&error=' + encodeURIComponent('Enter the six-digit verification code.'));
   }
 
