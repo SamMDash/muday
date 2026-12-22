@@ -86,10 +86,14 @@ void main() {
 
   group('Phase 2 reconciliation and return-restock hardening', () {
     late String hardeningMigration;
+    late String cancellationMigration;
 
     setUpAll(() {
       hardeningMigration = File(
         'supabase/migrations/20261222214237_harden_stripe_reconciliation_and_return_restock.sql',
+      ).readAsStringSync();
+      cancellationMigration = File(
+        'supabase/migrations/20261222214521_preserve_unlimited_stock_on_legacy_cancellation.sql',
       ).readAsStringSync();
     });
 
@@ -219,6 +223,15 @@ void main() {
       expect(stockIncrement, greaterThan(missingLedgerGuard));
       expect(hardeningMigration.contains("v_reservation.status NOT IN ('consumed', 'restocked')"), isTrue);
       expect(hardeningMigration.contains('restocked_quantity + v_quantity > v_reservation.quantity'), isTrue);
+    });
+
+    test('preserves unlimited-stock NULL values when cancelling ledger and legacy reservations', () {
+      expect(
+        cancellationMigration.contains('WHEN count_in_stock IS NULL THEN NULL'),
+        isTrue,
+      );
+      expect(cancellationMigration.contains('ELSE count_in_stock + v_reservation.quantity'), isTrue);
+      expect(cancellationMigration.contains('ELSE count_in_stock + v_quantity'), isTrue);
     });
 
     test('preserves unlimited-stock NULL values when processing returns', () {
