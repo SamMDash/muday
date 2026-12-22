@@ -69,6 +69,8 @@ class AuthService extends StateNotifier<AuthState> {
   final AuthApiService _authApiService;
   final LocalStorageService _localStorageService;
   final _client = Supabase.instance.client;
+  StreamSubscription<dynamic>? _authSubscription;
+  Timer? _initialSessionTimeout;
 
   /// Set to true when a registration flow is in progress so that
   /// [_handleSignIn] can include [isNewUser: true] in the resulting state.
@@ -79,8 +81,9 @@ class AuthService extends StateNotifier<AuthState> {
 
   void _initSupabaseListener() {
     try {
-      _client.auth.onAuthStateChange.listen(
+      _authSubscription = _client.auth.onAuthStateChange.listen(
         (data) async {
+          _initialSessionTimeout?.cancel();
           final event = data.event;
           final session = data.session;
 
@@ -97,7 +100,8 @@ class AuthService extends StateNotifier<AuthState> {
               passwordRecovery: true,
             );
           } else if (event == AuthChangeEvent.signedIn ||
-              event == AuthChangeEvent.tokenRefreshed) {
+              event == AuthChangeEvent.tokenRefreshed ||
+              event == AuthChangeEvent.userUpdated) {
             if (session != null) {
               await _handleSignIn(session, forceRefresh: true);
             }
@@ -119,8 +123,8 @@ class AuthService extends StateNotifier<AuthState> {
 
       // Safety timeout: If no initial session event is received within 7 seconds,
       // assume no session and transition out of loading state.
-      Future.delayed(const Duration(seconds: 7), () {
-        if (state.isLoading) {
+      _initialSessionTimeout = Timer(const Duration(seconds: 7), () {
+        if (mounted && state.isLoading) {
           _logger.w('Initial session timeout - forcing initial state');
           state = AuthState.initial;
         }
@@ -170,6 +174,7 @@ class AuthService extends StateNotifier<AuthState> {
           !profile.registrationFeePaid &&
           !skippedFee;
 
+      if (!mounted) return;
       state = AuthState(
         isAuthenticated: true,
         user: profile,
@@ -182,6 +187,7 @@ class AuthService extends StateNotifier<AuthState> {
         isPasswordRecovery: passwordRecovery || state.isPasswordRecovery,
       );
     } catch (e) {
+      if (!mounted) return;
       _logger.e('Error syncing user profile: $e');
       // Propagate critical sync errors to the UI instead of falling back to a silent buyer object
       state = AuthState.error('Authentication sync failed: $e');
@@ -190,7 +196,15 @@ class AuthService extends StateNotifier<AuthState> {
 
   Future<void> _handleSignOut() async {
     await _localStorageService.clearLocalData();
+    if (!mounted) return;
     state = AuthState.initial;
+  }
+
+  @override
+  void dispose() {
+    _initialSessionTimeout?.cancel();
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   Future<bool> login({required String email, required String password}) async {
