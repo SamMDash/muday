@@ -22,6 +22,9 @@ void main() {
       expect(authState.contains('final bool isPasswordRecovery;'), isTrue);
       expect(authService.contains('AuthChangeEvent.passwordRecovery'), isTrue);
       expect(authService.contains('passwordRecovery: true'), isTrue);
+      expect(authService.contains('AuthChangeEvent.userUpdated'), isTrue);
+      expect(authService.contains('_authSubscription?.cancel()'), isTrue);
+      expect(authService.contains('_initialSessionTimeout?.cancel()'), isTrue);
       expect(authService.contains('AuthStateUpdate(isPasswordRecovery: false)'), isTrue);
       expect(router.contains('A verified recovery link must reach the password form'), isTrue);
       expect(resetScreen.contains('authState.isPasswordRecovery'), isTrue);
@@ -31,7 +34,9 @@ void main() {
       expect(authService.contains('Future<bool> updateEmail(String email'), isTrue);
       expect(authService.contains('UserAttributes(email: normalizedEmail, nonce: nonce)'), isTrue);
       expect(authService.contains('Future<bool> requestReauthentication()'), isTrue);
+      expect(authService.contains('emailRedirectTo: kIsWeb'), isTrue);
       expect(authService.contains("updates['email'] = email"), isFalse);
+      expect(authService.contains('await FcmPushService.instance.unregisterCurrentDevice();'), isTrue);
     });
 
     test('profile email synchronization is left to the auth-user database trigger', () {
