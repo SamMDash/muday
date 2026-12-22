@@ -68,7 +68,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      extendBodyBehindAppBar: true,
       body: Stack(
         children: [
           // Main scrollable content with pull-to-refresh
@@ -79,35 +78,24 @@ class _CartScreenState extends ConsumerState<CartScreen>
               },
               child: CustomScrollView(
                 slivers: [
-                  // App Bar with Glassmorphism
+                  // Keep the cart toolbar visually consistent with Wishlist.
                   SliverAppBar(
-                    backgroundColor: Colors.transparent,
+                    backgroundColor: AppDesignSystem.background,
+                    surfaceTintColor: Colors.transparent,
                     elevation: 0,
                     floating: true,
                     pinned: true,
                     automaticallyImplyLeading: false,
-                    flexibleSpace: ClipRect(
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            color: Colors.transparent,
-                          ),
-                        ),
-                      ),
-                    ),
                     title: Text(
                       cartState.items.isEmpty
-                          ? 'CURATED BAG'
-                          : 'CURATED BAG (${cartState.items.length})',
-                      style: AppDesignSystem.titleMedium.copyWith(
-                        color: AppDesignSystem.heading,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.5,
-                        fontSize: 18,
+                          ? 'Curated Bag'
+                          : 'Curated Bag (${cartState.items.length})',
+                      style: AppDesignSystem.headlineSmall.copyWith(
+                        color: AppDesignSystem.primary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    centerTitle: true,
+                    centerTitle: false,
                     actions: [
                       // Clean cart button redesigned
                       if (cartState.items.isNotEmpty)
