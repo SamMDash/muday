@@ -93,3 +93,10 @@ Migration:
 The cancellation-release trigger previously converted `count_in_stock IS NULL` into a finite quantity when restoring stock, in both ledger and legacy fallback paths. The replacement preserves NULL as unlimited stock while still releasing finite reservations once.
 
 The Stripe payment Edge Function is present in the repository but is not currently listed among the active deployed Supabase Edge Functions. Product payments remain disabled; no payment provider was called and no PaymentIntent or Checkout Session was created during this audit.
+
+### Legacy product snapshot compatibility
+
+Migration:
+`supabase/migrations/20261222214642_support_legacy_product_ids_in_returns_and_cancellation.sql`
+
+The return-eligibility calculation and legacy cancellation fallback now recognize product UUIDs in `product_id`, `id`, or the legacy `product` field. Route/slug values in `product` are not treated as UUIDs. This keeps older order snapshots from silently failing return eligibility or missing a cancellation stock release when no reservation ledger exists. The cancellation path continues to preserve NULL unlimited-stock semantics.
