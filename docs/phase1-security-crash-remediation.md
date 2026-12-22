@@ -81,15 +81,9 @@ Migration `20261222212407_optimize_chat_message_read_receipt_rls` changed the re
 - Verify app-level behavior and Flutter analyzer/tests locally; no local Flutter SDK/runtime was available through this remote repository workflow.
 
 
-## Manual action required
+## Deferred plan-limited item
 
-In Supabase Dashboard for the existing project:
-
-1. Open **Authentication → Settings** (password/security section).
-2. Enable **Leaked password protection**.
-3. Save the setting.
-
-This checks new/changed passwords against known compromised-password data. Do not change password requirements or redirect URLs as part of this step.
+Leaked Password Protection is unavailable on the current Supabase plan. The user explicitly chose to skip it for now; no plan upgrade or dashboard action is requested. Revisit only if the project plan changes or the user asks.
 
 ## Verification limitations
 
@@ -109,4 +103,4 @@ This checks new/changed passwords against known compromised-password data. Do no
 - [ ] Run Flutter analyzer, targeted tests and full test suite in a local environment; verify Next.js build/typecheck as part of the browser storefront release track.
 - [ ] After a new native build is installed by testers, inspect fresh crash telemetry to confirm whether the historical banner and notification clusters recur.
 
-Phase 1 remains in progress until the local test gate and post-build verification can be completed. Do not start a new feature phase before those checks.
+Phase 1 remains open for automated verification. The user has explicitly authorized Phase 2 to proceed; batch the pending Flutter, Next.js, and post-build telemetry checks into the next available manual GitHub Actions / release verification window.
