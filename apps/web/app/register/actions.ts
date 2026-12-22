@@ -9,7 +9,7 @@ export async function resendConfirmation(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   const next = safeInternalPath(String(formData.get('next') ?? '/account'));
 
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     redirect('/register?sent=1&error=' + encodeURIComponent('Enter a valid email address.'));
   }
 
