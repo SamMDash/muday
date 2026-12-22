@@ -17,7 +17,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - Added an explicit `isPasswordRecovery` auth-state flag so recovery sessions are distinguishable from ordinary sign-ins.
 - Handle Supabase's `passwordRecovery` auth event and route the user to the password-reset screen before normal protected-route redirects.
 - The reset screen now waits for the recovery session/profile to hydrate instead of incorrectly telling the user to sign in.
-- Added AuthService APIs for verified email-change requests and Supabase reauthentication nonces; email confirmation redirects to the canonical web origin or the native `muday://auth` callback.
+- Added AuthService APIs for verified email-change requests and Supabase reauthentication nonces; the native profile editor now requests a six-digit code before changing the address. Email confirmation redirects to the canonical web origin or the native `muday://auth` callback.
 - Auth state now refreshes on Supabase `userUpdated` events and cancels its stream subscription/initial-session timer when disposed. Local-only logout also attempts to detach the current push token before clearing the session.
 - Profile email edits now go through `auth.updateUser`, not a direct `profiles.email` write. The live database already has an `auth.users` update trigger that synchronizes the confirmed email into `profiles`.
 - Replaced manually generated OAuth URLs opened in a second browser tab with Supabase-managed OAuth flows. Android Apple OAuth now returns to `muday://auth`.
@@ -29,7 +29,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - The Next.js storefront uses server-side Supabase clients and a PKCE `/auth/callback` route; return destinations are restricted to same-site paths.
 - OAuth and signup callbacks now require the configured `NEXT_PUBLIC_SITE_URL` instead of trusting the incoming `Origin` header.
 - Password-reset responses are intentionally generic to prevent account enumeration.
-- Added a two-step email-change flow: send a reauthentication code to the current email, then submit the code with the new address; Supabase sends the confirmation links and the callback returns to account settings.
+- Added a two-step email-change flow in both the Next.js account settings and Flutter profile editor: send a reauthentication code to the current email, then submit the code with the new address; Supabase sends the confirmation links and the callback returns to account settings.
 - Signup and login errors no longer reveal whether an email address is registered.
 - Added a Node security test suite for the web authentication paths.
 
