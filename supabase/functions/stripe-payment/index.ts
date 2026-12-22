@@ -384,8 +384,19 @@ serve(async (req) => {
               checkoutSessionId: existingSession.id,
             }, 409);
           }
-        } catch (_) {
-          // An expired or unavailable session is replaced below.
+          if (existingSession.status !== "expired") {
+            return jsonResponse({
+              error: "The previous checkout session is not confirmed expired. No replacement session was created.",
+              code: "CHECKOUT_SESSION_STATE_UNRESOLVED",
+              checkoutSessionId: existingSession.id,
+            }, 409);
+          }
+        } catch (error) {
+          console.error("Could not verify the existing Checkout Session; refusing to create another:", error);
+          return jsonResponse({
+            error: "The previous checkout session could not be verified. Retry later; no replacement session was created.",
+            code: "EXISTING_CHECKOUT_SESSION_UNVERIFIABLE",
+          }, 503);
         }
       }
 
