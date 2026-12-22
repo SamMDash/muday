@@ -62,7 +62,7 @@ Phase 2 is not complete until regression tests pass and the webhook/payment flow
 ## Further hardening — reconciliation and returns
 
 Migration:
-`supabase/migrations/20261223000100_harden_stripe_reconciliation_and_return_restock.sql`
+`supabase/migrations/20261222214237_harden_stripe_reconciliation_and_return_restock.sql`
 
 The live `reconcile_stripe_payment()` previously substituted the order's total/currency when reconciliation evidence omitted the provider amount or currency. It also did not require the reconciliation record's stored order/user binding to match the requested target. The replacement now:
 
