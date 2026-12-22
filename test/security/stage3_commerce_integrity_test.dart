@@ -6,10 +6,14 @@ import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 void main() {
   group('Phase 2 Stripe fulfillment inventory regression', () {
     late String fulfillmentMigration;
+    late String stripeWebhookMigration;
 
     setUpAll(() {
       fulfillmentMigration = File(
         'supabase/migrations/20261222213523_fix_stripe_fulfillment_inventory_reservation.sql',
+      ).readAsStringSync();
+      stripeWebhookMigration = File(
+        'supabase/migrations/20261222213748_serialize_stripe_webhook_event_processing.sql',
       ).readAsStringSync();
     });
 
@@ -44,6 +48,17 @@ void main() {
       );
       expect(fulfillmentMigration.contains("SET inventory_reserved = TRUE"), isTrue);
       expect(fulfillmentMigration.contains("'reserved'"), isTrue);
+    });
+
+    test('serializes concurrent duplicate Stripe webhook events before fulfillment', () {
+      final lockPosition = stripeWebhookMigration.indexOf('pg_advisory_xact_lock(hashtextextended(p_event_id, 0))');
+      final lookupPosition = stripeWebhookMigration.indexOf('FROM public.processed_stripe_events');
+      final fulfillmentPosition = stripeWebhookMigration.indexOf('public.fulfill_order(');
+      expect(lockPosition, greaterThanOrEqualTo(0));
+      expect(lookupPosition, greaterThan(lockPosition));
+      expect(fulfillmentPosition, greaterThan(lookupPosition));
+      expect(stripeWebhookMigration.contains('ON CONFLICT (event_id) DO NOTHING'), isTrue);
+      expect(stripeWebhookMigration.contains('Webhook event was processed concurrently.'), isTrue);
     });
   });
 
