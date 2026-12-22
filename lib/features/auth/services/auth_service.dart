@@ -248,7 +248,7 @@ class AuthService extends StateNotifier<AuthState> {
     state = state.withLoading();
     _pendingNewUser = true;
     try {
-      _logger.i('Calling _authApiService.register for email: $email');
+      _logger.i('Starting account registration');
       final (success, needsEmailConfirmation) = await _authApiService.register(
         name: name,
         email: email,
