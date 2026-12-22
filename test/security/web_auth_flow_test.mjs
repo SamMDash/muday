@@ -53,7 +53,7 @@ test('email change requires an authenticated session and a reauthentication nonc
 
 test('account settings does not nest server-action forms', () => {
   let depth = 0;
-  for (const match of settingsPage.matchAll(/<\\/?form\\b/g)) {
+  for (const match of settingsPage.matchAll(/<\/?form\b/g)) {
     if (match[0].startsWith('</')) depth -= 1;
     else depth += 1;
     assert.ok(depth >= 0 && depth <= 1, 'HTML forms must not be nested');
