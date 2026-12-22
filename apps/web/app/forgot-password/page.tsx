@@ -70,11 +70,14 @@ export default async function ForgotPasswordPage({
             </>
           )}
 
-          <p className="mt-6 text-sm text-muted">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
             <Link href="/login" className="font-semibold text-accent hover:underline">
               Back to sign in
             </Link>
-          </p>
+            <Link href="/register" className="text-muted hover:text-accent">
+              Create an account
+            </Link>
+          </div>
         </section>
       </main>
       <SiteFooter />
