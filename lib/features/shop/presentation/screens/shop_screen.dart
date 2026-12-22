@@ -61,16 +61,14 @@ class ShopScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
       appBar: AppBar(
-        backgroundColor: AppDesignSystem.surface,
+        backgroundColor: AppDesignSystem.background,
         elevation: 0,
-        centerTitle: true,
+        surfaceTintColor: Colors.transparent,
         title: Text(
           'Shop',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: AppDesignSystem.heading,
-            letterSpacing: 0.2,
+          style: AppDesignSystem.headlineSmall.copyWith(
+            color: AppDesignSystem.primary,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
