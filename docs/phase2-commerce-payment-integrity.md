@@ -42,7 +42,8 @@ The replacement `fulfill_order()` now:
 - Queried the deployed function definition and confirmed the product-ID fallback and reservation guard are present.
 - Verified `anon` and `authenticated` cannot execute `fulfill_order()`; the existing privileged-only execution boundary remains intact.
 - No live order or stock rows were modified by this migration.
-- Added Flutter source-regression tests covering the reservation guard, canonical product-ID precedence, and legacy ledger creation in `test/security/stage3_commerce_integrity_test.dart`; execution is deferred to the later manual GitHub Actions run.
+- Added Flutter source-regression tests covering the reservation guard, canonical product-ID precedence, legacy ledger creation, and concurrent webhook idempotency in `test/security/stage3_commerce_integrity_test.dart`; execution is deferred to the later manual GitHub Actions run.
+- Added migration `supabase/migrations/20261222213748_serialize_stripe_webhook_event_processing.sql`: duplicate deliveries for one Stripe event ID now serialize on a transaction-scoped advisory lock before the processed-event lookup, preventing concurrent duplicate fulfillment attempts. The event insert also safely handles a conflict.
 - Supabase advisors were rerun: no new security, performance, or health findings appeared. Existing warnings remain the previously audited 18 authenticated `SECURITY DEFINER` RPCs and plan-limited leaked-password protection.
 - End-to-end Stripe test transactions were not run because product payments are disabled and merchant settlement is not approved.
 
