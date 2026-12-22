@@ -9,6 +9,7 @@ void main() {
     late String router;
     late String resetScreen;
     late String authConfig;
+    late String authApiService;
 
     setUpAll(() {
       authState = File('lib/features/auth/services/auth_state.dart').readAsStringSync();
@@ -16,6 +17,7 @@ void main() {
       router = File('lib/main.dart').readAsStringSync();
       resetScreen = File('lib/features/profile/presentation/screens/reset_password_screen.dart').readAsStringSync();
       authConfig = File('supabase/config.toml').readAsStringSync();
+      authApiService = File('lib/features/auth/services/auth_api_service.dart').readAsStringSync();
     });
 
     test('keeps password recovery distinct from ordinary authenticated sessions', () {
@@ -49,6 +51,9 @@ void main() {
       expect(authConfig.contains('https://app.mudayshop.com/reset-password'), isTrue);
       expect(authConfig.contains('"muday://auth"'), isTrue);
       expect(authConfig.contains('"com.mudayshop.app://auth"'), isFalse);
+      expect(authApiService.contains("emailRedirectTo: 'muday://auth'"), isFalse);
+      expect(authApiService.contains('emailRedirectTo: kIsWeb'), isTrue);
+      expect(authApiService.contains('no duplicate resend is needed'), isTrue);
     });
   });
 
