@@ -617,25 +617,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildAppBar(AuthState authState) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.transparent,
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
+    return AppBar(
+            backgroundColor: AppDesignSystem.background,
             elevation: 0,
+            surfaceTintColor: Colors.transparent,
             centerTitle: false,
             titleSpacing: 20,
             automaticallyImplyLeading: false,
             title: Text(
-              authState.isAuthenticated ? 'MY ACCOUNT' : 'WELCOME TO MUDAY',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.heading,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.5,
+              authState.isAuthenticated ? 'My Account' : 'Welcome to MUDAY',
+              style: AppDesignSystem.headlineSmall.copyWith(
+                color: AppDesignSystem.primary,
+                fontWeight: FontWeight.w600,
               ),
             ),
             actions: [
@@ -683,10 +676,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(width: 8),
               ],
             ],
-          ),
-        ),
-      ),
-    );
+          );
   }
 
   Widget _buildUnauthenticatedProfile(BuildContext context) {
