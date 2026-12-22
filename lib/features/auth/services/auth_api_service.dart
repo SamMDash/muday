@@ -68,7 +68,7 @@ class AuthApiService {
     String? businessCategory,
   }) async {
     final cleanEmail = email.trim().toLowerCase();
-    _logger.i('Calling _client.auth.signUp with email: $cleanEmail');
+    _logger.i('Starting buyer email signup');
     try {
       final supabase.AuthResponse response = await _client.auth.signUp(
         email: cleanEmail,
@@ -128,7 +128,7 @@ class AuthApiService {
     normalizedSellerProfile['isVerified'] =
         normalizedSellerProfile['isVerified'] ?? false;
     final cleanEmail = email.trim().toLowerCase();
-    _logger.i('Calling _client.auth.signUp for seller with email: $cleanEmail');
+    _logger.i('Starting seller email signup');
     try {
       final supabase.AuthResponse response = await _client.auth.signUp(
         email: cleanEmail,
