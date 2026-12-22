@@ -167,6 +167,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     setState(() => _isSaving = true);
     try {
       final auth = ref.read(authServiceProvider.notifier);
+      final emailChangeRequested =
+          _emailController.text.trim().toLowerCase() != user.email.toLowerCase();
 
       if (_selectedImage != null) {
         await auth.uploadProfilePicture(XFile(_selectedImage!.path));
@@ -210,7 +212,13 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       if (!mounted) return;
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile updated successfully')),
+          SnackBar(
+            content: Text(
+              emailChangeRequested
+                  ? 'Profile updated. Confirm the email-change link sent to your new address.'
+                  : 'Profile updated successfully',
+            ),
+          ),
         );
         context.pop();
       } else {
