@@ -271,16 +271,25 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
       appBar: AppBar(
-        backgroundColor: AppDesignSystem.surface,
+        backgroundColor: AppDesignSystem.background,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
         titleSpacing: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title),
+            Text(
+              title,
+              style: AppDesignSystem.headlineSmall.copyWith(
+                color: AppDesignSystem.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             Text(
               '${widget.brand} • ${_visibleProducts.length} items',
-              style: AppDesignSystem.bodySmall,
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.onSurfaceVariant,
+              ),
             ),
           ],
         ),
