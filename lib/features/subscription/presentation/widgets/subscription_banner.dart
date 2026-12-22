@@ -29,7 +29,7 @@ class SubscriptionBanner extends ConsumerStatefulWidget {
 
 class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   final ProductService _productService = ProductService();
-  final PageController _pageController = PageController(viewportFraction: 0.88);
+  final PageController _pageController = PageController(viewportFraction: 0.96);
   List<Product> _featuredProducts = [];
   bool _isLoading = true;
   int _activeIndex = 0;
@@ -94,7 +94,14 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          margin: EdgeInsets.all(AppDesignSystem.spaceMD),
+          margin: EdgeInsets.symmetric(
+            horizontal: isMobile
+                ? 2
+                : isTablet
+                    ? 8
+                    : AppDesignSystem.spaceMD,
+            vertical: AppDesignSystem.spaceMD,
+          ),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
@@ -143,8 +150,8 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
             final isActive = index == _activeIndex;
             return Padding(
               padding: EdgeInsets.only(
-                left: index == 0 ? AppDesignSystem.spaceMD : AppDesignSystem.spaceSM,
-                right: index == _featuredProducts.length - 1 ? AppDesignSystem.spaceMD : AppDesignSystem.spaceSM,
+                left: index == 0 ? 2 : AppDesignSystem.spaceSM,
+                right: index == _featuredProducts.length - 1 ? 2 : AppDesignSystem.spaceSM,
               ),
               child: _FeaturedMotionProductCard(
                 product: product,
