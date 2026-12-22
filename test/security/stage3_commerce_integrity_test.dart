@@ -356,4 +356,82 @@ void main() {
       expect(model.directSettlementConfirmedAt, isNull);
     });
   });
+
+  group('Phase 2 final payment and stock consistency', () {
+    late String unlimitedStockMigration;
+    late String stripeEventSerializationMigration;
+    late String stripePaymentSource;
+    late String telebirrWebhookSource;
+
+    setUpAll(() {
+      unlimitedStockMigration = File(
+        'supabase/migrations/20261222214800_allow_unlimited_stock_checkout.sql',
+      ).readAsStringSync();
+      stripeEventSerializationMigration = File(
+        'supabase/migrations/20261222214900_serialize_manual_stripe_reconciliation.sql',
+      ).readAsStringSync();
+      stripePaymentSource = File(
+        'supabase/functions/stripe-payment/index.ts',
+      ).readAsStringSync();
+      telebirrWebhookSource = File(
+        'supabase/functions/telebirr-webhook/index.ts',
+      ).readAsStringSync();
+    });
+
+    test('treats NULL stock as unlimited at checkout without decrementing it', () {
+      expect(
+        unlimitedStockMigration.contains('IF v_product.count_in_stock IS NOT NULL'),
+        isTrue,
+      );
+      expect(
+        unlimitedStockMigration.contains('SET count_in_stock = count_in_stock - v_line.quantity'),
+        isTrue,
+      );
+      expect(
+        unlimitedStockMigration.contains('IF COALESCE(v_product.count_in_stock, 0) < v_line.quantity'),
+        isFalse,
+      );
+      expect(
+        unlimitedStockMigration.contains('SET count_in_stock = COALESCE(count_in_stock, 0) - v_line.quantity'),
+        isFalse,
+      );
+    });
+
+    test('serializes manual reconciliation with webhook event processing', () {
+      expect(
+        stripeEventSerializationMigration.contains(
+          'pg_advisory_xact_lock(hashtextextended(v_rec.event_id, 0))',
+        ),
+        isTrue,
+      );
+      expect(
+        stripeEventSerializationMigration.contains(
+          'already recorded with a different payment binding.',
+        ),
+        isTrue,
+      );
+    });
+
+    test('rejects replacement checkout when the existing Stripe session is unresolved', () {
+      expect(
+        stripePaymentSource.contains('EXISTING_CHECKOUT_SESSION_UNVERIFIABLE'),
+        isTrue,
+      );
+      expect(
+        stripePaymentSource.contains('CHECKOUT_SESSION_STATE_UNRESOLVED'),
+        isTrue,
+      );
+      expect(
+        stripePaymentSource.contains('existingSession.status !== "expired"'),
+        isTrue,
+      );
+    });
+
+    test('keeps Telebirr webhook disabled in repository source', () {
+      expect(telebirrWebhookSource.contains('payment_method_disabled'), isTrue);
+      expect(telebirrWebhookSource.contains('status: 410'), isTrue);
+      expect(telebirrWebhookSource.contains('constructEvent'), isFalse);
+    });
+  });
+
 }
