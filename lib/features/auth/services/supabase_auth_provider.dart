@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'identity_provider.dart';
 import 'package:zemen/app/config/config.dart';
@@ -124,23 +123,14 @@ class SupabaseAuthProvider implements IdentityProvider {
     final supabase = Supabase.instance.client;
 
     if (kIsWeb) {
-      // On web, the google_sign_in package requires rendering Google's
-      // sign-in button widget. To avoid that requirement we use Supabase's
-      // OAuth flow which opens a popup and writes the session back to the app.
-      final oAuthResponse = await supabase.auth.getOAuthSignInUrl(
-        provider: OAuthProvider.google,
-        // GitHub Pages is served from a repository subpath.  Explicitly
-        // returning to the configured app URL prevents Supabase from falling
-        // back to a different default Site URL after OAuth completes.
+      // Let supabase_flutter own the browser OAuth session and callback
+      // handling; manually opening a generated URL in a second tab leaves
+      // the original tab waiting on a session it never receives.
+      await supabase.auth.signInWithOAuth(
+        OAuthProvider.google,
         redirectTo: SupabaseConfig.webOrigin,
+        authScreenLaunchMode: LaunchMode.platformDefault,
       );
-
-      await launchUrl(
-        Uri.parse(oAuthResponse.url),
-        mode: LaunchMode.platformDefault,
-        webOnlyWindowName: '_blank',
-      );
-
       return _awaitSupabaseSession('google');
     }
 
@@ -232,19 +222,11 @@ class SupabaseAuthProvider implements IdentityProvider {
     final supabase = Supabase.instance.client;
 
     if (kIsWeb) {
-      // Web Apple sign-in is handled by Supabase OAuth so the browser popup can
-      // complete the flow and write the session back to the app.
-      final oAuthResponse = await supabase.auth.getOAuthSignInUrl(
-        provider: OAuthProvider.apple,
+      await supabase.auth.signInWithOAuth(
+        OAuthProvider.apple,
         redirectTo: SupabaseConfig.webOrigin,
+        authScreenLaunchMode: LaunchMode.platformDefault,
       );
-
-      await launchUrl(
-        Uri.parse(oAuthResponse.url),
-        mode: LaunchMode.platformDefault,
-        webOnlyWindowName: '_blank',
-      );
-
       return _awaitSupabaseSession('apple');
     }
 
@@ -253,14 +235,12 @@ class SupabaseAuthProvider implements IdentityProvider {
     }
 
     if (!Platform.isIOS && !Platform.isMacOS) {
-      // Android/other platforms should use the Supabase OAuth web flow.
-      final oAuthResponse = await supabase.auth.getOAuthSignInUrl(
-        provider: OAuthProvider.apple,
-        redirectTo: SupabaseConfig.webOrigin,
-      );
-      await launchUrl(
-        Uri.parse(oAuthResponse.url),
-        mode: LaunchMode.externalApplication,
+      // Android completes Apple OAuth in the browser and returns to the
+      // registered Muday custom-scheme callback.
+      await supabase.auth.signInWithOAuth(
+        OAuthProvider.apple,
+        redirectTo: OAuthConfig.supabaseRedirectUrl,
+        authScreenLaunchMode: LaunchMode.externalApplication,
       );
       return _awaitSupabaseSession('apple');
     }
