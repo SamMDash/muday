@@ -5,6 +5,35 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { safeInternalPath } from '@/lib/safe-redirect';
 
+export async function resendConfirmation(formData: FormData) {
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  const next = safeInternalPath(String(formData.get('next') ?? '/account'));
+
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    redirect('/register?sent=1&error=' + encodeURIComponent('Enter a valid email address.'));
+  }
+
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+  if (!origin) {
+    redirect('/register?sent=1&error=' + encodeURIComponent('The account confirmation URL is not configured.'));
+  }
+  const callbackUrl = new URL('/auth/callback', origin);
+  callbackUrl.searchParams.set('next', next);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: callbackUrl.toString() },
+  });
+  if (error) {
+    // Keep the result identical for unknown, confirmed and rate-limited accounts.
+    console.error('signup confirmation resend failed:', error.code ?? 'auth_error');
+  }
+
+  redirect('/register?sent=1&resent=1');
+}
+
 export async function signUp(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const email = String(formData.get('email') ?? '').trim();
@@ -48,7 +77,5 @@ export async function signUp(formData: FormData) {
     redirect(next);
   }
 
-  redirect(
-    '/register?sent=' + encodeURIComponent(email),
-  );
+  redirect('/register?sent=1');
 }
