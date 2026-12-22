@@ -41,11 +41,45 @@ Files:
 - `lib/features/chat/presentation/screens/chat_inbox_screen.dart`
 - `lib/features/chat/presentation/screens/product_chat_screen.dart`
 
-## Remaining findings — do not bulk-revoke
+## Security-definer function audit
 
-The 18 authenticated-callable `SECURITY DEFINER` functions must be reviewed individually. Some are intended user-facing RPCs with explicit `auth.uid()`, ownership, seller-role or administrator checks; revoking them wholesale could break checkout, returns, messaging, reviews, seller workflows or admin operations. Review each function body and its actual callers before changing grants or security mode.
+All 18 authenticated-callable `SECURITY DEFINER` functions were reviewed individually. They are intentional user-facing RPCs and enforce caller identity/ownership, seller scope or administrator checks in their function bodies. Examples include: `is_admin` only evaluates the caller's own ID for authenticated roles; admin analytics and role mutation call `is_admin`; seller summaries scope to `auth.uid()` and require a seller profile; order return, fulfillment and settlement functions check buyer/seller/admin ownership; address functions constrain rows to `auth.uid()`; review reporting/replies/helpful toggles require an authenticated caller; and push-token registration/removal scope to the current user. Do not bulk-revoke these grants: it would break intended application workflows. The generic Supabase linter warning remains because it flags all exposed `SECURITY DEFINER` RPCs irrespective of their internal authorization checks.
 
 The six RLS-enabled/no-policy tables include store-subscription event records, push-delivery records, inventory reservations, processed Stripe events and review reports. Their lack of client policies may be intentional. Verify service-role/trigger workflows before changing access.
+
+## Additional fixes applied in this increment
+
+### 4. Public schema object-creation hardening
+
+Live inspection showed both `anon` and `authenticated` could create objects in schema `public`, while several `SECURITY DEFINER` functions use `public` in their search path. Migration `20261222212227_harden_public_schema_and_accept_muday_push_ids` revoked `CREATE` from `PUBLIC`, `anon` and `authenticated`. Verification confirmed `anon=false` and `authenticated=false`; trusted `service_role` retains its existing create capability. This closes an object-shadowing risk without changing table data or application RPC grants.
+
+### 5. Align push-token registration with Muday identifiers
+
+The Flutter FCM client passes the actual platform package identifier. The live registration RPC accepted only legacy `com.hibir.zemen` IDs, despite the Android/iOS app now using `com.mudayshop.app` and debug `.debug`. The same function now accepts both Muday identifiers and retains both legacy identifiers for older installations. Authenticated-only execution remains in place; anonymous execution is false. Migration: `20261222212227_harden_public_schema_and_accept_muday_push_ids`.
+
+### 6. Make review helpful toggles atomic
+
+The previous function read the marker array and then updated the count in a separate statement, allowing concurrent requests to desynchronize the count and marker list. Migration `20261222212339_make_review_helpful_toggle_atomic` now performs the toggle in one row-locked `UPDATE` and reports a missing review cleanly.
+
+### 7. Optimize chat read-receipt RLS
+
+Migration `20261222212407_optimize_chat_message_read_receipt_rls` changed the recipient read-receipt policy to use `(SELECT auth.uid())` in both `USING` and `WITH CHECK`, preserving the recipient-only and read timestamp constraints. Supabase performance advisor no longer reports the auth-initplan warning for this policy.
+
+## Crash telemetry follow-up
+
+- Settings offline-cache map normalization is committed; the unsafe `Map<String, dynamic>` cast is gone.
+- Both chat screens cache `ChatService` before disposal. The inbox also caches `AuthService` and no longer calls `ref.read(authServiceProvider)` after asynchronous waits.
+- Product detail now caches the recently-viewed notifier before the product fetch completes and checks `mounted` before updating it.
+- Notification notifier async entry points now guard provider disposal and verify the active user before using its `Ref` or updating state after awaits.
+- The historical hero/seasonal banner fatal clusters are present in older Android build telemetry; the current source already checks `mounted` before post-fetch `setState`. Do not treat old-version event counts as proof of recurrence after a new build.
+- Flutter Web telemetry is from the legacy Flutter browser build. Next.js is now the sole planned browser storefront, so do not expand Flutter Web feature work; investigate only if those errors continue after the Next.js cutover.
+
+## Updated remaining items
+
+- Leaked-password protection is plan-limited on the current Supabase tier and is explicitly deferred; no upgrade or plan change is requested.
+- The 18 intended authenticated `SECURITY DEFINER` RPCs remain flagged by the generic linter; their authorization checks were reviewed, and the grants are retained intentionally.
+- Verify app-level behavior and Flutter analyzer/tests locally; no local Flutter SDK/runtime was available through this remote repository workflow.
+
 
 ## Manual action required
 
