@@ -94,6 +94,7 @@ class NotificationService {
   }
 
   Future<void> markAllAsRead() async {
+    if (!mounted) return;
     final user = _client.auth.currentUser;
     if (user == null) return;
 
@@ -105,6 +106,7 @@ class NotificationService {
   }
 
   Future<void> deleteNotification(String notificationId) async {
+    if (!mounted) return;
     final user = _client.auth.currentUser;
     if (user == null) throw Exception('Not authenticated');
     await _client.from('notifications').delete()
@@ -275,7 +277,13 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   String? _currentUserId;
   final Set<String> _realtimeNotificationIds = {};
 
+  bool _isCurrentUser(String userId) {
+    if (!mounted) return false;
+    return _ref.read(authServiceProvider).user?.id == userId;
+  }
+
   Future<void> initialize() async {
+    if (!mounted) return;
     final authState = _ref.read(authServiceProvider);
     final userId = authState.user?.id;
     if (!authState.isAuthenticated || userId == null) {
@@ -312,7 +320,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   void _handleNewNotification(NotificationItemModel notification) {
-    if (_currentUserId == null ||
+    if (!mounted || _currentUserId == null ||
         _ref.read(authServiceProvider).user?.id != _currentUserId ||
         Supabase.instance.client.auth.currentUser?.id != _currentUserId) {
       return;
@@ -349,6 +357,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   Future<void> fetchNotifications() async {
+    if (!mounted) return;
     final userId = _ref.read(authServiceProvider).user?.id;
     if (userId == null) return;
     state = state.copyWith(
@@ -362,7 +371,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         unreadOnly: state.unreadOnly,
         page: 1,
       );
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
       final fetchedIds = result.notifications.map((item) => item.id).toSet();
       final newestFetchedAt = result.notifications.isEmpty
           ? null
@@ -393,12 +402,13 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         await fetchUnreadCount();
       }
     } catch (e) {
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
   Future<void> fetchNextPage() async {
+    if (!mounted) return;
     if (state.isLoading || state.isLoadingMore || !state.hasNextPage) return;
     final userId = _ref.read(authServiceProvider).user?.id;
     if (userId == null) return;
@@ -410,7 +420,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         unreadOnly: state.unreadOnly,
         page: nextPage,
       );
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
 
       final merged = <String, NotificationItemModel>{
         for (final item in state.notifications) item.id: item,
@@ -425,7 +435,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         isLoadingMore: false,
       );
     } catch (e) {
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
       state = state.copyWith(isLoadingMore: false, error: e.toString());
     }
   }
@@ -435,31 +445,34 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   Future<void> fetchUnreadCount() async {
+    if (!mounted) return;
     try {
       final userId = _ref.read(authServiceProvider).user?.id;
       if (userId == null) return;
       final count = await _service.getUnreadCount();
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
       state = state.copyWith(unreadCount: count);
     } catch (_) {}
   }
 
   Future<void> fetchPreferences() async {
+    if (!mounted) return;
     try {
       final userId = _ref.read(authServiceProvider).user?.id;
       if (userId == null) return;
       final preferences = await _service.getPreferences();
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
       state = state.copyWith(preferences: preferences);
     } catch (_) {}
   }
 
   Future<void> markAsRead(String id) async {
+    if (!mounted) return;
     final userId = _ref.read(authServiceProvider).user?.id;
     if (userId == null) return;
     try {
       final wasMarkedUnread = await _service.markAsRead(id);
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
       final updatedList = state.notifications.map((n) {
         if (n.id == id) {
           return n.copyWith(isRead: true, readAt: DateTime.now());
@@ -480,7 +493,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     if (userId == null) return;
     try {
       await _service.markAllAsRead();
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
       final updatedList = state.notifications.map((n) {
         return n.copyWith(isRead: true, readAt: DateTime.now());
       }).toList();
@@ -496,7 +509,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     if (userId == null) return;
     try {
       await _service.deleteNotification(id);
-      if (_ref.read(authServiceProvider).user?.id != userId) return;
+      if (!_isCurrentUser(userId)) return;
       final updatedList = state.notifications.where((n) => n.id != id).toList();
       state = state.copyWith(notifications: updatedList);
       await fetchUnreadCount();
@@ -504,12 +517,14 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   Future<void> syncPushTokenForAuthenticatedUser() async {
+    if (!mounted) return;
     try {
       final user = _ref.read(authServiceProvider).user;
       if (user == null || Supabase.instance.client.auth.currentUser?.id != user.id) return;
       await ProductNotificationHelper.init();
+      if (!_isCurrentUser(user.id)) return;
       final preferences = await _service.getPreferences();
-      if (_ref.read(authServiceProvider).user?.id != user.id ||
+      if (!_isCurrentUser(user.id) ||
           Supabase.instance.client.auth.currentUser?.id != user.id) return;
       if (!preferences.allowPushNotifications || preferences.pauseAll) return;
       await FcmPushService.instance.registerCurrentDevice();
@@ -519,8 +534,10 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   Future<void> unregisterCurrentDeviceToken() async {
+    if (!mounted) return;
     try {
       await FcmPushService.instance.unregisterCurrentDevice();
+      if (!mounted) return;
       _service.unsubscribeFromNotifications();
       _currentUserId = null;
       state = const NotificationState();
@@ -534,6 +551,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   Future<void> toggleUnreadOnly(bool unreadOnly) async {
+    if (!mounted) return;
     state = state.copyWith(unreadOnly: unreadOnly, page: 1, hasNextPage: false);
     await fetchNotifications();
   }
@@ -544,20 +562,20 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     state = state.copyWith(isUpdatingPreferences: true);
     try {
       final updated = await _service.updatePreferences(preferences);
-      if (_ref.read(authServiceProvider).user?.id != userId) return false;
+      if (!_isCurrentUser(userId)) return false;
       if (!updated.allowPushNotifications || updated.pauseAll) {
         await FcmPushService.instance.unregisterCurrentDevice();
       } else {
         await FcmPushService.instance.registerCurrentDevice();
       }
-      if (_ref.read(authServiceProvider).user?.id != userId) return false;
+      if (!_isCurrentUser(userId)) return false;
       state = state.copyWith(
         preferences: updated,
         isUpdatingPreferences: false,
       );
       return true;
     } catch (e) {
-      if (_ref.read(authServiceProvider).user?.id != userId) return false;
+      if (!_isCurrentUser(userId)) return false;
       state = state.copyWith(
         isUpdatingPreferences: false,
         error: 'Failed to update preferences',
