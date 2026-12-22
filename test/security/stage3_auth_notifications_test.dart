@@ -10,6 +10,7 @@ void main() {
     late String resetScreen;
     late String authConfig;
     late String authApiService;
+    late String nativeProfileEditor;
 
     setUpAll(() {
       authState = File('lib/features/auth/services/auth_state.dart').readAsStringSync();
@@ -18,6 +19,7 @@ void main() {
       resetScreen = File('lib/features/profile/presentation/screens/reset_password_screen.dart').readAsStringSync();
       authConfig = File('supabase/config.toml').readAsStringSync();
       authApiService = File('lib/features/auth/services/auth_api_service.dart').readAsStringSync();
+      nativeProfileEditor = File('lib/features/profile/presentation/screens/my_info_screen.dart').readAsStringSync();
     });
 
     test('keeps password recovery distinct from ordinary authenticated sessions', () {
@@ -37,6 +39,9 @@ void main() {
       expect(authService.contains('UserAttributes(email: normalizedEmail, nonce: nonce)'), isTrue);
       expect(authService.contains('Future<bool> requestReauthentication()'), isTrue);
       expect(authService.contains('emailRedirectTo: kIsWeb'), isTrue);
+      expect(authService.contains('emailChangeNonce: emailChangeNonce'), isTrue);
+      expect(nativeProfileEditor.contains('requestReauthentication()'), isTrue);
+      expect(nativeProfileEditor.contains('emailChangeNonce: emailChangeNonce'), isTrue);
       expect(authService.contains("updates['email'] = email"), isFalse);
       expect(authService.contains('await FcmPushService.instance.unregisterCurrentDevice();'), isTrue);
     });
