@@ -73,7 +73,9 @@ class AuthApiService {
       final supabase.AuthResponse response = await _client.auth.signUp(
         email: cleanEmail,
         password: password,
-        emailRedirectTo: 'muday://auth',
+        emailRedirectTo: kIsWeb
+            ? SupabaseConfig.webOrigin
+            : OAuthConfig.supabaseRedirectUrl,
         data: {
           'name': name,
           'role': role,
@@ -131,7 +133,9 @@ class AuthApiService {
       final supabase.AuthResponse response = await _client.auth.signUp(
         email: cleanEmail,
         password: password,
-        emailRedirectTo: 'muday://auth',
+        emailRedirectTo: kIsWeb
+            ? SupabaseConfig.webOrigin
+            : OAuthConfig.supabaseRedirectUrl,
         data: {
           'name': name,
           'role': 'seller',
