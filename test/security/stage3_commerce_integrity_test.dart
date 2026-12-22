@@ -4,6 +4,49 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 
 void main() {
+  group('Phase 2 Stripe fulfillment inventory regression', () {
+    late String fulfillmentMigration;
+
+    setUpAll(() {
+      fulfillmentMigration = File(
+        'supabase/migrations/20261223000000_fix_stripe_fulfillment_inventory_reservation.sql',
+      ).readAsStringSync();
+    });
+
+    test('does not deduct inventory again when checkout already reserved it', () {
+      expect(
+        fulfillmentMigration.contains('IF NOT COALESCE(v_order.inventory_reserved, FALSE) THEN'),
+        isTrue,
+      );
+      expect(
+        fulfillmentMigration.contains('Stock was already decremented during checkout'),
+        isTrue,
+      );
+    });
+
+    test('prefers canonical product UUID fields over the product route', () {
+      final productIdPosition = fulfillmentMigration.indexOf("NULLIF(v_item->>'product_id', '')");
+      final idPosition = fulfillmentMigration.indexOf("NULLIF(v_item->>'id', '')");
+      final productRoutePosition = fulfillmentMigration.indexOf("NULLIF(v_item->>'product', '')");
+      expect(productIdPosition, greaterThanOrEqualTo(0));
+      expect(idPosition, greaterThan(productIdPosition));
+      expect(productRoutePosition, greaterThan(idPosition));
+      expect(
+        fulfillmentMigration.contains("v_prod_id := (v_item->>'product')::uuid"),
+        isFalse,
+      );
+    });
+
+    test('legacy reservations are written to the fulfillment inventory ledger', () {
+      expect(
+        fulfillmentMigration.contains('INSERT INTO public.order_inventory_reservations'),
+        isTrue,
+      );
+      expect(fulfillmentMigration.contains("SET inventory_reserved = TRUE"), isTrue);
+      expect(fulfillmentMigration.contains("'reserved'"), isTrue);
+    });
+  });
+
   group('Stage 3 commerce and inventory integrity', () {
     late String commerceMigration;
     late String restockMigration;
