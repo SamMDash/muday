@@ -25,6 +25,14 @@ test('OAuth and signup callbacks use an explicitly configured site origin', () =
   assert.match(signup, /\/auth\/callback/);
 });
 
+test('signup confirmation can be resent without exposing email addresses in URLs', () => {
+  assert.match(signup, /export async function resendConfirmation/);
+  assert.match(signup, /supabase\.auth\.resend/);
+  assert.match(signup, /redirect\('\/register\?sent=1'\)/);
+  assert.doesNotMatch(signup, /encodeURIComponent\(email\)/);
+  assert.match(read('apps/web/app/register/page.tsx'), /Resend confirmation email/);
+});
+
 test('password recovery does not disclose whether an email is registered', () => {
   assert.match(reset, /resetPasswordForEmail/);
   assert.match(reset, /password reset request failed/);
