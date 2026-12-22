@@ -7,6 +7,7 @@ void main() {
   group('Phase 2 Stripe fulfillment inventory regression', () {
     late String fulfillmentMigration;
     late String stripeWebhookMigration;
+    late String stripePaymentFunction;
 
     setUpAll(() {
       fulfillmentMigration = File(
@@ -14,6 +15,9 @@ void main() {
       ).readAsStringSync();
       stripeWebhookMigration = File(
         'supabase/migrations/20261222213748_serialize_stripe_webhook_event_processing.sql',
+      ).readAsStringSync();
+      stripePaymentFunction = File(
+        'supabase/functions/stripe-payment/index.ts',
       ).readAsStringSync();
     });
 
@@ -48,6 +52,24 @@ void main() {
       );
       expect(fulfillmentMigration.contains("SET inventory_reserved = TRUE"), isTrue);
       expect(fulfillmentMigration.contains("'reserved'"), isTrue);
+    });
+
+    test('does not create a second PaymentIntent until the prior one is confirmed canceled', () {
+      expect(stripePaymentFunction.contains('EXISTING_PAYMENT_INTENT_UNVERIFIABLE'), isTrue);
+      expect(stripePaymentFunction.contains('EXISTING_PAYMENT_INTENT_MISMATCH'), isTrue);
+      expect(stripePaymentFunction.contains('existingPi.status !== "canceled"'), isTrue);
+      expect(stripePaymentFunction.contains('PAYMENT_CONFIRMATION_PENDING'), isTrue);
+      final statusGuard = stripePaymentFunction.indexOf('existingPi.status !== "canceled"');
+      final createIntent = stripePaymentFunction.indexOf('stripe.paymentIntents.create(');
+      expect(statusGuard, greaterThanOrEqualTo(0));
+      expect(createIntent, greaterThan(statusGuard));
+    });
+
+    test('binds mobile confirmation to the exact PaymentIntent saved on the order', () {
+      final savedIntentGuard = stripePaymentFunction.indexOf('savedPaymentResult?.id !== paymentIntentId');
+      final retrieveIntent = stripePaymentFunction.indexOf('stripe.paymentIntents.retrieve(paymentIntentId)');
+      expect(savedIntentGuard, greaterThanOrEqualTo(0));
+      expect(retrieveIntent, greaterThan(savedIntentGuard));
     });
 
     test('serializes concurrent duplicate Stripe webhook events before fulfillment', () {
