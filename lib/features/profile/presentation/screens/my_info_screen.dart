@@ -210,6 +210,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     }
     return nonce;
   }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final user = ref.read(authServiceProvider).user;
@@ -272,7 +273,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
           SnackBar(
             content: Text(
               emailChangeRequested
-                  ? 'Profile updated. Confirm the email-change link sent to your new address.'
+                  ? 'Profile updated. Confirm the email-change links sent to your current and new email addresses.'
                   : 'Profile updated successfully',
             ),
           ),
