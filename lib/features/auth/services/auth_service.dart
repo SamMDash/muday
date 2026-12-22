@@ -404,6 +404,7 @@ class AuthService extends StateNotifier<AuthState> {
   Future<bool> updateProfile({
     String? name,
     String? email,
+    String? emailChangeNonce,
     String? phoneNumber,
     String? photoUrl,
     String? businessName,
@@ -421,7 +422,7 @@ class AuthService extends StateNotifier<AuthState> {
       final Map<String, dynamic> updates = {};
       if (name != null) updates['name'] = name;
       if (email != null && email.trim().toLowerCase() != user.email.toLowerCase()) {
-        final emailUpdated = await updateEmail(email);
+        final emailUpdated = await updateEmail(email, nonce: emailChangeNonce);
         if (!emailUpdated) return false;
       }
       if (phoneNumber != null) updates['phoneNumber'] = phoneNumber;
