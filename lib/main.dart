@@ -73,6 +73,7 @@ import 'package:zemen/core/sync/offline_first_initializer.dart';
 import 'package:zemen/core/sync/sync_scheduler.dart';
 import 'package:zemen/shared/widgets/cache_management_widget.dart';
 import 'shared/presentation/screens/screen_capture_protection_demo_screen.dart';
+import 'shared/widgets/app_background.dart';
 
 import 'core/services/data_preloader.dart'; // Added for background data preloading
 import 'shared/providers/currency_provider.dart'; // Added for SharedPreferences provider initialization
@@ -1297,33 +1298,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
               fit: StackFit.expand,
               children: [
                 if (useEthiopianBackdrop) ...[
-                  // Theme-specific Ethiopian textile backgrounds remain behind
-                  // routed screens; cards and controls keep their own surfaces.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: ColoredBox(
-                        color: isDark
-                            ? const Color(0xFF211A15)
-                            : const Color(0xFFF9F7F2),
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Opacity(
-                        opacity: 0.24,
-                        child: Image(
-                          image: AssetImage(
-                            isDark
-                                ? 'assets/images/ethiopian_pattern_bg_dark.png'
-                                : 'assets/images/ethiopian_pattern_bg.jpg',
-                          ),
-                          fit: BoxFit.cover,
-                          alignment: Alignment.center,
-                        ),
-                      ),
-                    ),
-                  ),
+                  // One persistent, cached textile layer sits behind the
+                  // router. Individual screens must not instantiate copies.
+                  Positioned.fill(child: AppBackground(isDark: isDark)),
                 ],
                 routedChild,
               ],
