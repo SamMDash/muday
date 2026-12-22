@@ -95,6 +95,7 @@ class NotificationService {
 
   Future<void> markAllAsRead() async {
     if (!mounted) return;
+    if (!mounted) return;
     final user = _client.auth.currentUser;
     if (user == null) return;
 
@@ -505,6 +506,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   Future<void> deleteNotification(String id) async {
+    if (!mounted) return;
     final userId = _ref.read(authServiceProvider).user?.id;
     if (userId == null) return;
     try {
@@ -557,6 +559,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 
   Future<bool> updatePreferences(NotificationPreferencesModel preferences) async {
+    if (!mounted) return false;
     final userId = _ref.read(authServiceProvider).user?.id;
     if (userId == null) return false;
     state = state.copyWith(isUpdatingPreferences: true);
