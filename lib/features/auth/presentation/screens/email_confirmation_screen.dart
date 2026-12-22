@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/shared/widgets/auth_brand_header.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 
 final logger = Logger();
@@ -105,6 +106,8 @@ class _EmailConfirmationScreenState
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      const AuthBrandHeader(),
+                      const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
