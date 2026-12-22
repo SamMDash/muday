@@ -32,7 +32,7 @@ class _EmailConfirmationScreenState
   void initState() {
     super.initState();
     logger.i(
-      'EmailConfirmationScreen initialized with email: ${widget.email}, isSeller: ${widget.isSeller}',
+      'EmailConfirmationScreen initialized; isSeller: ${widget.isSeller}',
     );
   }
 
