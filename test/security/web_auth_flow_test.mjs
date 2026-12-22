@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (path) => readFileSync(join(root, path), 'utf8');
+
+const login = read('apps/web/app/login/actions.ts');
+const signup = read('apps/web/app/register/actions.ts');
+const reset = read('apps/web/app/forgot-password/actions.ts');
+const callback = read('apps/web/app/auth/callback/route.ts');
+const safeRedirect = read('apps/web/lib/safe-redirect.ts');
+const settingsActions = read('apps/web/app/account/settings/actions.ts');
+const settingsPage = read('apps/web/app/account/settings/page.tsx');
+const resetPage = read('apps/web/app/reset-password/actions.ts');
+
+test('OAuth and signup callbacks use an explicitly configured site origin', () => {
+  assert.match(login, /process\.env\.NEXT_PUBLIC_SITE_URL/);
+  assert.match(signup, /process\.env\.NEXT_PUBLIC_SITE_URL/);
+  assert.doesNotMatch(login, /headers\(\).*get\(['"]origin['"]\)/s);
+  assert.doesNotMatch(signup, /headers\(\).*get\(['"]origin['"]\)/s);
+  assert.match(login, /\/auth\/callback/);
+  assert.match(signup, /\/auth\/callback/);
+});
+
+test('password recovery does not disclose whether an email is registered', () => {
+  assert.match(reset, /resetPasswordForEmail/);
+  assert.match(reset, /password reset request failed/);
+  assert.match(reset, /redirect\('\/forgot-password\?sent=1'\)/);
+  assert.doesNotMatch(reset, /error\.message/);
+  assert.match(reset, /NEXT_PUBLIC_SITE_URL/);
+});
+
+test('OAuth callback exchanges PKCE code and restricts the return path', () => {
+  assert.match(callback, /exchangeCodeForSession\(code\)/);
+  assert.match(callback, /safeInternalPath\(searchParams\.get\('next'\)\)/);
+  assert.match(safeRedirect, /value\.startsWith\('\/\/'\)/);
+  assert.match(safeRedirect, /value\.includes\('\\\\'\)/);
+});
+
+test('email change requires an authenticated session and a reauthentication nonce', () => {
+  assert.match(settingsActions, /supabase\.auth\.reauthenticate\(\)/);
+  assert.match(settingsActions, /if \(!user\?\.email\)/);
+  assert.match(settingsActions, /!\^\\d\{6\}\$/.source === false/); // keeps the nonce validator explicit
+  assert.match(settingsActions, /supabase\.auth\.updateUser\([\s\S]*\{ email, nonce \}/);
+  assert.match(settingsActions, /emailRedirectTo/);
+  assert.match(settingsActions, /NEXT_PUBLIC_SITE_URL/);
+  assert.match(settingsPage, /Send email-change verification code/);
+  assert.match(settingsPage, /name="nonce"/);
+});
+
+test('password reset action only updates a signed-in recovery session', () => {
+  assert.match(resetPage, /supabase\.auth\.updateUser\(\{ password \}\)/);
+  assert.match(read('apps/web/app/reset-password/page.tsx'), /if \(!user\) redirect\('\/forgot-password'\)/);
+});
