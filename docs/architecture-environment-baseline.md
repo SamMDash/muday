@@ -1,71 +1,93 @@
 # Muday project architecture and environment baseline
 
-**Audit date:** 2026-12-22  
-**Scope:** repository and configuration documentation review for Phase 0. This document does not certify live deployments or runtime behavior.
+**Audit date:** 2026-12-23  
+**Scope:** repository and configuration review for Phase 0. This document does not certify live provider dashboards or production deployments.
 
-## Canonical repositories and working branch
+## Canonical repositories and architecture
 
-| Responsibility | Repository | Branch / intended host |
+| Responsibility | Repository | Branch / canonical host |
 |---|---|---|
-| Flutter application and shared backend assets | `SamMDash/muday` | Work directly on `feat/ethiopian-luxe` |
-| Next.js commerce web application | `SamMDash/muday`, `apps/web` | Intended app origin: `https://app.mudayshop.com` |
-| Astro marketing website | `SamMDash/muday-website` | `main`; intended origin: `https://mudayshop.com` |
-| Backend platform | Existing Supabase project `rqyudnsguyrelbgznaot` | Preserve existing project, users, data, policies and deployed functions |
+| Flutter native application and shared backend assets | `SamMDash/muday` | `feat/ethiopian-luxe`; Android and iOS only |
+| Next.js browser commerce storefront | `SamMDash/muday`, `apps/web` | `https://app.mudayshop.com` |
+| Astro marketing website | `SamMDash/muday-website` | `main`; `https://mudayshop.com` |
+| Backend platform | Existing Supabase project `rqyudnsguyrelbgznaot` | Preserve project, users, data, policies and deployed functions |
+
+**Architecture decision confirmed:** Next.js owns the entire browser storefront. Flutter is reserved for Android and iOS; Flutter Web must not receive duplicate storefront feature work. Astro remains the public marketing site. The app repository is changed directly on `feat/ethiopian-luxe`; no PR is part of this workflow.
 
 No changes in this phase should be made to the `main` branch, the marketing website repository, production Supabase settings, or Vercel domain assignments unless separately approved.
 
-## Current architecture observed in source
+## Source-verified application identities
 
-### Flutter application
-The root repository contains the Flutter application, Android and iOS native projects, shared Dart code, tests, integration tests, and platform configuration. The app uses Supabase, Riverpod, GoRouter, Cloudinary, Firebase Messaging, and in-app purchase dependencies. The root `.env.example` declares the new Muday identifiers:
-
+The root `.env.example` declares:
 - Android release: `com.mudayshop.app`
 - Android debug: `com.mudayshop.app.debug`
 - iOS: `com.mudayshop.app`
 
-The root `pubspec.yaml` still declares the package name `zemen`. This is a Dart package name, not the Android application ID or iOS bundle ID; it should be changed only after checking all imports, generated files, CI scripts and tooling that may rely on it.
+The Android main manifest and Gradle configuration and the iOS Runner configuration were inspected. The native identifiers match those values in source. iOS registers the `muday://` URL scheme; Android registers `muday://auth` and `muday://product`.
 
-### Next.js commerce application
-`apps/web` is a Next.js 15 application with buyer, seller and admin route groups, Supabase SSR/client helpers, checkout validation, and its own environment example. Its environment template distinguishes public Supabase configuration from server-only service-role and Stripe secrets. Product-payment flags and actual settlement readiness must remain independently verified; do not enable product card payments as part of architecture cleanup.
+The Android manifest also contains HTTPS product-link handlers for `muday.com`. This is not the confirmed canonical Muday domain. Do not silently change this association until the intended share-link host and its Android App Links verification file are confirmed. The repository tree currently has no `assetlinks.json` or Apple association file, so verified HTTPS app-link association is not established by source inspection.
+
+The root `pubspec.yaml` still declares `name: zemen`. This is a Dart package name, not the Android application ID or iOS bundle ID. Do not rename it without checking imports, generated files, CI scripts and tooling.
+
+## Application responsibilities
+
+### Flutter native app
+The root repository contains the Flutter application, Android and iOS projects, Dart code, tests and integration tests. Dependencies include Supabase, Riverpod, GoRouter, Cloudinary, Firebase Messaging, Sentry and in-app purchases.
+
+### Next.js commerce storefront
+`apps/web` is a Next.js 15 application with buyer, seller and admin routes, Supabase SSR/client helpers and checkout validation. Supabase publishable credentials are public; service-role and Stripe secrets are server-only. Physical-product card payments must remain disabled until seller settlement, refunds, disputes, reconciliation and webhook idempotency are proven end-to-end.
+
+The app's metadata, sitemap and robots defaults now use `https://app.mudayshop.com`. `NEXT_PUBLIC_SITE_URL` must still be set per Vercel environment:
+- Production: `https://app.mudayshop.com`
+- Preview: the exact preview deployment URL if canonical metadata should point to that preview
+- Local: `http://localhost:3000`
 
 ### Astro marketing website
-The separate website repository is an Astro 7 static site configured with canonical site URL `https://mudayshop.com`. It contains marketing, seller, trust, legal, Ethiopian clothing and jewelry content. Keep its deployment and release lifecycle separate from the commerce application.
+The separate website repository is an Astro 7 static site configured with canonical site URL `https://mudayshop.com`. Keep its deployment and release lifecycle separate from the commerce application.
 
-## Architecture decision required before web implementation
+## Supabase and provider configuration
 
-The repository currently contains both a Flutter Web target and a Next.js commerce website. The available source confirms both exist, but does not establish whether Flutter Web is actively deployed, is a legacy storefront, or is intended as a separate experience.
+The existing Supabase project is intentionally retained. Source documentation specifies the project callback:
+`https://rqyudnsguyrelbgznaot.supabase.co/auth/v1/callback`
 
-**Proposed default:** Flutter is the native iOS/Android application; Next.js is the browser commerce storefront at `app.mudayshop.com`; Astro is the public marketing website at `mudayshop.com`. Flutter Web should not receive duplicate storefront feature work until its intended production role is confirmed.
+The source repository does not expose provider dashboard state. The new Google OAuth client IDs, authorized origins, Supabase redirect allow-list, Apple Sign-In configuration, Firebase app registrations/APNs and store product identities must be checked in their respective provider consoles before production release. Do not paste secrets into Git or this document.
 
-## Configuration and documentation inconsistencies found
+## Payment boundaries
 
-1. `docs/muday-identity-reset.md` describes the new Muday native identifiers and the retained Supabase project.
-2. `docs/SUPABASE_SETUP_GUIDE.md` still contains legacy `com.hibir.zemen` identifiers and old Google OAuth client IDs in its examples. Its platform setup and build commands therefore conflict with the identity-reset document and root `.env.example`.
-3. `docs/stage10-release-readiness.md` also contains an older iOS bundle identifier reference. Release documentation must be reconciled with the actual Xcode project, Android Gradle configuration, signing setup and store records before any release.
-4. Root `README.md` still uses the old Zemen logo reference and describes Stripe as the general payment integration without explaining that product card payments are intentionally disabled pending settlement readiness.
-5. Root `pubspec.yaml` still uses `name: zemen`, while other root configuration is branded Muday.
-6. `apps/web/package.json` defines `lint: next lint`; this command must be checked against the installed Next.js version before treating it as a valid quality gate.
-7. The verification workflow is manual-only by design. GitHub Actions execution is not assumed available; manual local verification remains necessary if Actions quota is exhausted.
+- Membership subscription billing uses Apple StoreKit / Google Play Billing and server-side verification.
+- Physical-goods checkout is a separate payment capability.
+- The Telebirr webhook is intentionally disabled pending signature verification, amount/currency binding, idempotency and reconciliation.
+- Do not enable card or Telebirr product payments during architecture cleanup.
 
-These are documentation/configuration drift indicators, not proof that the live app is using the old credentials. Do not copy legacy IDs into live provider settings or delete/rotate OAuth clients based on documentation alone.
+## Phase 0 checklist
 
-## Phase 0 completion checklist
+- [x] Confirm app repository, working branch and branch head.
+- [x] Confirm Astro marketing repository and canonical site.
+- [x] Confirm Next.js is the only browser storefront; Flutter is native Android/iOS.
+- [x] Inspect native Android/iOS package identifiers and URL schemes in source.
+- [x] Align Next.js metadata, sitemap and robots fallback origins with `app.mudayshop.com`.
+- [x] Reconcile legacy OAuth/package references in the setup and release documentation.
+- [ ] Confirm provider dashboard values (Google OAuth, Supabase redirect allow-list, Firebase/APNs, Apple/Google store identities).
+- [ ] Confirm Vercel Production and Preview environment variables and domain assignment.
+- [ ] Confirm product-share HTTPS domain and publish Android/iOS association files if HTTPS app links are required.
+- [ ] Run local Next.js typecheck, lint/build and Flutter static analysis/tests in a local environment.
 
-- [x] Confirm the app repository, default branch, working branch and current working commit.
-- [x] Confirm the separate Astro marketing repository and its canonical site URL.
-- [x] Inventory Flutter, Next.js, Astro and Supabase responsibilities from repository structure and configuration.
-- [x] Identify conflicting identity, payment and deployment documentation.
-- [ ] Confirm the production role of Flutter Web.
-- [ ] Verify native application identifiers against Android Gradle, iOS Xcode project, OAuth provider configuration and store product records.
-- [ ] Reconcile stale setup/release documentation without exposing or changing secrets.
-- [ ] Record a verified environment matrix for local, preview, staging and production deployments.
+## Manual verification still required
+
+The following checks cannot be truthfully certified from repository files alone:
+1. In Vercel, open the Muday Next.js project and confirm Production domain `app.mudayshop.com`, then set `NEXT_PUBLIC_SITE_URL=https://app.mudayshop.com` in Production. Keep Preview values separate. Do not change the Astro site's `mudayshop.com` assignment.
+2. In Supabase Auth settings, confirm the existing project callback and the allowed redirect `https://app.mudayshop.com/auth/callback`; retain the native `muday://auth` redirect if native OAuth is enabled.
+3. In Google Cloud, confirm the new Web OAuth client and native Android/iOS client registrations match the package/bundle IDs and actual signing fingerprints.
+4. Confirm Firebase Android/iOS app registrations and APNs credentials match the same native IDs.
+5. Confirm App Store Connect and Play Console app records/product IDs before any store release or billing changes.
+
+No manual changes are needed to proceed with code-level auditing; provider-console checks can be done before a production release.
 
 ## Safety rules for subsequent phases
 
-- Keep work directly on `feat/ethiopian-luxe` as requested.
+- Keep all app-repository work directly on `feat/ethiopian-luxe`.
 - Never force-push, rewrite branch history, or merge the heavily diverged branch into `main` as a shortcut.
-- Never commit real `.env` files, service-role keys, signing material, OAuth client secrets, or payment secrets.
-- Keep membership billing (Apple/Google store billing) separate from physical-goods checkout.
-- Keep product card payments disabled until merchant eligibility, seller settlement, refunds, disputes, reconciliation and webhook idempotency are verified end-to-end.
-- Review database migrations and RLS changes before applying them to the existing production Supabase project.
+- Never commit real `.env` files, service-role keys, signing material, OAuth client secrets or payment secrets.
+- Keep membership billing separate from physical-goods checkout.
+- Review database migrations and RLS changes before applying them to the existing Supabase project.
 - A passing static build is not a substitute for real-device, browser, provider sandbox and production-readiness testing.
