@@ -9,7 +9,7 @@ void main() {
 
     setUpAll(() {
       fulfillmentMigration = File(
-        'supabase/migrations/20261223000000_fix_stripe_fulfillment_inventory_reservation.sql',
+        'supabase/migrations/20261222213523_fix_stripe_fulfillment_inventory_reservation.sql',
       ).readAsStringSync();
     });
 
