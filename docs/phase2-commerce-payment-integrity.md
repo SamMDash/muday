@@ -58,3 +58,20 @@ The replacement `fulfill_order()` now:
 ## Release gate
 
 Phase 2 is not complete until regression tests pass and the webhook/payment flows are validated in sandbox. This work does not authorize enabling product payments or changing the current direct seller-settlement model.
+
+## Further hardening — reconciliation and returns
+
+Migration:
+`supabase/migrations/20261223000100_harden_stripe_reconciliation_and_return_restock.sql`
+
+The live `reconcile_stripe_payment()` previously substituted the order's total/currency when reconciliation evidence omitted the provider amount or currency. It also did not require the reconciliation record's stored order/user binding to match the requested target. The replacement now:
+
+- Accepts only pending `payment_intent.succeeded` records with a PaymentIntent-shaped ID, explicit positive amount, and explicit currency.
+- Requires the record's stored order and purchaser IDs to match the requested target.
+- Verifies purchaser ownership, exact amount, and currency before fulfillment; it never invents missing provider evidence.
+- Rejects a processed event ID already bound to a different order, PaymentIntent, amount, or currency.
+- Keeps already-reconciled retries idempotent only for the same original order/user binding.
+
+The same migration fixes a return-restocking gap: the old function could increase product stock even when no original reservation-ledger row existed. The replacement locks and validates the consumed reservation before any stock increment, rejects missing or over-consumed ledger entries for manual review, and preserves `NULL` stock as unlimited instead of converting it into a finite stock count. Return item payloads are validated again at restock time.
+
+The migration was applied successfully to the existing Supabase project. The deployed definitions of both functions were queried immediately afterward and confirmed to contain the new guards. No order, return, or product stock rows were changed. Regression assertions were added to the existing commerce integrity test file; execution remains deferred to GitHub Actions.
