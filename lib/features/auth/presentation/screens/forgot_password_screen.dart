@@ -1,4 +1,6 @@
 import 'dart:ui';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,7 +49,9 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(
         _emailController.text.trim(),
-        redirectTo: 'muday://auth',
+        redirectTo: kIsWeb
+            ? Uri.base.resolve('/reset-password').toString()
+            : 'muday://auth',
       );
       if (mounted) {
         setState(() {
