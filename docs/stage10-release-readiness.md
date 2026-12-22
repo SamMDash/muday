@@ -28,7 +28,7 @@ The release workflow also uses the existing app configuration secrets: `SUPABASE
 
 Before a signed iOS archive can be produced:
 
-1. Configure Apple Developer team, distribution certificate and provisioning profile for bundle ID `com.hibir.zemen`.
+1. Configure Apple Developer team, distribution certificate and provisioning profile for bundle ID `com.mudayshop.app`.
 2. Enable Push Notifications and Background Modes → Remote notifications for the Runner target.
 3. Add the `aps-environment` entitlement through the correct provisioning profile.
 4. Upload the APNs authentication key, Key ID and Team ID to Firebase Cloud Messaging.
