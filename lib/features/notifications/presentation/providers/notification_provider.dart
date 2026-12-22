@@ -94,8 +94,6 @@ class NotificationService {
   }
 
   Future<void> markAllAsRead() async {
-    if (!mounted) return;
-    if (!mounted) return;
     final user = _client.auth.currentUser;
     if (user == null) return;
 
@@ -107,7 +105,6 @@ class NotificationService {
   }
 
   Future<void> deleteNotification(String notificationId) async {
-    if (!mounted) return;
     final user = _client.auth.currentUser;
     if (user == null) throw Exception('Not authenticated');
     await _client.from('notifications').delete()
