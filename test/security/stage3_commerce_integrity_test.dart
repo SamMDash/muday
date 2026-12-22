@@ -365,10 +365,10 @@ void main() {
 
     setUpAll(() {
       unlimitedStockMigration = File(
-        'supabase/migrations/20261222214800_allow_unlimited_stock_checkout.sql',
+        'supabase/migrations/20261222215335_allow_unlimited_stock_checkout.sql',
       ).readAsStringSync();
       stripeEventSerializationMigration = File(
-        'supabase/migrations/20261222214900_serialize_manual_stripe_reconciliation.sql',
+        'supabase/migrations/20261222215423_serialize_manual_stripe_reconciliation.sql',
       ).readAsStringSync();
       stripePaymentSource = File(
         'supabase/functions/stripe-payment/index.ts',
@@ -429,7 +429,7 @@ void main() {
 
     test('ignores empty legacy product fields when validating return quantities', () {
       final migration = File(
-        'supabase/migrations/20261222215600_ignore_empty_legacy_return_product_ids.sql',
+        'supabase/migrations/20261222215615_ignore_empty_legacy_return_product_ids.sql',
       ).readAsStringSync();
       expect(
         migration.contains("COALESCE(NULLIF(source.item->>'product_id',''), NULLIF(source.item->>'id',''), NULLIF(source.item->>'product',''))"),
@@ -439,7 +439,7 @@ void main() {
 
     test('adds indexes for Phase 2 return and reconciliation foreign keys', () {
       final migration = File(
-        'supabase/migrations/20261222215500_index_commerce_reconciliation_foreign_keys.sql',
+        'supabase/migrations/20261222215554_index_commerce_reconciliation_foreign_keys.sql',
       ).readAsStringSync();
       expect(migration.contains('idx_order_returns_fulfillment_id'), isTrue);
       expect(migration.contains('idx_order_returns_order_id'), isTrue);
