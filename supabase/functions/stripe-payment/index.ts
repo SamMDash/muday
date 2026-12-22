@@ -509,35 +509,66 @@ serve(async (req) => {
 
       const amountInCents = Math.round(authoritativeTotal * 100);
 
-      // 5. Prevent duplicate charges: Check if existing pending PaymentIntent is strictly reusable
+      // 5. Prevent duplicate charges: never create a replacement until the previous
+      // PaymentIntent has been authoritatively retrieved and confirmed canceled.
       const existingPaymentResult = order.payment_result as Record<string, unknown> | null;
       if (existingPaymentResult?.id && typeof existingPaymentResult.id === "string") {
+        let existingPi: Stripe.PaymentIntent;
         try {
-          const existingPi = await stripe.paymentIntents.retrieve(existingPaymentResult.id as string);
-          const isPending =
-            existingPi.status === "requires_payment_method" ||
-            existingPi.status === "requires_confirmation" ||
-            existingPi.status === "requires_action";
-
-          // Strict validation: Amount, currency, orderId and userId must match authoritative order
-          const matchesOrder =
-            existingPi.amount === amountInCents &&
-            existingPi.currency.toLowerCase() === orderCurrency &&
-            existingPi.metadata?.orderId === order.id &&
-            existingPi.metadata?.userId === user.id;
-
-          if (isPending && matchesOrder) {
-            return jsonResponse({
-              clientSecret: existingPi.client_secret,
-              paymentIntentId: existingPi.id,
-              amount: authoritativeTotal,
-              currency: orderCurrency,
-              reused: true,
-            }, 200);
-          }
-        } catch (_) {
-          // If retrieve failed or parameters mismatched, proceed to create fresh intent
+          existingPi = await stripe.paymentIntents.retrieve(existingPaymentResult.id);
+        } catch (error) {
+          console.error("Could not verify the existing PaymentIntent; refusing to create another:", error);
+          return jsonResponse({
+            error: "The previous payment attempt could not be verified. Retry confirmation or contact support; no replacement payment was created.",
+            code: "EXISTING_PAYMENT_INTENT_UNVERIFIABLE",
+          }, 503);
         }
+
+        const matchesOrder =
+          existingPi.amount === amountInCents &&
+          existingPi.currency.toLowerCase() === orderCurrency &&
+          existingPi.metadata?.orderId === order.id &&
+          existingPi.metadata?.userId === user.id;
+
+        if (!matchesOrder) {
+          return jsonResponse({
+            error: "The existing payment attempt does not match this order. A replacement was blocked for manual review.",
+            code: "EXISTING_PAYMENT_INTENT_MISMATCH",
+          }, 409);
+        }
+
+        const reusableStatuses = new Set([
+          "requires_payment_method",
+          "requires_confirmation",
+          "requires_action",
+        ]);
+        if (reusableStatuses.has(existingPi.status)) {
+          if (!existingPi.client_secret) {
+            return jsonResponse({
+              error: "The existing payment attempt cannot be resumed safely. No replacement payment was created.",
+              code: "EXISTING_PAYMENT_INTENT_NOT_RESUMABLE",
+            }, 409);
+          }
+          return jsonResponse({
+            clientSecret: existingPi.client_secret,
+            paymentIntentId: existingPi.id,
+            amount: authoritativeTotal,
+            currency: orderCurrency,
+            reused: true,
+          }, 200);
+        }
+
+        if (existingPi.status !== "canceled") {
+          // In particular, succeeded/processing/requires_capture must never
+          // produce another charge while webhook or manual confirmation catches up.
+          return jsonResponse({
+            error: "A previous payment attempt is not canceled. Wait for its confirmation or contact support; no second payment was created.",
+            code: "PAYMENT_CONFIRMATION_PENDING",
+            paymentIntentId: existingPi.id,
+            paymentStatus: existingPi.status,
+          }, 409);
+        }
+        // A confirmed canceled PaymentIntent is the only state that permits a new attempt.
       }
 
       // 6. Create PaymentIntent strictly bound to this order, user, and currency.
@@ -604,6 +635,15 @@ serve(async (req) => {
       // Idempotency: if already paid, return success immediately
       if (order.is_paid === true) {
         return jsonResponse({ success: true, order, message: "Order is already confirmed." }, 200);
+      }
+
+      // A mobile PaymentIntent must be the exact attempt saved for this order.
+      // Metadata alone is not sufficient to authorize a different provider transaction.
+      const savedPaymentResult = order.payment_result as Record<string, unknown> | null;
+      if (savedPaymentResult?.id !== paymentIntentId) {
+        return jsonResponse({
+          error: "PaymentIntent does not match the payment attempt saved for this order.",
+        }, 403);
       }
 
       // Retrieve authoritative status directly from Stripe
