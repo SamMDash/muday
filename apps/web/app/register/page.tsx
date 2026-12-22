@@ -104,6 +104,13 @@ export default async function RegisterPage({
                   minLength={8}
                   showStrength
                 />
+                <AuthPasswordField
+                  id="confirm"
+                  name="confirm"
+                  label="Confirm password"
+                  autoComplete="new-password"
+                  minLength={8}
+                />
                 <button
                   type="submit"
                   className="h-12 w-full rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
