@@ -1,7 +1,6 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 
 export async function requestReset(formData: FormData) {
@@ -10,8 +9,8 @@ export async function requestReset(formData: FormData) {
     redirect('/forgot-password?error=' + encodeURIComponent('Enter the email on your account.'));
   }
 
-  const requestOrigin = (await headers()).get('origin') ?? '';
-  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? requestOrigin;
+  // Never derive an auth redirect from an untrusted request Origin header.
+  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? '';
   const redirectTo = (() => {
     try {
       const parsedOrigin = new URL(configuredOrigin);
@@ -34,7 +33,9 @@ export async function requestReset(formData: FormData) {
   });
 
   if (error) {
-    redirect('/forgot-password?error=' + encodeURIComponent(error.message));
+    // Keep the response indistinguishable for unknown accounts and delivery
+    // failures so this endpoint cannot be used for account enumeration.
+    console.error('password reset request failed:', error.code ?? 'auth_error');
   }
 
   redirect('/forgot-password?sent=1');
