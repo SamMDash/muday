@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { CATEGORIES } from '@/lib/catalogue';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://muday.et';
+  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://app.mudayshop.com').replace(/\/$/, '');
   const now = new Date();
 
   const staticRoutes = [
