@@ -117,6 +117,7 @@ class AuthService extends StateNotifier<AuthState> {
           }
         },
         onError: (e) {
+          if (!mounted) return;
           _logger.e('Supabase auth listener error: $e');
           state = AuthState.initial;
         },
