@@ -12,7 +12,9 @@ import '../../services/auth_service.dart';
 import 'package:zemen/shared/widgets/social_sign_in_buttons.dart';
 import 'package:zemen/core/services/security/security_service.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/shared/widgets/auth_brand_header.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 final logger = Logger();
 
@@ -51,6 +53,16 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.initState();
     if (widget.initialEmail != null) {
       _emailController.text = widget.initialEmail!;
+    }
+  }
+
+  Future<void> _openLegalPage(String path) async {
+    final uri = Uri.parse('https://mudayshop.com/$path');
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to open the legal document.')),
+      );
     }
   }
 
@@ -261,53 +273,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                   padding: EdgeInsets.only(bottom: 24.0, left: AppDesignSystem.getResponsivePadding(context).left, right: AppDesignSystem.getResponsivePadding(context).left),
                   child: Column(
                     children: [
-                      // Brand logo floating above the card
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24.0),
-                        child: Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppDesignSystem.surface,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _warmBrown.withValues(alpha: 0.1),
-                                  blurRadius: 16,
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'MUDAY',
-                                  style: TextStyle(
-                                    color: _warmBrown,
-                                    fontFamily: 'serif',
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 4.5,
-                                    height: 0.95,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  'ROOTED IN CULTURE, WORN WITH PRIDE',
-                                  style: TextStyle(
-                                    color: _warmGold,
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 1.1,
-                                    height: 1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      const AuthBrandHeader(),
 
                       // Glassmorphic Card
                       ClipRRect(
@@ -578,6 +544,54 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
                                             ),
                                           ),
                                         ),
+                              ),
+
+                              Padding(
+                                padding: const EdgeInsets.only(top: 16),
+                                child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      'By creating an account, you agree to our ',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: _warmBrown.withValues(alpha: 0.68),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => _openLegalPage('terms'),
+                                      style: TextButton.styleFrom(
+                                        minimumSize: const Size(44, 36),
+                                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                                      ),
+                                      child: const Text('Terms of Service'),
+                                    ),
+                                    Text(
+                                      ' and ',
+                                      style: TextStyle(
+                                        color: _warmBrown.withValues(alpha: 0.68),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => _openLegalPage('privacy'),
+                                      style: TextButton.styleFrom(
+                                        minimumSize: const Size(44, 36),
+                                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                                      ),
+                                      child: const Text('Privacy Policy'),
+                                    ),
+                                    Text(
+                                      '.',
+                                      style: TextStyle(
+                                        color: _warmBrown.withValues(alpha: 0.68),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
 
                               // Error Message

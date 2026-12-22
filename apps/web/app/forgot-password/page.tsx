@@ -21,7 +21,8 @@ export default async function ForgotPasswordPage({
       <SiteHeader userEmail={null} />
       <main id="main" className="container-page grid min-h-[65vh] place-items-center py-16">
         <section className="w-full max-w-md rounded-[var(--radius)] border border-line bg-surface p-6 shadow-[0_12px_36px_rgba(48,35,24,0.06)] sm:p-9">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">MUDAY · Account access</p>\n          <h1 className="mt-3 font-display text-[32px] leading-tight tracking-tight text-heading">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">MUDAY · Account access</p>
+          <h1 className="mt-3 font-display text-[32px] leading-tight tracking-tight text-heading">
             Reset your password
           </h1>
           <p className="mt-2 text-sm text-muted">
@@ -70,11 +71,14 @@ export default async function ForgotPasswordPage({
             </>
           )}
 
-          <p className="mt-6 text-sm text-muted">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
             <Link href="/login" className="font-semibold text-accent hover:underline">
               Back to sign in
             </Link>
-          </p>
+            <Link href="/register" className="text-muted hover:text-accent">
+              Create an account
+            </Link>
+          </div>
         </section>
       </main>
       <SiteFooter />

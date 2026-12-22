@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { signIn, signInWithProvider } from './actions';
 import { safeInternalPath } from '@/lib/safe-redirect';
+import { AuthPasswordField } from '@/components/auth-password-field';
 
 export const metadata: Metadata = {
   title: 'Sign in',
@@ -90,19 +91,12 @@ export default async function LoginPage({
                 className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface-variant px-4 text-sm text-ink transition-[border-color,box-shadow] focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
               />
             </div>
-            <div>
-              <label htmlFor="password" className="mb-1.5 block text-[13px] font-medium text-ink">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-sm text-ink focus:border-accent focus:outline-none"
-              />
-            </div>
+            <AuthPasswordField
+              id="password"
+              name="password"
+              label="Password"
+              autoComplete="current-password"
+            />
             <button
               type="submit"
               className="h-12 w-full rounded-full bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"

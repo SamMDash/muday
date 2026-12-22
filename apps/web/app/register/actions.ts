@@ -10,6 +10,7 @@ export async function signUp(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const email = String(formData.get('email') ?? '').trim();
   const password = String(formData.get('password') ?? '');
+  const confirm = String(formData.get('confirm') ?? '');
   const next = safeInternalPath(String(formData.get('next') ?? '/account'));
 
   if (!name || !email || !password) {
@@ -17,6 +18,9 @@ export async function signUp(formData: FormData) {
   }
   if (password.length < 8) {
     redirect('/register?error=' + encodeURIComponent('Use at least 8 characters for your password.'));
+  }
+  if (password !== confirm) {
+    redirect('/register?error=' + encodeURIComponent('Your passwords do not match.'));
   }
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? (await headers()).get('origin') ?? '';

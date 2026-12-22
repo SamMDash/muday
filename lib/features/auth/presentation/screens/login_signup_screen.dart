@@ -5,6 +5,7 @@ import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/shared/widgets/app_logo.dart';
+import 'package:zemen/shared/widgets/auth_brand_header.dart';
 
 /// A screen that shows both login and signup buttons along with promotional content.
 /// This screen is displayed when a user tries to access features that require authentication.
@@ -57,6 +58,7 @@ class LoginSignupScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            const AuthBrandHeader(),
                             Container(
                               padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
