@@ -21,6 +21,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - Auth state now refreshes on Supabase `userUpdated` events and cancels its stream subscription/initial-session timer when disposed. Local-only logout also attempts to detach the current push token before clearing the session.
 - Profile email edits now go through `auth.updateUser`, not a direct `profiles.email` write. The live database already has an `auth.users` update trigger that synchronizes the confirmed email into `profiles`.
 - Replaced manually generated OAuth URLs opened in a second browser tab with Supabase-managed OAuth flows. Android Apple OAuth now returns to `muday://auth`.
+- Signup confirmation and resend redirects now select the web origin for browser builds and `muday://auth` for native builds. Removed the redundant second confirmation-email send immediately after signup.
 - Added canonical production web callback URLs to the repository's local Supabase Auth redirect allowlist. Hosted Auth URL configuration still needs to be checked/updated in the Supabase Dashboard.
 
 ### Notifications and app links
