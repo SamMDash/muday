@@ -174,3 +174,11 @@ The branch includes a manually triggered GitHub Actions workflow named **Verify 
 - The Next.js TypeScript check (`npm run typecheck` in `apps/web`).
 
 The workflow is intentionally not triggered by ordinary pushes, so incremental implementation commits do not create repeated CI runs. A successful run verifies compilation/type-level and automated test behavior only; it does not replace Supabase migration validation, Apple/Google store sandbox transactions, webhook delivery tests, or payment-provider merchant onboarding.
+
+## Commerce payment and inventory release gates
+
+- Product checkout currently supports seller-direct settlement only. The database rejects online/card order creation.
+- `products.count_in_stock IS NULL` represents unlimited stock. Checkout, cancellation, delivery, and return-restock logic preserve that meaning; only finite stock is decremented/restored.
+- Stripe webhook/manual reconciliation is event-ID serialized and verifies immutable order, purchaser, PaymentIntent, amount, and currency bindings. The hosted checkout retry path fails closed unless the previous session is confirmed expired.
+- Telebirr webhook remains a disabled HTTP 410 endpoint. The live Supabase function was inspected and matches the repository's disabled implementation.
+- Do not enable Stripe or Telebirr based on source-level completion alone. Merchant-of-record, seller payout, refunds, disputes, chargebacks, commission, settlement/reconciliation design, provider sandbox tests, and automated CI verification remain release gates.
