@@ -63,8 +63,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     super.initState();
     _productFuture = _fetchProductDetails();
     _initRelatedProducts();
+    final recentlyViewed = ref.read(recentlyViewedProvider.notifier);
     _productFuture.then((product) {
-      ref.read(recentlyViewedProvider.notifier).addProduct(product);
+      if (!mounted) return;
+      recentlyViewed.addProduct(product);
     }).ignore();
   }
 
