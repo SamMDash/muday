@@ -1,147 +1,82 @@
-# MUDAY — Flutter Marketplace
+# MUDAY
 
-A modern Flutter marketplace for Ethiopian fashion, lifestyle, and local commerce.
+Muday is a cross-platform marketplace focused on Ethiopian fashion, lifestyle and local commerce.
 
-![MUDAY logo](assets/images/zemen_nova_logo.svg)
+The product is maintained as three coordinated applications backed by the existing Supabase project:
 
-A modern Flutter e-commerce application built with clean architecture and feature-first organization.
+- **Flutter native app** — Android and iOS, with shared Dart features and platform integrations.
+- **Next.js commerce web app** — located in `apps/web`; intended for `https://app.mudayshop.com`.
+- **Astro marketing website** — maintained separately in [SamMDash/muday-website](https://github.com/SamMDash/muday-website); intended for `https://mudayshop.com`.
 
-## 🚀 Quick Start
+## Technology
 
-### Prerequisites
+- Flutter / Dart, Riverpod and GoRouter for native application experiences.
+- Next.js, React and TypeScript for browser commerce.
+- Astro for the public marketing website.
+- Supabase Auth, PostgreSQL, Row-Level Security, Storage and Edge Functions.
+- Cloudinary for product and avatar media delivery.
+- Firebase Cloud Messaging for push notifications where platform credentials are configured.
+- Apple StoreKit and Google Play Billing for buyer membership purchases.
 
-- Flutter SDK (latest stable version)
-- Dart SDK (included with Flutter)
-- Android Studio / Xcode (for mobile development)
-- Chrome / Edge (for web development)
+Physical-product card payments remain disabled until merchant eligibility, seller settlement, refund/dispute handling and reconciliation are verified. Do not enable product payments by changing a client-side flag.
 
-### Setup
+## Flutter development
 
-```bash
-# Install dependencies
+Prerequisites: Flutter SDK compatible with the repository's Dart constraint, Android Studio for Android builds, and macOS with Xcode for iOS builds.
+
+```sh
 flutter pub get
+flutter analyze
+flutter test
+```
 
-# Run the application
-flutter run
+Run on a connected device:
 
-# For web development
-flutter run -d chrome
-
-# For mobile development
+```sh
 flutter run -d <device_id>
 ```
 
-## 🏗️ Architecture
+Build verification artifacts (production signing and provider configuration are separate prerequisites):
 
-### Clean Architecture with Feature-First Organization
-- **Feature Modules**: Domain-driven feature organization
-- **State Management**: Riverpod for reactive state management
-- **Routing**: GoRouter for type-safe navigation
-- **Backend**: Supabase (Auth, Database, Storage)
-- **Payments**: Stripe integration
-
-## 📁 Project Structure
-
-```
-├── lib/
-│   ├── app/                # App-level configuration
-│   ├── core/               # Core infrastructure
-│   ├── features/           # Feature modules
-│   ├── shared/             # Shared components
-│   └── main.dart          # Application entry point
-├── assets/                 # Images, fonts, etc.
-├── test/                   # Unit and widget tests
-├── integration_test/       # Integration tests
-└── scripts/                # Utility scripts
+```sh
+flutter build apk --debug
+flutter build web --release
 ```
 
-## 🎯 Available Commands
+## Next.js commerce app
 
-### Development
-
-```bash
-# Run the app
-flutter run
-
-# Run tests
-flutter test
-
-# Run integration tests
-flutter test integration_test/
-
-# Analyze code
-flutter analyze lib/shared/ --fatal-infos
-
-# Clean and rebuild
-flutter clean && flutter pub get
+```sh
+cd apps/web
+npm ci
+npm run typecheck
+npm run test:checkout
+npm run build
 ```
 
-### Build
+Copy `apps/web/.env.example` to `.env.local` and configure only required values. Never expose a Supabase service-role key or payment secret through a `NEXT_PUBLIC_` variable.
 
-```bash
-# Build for Android
-flutter build apk
-flutter build appbundle
+## Backend and environment setup
 
-# Build for iOS
-flutter build ios
+The existing Supabase project is intentionally retained. Read these documents before changing provider configuration or applying migrations:
 
-# Build for Web
-flutter build web
+- [Architecture and environment baseline](docs/architecture-environment-baseline.md)
+- [Muday identity reset](docs/muday-identity-reset.md)
+- [Supabase setup guide](docs/SUPABASE_SETUP_GUIDE.md)
+- [Payment architecture and setup](docs/payments/payment-architecture-and-setup.md)
+- [Release readiness](docs/stage10-release-readiness.md)
 
-# Build for Desktop
-flutter build windows
-flutter build macos
-flutter build linux
-```
+Use `.env.example` and `apps/web/.env.example` as variable-name templates. Real environment files, service-role keys, signing keys, OAuth secrets and payment secrets must never be committed.
 
+## Brand and design
 
-## 🔧 Troubleshooting
+Preserve the Muday gold-and-black identity and Ethiopian Tibeb/pattern assets. Do not remove Ethiopian pattern backgrounds as part of general UI modernization.
 
-### Common Issues
+## Quality and release safety
 
-```bash
-# Clean Flutter cache
-flutter clean && flutter pub get
+- Run Flutter analysis and tests plus the Next.js typecheck, checkout tests and production build for relevant changes.
+- Use real-device testing for Android/iOS and real-browser testing for web workflows.
+- Verify authentication, membership purchase/restore and webhook behavior in provider sandbox environments.
+- Keep production payment activation, Supabase migrations and store releases behind explicit readiness checks.
+- The repository verification workflow is manual-dispatch; do not assume a push triggers CI.
 
-# Update Flutter
-flutter upgrade
-
-# Fix dependencies
-flutter pub upgrade --major-versions
-
-# Clear build cache
-rm -rf build/
-```
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-flutter test
-
-# Run with coverage
-flutter test --coverage
-
-# Run integration tests
-flutter test integration_test/
-
-# Run specific test file
-flutter test test/product_service_test.dart
-```
-
-## 📖 Resources
-
-- [Flutter Documentation](https://docs.flutter.dev/)
-- [Riverpod Documentation](https://riverpod.dev/)
-- [GoRouter Documentation](https://pub.dev/packages/go_router)
-- [Firebase Documentation](https://firebase.google.com/docs)
-
-## 🏗️ Key Technologies
-
-- **Flutter**: Cross-platform UI framework
-- **Riverpod**: State management
-- **GoRouter**: Declarative routing
-- **Firebase**: Backend services (Auth, Analytics, Crashlytics)
-- **Stripe**: Payment processing
-- **Material 3**: Modern design system
+The root Flutter package currently retains the Dart package identifier `zemen`. Do not rename it without a dedicated migration of package imports, generated code and tooling.
