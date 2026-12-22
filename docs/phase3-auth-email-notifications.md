@@ -1,0 +1,48 @@
+# Phase 3 — Authentication, Email and Notifications
+
+Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` remains untouched.
+
+## Scope
+
+- Harden email/password, Google and Apple authentication across Flutter Android/iOS and the browser app.
+- Complete signup confirmation, password recovery, verified email changes and reauthentication.
+- Make native and web callback URLs consistent with `app.mudayshop.com`.
+- Harden FCM token lifecycle, notification preferences, account isolation, and server-side push delivery.
+- Verify notification delivery and auth flows in CI and provider sandboxes before release.
+
+## Implemented in this phase
+
+### Authentication
+
+- Added an explicit `isPasswordRecovery` auth-state flag so recovery sessions are distinguishable from ordinary sign-ins.
+- Handle Supabase's `passwordRecovery` auth event and route the user to the password-reset screen before normal protected-route redirects.
+- The reset screen now waits for the recovery session/profile to hydrate instead of incorrectly telling the user to sign in.
+- Added AuthService APIs for verified email-change requests and Supabase reauthentication nonces.
+- Profile email edits now go through `auth.updateUser`, not a direct `profiles.email` write. The live database already has an `auth.users` update trigger that synchronizes the confirmed email into `profiles`.
+- Replaced manually generated OAuth URLs opened in a second browser tab with Supabase-managed OAuth flows. Android Apple OAuth now returns to `muday://auth`.
+- Added canonical production web callback URLs to the repository's local Supabase Auth redirect allowlist. Hosted Auth URL configuration still needs to be checked/updated in the Supabase Dashboard.
+
+### Notifications and app links
+
+- Removed invalid `mounted` references from `NotificationService`; lifecycle checks remain in the StateNotifier.
+- Android custom callback uses `muday://auth`; Android HTTPS app-link hosts now use `app.mudayshop.com` rather than the legacy `muday.com`.
+- iOS Associated Domains already targets `applinks:app.mudayshop.com`.
+- FCM dispatcher now accepts the Muday release/debug application identifiers while retaining legacy identifiers during transition.
+- Deployed `send-push-notification` Edge Function version 18. It keeps JWT verification disabled only because the database webhook authenticates with the dedicated dispatch secret; request validation and constant-time secret comparison remain in place. The FCM project defaults to the project ID inside the service-account credential unless an explicit matching `FCM_PROJECT_ID` is configured.
+- Live Supabase already contains the device-token registry, delivery ledger, atomic claim RPC, and an INSERT trigger that dispatches notifications to the Edge Function. The trigger uses the Vault secret `muday_push_dispatch_secret`; secret values were not read or exposed.
+
+## Release and configuration gates still open
+
+1. **Hosted Supabase Auth redirect allowlist:** add/confirm `https://app.mudayshop.com`, `https://app.mudayshop.com/reset-password`, `https://app.mudayshop.com/auth/callback`, and `muday://auth` in the hosted project's Auth URL Configuration. Updating `supabase/config.toml` alone does not change hosted Dashboard settings.
+2. **Android App Links:** publish `/.well-known/assetlinks.json` on `app.mudayshop.com` with the correct package name and release signing-certificate SHA-256 fingerprint. The manifest's `autoVerify` entry is not proof of domain verification.
+3. **Firebase/APNs:** Firebase configuration files are intentionally not committed. Confirm the CI secrets/build variables for `FIREBASE_PROJECT_ID`, Android app IDs/API keys, iOS app ID/API key, and the APNs configuration. Confirm the server's `FCM_SERVICE_ACCOUNT_JSON` project matches the client Firebase project. Do not infer this from the old Zemen project identifier.
+4. **FCM end-to-end:** send test pushes to Android and iOS sandbox/test devices; verify foreground, background, terminated-state, opt-out, pause-all, expired-token cleanup, duplicate webhook delivery and cross-account isolation.
+5. **Auth end-to-end:** verify email signup, resend, recovery on web and native app, email-change confirmation, reauthentication-required password/email updates, Google sign-in, Apple sign-in, account switching and logout.
+6. **Automated verification:** run Flutter analysis/tests and relevant Supabase/Edge Function checks through GitHub Actions when the Actions quota is available. These tests have not been run as part of this change.
+
+## Security notes
+
+- Device push tokens are scoped to `auth.uid()`; clients cannot access the delivery ledger.
+- Push dispatch remains server-to-server, and the dispatch secret is not stored in source control.
+- The push Edge Function must retain `verify_jwt=false` only while the database webhook's separate high-entropy secret check is enforced.
+- Stripe and Telebirr product-payment restrictions from Phase 2 remain unchanged.
