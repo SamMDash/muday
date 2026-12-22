@@ -30,7 +30,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - OAuth and signup callbacks now require the configured `NEXT_PUBLIC_SITE_URL` instead of trusting the incoming `Origin` header.
 - Password-reset responses are intentionally generic to prevent account enumeration.
 - Added a two-step email-change flow in both the Next.js account settings and Flutter profile editor: send a reauthentication code to the current email, then submit the code with the new address; Supabase sends the confirmation links and the callback returns to account settings.
-- Signup and login errors no longer reveal whether an email address is registered.
+- Signup confirmation can be resent from the Next.js registration screen without putting the email address in the URL. Signup, resend, password-reset and login errors no longer reveal whether an email address is registered.
 - Added a Node security test suite for the web authentication paths.
 
 ### Notifications and app links
