@@ -38,12 +38,14 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   Timer? _realtimeRefreshDebounce;
 
   late final ChatService _chatService;
+  late final AuthService _authService;
 
   @override
   void initState() {
     super.initState();
     _chatService = ref.read(chatServiceProvider);
-    _activeUserId = ref.read(authServiceProvider).user?.id;
+    _authService = ref.read(authServiceProvider);
+    _activeUserId = _authService.user?.id;
     if (_activeUserId != null) _subscribeToInbox(_activeUserId!);
     _loadConversations(initial: true);
   }
@@ -84,7 +86,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       return;
     }
 
-    final requestUserId = ref.read(authServiceProvider).user?.id;
+    final requestUserId = _authService.user?.id;
     final requestGeneration = _inboxGeneration;
     if (requestUserId == null) return;
     _isRefreshingRealtime = true;
@@ -92,7 +94,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       final latest = await _chatService.getConversations(page: 1, limit: 20);
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
-          requestUserId != ref.read(authServiceProvider).user?.id) {
+          requestUserId != _authService.user?.id) {
         return;
       }
       final latestIds = latest.map((item) => item.conversationId).toSet();
@@ -165,7 +167,8 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   }
 
   Future<void> _loadConversations({bool initial = false}) async {
-    final requestUserId = ref.read(authServiceProvider).user?.id;
+    if (!mounted) return;
+    final requestUserId = _authService.user?.id;
     final requestGeneration = _inboxGeneration;
     if (requestUserId == null) {
       if (mounted) setState(() => _isLoading = false);
@@ -181,7 +184,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       await ref.read(chatProvider.notifier).fetchUnreadCount();
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
-          requestUserId != ref.read(authServiceProvider).user?.id) return;
+          requestUserId != _authService.user?.id) return;
     }
 
     try {
@@ -192,7 +195,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
 
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
-          requestUserId != ref.read(authServiceProvider).user?.id) return;
+          requestUserId != _authService.user?.id) return;
       setState(() {
         if (initial) {
           _conversations
@@ -210,7 +213,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     } catch (_) {
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
-          requestUserId != ref.read(authServiceProvider).user?.id) return;
+          requestUserId != _authService.user?.id) return;
       setState(() {
         _isLoading = false;
         _isLoadingMore = false;
