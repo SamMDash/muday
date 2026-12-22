@@ -1,0 +1,56 @@
+# Phase 2 — Commerce and payment integrity
+
+**Started:** 2026-12-23  
+**Working branch:** `feat/ethiopian-luxe`  
+**Supabase project:** existing project `rqyudnsguyrelbgznaot`
+
+## Guardrails
+
+- Keep buyer membership purchases on Apple App Store / Google Play Billing.
+- Keep physical-product payments in seller-direct mode.
+- Stripe product payments remain disabled. Do not enable them until the merchant-of-record, seller payout, refund, dispute, chargeback, commission, and settlement model is approved and tested.
+- Telebirr remains disabled until its signed callback, amount/currency binding, idempotency, and reconciliation implementation is complete.
+- Do not alter production user/order data or existing payment configuration as part of this remediation.
+
+## Initial audit findings
+
+The live database already contains the earlier subscription lifecycle, Stripe reconciliation, atomic inventory reservation, seller fulfillment, return/restock ledger, and settlement migrations. The live Apple and Google webhook functions are active and use cryptographic/authoritative provider verification. Product payments are still gated off.
+
+Two defects remained in the dormant Stripe fulfillment path:
+
+1. **Double inventory deduction:** current checkout decrements product stock in `protect_order_insert()` and sets `orders.inventory_reserved = true`. The old `fulfill_order()` decremented the same stock again after Stripe payment succeeded. This could incorrectly reduce stock twice and cause valid payments to enter reconciliation or fail fulfillment.
+2. **Wrong product identifier source:** checkout snapshots store the UUID in `product_id` (and `id`) while the `product` field can contain a route such as `/product/<slug>`. The old `fulfill_order()` cast `product` directly to UUID, which fails for current order snapshots.
+
+## Fix applied
+
+Migration:
+`supabase/migrations/20261223000000_fix_stripe_fulfillment_inventory_reservation.sql`
+
+The replacement `fulfill_order()` now:
+
+- Reuses stock already reserved at checkout instead of deducting it a second time.
+- Reads product identifiers in compatibility order: `product_id`, `id`, then legacy `product` only when it is a UUID.
+- Validates product IDs and positive quantities before a legacy reservation.
+- For legacy orders with no inventory reservation, reserves stock once during fulfillment and records the reservation ledger so later cancellation/delivery follows the same release/consume path.
+- Preserves order ownership, PaymentIntent binding, amount/currency checks, cancelled-order rejection, row locking, and idempotent same-PaymentIntent replay.
+- Does not change payment feature flags, create a payment, or enable Stripe.
+
+## Live verification
+
+- Migration applied successfully to the existing Supabase project.
+- Queried the deployed function definition and confirmed the product-ID fallback and reservation guard are present.
+- Verified `anon` and `authenticated` cannot execute `fulfill_order()`; the existing privileged-only execution boundary remains intact.
+- No live order or stock rows were modified by this migration.
+- End-to-end Stripe test transactions were not run because product payments are disabled and merchant settlement is not approved.
+
+## Remaining Phase 2 work
+
+- Add/execute PostgreSQL regression tests for reserved-order payment fulfillment, legacy unreserved-order fulfillment, duplicate webhook delivery, cancelled orders, and product ID route-vs-UUID snapshots.
+- Review Stripe reconciliation for amount/currency/identity edge cases and ensure every provider-success-but-order-failure path is durably recoverable.
+- Verify Apple/Google restore and webhook replay behavior against sandbox/test tracks when developer accounts and test credentials are available.
+- Keep Telebirr disabled until its full verification and reconciliation contract is implemented.
+- Reconcile migration history and repository migrations, then run the manual GitHub Actions verification workflow when the user is ready. Phase 1 local checks are also deferred to that same verification window.
+
+## Release gate
+
+Phase 2 is not complete until regression tests pass and the webhook/payment flows are validated in sandbox. This work does not authorize enabling product payments or changing the current direct seller-settlement model.
