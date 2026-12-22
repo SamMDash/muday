@@ -22,6 +22,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _confirmPasswordController = TextEditingController();
 
   bool _isSaving = false;
+  bool _obscureNewPassword = true;
+  bool _obscureConfirmPassword = true;
 
   @override
   void dispose() {
@@ -143,7 +145,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                     _buildField(
                                       controller: _newPasswordController,
                                       label: 'New Password',
-                                      obscureText: true,
+                                      obscureText: _obscureNewPassword,
+                                      onToggleObscure: () => setState(() => _obscureNewPassword = !_obscureNewPassword),
                                       validator: (value) {
                                         final text = value?.trim() ?? '';
                                         if (text.isEmpty) {
@@ -159,7 +162,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                     _buildField(
                                       controller: _confirmPasswordController,
                                       label: 'Confirm Password',
-                                      obscureText: true,
+                                      obscureText: _obscureConfirmPassword,
+                                      onToggleObscure: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
                                       validator: (value) {
                                         final text = value?.trim() ?? '';
                                         if (text.isEmpty) {
@@ -256,6 +260,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     required String label,
     required String? Function(String?) validator,
     bool obscureText = false,
+    VoidCallback? onToggleObscure,
   }) {
     return TextFormField(
       controller: controller,
@@ -263,6 +268,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
+        suffixIcon: onToggleObscure == null
+            ? null
+            : IconButton(
+                tooltip: obscureText ? 'Show password' : 'Hide password',
+                onPressed: onToggleObscure,
+                icon: Icon(obscureText ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+              ),
         filled: true,
         fillColor: AppDesignSystem.surfaceVariant,
         border: OutlineInputBorder(
