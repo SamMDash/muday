@@ -84,7 +84,19 @@ class AuthService extends StateNotifier<AuthState> {
           final event = data.event;
           final session = data.session;
 
-          if (event == AuthChangeEvent.signedIn ||
+          if (event == AuthChangeEvent.passwordRecovery && session != null) {
+            state = state.update(
+              const AuthStateUpdate(
+                isLoading: true,
+                isPasswordRecovery: true,
+              ),
+            );
+            await _handleSignIn(
+              session,
+              forceRefresh: true,
+              passwordRecovery: true,
+            );
+          } else if (event == AuthChangeEvent.signedIn ||
               event == AuthChangeEvent.tokenRefreshed) {
             if (session != null) {
               await _handleSignIn(session, forceRefresh: true);
@@ -124,6 +136,7 @@ class AuthService extends StateNotifier<AuthState> {
   Future<void> _handleSignIn(
     Session session, {
     bool forceRefresh = false,
+    bool passwordRecovery = false,
   }) async {
     final isNewUser = _pendingNewUser;
     _pendingNewUser = false;
@@ -166,6 +179,7 @@ class AuthService extends StateNotifier<AuthState> {
         ),
         pendingRegistrationFee: pendingFee,
         isNewUser: isNewUser,
+        isPasswordRecovery: passwordRecovery || state.isPasswordRecovery,
       );
     } catch (e) {
       _logger.e('Error syncing user profile: $e');
@@ -436,7 +450,11 @@ class AuthService extends StateNotifier<AuthState> {
       final response = await _client.auth.updateUser(
         UserAttributes(password: newPassword),
       );
-      return response.user != null;
+      if (response.user == null) return false;
+      state = state.update(
+        const AuthStateUpdate(isPasswordRecovery: false),
+      );
+      return true;
     } catch (e) {
       _logger.e('Update password error: $e');
       return false;
