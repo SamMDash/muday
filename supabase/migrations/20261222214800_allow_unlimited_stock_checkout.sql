@@ -278,8 +278,7 @@ BEGIN
 
     RETURN NEW;
 END;
-$function$
-
+$function$;
 
 COMMENT ON FUNCTION public.protect_order_insert() IS
 'Validates and reserves finite stock at direct checkout; NULL count_in_stock denotes unlimited inventory and is never decremented.';
