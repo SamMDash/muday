@@ -75,3 +75,21 @@ The live `reconcile_stripe_payment()` previously substituted the order's total/c
 The same migration fixes a return-restocking gap: the old function could increase product stock even when no original reservation-ledger row existed. The replacement locks and validates the consumed reservation before any stock increment, rejects missing or over-consumed ledger entries for manual review, and preserves `NULL` stock as unlimited instead of converting it into a finite stock count. Return item payloads are validated again at restock time.
 
 The migration was applied successfully to the existing Supabase project. The deployed definitions of both functions were queried immediately afterward and confirmed to contain the new guards. No order, return, or product stock rows were changed. Regression assertions were added to the existing commerce integrity test file; execution remains deferred to GitHub Actions.
+
+### Stripe retry safety and cancellation accounting
+
+The dormant `supabase/functions/stripe-payment/index.ts` also had a duplicate-charge risk: if an existing PaymentIntent was already `succeeded` (or was still processing) while the order webhook update was delayed, a retry could create another PaymentIntent. It also treated a provider retrieval failure as permission to create a replacement.
+
+The function now:
+- Reuses only a matching PaymentIntent in a resumable state.
+- Creates a replacement only after Stripe authoritatively reports the previous PaymentIntent as `canceled`.
+- Fails closed if the existing PaymentIntent cannot be retrieved or its order/user/amount/currency binding differs.
+- Blocks new attempts while a previous intent is succeeded, processing, requires capture, or otherwise not canceled.
+- Requires mobile `confirm-payment` to use the exact PaymentIntent ID saved on that order, in addition to the existing Stripe metadata, amount, currency, and success-status checks.
+
+Migration:
+`supabase/migrations/20261222214521_preserve_unlimited_stock_on_legacy_cancellation.sql`
+
+The cancellation-release trigger previously converted `count_in_stock IS NULL` into a finite quantity when restoring stock, in both ledger and legacy fallback paths. The replacement preserves NULL as unlimited stock while still releasing finite reservations once.
+
+The Stripe payment Edge Function is present in the repository but is not currently listed among the active deployed Supabase Edge Functions. Product payments remain disabled; no payment provider was called and no PaymentIntent or Checkout Session was created during this audit.
