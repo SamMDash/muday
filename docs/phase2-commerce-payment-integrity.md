@@ -47,17 +47,19 @@ The replacement `fulfill_order()` now:
 - Supabase advisors were rerun: no new security, performance, or health findings appeared. Existing warnings remain the previously audited 18 authenticated `SECURITY DEFINER` RPCs and plan-limited leaked-password protection.
 - End-to-end Stripe test transactions were not run because product payments are disabled and merchant settlement is not approved.
 
-## Remaining Phase 2 work
+## Remaining release verification (not implementation tasks)
 
-- Add/execute PostgreSQL regression tests for reserved-order payment fulfillment, legacy unreserved-order fulfillment, duplicate webhook delivery, cancelled orders, and product ID route-vs-UUID snapshots.
-- Review Stripe reconciliation for amount/currency/identity edge cases and ensure every provider-success-but-order-failure path is durably recoverable.
-- Verify Apple/Google restore and webhook replay behavior against sandbox/test tracks when developer accounts and test credentials are available.
-- Keep Telebirr disabled until its full verification and reconciliation contract is implemented.
-- Reconcile migration history and repository migrations, then run the manual GitHub Actions verification workflow when the user is ready. Phase 1 local checks are also deferred to that same verification window.
+- Run the committed Flutter regression suite and full Flutter analysis through GitHub Actions.
+- Run the Next.js typecheck, lint, and production build through GitHub Actions.
+- Run database-level integration tests for reserved and legacy fulfillment, duplicate webhook/reconciliation races, cancellation, delivery, and partial returns.
+- Validate Apple/Google membership restore and webhook replay in sandbox/test tracks when developer accounts and test credentials are available.
+- Complete provider sandbox and real-device testing before any production payment activation.
+
+The Phase 2 implementation and migration reconciliation are complete on the working branch. The checks above are deliberately deferred because the user cannot run local tests now and wants verification through GitHub Actions later.
 
 ## Release gate
 
-Phase 2 is not complete until regression tests pass and the webhook/payment flows are validated in sandbox. This work does not authorize enabling product payments or changing the current direct seller-settlement model.
+Phase 2 implementation completion does not mean payment activation approval. Do not enable Stripe or Telebirr until automated tests and provider sandbox flows pass, and the merchant-of-record, seller payout, refunds, disputes, chargebacks, commission, and settlement model is approved. This work does not change the current direct seller-settlement model.
 
 ## Further hardening — reconciliation and returns
 
