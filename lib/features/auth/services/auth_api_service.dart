@@ -51,7 +51,9 @@ class AuthApiService {
     await _client.auth.resend(
       type: OtpType.signup,
       email: cleanEmail,
-      emailRedirectTo: 'muday://auth',
+      emailRedirectTo: kIsWeb
+          ? SupabaseConfig.webOrigin
+          : OAuthConfig.supabaseRedirectUrl,
     );
   }
 
@@ -92,13 +94,8 @@ class AuthApiService {
       final needsEmailConfirmation = response.session == null;
       if (needsEmailConfirmation) {
         _logger.i(
-          'SignUp successful, but email confirmation required (session is null)',
+          'SignUp sent the initial confirmation email; no duplicate resend is needed.',
         );
-        try {
-          await resendSignupConfirmation(cleanEmail);
-        } catch (e) {
-          _logger.e('Initial buyer confirmation email request failed: $e');
-        }
       }
 
       return (true, needsEmailConfirmation);
@@ -156,13 +153,8 @@ class AuthApiService {
       final needsEmailConfirmation = response.session == null;
       if (needsEmailConfirmation) {
         _logger.i(
-          'Seller signUp successful, but email confirmation required (session is null)',
+          'Seller signUp sent the initial confirmation email; no duplicate resend is needed.',
         );
-        try {
-          await resendSignupConfirmation(cleanEmail);
-        } catch (e) {
-          _logger.e('Initial seller confirmation email request failed: $e');
-        }
       }
 
       return (true, needsEmailConfirmation);
@@ -324,7 +316,12 @@ class AuthApiService {
     if (requestedEmail != null &&
         requestedEmail.isNotEmpty &&
         requestedEmail != user.email?.toLowerCase()) {
-      await _client.auth.updateUser(UserAttributes(email: requestedEmail));
+      await _client.auth.updateUser(
+        UserAttributes(email: requestedEmail),
+        emailRedirectTo: kIsWeb
+            ? SupabaseConfig.webOrigin
+            : OAuthConfig.supabaseRedirectUrl,
+      );
     }
 
     // Extract core profile keys (email and role are intentionally excluded).
