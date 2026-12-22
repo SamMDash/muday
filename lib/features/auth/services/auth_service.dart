@@ -401,7 +401,10 @@ class AuthService extends StateNotifier<AuthState> {
 
       final Map<String, dynamic> updates = {};
       if (name != null) updates['name'] = name;
-      if (email != null) updates['email'] = email;
+      if (email != null && email.trim().toLowerCase() != user.email.toLowerCase()) {
+        final emailUpdated = await updateEmail(email);
+        if (!emailUpdated) return false;
+      }
       if (phoneNumber != null) updates['phoneNumber'] = phoneNumber;
       if (photoUrl != null) updates['photoUrl'] = photoUrl;
 
@@ -433,10 +436,12 @@ class AuthService extends StateNotifier<AuthState> {
         updates['seller_profile'] = sellerProfile;
       }
 
-      await _authApiService.updateProfile(updates);
-      final updatedUser = await _authApiService.fetchProfile(user.id);
-      await _localStorageService.persistUser(updatedUser);
-      state = state.update(AuthStateUpdate(user: updatedUser));
+      if (updates.isNotEmpty) {
+        await _authApiService.updateProfile(updates);
+        final updatedUser = await _authApiService.fetchProfile(user.id);
+        await _localStorageService.persistUser(updatedUser);
+        state = state.update(AuthStateUpdate(user: updatedUser));
+      }
       return true;
     } catch (e) {
       _logger.e('Update profile error: $e');
@@ -445,10 +450,18 @@ class AuthService extends StateNotifier<AuthState> {
   }
 
   /// Updates the currently authenticated user's password.
-  Future<bool> updatePassword(String newPassword) async {
+  Future<bool> updatePassword(
+    String newPassword, {
+    String? currentPassword,
+    String? nonce,
+  }) async {
     try {
       final response = await _client.auth.updateUser(
-        UserAttributes(password: newPassword),
+        UserAttributes(
+          password: newPassword,
+          currentPassword: currentPassword,
+          nonce: nonce,
+        ),
       );
       if (response.user == null) return false;
       state = state.update(
@@ -457,6 +470,37 @@ class AuthService extends StateNotifier<AuthState> {
       return true;
     } catch (e) {
       _logger.e('Update password error: $e');
+      return false;
+    }
+  }
+
+  /// Sends a one-time reauthentication nonce to the signed-in user's email.
+  /// The caller must collect the code and pass it to a sensitive update.
+  Future<bool> requestReauthentication() async {
+    if (_client.auth.currentUser == null) return false;
+    try {
+      await _client.auth.reauthenticate();
+      return true;
+    } catch (e) {
+      _logger.e('Reauthentication request failed: $e');
+      return false;
+    }
+  }
+
+  /// Starts Supabase's verified email-change flow. The profile email is
+  /// synchronized by the database only after Supabase confirms the change.
+  Future<bool> updateEmail(String email, {String? nonce}) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    if (normalizedEmail.isEmpty || _client.auth.currentUser == null) {
+      return false;
+    }
+    try {
+      final response = await _client.auth.updateUser(
+        UserAttributes(email: normalizedEmail, nonce: nonce),
+      );
+      return response.user != null;
+    } catch (e) {
+      _logger.e('Email change request failed: $e');
       return false;
     }
   }
