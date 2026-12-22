@@ -16,12 +16,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.actions,
     this.showBackButton = true,
-    this.centerTitle = true,
+    this.centerTitle = false,
     this.backgroundColor,
     this.bottom,
     this.automaticallyImplyLeading = true,
     this.leading,
-    this.elevation = 1.0,
+    this.elevation = 0.0,
   });
 
   @override
