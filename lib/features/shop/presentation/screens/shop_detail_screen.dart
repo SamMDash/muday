@@ -29,8 +29,14 @@ class _CatalogDetailScreenState extends ConsumerState<CatalogDetailScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(widget.category),
-        backgroundColor: theme.scaffoldBackgroundColor,
+        title: Text(
+          widget.category,
+          style: AppDesignSystem.headlineSmall.copyWith(
+            color: AppDesignSystem.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: AppDesignSystem.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
