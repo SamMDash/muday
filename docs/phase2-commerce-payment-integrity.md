@@ -106,8 +106,8 @@ The return-eligibility calculation and legacy cancellation fallback now recogniz
 ### Final checkout and payment-event consistency
 
 Migrations:
-- `supabase/migrations/20261222214800_allow_unlimited_stock_checkout.sql`
-- `supabase/migrations/20261222214900_serialize_manual_stripe_reconciliation.sql`
+- `supabase/migrations/20261222215335_allow_unlimited_stock_checkout.sql`
+- `supabase/migrations/20261222215423_serialize_manual_stripe_reconciliation.sql`
 
 Checkout now consistently treats `products.count_in_stock IS NULL` as unlimited: it does not reject such a product as out of stock and does not convert its stock value to zero/negative during reservation. Finite stock remains row-locked, validated, and decremented in the same checkout transaction.
 
