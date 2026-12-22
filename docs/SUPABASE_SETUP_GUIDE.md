@@ -36,22 +36,22 @@ SUPABASE_ANON_KEY=sb_publishable_LzzWqLkrEHdcKyMg0OHbTg_DdNELAmT
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key_backend_only
 
 # Google OAuth
-GOOGLE_WEB_CLIENT_ID=22249591320-emkoltn6jo8ivusiqrg0q2dkmv53h1at.apps.googleusercontent.com
-GOOGLE_ANDROID_DEBUG_CLIENT_ID=22249591320-cuoovv6jh9nbp6kcjueeoj0lslnao93n.apps.googleusercontent.com
-GOOGLE_ANDROID_RELEASE_CLIENT_ID=22249591320-capv7ni4ki6om0sj8diijs3pt7ilddd5.apps.googleusercontent.com
-GOOGLE_IOS_CLIENT_ID=22249591320-df06btbk9lu74t7ens46kj2qtoca4r0c.apps.googleusercontent.com
+GOOGLE_WEB_CLIENT_ID=USE_CURRENT_GOOGLE_OAUTH_CLIENT_ID_FROM_SECURE_CONFIGURATION
+GOOGLE_ANDROID_DEBUG_CLIENT_ID=USE_CURRENT_GOOGLE_OAUTH_CLIENT_ID_FROM_SECURE_CONFIGURATION
+GOOGLE_ANDROID_RELEASE_CLIENT_ID=USE_CURRENT_GOOGLE_OAUTH_CLIENT_ID_FROM_SECURE_CONFIGURATION
+GOOGLE_IOS_CLIENT_ID=USE_CURRENT_GOOGLE_OAUTH_CLIENT_ID_FROM_SECURE_CONFIGURATION
 GOOGLE_WEB_ORIGIN=https://app.mudayshop.com
 
 # iOS
-IOS_BUNDLE_ID=com.hibir.zemen
+IOS_BUNDLE_ID=com.mudayshop.app
 
 # Android
-ANDROID_DEBUG_PACKAGE_NAME=com.hibir.zemen.debug
-ANDROID_RELEASE_PACKAGE_NAME=com.hibir.zemen
-ANDROID_DEBUG_SHA1=AA:BF:74:3E:9E:C2:C2:05:F2:CC:CE:2F:2D:14:D6:58:57:A8:C8:18
-ANDROID_DEBUG_SHA256=4E:3E:1C:DE:FE:25:B9:90:57:21:5B:07:B6:C9:78:3B:C8:2F:18:A6:B7:77:08:59:F8:A4:77:B1:E7:A6:CD:C0
-ANDROID_RELEASE_SHA1=0B:3B:55:9D:E6:F3:06:92:2A:48:D9:EB:B1:62:08:8B:07:0E:A3:F5
-ANDROID_RELEASE_SHA256=DC:CA:BF:ED:03:34:2A:20:77:68:40:75:98:73:11:0F:41:74:74:4C:55:2B:EA:0A:8D:D0:BC:E3:1E:B7:06:A6
+ANDROID_DEBUG_PACKAGE_NAME=com.mudayshop.app.debug
+ANDROID_RELEASE_PACKAGE_NAME=com.mudayshop.app
+ANDROID_DEBUG_SHA1=OBTAIN_FROM_CURRENT_DEBUG_KEYSTORE
+ANDROID_DEBUG_SHA256=OBTAIN_FROM_CURRENT_DEBUG_KEYSTORE
+ANDROID_RELEASE_SHA1=OBTAIN_FROM_CURRENT_RELEASE_KEYSTORE
+ANDROID_RELEASE_SHA256=OBTAIN_FROM_CURRENT_RELEASE_KEYSTORE
 ```
 
 ### 2. Configure Supabase CLI
@@ -80,7 +80,7 @@ flutter build apk --release \
   --dart-define=SUPABASE_URL=$SUPABASE_URL \
   --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY \
   --dart-define=GOOGLE_ANDROID_CLIENT_ID=$GOOGLE_ANDROID_RELEASE_CLIENT_ID \
-  --dart-define=ANDROID_RELEASE_PACKAGE_NAME=com.hibir.zemen
+  --dart-define=ANDROID_RELEASE_PACKAGE_NAME=com.mudayshop.app
 ```
 
 ### iOS Debug Build
@@ -252,13 +252,13 @@ Ensure `TestWidgetsFlutterBinding.ensureInitialized()` is called in test setup.
 ## 📱 Platform-Specific Setup
 
 ### Android
-1. Package names: `com.hibir.zemen.debug` (debug), `com.hibir.zemen` (release)
+1. Package names: `com.mudayshop.app.debug` (debug), `com.mudayshop.app` (release)
 2. SHA fingerprints registered in Google Cloud Console
 3. Intent filter for Supabase callback in AndroidManifest.xml ✅
 4. Signing configuration in android/app/build.gradle.kts ✅
 
 ### iOS
-1. Bundle ID: `com.hibir.zemen`
+1. Bundle ID: `com.mudayshop.app`
 2. URL scheme configured for Supabase callback ✅
 3. Apple Sign-In capability enabled in Xcode ✅
 4. Signing certificate and provisioning profile set up ✅
