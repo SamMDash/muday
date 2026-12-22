@@ -128,3 +128,11 @@ The planned code/database hardening work for checkout inventory, fulfillment res
 **Release verification is still outstanding:** GitHub Actions execution, Flutter/Next.js automated checks, provider sandbox testing, and a real-device regression pass have not been completed. This phase is implementation-complete but is not a production payment activation approval. Stripe and Telebirr must remain disabled until the separate seller-settlement/merchant-of-record design and provider validation are approved.
 
 The final audit also found and fixed two edge cases: checkout now reserves finite inventory only while preserving `NULL` unlimited stock, and legacy return snapshots ignore empty `product_id`/`id` fields before falling back to the next available UUID field. Added indexes cover return fulfillment/order lookups and reconciliation actor foreign-key lookups. These changes are included in the regression test suite.
+
+### Final database and migration reconciliation
+
+The nine Phase 2 migrations are now present in both the repository and the live Supabase migration history with matching versioned filenames. The deployed definitions were queried after application; the checkout NULL-stock guard, finite-stock-only decrement, manual-reconciliation advisory lock, webhook event-binding guard, return ledger guard, and legacy cancellation identifier fallback were all confirmed present.
+
+The final Supabase advisor run reports all security, performance, and health checks completed. Phase 2-specific unindexed foreign-key findings were reduced from 15 to 12 after adding the return/reconciliation indexes. Remaining advisor findings are documented and not silently suppressed: 18 authenticated-callable SECURITY DEFINER RPCs previously audited for caller authorization, six intentionally server-managed RLS/no-policy tables, plan-limited leaked-password protection, and unrelated unindexed/unused-index notices.
+
+The new/updated RPC execution grants were checked: Stripe fulfillment, webhook, reconciliation, and reconciliation-recording RPCs remain service-role-only; buyer return requests and seller/admin return review/restock remain authenticated and enforce ownership/role checks inside the function; direct-settlement confirmation remains seller/admin-gated. No grants were broadened to `anon`.
