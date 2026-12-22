@@ -40,7 +40,8 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - iOS Associated Domains already targets `applinks:app.mudayshop.com`.
 - FCM dispatcher now accepts the Muday release/debug application identifiers while retaining legacy identifiers during transition.
 - Deployed `send-push-notification` Edge Function version 18. It keeps JWT verification disabled only because the database webhook authenticates with the dedicated dispatch secret; request validation and constant-time secret comparison remain in place. The FCM project defaults to the project ID inside the service-account credential unless an explicit matching `FCM_PROJECT_ID` is configured.
-- Live Supabase already contains the device-token registry, delivery ledger, atomic claim RPC, and an INSERT trigger that dispatches notifications to the Edge Function. The trigger uses the Vault secret `muday_push_dispatch_secret`; secret values were not read or exposed.
+- Live Supabase already contains the device-token registry, delivery ledger, atomic claim RPC, and an INSERT trigger that dispatches notifications to the Edge Function. The trigger uses the Vault secret `muday_push_dispatch_secret`; secret values were not read or exposed. RLS isolates notifications/tokens by `auth.uid()`, the delivery ledger is inaccessible to anon/authenticated roles, and push claim is service-role-only.
+- Current live registry has three legacy `com.hibir.zemen` Android tokens and no Muday release/debug tokens. Two push deliveries were recorded as sent in the last 30 days. New-device delivery still needs real Muday Firebase configuration and test devices.
 
 ## Release and configuration gates still open
 
