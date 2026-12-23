@@ -34,6 +34,9 @@
 - Saved-address forms now stack City/Region and Postal Code/Country pairs below 420 logical pixels instead of compressing required fields into narrow columns.
 - The seller profile editor stacks its City/Region fields on compact widths and stacks the specialty input/action below 360 logical pixels; desktop layouts retain their side-by-side form controls.
 - Order tracking now constrains long carrier/tracking identifiers to a two-line selectable region, preventing a long tracking code from pushing the package ledger beyond the phone viewport.
+- Seller shipment status choices now wrap naturally instead of squeezing multiple long fulfillment actions into a single phone-width row.
+- Operational-health metrics now wrap long values, expose a single label/value announcement to screen readers, and avoid duplicated semantic text.
+- Audit-trail detail labels tighten on very small phones while keeping their values selectable.
 - Administrator audit-trail and crash-report detail dialogs now constrain their widths to the available viewport while preserving their desktop maximums, so long diagnostic metadata can be inspected on phones without horizontal overflow.
 - Inventory-adjustment, product-approval and product-rejection dialogs in the admin dashboard now use viewport-aware widths instead of fixed 400–450 pixel content widths.
 - Cart wishlist and remove actions now also meet a 44×44 logical-pixel touch target.
