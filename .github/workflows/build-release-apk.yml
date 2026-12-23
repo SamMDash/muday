@@ -181,8 +181,9 @@ jobs:
                     --build-name="$BUILD_NAME"
                     --build-number="$GITHUB_RUN_NUMBER"
                   )
-                  flutter build appbundle --release "${build_args[@]}"
-                  flutter build apk --release --split-per-abi "${build_args[@]}"
+                  mkdir -p build/symbols/android-aab build/symbols/android-apk
+                  flutter build appbundle --release --obfuscate --split-debug-info=build/symbols/android-aab "${build_args[@]}"
+                  flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols/android-apk "${build_args[@]}"
 
             - name: Validate and rename signed Android artifacts
               env:
@@ -207,6 +208,14 @@ jobs:
                   mkdir -p build/release-artifacts
                   cp build/app/outputs/flutter-apk/muday-*.apk build/release-artifacts/
                   cp build/app/outputs/bundle/release/muday-*.aab build/release-artifacts/
+
+            - name: Upload Android obfuscation symbols for crash deobfuscation
+              uses: actions/upload-artifact@v4
+              with:
+                  name: android-obfuscation-symbols
+                  path: build/symbols/**
+                  if-no-files-found: error
+                  retention-days: 90
 
             - name: Upload signed Android release artifacts to Workflow Storage
               uses: actions/upload-artifact@v4
