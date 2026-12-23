@@ -20,6 +20,9 @@ class DataPreloader {
   static bool _isPreloading = false;
   static final Set<String> _preloadedKeys = {};
 
+  static bool get _hasAuthenticatedSession =>
+      Supabase.instance.client.auth.currentSession != null;
+
   /// Start background preloading of essential data
   /// This should be called during app initialization
   static Future<void> startBackgroundPreloading() async {
@@ -36,15 +39,19 @@ class DataPreloader {
     try {
       log('Starting background data preloading...');
 
-      // Preload data in parallel without blocking UI
-      unawaited(_preloadCategories());
-      unawaited(_preloadFeaturedProducts());
-      unawaited(_preloadTopProducts());
-      unawaited(_preloadTopSellers());
+      // Run concurrently, but always release the guard so a later sign-in
+      // (including after logout/account switching) can preload again.
+      await Future.wait([
+        _preloadCategories(),
+        _preloadFeaturedProducts(),
+        _preloadTopProducts(),
+        _preloadTopSellers(),
+      ]);
 
-      log('Background data preloading initiated');
+      log('Background data preloading completed');
     } catch (e) {
       log('Error starting background preloading: $e');
+    } finally {
       _isPreloading = false;
     }
   }
@@ -57,6 +64,7 @@ class DataPreloader {
       log('Preloading categories...');
       final categories = await SellerService.getCategoriesWithSellerCounts();
 
+      if (!_hasAuthenticatedSession) return;
       await CacheService.set(
         _categoriesCacheKey,
         categories,
@@ -222,6 +230,7 @@ class DataPreloader {
 
   /// Clear all preloaded data
   static Future<void> clearPreloadedData() async {
+    _isPreloading = false;
     _preloadedKeys.clear();
     await Future.wait([
       CacheService.remove(_categoriesCacheKey),
