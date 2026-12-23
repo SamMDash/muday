@@ -22,7 +22,7 @@ class WishlistStorage {
     if (!_isActiveUser(userId)) return [];
     try {
       final store = _store;
-      var rows = await store.getAll(_entityType);
+      var rows = await store.getAll(_entityType, expectedUserId: userId);
       if (!_isActiveUser(userId)) return [];
 
       // Preserve an existing account's wishlist during the SQLite migration.
@@ -40,7 +40,7 @@ class WishlistStorage {
           if (_isActiveUser(userId)) {
             await prefs.remove('${_legacyKey}_${userId}');
           }
-          rows = await store.getAll(_entityType);
+          rows = await store.getAll(_entityType, expectedUserId: userId);
         }
       }
       if (!_isActiveUser(userId)) return [];
@@ -62,7 +62,7 @@ class WishlistStorage {
       for (final item in items) {
         records[item.productId] = item.toJson();
       }
-      await _store.replaceSnapshot(entityType: _entityType, records: records);
+      await _store.replaceSnapshot(entityType: _entityType, records: records, expectedUserId: userId);
     } catch (_) {
       // Ignore stale-account writes; never fall back to unscoped storage.
     }
@@ -100,6 +100,7 @@ class WishlistStorage {
     await _store.replaceSnapshot(
       entityType: _entityType,
       records: const {},
+      expectedUserId: userId,
     );
   }
 
