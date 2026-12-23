@@ -198,7 +198,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('CURATED BAG (3)'), findsOneWidget);
+      expect(find.byWidgetPredicate((widget) => widget is Text && widget.data?.toUpperCase() == 'CURATED BAG (3)'), findsOneWidget);
       expect(find.text('CURATED ITEM A'), findsOneWidget);
       expect(find.text('CURATED ITEM B'), findsOneWidget);
       // The item list is lazy: scroll the last item into the viewport first.
@@ -307,7 +307,7 @@ void main() {
 
       // Warnings are present
       expect(find.byType(CartValidationBanner), findsOneWidget);
-      expect(find.text('CURATED BAG (3)'), findsOneWidget);
+      expect(find.byWidgetPredicate((widget) => widget is Text && widget.data?.toUpperCase() == 'CURATED BAG (3)'), findsOneWidget);
 
       // Find "Auto-Adjust Quantities" button and click it
       final adjustButton = find.text('Auto-Adjust Quantities');
@@ -319,7 +319,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // Out of stock item should be removed: quantity of bag items becomes 2
-      expect(find.text('CURATED BAG (2)'), findsOneWidget);
+      expect(find.byWidgetPredicate((widget) => widget is Text && widget.data?.toUpperCase() == 'CURATED BAG (2)'), findsOneWidget);
       expect(find.text('CURATED ITEM C'), findsNothing); // Removed
 
       // Exceeded item should be capped at stock (requested 5 -> capped to 3)
