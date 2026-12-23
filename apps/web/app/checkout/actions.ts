@@ -142,8 +142,28 @@ export async function placeOrder(formData: FormData) {
   // The order is already committed. Persist the address through the same
   // per-user atomic RPC used by the native app; never turn an address-save
   // failure into a false checkout failure or a duplicate order retry.
+  let addressToUpdate: string | null = null;
+  if (isUuid(addressId)) {
+    const { data: selectedAddress } = await supabase
+      .from('addresses')
+      .select('id')
+      .eq('id', addressId)
+      .eq('user_id', user.id)
+      .maybeSingle();
+    addressToUpdate = selectedAddress?.id ?? null;
+  }
+  if (!addressToUpdate) {
+    const { data: defaultAddress } = await supabase
+      .from('addresses')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('is_default', true)
+      .maybeSingle();
+    addressToUpdate = defaultAddress?.id ?? null;
+  }
+
   const addressResult = await supabase.rpc('save_user_address', {
-    p_address_id: isUuid(addressId) ? addressId : null,
+    p_address_id: addressToUpdate,
     p_address: addressRecord,
   });
   if (addressResult.error) {
