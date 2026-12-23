@@ -62,6 +62,7 @@ class ProductService {
   /// Fetch all products from Supabase
   Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
     if (!_hasAuthenticatedSession) return [];
+    final requestUserId = _client.auth.currentUser?.id;
     try {
       final from = (page - 1) * limit;
       final to = from + limit - 1;
@@ -72,11 +73,12 @@ class ProductService {
           .range(from, to)
           .order('created_at', ascending: false);
 
+      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
       final List<dynamic> data = response;
       final products = data.map((json) => Product.fromJson(json)).toList();
 
-      // Cache to offline SQLite database
-      _repository.syncProducts(products).catchError((e) {
+      // Cache to account-scoped offline SQLite database
+      _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) {
         logger.e('Failed to sync to offline db: $e');
       });
 
@@ -106,6 +108,7 @@ class ProductService {
     if (!_hasAuthenticatedSession) {
       return {'products': <Product>[], 'page': page, 'pages': 0, 'total': 0};
     }
+    final requestUserId = _client.auth.currentUser?.id;
     try {
       dynamic query = _client.from('products').select('*');
 
@@ -155,6 +158,9 @@ class ProductService {
           .order('created_at', ascending: false)
           .count(CountOption.exact);
 
+      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) {
+        return {'products': <Product>[], 'page': page, 'pages': 0, 'total': 0};
+      }
       final List<dynamic> data = response.data;
       final products = data.map((json) => Product.fromJson(json)).toList();
 
@@ -162,7 +168,7 @@ class ProductService {
       int total = response.count ?? products.length;
 
       // Sync with local repository
-      _repository.syncProducts(products).catchError((e) => logger.e(e));
+      _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) => logger.e(e));
 
       return {
         'products': products,
@@ -174,6 +180,9 @@ class ProductService {
       logger.e(
         'Error fetching products from Supabase: $e, falling back to cache',
       );
+      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) {
+        return {'products': <Product>[], 'page': page, 'pages': 0, 'total': 0};
+      }
       final cached = await _repository.getCachedProducts();
       if (cached.isNotEmpty) {
         return {
