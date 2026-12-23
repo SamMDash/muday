@@ -156,7 +156,7 @@ jobs:
                   } > key.properties
                   chmod 600 key.properties
 
-            - name: Build signed release APKs
+            - name: Build signed Android App Bundle and APKs
               env:
                   VERSION: ${{ steps.version.outputs.tag }}
                   SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -170,38 +170,49 @@ jobs:
                   GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
               run: |
                   BUILD_NAME="${VERSION#v}"
-                  flutter build apk --release \
-                    --split-per-abi \
-                    --dart-define="SUPABASE_URL=$SUPABASE_URL" \
-                    --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" \
-                    --dart-define="GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID" \
-                    --dart-define="GOOGLE_ANDROID_RELEASE_CLIENT_ID=$GOOGLE_ANDROID_RELEASE_CLIENT_ID" \
-                    --dart-define="CLOUDINARY_CLOUD_NAME=$CLOUDINARY_CLOUD_NAME" \
-                    --dart-define="CLOUDINARY_UPLOAD_PRESET=$CLOUDINARY_UPLOAD_PRESET" \
-                    --dart-define="CLOUDINARY_AVATAR_PRESET=$CLOUDINARY_AVATAR_PRESET" \
-                    --build-name="$BUILD_NAME" \
+                  build_args=(
+                    --dart-define="SUPABASE_URL=$SUPABASE_URL"
+                    --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY"
+                    --dart-define="GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID"
+                    --dart-define="GOOGLE_ANDROID_RELEASE_CLIENT_ID=$GOOGLE_ANDROID_RELEASE_CLIENT_ID"
+                    --dart-define="CLOUDINARY_CLOUD_NAME=$CLOUDINARY_CLOUD_NAME"
+                    --dart-define="CLOUDINARY_UPLOAD_PRESET=$CLOUDINARY_UPLOAD_PRESET"
+                    --dart-define="CLOUDINARY_AVATAR_PRESET=$CLOUDINARY_AVATAR_PRESET"
+                    --build-name="$BUILD_NAME"
                     --build-number="$GITHUB_RUN_NUMBER"
+                  )
+                  flutter build appbundle --release "${build_args[@]}"
+                  flutter build apk --release --split-per-abi "${build_args[@]}"
 
-            - name: Rename signed APKs
+            - name: Validate and rename signed Android artifacts
               env:
                   VERSION: ${{ steps.version.outputs.tag }}
               run: |
                   shopt -s nullglob
                   apks=(build/app/outputs/flutter-apk/app-*-release.apk)
+                  aab="build/app/outputs/bundle/release/app-release.aab"
                   if [ ${#apks[@]} -eq 0 ]; then
                     echo "::error::No signed release APKs were produced."
                     exit 1
                   fi
+                  if [ ! -s "$aab" ]; then
+                    echo "::error::No signed Android App Bundle was produced."
+                    exit 1
+                  fi
                   for apk in "${apks[@]}"; do
-                    abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
+                    abi=$(basename "$apk" | sed 's/app-\\(.*\\)-release\\.apk/\\1/')
                     mv "$apk" "build/app/outputs/flutter-apk/muday-${VERSION}-${abi}.apk"
                   done
+                  mv "$aab" "build/app/outputs/bundle/release/muday-${VERSION}.aab"
 
-            - name: Upload APKs to Workflow Storage
+            - name: Upload signed Android release artifacts to Workflow Storage
               uses: actions/upload-artifact@v4
               with:
-                  name: android-apks
-                  path: build/app/outputs/flutter-apk/muday-*.apk
+                  name: android-release-artifacts
+                  path: |
+                      build/app/outputs/flutter-apk/muday-*.apk
+                      build/app/outputs/bundle/release/muday-*.aab
+                  if-no-files-found: error
                   retention-days: 1
 
     build-ios:
@@ -368,7 +379,7 @@ jobs:
               if: ${{ needs.build-android.result == 'success' }}
               uses: actions/download-artifact@v4
               with:
-                  name: android-apks
+                  name: android-release-artifacts
                   path: release-artifacts
 
             - name: Determine Final Release Tag
@@ -391,12 +402,12 @@ jobs:
               uses: softprops/action-gh-release@v2
               with:
                   tag_name: ${{ steps.final_version.outputs.tag }}
-                  name: Zemen ${{ steps.final_version.outputs.tag }}
+                  name: MUDAY ${{ steps.final_version.outputs.tag }}
                   # Anchor the release tag to the exact commit that was built,
                   # including when a release is dispatched from a feature branch.
                   target_commitish: ${{ github.sha }}
                   body: |
-                      ## Zemen App Release
+                      ## MUDAY App Release
 
                       ### Android signed APKs
                       This release contains ABI-specific, release-signed APKs:
