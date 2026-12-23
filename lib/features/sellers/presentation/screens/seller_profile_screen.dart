@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/database/local_entity_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
@@ -1170,9 +1172,20 @@ class _CircleActionButton extends StatelessWidget {
 }
 
 /// Provider for seller profile - reusing from original file
-final sellerProfileProvider = FutureProvider.family<SellerProfile?, String>((
+final sellerProfileProvider = StreamProvider.family<SellerProfile?, String>((
   ref,
   sellerId,
-) async {
-  return await SellerService.getSellerProfile(sellerId);
+) {
+  final store = ref.watch(localEntityStoreProvider);
+  // Populate or refresh the account-scoped SQLite snapshot. The screen observes
+  // only the local stream, so a slow network never blocks cached profile data.
+  unawaited(SellerService.getSellerProfile(sellerId));
+  return store.watch('seller_profile').map((records) {
+    for (final record in records) {
+      if (record.entityId == sellerId) {
+        return SellerProfile.fromJson(record.payload);
+      }
+    }
+    return null;
+  });
 });
