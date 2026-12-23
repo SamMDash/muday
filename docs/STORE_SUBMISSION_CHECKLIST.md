@@ -58,6 +58,8 @@ Before submission, open each URL in a private browser session and confirm it is 
 - [ ] Deploy the Next.js app to `app.mudayshop.com` and confirm both `https://app.mudayshop.com/.well-known/apple-app-site-association` and `https://app.mudayshop.com/.well-known/assetlinks.json` return HTTP 200 and valid JSON after configuration.
 - [ ] Verify Android App Links and iOS Universal Links on physical devices after the association files are live.
 
+The native app currently claims only its implemented HTTPS routes: product detail (`/product/*`, `/p/*`) and password reset (`/reset-password`). The browser-only `/auth/callback` route is intentionally not associated with the native app; native Supabase callbacks use `muday://auth`.
+
 ## Android signing and release artifact
 
 Required GitHub Actions secrets:
