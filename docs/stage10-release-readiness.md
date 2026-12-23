@@ -78,3 +78,6 @@ The authoritative roadmap's Phase 7 record is maintained in `docs/phase7-platfor
 - Moves GitHub Actions secret values out of inline shell-script interpolation and into step environment variables. Environment files are created using quoted `printf` arguments and restrictive file permissions; signing properties are also permission-restricted.
 
 These changes are implementation-only. They do not mean the deletion flow has been fully exercised, public URLs are live, provider credentials are configured, or release artifacts have passed device review.
+
+
+The Phase 7 release workflow now produces both a signed Android App Bundle (AAB) for Google Play and ABI-specific signed APKs for direct device testing. It validates that the AAB and APK outputs exist before artifact upload. This is a pipeline implementation change only; no release workflow was dispatched and no signing secret values were inspected in this work.
