@@ -27,6 +27,7 @@ class CartStorage {
       final key = _keyForUser(userId);
       if (key == null || !_isActiveUser(userId)) return [];
       final cartJson = prefs.getString(key);
+      if (!_isActiveUser(userId)) return [];
 
       if (cartJson == null) {
         return [];
@@ -48,6 +49,7 @@ class CartStorage {
       if (key == null || !_isActiveUser(userId)) return;
       final cartJson = json.encode(items.map((item) => item.toJson()).toList());
       await prefs.setString(key, cartJson);
+      if (!_isActiveUser(userId)) await prefs.remove(key);
     } catch (e) {
       // Handle error silently
     }
@@ -122,7 +124,7 @@ class CartStorage {
       final key = _keyForUser(userId);
       if (key == null) {
         await prefs.remove(_cartKey);
-      } else {
+      } else if (_isActiveUser(userId)) {
         await prefs.remove(key);
       }
     } catch (e) {
