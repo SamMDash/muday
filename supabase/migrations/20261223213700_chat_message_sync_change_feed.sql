@@ -22,21 +22,23 @@ declare
   v_payload jsonb;
   v_deleted_at bigint;
   v_user uuid;
+  v_message_id uuid;
 begin
   if tg_op = 'DELETE' then
     v_sender := old.sender_id;
     v_receiver := old.receiver_id;
     v_payload := pg_catalog.to_jsonb(old);
     v_deleted_at := (extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
+    v_message_id := old.id;
   else
     v_sender := new.sender_id;
     v_receiver := new.receiver_id;
     v_payload := pg_catalog.to_jsonb(new);
     v_deleted_at := null;
+    v_message_id := new.id;
   end if;
 
-  -- Use the same per-user advisory lock as the cart/wishlist feed so each
-  -- participant's sequence reflects committed source-row changes.
+  -- Serialize each participant's feed writes through transaction commit.
   foreach v_user in array array[v_sender, v_receiver] loop
     if v_user is not null then
       perform pg_catalog.pg_advisory_xact_lock(
@@ -46,9 +48,7 @@ begin
       insert into public.user_sync_changes (
         user_id, entity_type, entity_id, payload, deleted_at
       ) values (
-        v_user,
-        'chat_message',
-        case when tg_op = 'DELETE' then old.id::text else new.id::text end,
+        v_user, 'chat_message', v_message_id::text,
         case when tg_op = 'DELETE' then '{}'::jsonb else v_payload end,
         v_deleted_at
       );
