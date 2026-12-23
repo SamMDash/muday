@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/profile/data/models/address_model.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import 'package:zemen/core/error/api_exception.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
@@ -7,95 +8,177 @@ final logger = AppLogger.getModuleLogger('AddressService');
 
 class AddressService {
   final SupabaseClient _client;
+  final LocalEntityStore _localStore;
 
-  AddressService({SupabaseClient? client}) : _client = client ?? Supabase.instance.client;
+  AddressService({SupabaseClient? client, LocalEntityStore? localStore})
+      : _client = client ?? Supabase.instance.client,
+        _localStore = localStore ?? LocalEntityStore();
+
+  String _requireUserId() {
+    final user = _client.auth.currentUser;
+    if (user == null || _client.auth.currentSession == null) {
+      throw ApiException('Not authenticated');
+    }
+    return user.id;
+  }
 
   Map<String, dynamic> _addressPayload(AddressModel address) => {
-    'full_name': address.fullName,
-    'phone_number': address.phoneNumber,
-    'address_line1': address.addressLine1,
-    'address_line2': address.addressLine2,
-    'city': address.city,
-    'state': address.state,
-    'postal_code': address.postalCode,
-    'country': address.country,
-    'is_default': address.isDefault,
-  };
+        'full_name': address.fullName,
+        'phone_number': address.phoneNumber,
+        'address_line1': address.addressLine1,
+        'address_line2': address.addressLine2,
+        'city': address.city,
+        'state': address.state,
+        'postal_code': address.postalCode,
+        'country': address.country,
+        'is_default': address.isDefault,
+      };
 
-  AddressModel _parseAddressResponse(dynamic response) {
+  Map<String, dynamic> _localJson(AddressModel address) => {
+        'id': address.id,
+        'user_id': address.userId,
+        ..._addressPayload(address),
+        'created_at': address.createdAt.toIso8601String(),
+        'updated_at': address.updatedAt.toIso8601String(),
+      };
+
+  Future<void> _cacheAddresses(
+    String userId,
+    List<AddressModel> addresses,
+  ) async {
+    if (_client.auth.currentUser?.id != userId) return;
+    await _localStore.replaceSnapshot(
+      entityType: 'profile_address',
+      records: {
+        for (final address in addresses) address.id: _localJson(address),
+      },
+      expectedUserId: userId,
+    );
+  }
+
+  Future<List<AddressModel>> _readLocalAddresses(String userId) async {
+    final rows = await _localStore.getAll(
+      'profile_address',
+      expectedUserId: userId,
+    );
+    return rows.map((row) => AddressModel.fromJson(row.payload)).toList()
+      ..sort((a, b) {
+        if (a.isDefault != b.isDefault) return a.isDefault ? -1 : 1;
+        return b.updatedAt.compareTo(a.updatedAt);
+      });
+  }
+
+  Future<List<AddressModel>> getAddresses() async {
+    final userId = _requireUserId();
+    try {
+      final response = await _client
+          .from('addresses')
+          .select()
+          .eq('user_id', userId)
+          .order('is_default', ascending: false);
+      if (_client.auth.currentUser?.id != userId) return const [];
+      final addresses = (response as List)
+          .map((json) => AddressModel.fromJson(
+                Map<String, dynamic>.from(json as Map),
+              ))
+          .toList();
+      await _cacheAddresses(userId, addresses);
+      return _client.auth.currentUser?.id == userId ? addresses : const [];
+    } catch (e) {
+      logger.w('Using cached addresses after remote fetch failed: $e');
+      if (_client.auth.currentUser?.id != userId) return const [];
+      try {
+        return await _readLocalAddresses(userId);
+      } catch (_) {
+        throw ApiException('Failed to fetch addresses');
+      }
+    }
+  }
+
+  Future<AddressModel> getAddressById(String addressId) async {
+    final userId = _requireUserId();
+    try {
+      final response = await _client
+          .from('addresses')
+          .select()
+          .eq('id', addressId)
+          .eq('user_id', userId)
+          .single();
+      if (_client.auth.currentUser?.id != userId) {
+        throw ApiException('Account changed');
+      }
+      final address = AddressModel.fromJson(response);
+      final current = await _readLocalAddresses(userId);
+      final updated = [
+        for (final item in current)
+          if (item.id != address.id) item,
+        address,
+      ];
+      await _cacheAddresses(userId, updated);
+      return address;
+    } catch (e) {
+      if (_client.auth.currentUser?.id != userId) {
+        throw ApiException('Account changed');
+      }
+      try {
+        return (await _readLocalAddresses(userId))
+            .firstWhere((address) => address.id == addressId);
+      } catch (_) {
+        throw ApiException('Failed to fetch address');
+      }
+    }
+  }
+
+  Future<void> _upsertCachedAddress(
+    String userId,
+    AddressModel address,
+  ) async {
+    if (_client.auth.currentUser?.id != userId) return;
+    final current = await _readLocalAddresses(userId);
+    final updated = [
+      for (final item in current)
+        if (item.id != address.id)
+          (address.isDefault && item.isDefault)
+              ? item.copyWith(isDefault: false)
+              : item,
+      address,
+    ];
+    await _cacheAddresses(userId, updated);
+  }
+
+  Future<AddressModel> _parseAddressResponse(dynamic response) async {
     if (response is! Map) {
       throw ApiException('Invalid address response');
     }
     return AddressModel.fromJson(Map<String, dynamic>.from(response));
   }
 
-  // Get all addresses for current user
-  Future<List<AddressModel>> getAddresses() async {
-    try {
-      final user = _client.auth.currentUser;
-      if (user == null) throw ApiException('Not authenticated');
-
-      final response = await _client
-          .from('addresses')
-          .select()
-          .eq('user_id', user.id)
-          .order('is_default', ascending: false);
-
-      final List<dynamic> data = response;
-      return data.map((json) => AddressModel.fromJson(json)).toList();
-    } catch (e) {
-      logger.e('Error fetching addresses from Supabase: $e');
-      throw ApiException('Failed to fetch addresses');
-    }
-  }
-
-  // Get address by ID
-  Future<AddressModel> getAddressById(String addressId) async {
-    try {
-      final user = _client.auth.currentUser;
-      if (user == null) throw ApiException('Not authenticated');
-      final response = await _client
-          .from('addresses')
-          .select()
-          .eq('id', addressId)
-          .eq('user_id', user.id)
-          .single();
-      return AddressModel.fromJson(response);
-    } catch (e) {
-      logger.e('Error fetching address from Supabase: $e');
-      throw ApiException('Failed to fetch address');
-    }
-  }
-
-  // Create an address atomically, including default-address replacement.
   Future<AddressModel> createAddress(AddressModel address) async {
+    final userId = _requireUserId();
     try {
-      final user = _client.auth.currentUser;
-      if (user == null) throw ApiException('Not authenticated');
-
       final response = await _client.rpc(
         'save_user_address',
-        params: {
-          'p_address_id': null,
-          'p_address': _addressPayload(address),
-        },
+        params: {'p_address_id': null, 'p_address': _addressPayload(address)},
       );
-      return _parseAddressResponse(response);
+      if (_client.auth.currentUser?.id != userId) {
+        throw ApiException('Account changed');
+      }
+      final saved = await _parseAddressResponse(response);
+      await _upsertCachedAddress(userId, saved);
+      return saved;
     } catch (e) {
       logger.e('Error creating address in Supabase: $e');
+      if (e is ApiException) rethrow;
       throw ApiException('Failed to create address');
     }
   }
 
-  // Update an address atomically, including default-address replacement.
   Future<AddressModel> updateAddress(
     String addressId,
     AddressModel address,
   ) async {
+    final userId = _requireUserId();
     try {
-      final user = _client.auth.currentUser;
-      if (user == null) throw ApiException('Not authenticated');
-
       final response = await _client.rpc(
         'save_user_address',
         params: {
@@ -103,38 +186,55 @@ class AddressService {
           'p_address': _addressPayload(address),
         },
       );
-      return _parseAddressResponse(response);
+      if (_client.auth.currentUser?.id != userId) {
+        throw ApiException('Account changed');
+      }
+      final saved = await _parseAddressResponse(response);
+      await _upsertCachedAddress(userId, saved);
+      return saved;
     } catch (e) {
       logger.e('Error updating address in Supabase: $e');
+      if (e is ApiException) rethrow;
       throw ApiException('Failed to update address');
     }
   }
 
-  // Delete address
   Future<void> deleteAddress(String addressId) async {
+    final userId = _requireUserId();
     try {
-      final user = _client.auth.currentUser;
-      if (user == null) throw ApiException('Not authenticated');
-      await _client.from('addresses').delete().eq('id', addressId).eq('user_id', user.id);
+      await _client
+          .from('addresses')
+          .delete()
+          .eq('id', addressId)
+          .eq('user_id', userId);
+      if (_client.auth.currentUser?.id != userId) return;
+      final remaining = (await _readLocalAddresses(userId))
+          .where((address) => address.id != addressId)
+          .toList();
+      await _cacheAddresses(userId, remaining);
     } catch (e) {
       logger.e('Error deleting address from Supabase: $e');
+      if (e is ApiException) rethrow;
       throw ApiException('Failed to delete address');
     }
   }
 
-  // Switch the default address under a per-user database lock.
   Future<AddressModel> setDefaultAddress(String addressId) async {
+    final userId = _requireUserId();
     try {
-      final user = _client.auth.currentUser;
-      if (user == null) throw ApiException('Not authenticated');
-
       final response = await _client.rpc(
         'set_user_default_address',
         params: {'p_address_id': addressId},
       );
-      return _parseAddressResponse(response);
+      if (_client.auth.currentUser?.id != userId) {
+        throw ApiException('Account changed');
+      }
+      final saved = await _parseAddressResponse(response);
+      await _upsertCachedAddress(userId, saved);
+      return saved;
     } catch (e) {
       logger.e('Error setting default address in Supabase: $e');
+      if (e is ApiException) rethrow;
       throw ApiException('Failed to set default address');
     }
   }
