@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/profile/data/models/payment_method_model.dart';
 import 'package:zemen/features/profile/services/payment_method_service.dart';
 
@@ -11,7 +13,15 @@ final paymentMethodServiceProvider = Provider<PaymentMethodService>((ref) {
 final paymentMethodProvider =
     StateNotifierProvider<PaymentMethodNotifier, PaymentMethodState>((ref) {
       final service = ref.watch(paymentMethodServiceProvider);
-      return PaymentMethodNotifier(service);
+      final notifier = PaymentMethodNotifier(service);
+      ref.listen<AuthState>(authServiceProvider, (previous, next) {
+        final previousId = previous?.user?.id;
+        final nextId = next.user?.id;
+        if (!next.isAuthenticated || previousId != nextId) {
+          notifier.clearForAccountChange();
+        }
+      });
+      return notifier;
     });
 
 class PaymentMethodState {
@@ -49,14 +59,38 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
   PaymentMethodNotifier(this._service) : super(PaymentMethodState());
 
+  int _generation = 0;
+
+  String? get _activeOwner {
+    final auth = Supabase.instance.client.auth;
+    final id = auth.currentUser?.id;
+    return id != null && id.isNotEmpty && auth.currentSession != null ? id : null;
+  }
+
+  bool _isCurrent(String? owner, int generation) =>
+      owner != null && generation == _generation && _activeOwner == owner;
+
+  void clearForAccountChange() {
+    _generation++;
+    state = PaymentMethodState();
+  }
+
   // Fetch all payment methods
   Future<void> fetchPaymentMethods() async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) {
+      clearForAccountChange();
+      return;
+    }
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final methods = await _service.getPaymentMethods();
+      if (!_isCurrent(owner, generation)) return;
       state = state.copyWith(paymentMethods: methods, isLoading: false);
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
