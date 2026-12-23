@@ -22,6 +22,7 @@ import 'features/auth/presentation/screens/seller_registration_screen.dart';
 import 'app/theme/theme_provider.dart';
 import 'core/services/security/screenshot_protection_service.dart';
 import 'features/auth/services/auth_service.dart';
+import 'features/auth/services/secure_supabase_local_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'features/products/presentation/screens/search_screen.dart';
 import 'features/admin/presentation/screens/admin_user_management.dart';
@@ -371,6 +372,14 @@ Future<void> _initializeApp() async {
     await Supabase.initialize(
       url: SupabaseConfig.url,
       publishableKey: SupabaseConfig.anonKey,
+      authOptions: kIsWeb
+          ? const FlutterAuthClientOptions()
+          : FlutterAuthClientOptions(
+              localStorage: SecureSupabaseLocalStorage(
+                persistSessionKey:
+                    'sb-${Uri.parse(SupabaseConfig.url).host.split('.').first}-auth-token',
+              ),
+            ),
     ).timeout(const Duration(seconds: 10));
     log('Supabase initialized successfully');
   } catch (e) {
