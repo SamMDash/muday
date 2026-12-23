@@ -526,7 +526,9 @@ class AuthService extends StateNotifier<AuthState> {
   }) async {
     try {
       final user = state.user;
-      if (user == null) return false;
+      final ownerId = _client.auth.currentUser?.id;
+      final generation = _sessionGeneration;
+      if (user == null || ownerId != user.id || _client.auth.currentSession == null) return false;
 
       final Map<String, dynamic> updates = {};
       if (name != null) updates['name'] = name;
@@ -566,9 +568,13 @@ class AuthService extends StateNotifier<AuthState> {
       }
 
       if (updates.isNotEmpty) {
+        if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId) return false;
         await _authApiService.updateProfile(updates);
+        if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId) return false;
         final updatedUser = await _authApiService.fetchProfile(user.id);
+        if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId) return false;
         await _localStorageService.persistUser(updatedUser);
+        if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId || state.user?.id != ownerId) return false;
         state = state.update(AuthStateUpdate(user: updatedUser));
       }
       return true;
@@ -637,6 +643,11 @@ class AuthService extends StateNotifier<AuthState> {
   }
 
   Future<String> uploadProfilePicture(dynamic file) async {
+    final ownerId = state.user?.id;
+    final generation = _sessionGeneration;
+    if (ownerId == null || _client.auth.currentUser?.id != ownerId || _client.auth.currentSession == null) {
+      throw StateError('An authenticated account is required.');
+    }
     try {
       String path;
       if (file is XFile) {
@@ -650,11 +661,18 @@ class AuthService extends StateNotifier<AuthState> {
       }
 
       final url = await _authApiService.uploadProfilePicture(path);
-      if (state.user != null) {
-        final updatedUser = await _authApiService.fetchProfile(state.user!.id);
-        await _localStorageService.persistUser(updatedUser);
-        state = state.update(AuthStateUpdate(user: updatedUser));
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId) {
+        throw StateError('Account changed during profile image upload.');
       }
+      final updatedUser = await _authApiService.fetchProfile(ownerId);
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId) {
+        throw StateError('Account changed during profile refresh.');
+      }
+      await _localStorageService.persistUser(updatedUser);
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId || state.user?.id != ownerId) {
+        throw StateError('Account changed before profile image update completed.');
+      }
+      state = state.update(AuthStateUpdate(user: updatedUser));
       return url;
     } catch (e) {
       _logger.e('Profile picture upload failed (${e.runtimeType})');
@@ -723,13 +741,17 @@ class AuthService extends StateNotifier<AuthState> {
 
   Future<model.User?> refreshCurrentUserProfile() async {
     final id = state.user?.id;
-    if (id == null) return null;
+    final generation = _sessionGeneration;
+    if (id == null || _client.auth.currentUser?.id != id || _client.auth.currentSession == null) return null;
 
     try {
       final updatedUser = await _authApiService.fetchProfile(id, true);
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != id) return null;
       await _localStorageService.persistUser(updatedUser);
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != id) return null;
       final hasPaid = updatedUser.registrationFeePaid;
       final skippedFee = await _localStorageService.hasSkippedRegistrationFee(id);
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != id) return null;
       final pendingFee =
           _requiresRegistrationFee(updatedUser) && !hasPaid && !skippedFee;
       if (state.user?.id == id) {
@@ -753,7 +775,8 @@ class AuthService extends StateNotifier<AuthState> {
     String? transactionId,
   }) async {
     final id = userId ?? state.user?.id;
-    if (id == null) return false;
+    final generation = _sessionGeneration;
+    if (id == null || state.user?.id != id || _client.auth.currentUser?.id != id || _client.auth.currentSession == null) return false;
 
     try {
       await _authApiService.markRegistrationFeePaid(
@@ -761,8 +784,11 @@ class AuthService extends StateNotifier<AuthState> {
         paymentMethod: paymentMethod,
         transactionId: transactionId,
       );
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != id) return false;
       final updatedUser = await _authApiService.fetchProfile(id, true);
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != id) return false;
       await _localStorageService.persistUser(updatedUser);
+      if (_sessionGeneration != generation || _client.auth.currentUser?.id != id || state.user?.id != id) return false;
       if (state.user?.id == id) {
         state = state.update(
           AuthStateUpdate(user: updatedUser, pendingRegistrationFee: false),
