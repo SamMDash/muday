@@ -321,6 +321,9 @@ class LocalEntityStore {
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
+      if (_activeUserId != owner) {
+        throw StateError('Account changed before delta cursor commit.');
+      }
       await txn.insert(
         'sync_cursors',
         {
@@ -340,7 +343,7 @@ class LocalEntityStore {
   }) async {
     final owner = _activeUserId;
     final db = await _database.database;
-    return db.query(
+    final rows = await db.query(
       'sync_outbox',
       where: "owner_user_id = ? AND status = 'pending' "
           'AND (retry_after IS NULL OR retry_after <= ?)',
@@ -348,6 +351,8 @@ class LocalEntityStore {
       orderBy: 'created_at ASC',
       limit: limit,
     );
+    if (_activeUserId != owner) return const [];
+    return rows;
   }
 
   Future<void> acknowledgeMutation(String mutationId) async {
