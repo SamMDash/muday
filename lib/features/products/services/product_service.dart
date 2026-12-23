@@ -55,7 +55,7 @@ class ProductService {
     }
   }
 
-  /// Fetches the complete public catalogue, excluding products that have
+  /// Fetches the approved catalogue for the authenticated user, excluding products that have
   /// not passed seller/admin moderation. The query remains paginated so large
   /// catalogues do not silently stop at the first page.
   Future<List<Product>> getApprovedProducts({int pageSize = 100}) async {
@@ -107,8 +107,8 @@ class ProductService {
       return products;
     } catch (e) {
       logger.e('Exception in getProducts: $e, falling back to offline cache');
-      if (requestUserId == null || _currentUserId != requestUserId) {
-        throw Exception('Failed to load public products: $e');
+      if (_currentUserId != requestUserId) {
+        throw StateError('The authenticated account changed while loading products.');
       }
       try {
         final cached = await _repository.getCachedProducts();
@@ -180,7 +180,7 @@ class ProductService {
           .order('created_at', ascending: false)
           .count(CountOption.exact);
 
-      if (requestUserId != null && _currentUserId != requestUserId) {
+      if (_currentUserId != requestUserId) {
         return {'products': <Product>[], 'page': page, 'pages': 0, 'total': 0};
       }
       final List<dynamic> data = response.data;
@@ -204,8 +204,8 @@ class ProductService {
       logger.e(
         'Error fetching products from Supabase: $e, falling back to cache',
       );
-      if (requestUserId == null || _currentUserId != requestUserId) {
-        rethrow;
+      if (_currentUserId != requestUserId) {
+        throw StateError('The authenticated account changed while loading products.');
       }
       final cached = await _repository.getCachedProducts();
       if (cached.isNotEmpty) {
@@ -229,9 +229,7 @@ class ProductService {
           .select('category')
           .eq('is_active', true)
           .order('display_order');
-      if (requestUserId != null && _currentUserId != requestUserId) {
-        return [];
-      }
+      if (_currentUserId != requestUserId) return [];
       final List<dynamic> data = response;
       final brands = data
           .map((item) => (item['category'] as String?)?.trim().toUpperCase())
