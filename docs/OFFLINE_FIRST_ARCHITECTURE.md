@@ -159,6 +159,12 @@ Completed foundation:
 - cached the complete chat unread count separately from paginated inbox summaries, so the offline badge does not undercount conversations outside the visible inbox page;
 - refreshes the cached inbox snapshot on page one, removing conversations that are no longer present instead of retaining stale rows.
 - sync scheduler refuses to process an outbox without an active Supabase session;
+- deployed an RLS-protected `user_sync_changes` feed for cart and wishlist snapshots; only the authenticated owner can read their feed rows, while writes are emitted by a private `SECURITY DEFINER` trigger function with an empty search path and no client execute grant;
+- source-table triggers capture inserts, updates, and deletes in the same database transaction as the cart/wishlist write, preserving delete tombstones;
+- feed sequence allocation is serialized per user with a transaction-scoped advisory lock, preventing a later committed change from making an earlier same-user sequence invisible to a client cursor;
+- added bounded delta pulls (100 rows per page, at most five pages per entity type per run) that resume from per-account/per-entity SQLite cursors;
+- delta pages update the existing cart/wishlist SQLite snapshots and their cursor in one transaction; a pending local snapshot blocks the remote page rather than overwriting unsynced user intent;
+- sync scheduler now drains local cart/wishlist writes before pulling remote deltas, and silently retries any blocked page on a later sync trigger;
 - removed offline banner, cache-management screen/route, offline settings section, and unused offline providers;
 - removed legacy TTL persistence manager from runtime initialization;
 - disabled catalog preloading while signed out and clear preloaded entries on logout;
@@ -167,8 +173,8 @@ Completed foundation:
 Remaining implementation work (required before calling the system complete):
 1. Migrate seller/profile repositories and remaining feature providers to the SQLite store; address-book reads are now cached, but profile identity and seller profile data still need a durable local repository.
 2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
-3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS; the client-side cursor/page transaction is ready but no remote feed is deployed.
+3. Expand the deployed monotonic change feed beyond cart and wishlist; the current feed and client delta pull cover these two snapshot domains only.
 4. Expand the typed outbox handler registry beyond cart and wishlist snapshots, add server-side idempotency receipts for mutation UUIDs, and define domain conflict handling. The new generic processor must not write arbitrary tables; each additional handler must use its domain's verified RLS/RPC contract.
-5. Integrate the Supabase monotonic delta feed with bounded cursor pulls, then add best-effort OS background scheduling and test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
+5. Add best-effort OS background scheduling and automated airplane-mode, account-switch, logout, token-expiry, remote-revocation, and cross-device delta tests. The OS may suspend background work, so correctness still relies on startup, connectivity, and resume triggers.
 
 This is an incremental migration. The current foundation closes the unauthenticated-cache exposure and establishes secure session/outbox boundaries; it does not yet make every feature a SQLite single source of truth or provide complete Telegram-like offline writes.
