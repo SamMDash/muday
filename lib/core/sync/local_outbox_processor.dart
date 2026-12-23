@@ -60,7 +60,7 @@ class LocalOutboxProcessor {
             'user_id': owner,
             'wishlist_items': items,
             'updated_at': DateTime.now().toIso8601String(),
-          });
+          }, onConflict: 'user_id');
           if (client.auth.currentUser?.id != owner) break;
 
           await _store.acknowledgeMutation(mutationId);
