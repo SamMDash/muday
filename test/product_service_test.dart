@@ -5,6 +5,9 @@ import 'helpers/mock_supabase.dart';
 
 class ThrowingSupabaseClient extends Fake implements SupabaseClient {
   @override
+  GoTrueClient get auth => FakeGoTrueClient('test-user');
+
+  @override
   SupabaseQueryBuilder from(String table) {
     throw Exception('Supabase connection failure');
   }
@@ -27,7 +30,7 @@ void main() {
           {'category': 'CHIFFON', 'brand': 'Brand1'},
           {'category': 'CHIFFON', 'brand': 'Brand2'},
         ]
-      });
+      }, authenticatedUserId: 'test-user');
       productService = ProductService(client: mockClient);
     });
 
@@ -43,6 +46,21 @@ void main() {
         expect(result['colors'], isNotEmpty);
       },
     );
+
+    test('catalogue access is rejected without an authenticated session', () async {
+      final guestService = ProductService(
+        client: FakeSupabaseClient({}, authenticatedUserId: null),
+      );
+
+      await expectLater(
+        guestService.getProducts(),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        guestService.getProductOptions(),
+        throwsA(isA<StateError>()),
+      );
+    });
 
     test(
       'getProductOptions should return fallback values when Supabase query fails',
