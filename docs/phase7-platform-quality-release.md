@@ -134,3 +134,12 @@ GitHub Actions usage and Vercel deployment quotas have previously constrained ve
 - Removed the iOS microphone usage description and Android video-library permission: the inspected seller-registration media flow captures/selects still images, and no microphone/video-capture flow was found. Camera and photo-library permissions remain for seller image uploads.
 - Kept the dormant Stripe code/dependency intact rather than risk removing a transitive platform integration mid-release. It remains disabled by default and guarded by both client and server feature flags; this is not authorization to enable product payments.
 - Marked the old `app_store_readiness_report.md` as a historical snapshot because it contains findings already addressed by later phases and must not be used as the current submission checklist.
+
+
+### iOS release workflow correction
+
+- Added the missing tracked `ios/Podfile` using Flutter's standard CocoaPods integration and aligned the iOS deployment target to 15.0, matching the Xcode project settings.
+- Removed the release workflow's fragile `sed`/append mutation of a nonexistent Podfile. The previous step would fail before the unsigned iOS archive could be built.
+- Restricted permissions on the decoded Android release keystore and added unconditional cleanup of temporary Android signing files and app environment files after build jobs.
+- Added unconditional cleanup of the temporary iOS app environment file after the unsigned IPA artifact step.
+- These are source/configuration corrections only; no iOS or Android build has been run.
