@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:zemen/core/database/app_database.dart';
-import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/sync/connectivity_handler.dart';
 import 'package:zemen/core/sync/sync_manager.dart';
@@ -31,7 +30,6 @@ class OfflineFirstInitializer {
   /// Initialize all offline-first services
   static Future<void> initialize({
     required Dio httpClient,
-    CacheConfig? cacheConfig,
     SyncSchedulerConfig? syncConfig,
   }) async {
     try {
@@ -49,12 +47,6 @@ class OfflineFirstInitializer {
       _logger.d(
         '   ✓ Connectivity initialized (status: ${connectivity.status})\n',
       );
-
-      // 3. Initialize local persistence
-      _logger.d('❸ Initializing Local Persistence Manager...');
-      final persistence = LocalPersistenceManager.instance;
-      persistence.initialize(config: cacheConfig ?? const CacheConfig());
-      _logger.d('   ✓ Local persistence initialized\n');
 
       // 4. Initialize image cache
       _logger.d('❹ Initializing Image Cache Manager...');
@@ -110,8 +102,6 @@ class OfflineFirstInitializer {
     try {
       final db = AppDatabase.instance;
       final stats = await db.getDatabaseStats();
-      final cacheStats =
-          await LocalPersistenceManager.instance.getCacheStats();
 
       _logger.d('''
 📊 SYSTEM STATUS:
@@ -122,11 +112,6 @@ class OfflineFirstInitializer {
     - Wishlist Items: ${stats['wishlist']}
     - Orders: ${stats['orders']}
     - Pending Syncs: ${stats['pendingSync']}
-
-  Cache Statistics:
-    - Total Entries: ${cacheStats['totalEntries']}
-    - Cache Hit Rate: ${((cacheStats['hitRate'] as double) * 100).toStringAsFixed(1)}%
-    - Cache Size: ${cacheStats['totalSizeBytes']} bytes
 
   Connectivity:
     - Current Status: ${ConnectivityHandler.instance.status}
@@ -146,8 +131,7 @@ class OfflineFirstInitializer {
          'Sync Manager': true,
          'Sync Scheduler': true,
          'Image Cache': true,
-         'Persistence': true,
-      };
+       };
     } catch (e) {
       _logger.e('Error getting checklist', error: e);
       return {};
