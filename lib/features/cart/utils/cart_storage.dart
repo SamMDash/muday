@@ -22,7 +22,7 @@ class CartStorage {
     if (!_isActiveUser(userId)) return [];
     try {
       final store = _store;
-      var rows = await store.getAll(_entityType);
+      var rows = await store.getAll(_entityType, expectedUserId: userId);
       if (!_isActiveUser(userId)) return [];
 
       // One-time migration of this account's previous SharedPreferences cart.
@@ -40,7 +40,7 @@ class CartStorage {
           if (_isActiveUser(userId)) {
             await prefs.remove('${_legacyKey}_${userId}');
           }
-          rows = await store.getAll(_entityType);
+          rows = await store.getAll(_entityType, expectedUserId: userId);
         }
       }
       if (!_isActiveUser(userId)) return [];
@@ -62,7 +62,7 @@ class CartStorage {
       for (final item in items) {
         records[item.productId] = item.toJson();
       }
-      await _store.replaceSnapshot(entityType: _entityType, records: records);
+      await _store.replaceSnapshot(entityType: _entityType, records: records, expectedUserId: userId);
     } catch (_) {
       // A stale account must never be allowed to write into another account.
     }
@@ -126,6 +126,7 @@ class CartStorage {
     await _store.replaceSnapshot(
       entityType: _entityType,
       records: const {},
+      expectedUserId: userId,
     );
   }
 
