@@ -46,17 +46,12 @@ class _EmailConfirmationScreenState
     if (_isResending) return;
     setState(() => _isResending = true);
 
-    var sent = false;
     try {
-      sent = await ref
+      await ref
           .read(authServiceProvider.notifier)
           .resendSignupConfirmation(widget.email);
     } catch (error, stackTrace) {
-      logger.w(
-        'Unable to resend signup confirmation',
-        error: error,
-        stackTrace: stackTrace,
-      );
+      logger.w('Signup confirmation resend failed (${error.runtimeType})');
     } finally {
       if (mounted) {
         setState(() => _isResending = false);
@@ -68,9 +63,7 @@ class _EmailConfirmationScreenState
       SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text(
-          sent
-              ? 'A new verification email has been sent.'
-              : 'We could not resend the email. Please try again shortly.',
+          'If this address is eligible, a new verification email will be sent. Check your inbox and spam folder.',
         ),
       ),
     );
