@@ -32,6 +32,39 @@ class ProductRepository {
     }
   }
 
+  Future<void> syncCategoryNames(
+    String entityType,
+    List<String> names, {
+    String? expectedUserId,
+  }) async {
+    if (kIsWeb || names.isEmpty) return;
+    final records = <String, Map<String, dynamic>>{
+      for (final name in names)
+        if (name.trim().isNotEmpty)
+          name.trim().toUpperCase(): {'name': name.trim()},
+    };
+    if (records.isNotEmpty) {
+      await _store.replaceSnapshot(
+        entityType: entityType,
+        records: records,
+        expectedUserId: expectedUserId,
+      );
+    }
+  }
+
+  Future<List<String>> getCachedCategoryNames(String entityType) async {
+    if (kIsWeb) return [];
+    try {
+      final rows = await _store.getAll(entityType);
+      return rows
+          .map((row) => row.payload['name']?.toString() ?? row.entityId)
+          .where((name) => name.isNotEmpty)
+          .toList(growable: false);
+    } catch (_) {
+      return [];
+    }
+  }
+
   /// Watch the current account's local catalogue.
   Future<Stream<List<Product>>> watchProducts() async {
     if (kIsWeb) return Stream.value(const <Product>[]);
