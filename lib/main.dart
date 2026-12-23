@@ -664,8 +664,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
+      // Never render the protected shell while session restoration is pending.
+      // This prevents stale local widgets from flashing before auth is resolved.
       if (authState.isLoading) {
-        return kIsWeb ? '/loading' : null;
+        return '/loading';
       }
 
       // On the website, onboarding is intentionally skipped: visitors go
@@ -729,7 +731,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/loading',
         name: 'loading',
-        builder: (context, state) => const _WebBootScreen(),
+        builder: (context, state) =>
+            kIsWeb ? const _WebBootScreen() : const ManualSplashScreen(),
       ),
       GoRoute(
         path: '/',
