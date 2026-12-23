@@ -1070,12 +1070,12 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             ),
           ),
         ),
-        if (_isPublishing) _buildPublishingOverlay(),
+        if (_isPublishing) _buildPublishingOverlay(context),
       ],
     );
   }
 
-  Widget _buildPublishingOverlay() {
+  Widget _buildPublishingOverlay(BuildContext context) {
     return Positioned.fill(
       child: ColoredBox(
         color: Colors.black.withValues(alpha: 0.45),
