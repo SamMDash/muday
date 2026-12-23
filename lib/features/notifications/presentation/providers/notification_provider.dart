@@ -336,7 +336,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     );
 
     // Show local notification if allowed
-    if (state.preferences.allowPushNotifications && !state.preferences.pauseAll) {
+    if (state.preferences.allowsType(notification.type)) {
       _showLocalNotification(notification);
     }
   }
