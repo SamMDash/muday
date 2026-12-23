@@ -13,6 +13,15 @@ class SellerService {
   static const List<String> _preferredCategories =
       CatalogTaxonomy.primaryCategories;
 
+  static String? get _authenticatedUserId {
+    final auth = _client.auth;
+    final userId = auth.currentUser?.id;
+    if (userId == null || userId.isEmpty || auth.currentSession == null) {
+      return null;
+    }
+    return userId;
+  }
+
   static List<String> get supportedCategories =>
       List.unmodifiable(_preferredCategories);
 
@@ -41,6 +50,15 @@ class SellerService {
     String category,
   ) async {
     final categoryUpper = category.toUpperCase();
+    final requestUserId = _authenticatedUserId;
+    if (requestUserId == null) {
+      return CategorySellersResult(
+        sellers: [],
+        category: categoryUpper,
+        requestedCategory: categoryUpper,
+        isFallback: true,
+      );
+    }
 
     try {
       // Query public_profiles view for role='seller' and matching business category
@@ -50,6 +68,14 @@ class SellerService {
           .eq('role', 'seller')
           .eq('business_category', categoryUpper);
 
+      if (_authenticatedUserId != requestUserId) {
+        return CategorySellersResult(
+          sellers: [],
+          category: categoryUpper,
+          requestedCategory: categoryUpper,
+          isFallback: true,
+        );
+      }
       final List<dynamic> data = response;
       final sellers = data.map((s) => SellerItem.fromJson(s)).toList();
 
@@ -80,23 +106,29 @@ class SellerService {
 
   /// Get all sellers across all categories
   static Future<Map<String, List<SellerItem>>> getAllSellers() async {
+    final requestUserId = _authenticatedUserId;
+    if (requestUserId == null) return {};
     final categories = _preferredCategories;
     final Map<String, List<SellerItem>> allSellers = {};
 
     for (final category in categories) {
+      if (_authenticatedUserId != requestUserId) return {};
       try {
         final sellers = await getSellersByCategory(category);
+        if (_authenticatedUserId != requestUserId) return {};
         allSellers[category] = sellers;
       } catch (e) {
         allSellers[category] = [];
       }
     }
 
-    return allSellers;
+    return _authenticatedUserId == requestUserId ? allSellers : {};
   }
 
   /// Get top featured sellers from Supabase
   static Future<List<SellerItem>> getTopSellers({int limit = 6}) async {
+    final requestUserId = _authenticatedUserId;
+    if (requestUserId == null) return [];
     try {
       final response = await _client
           .from('public_profiles')
@@ -104,6 +136,7 @@ class SellerService {
           .eq('role', 'seller')
           .limit(limit);
 
+      if (_authenticatedUserId != requestUserId) return [];
       final List<dynamic> data = response;
       return data.map((s) => SellerItem.fromJson(s)).toList();
     } catch (e) {
@@ -116,6 +149,8 @@ class SellerService {
 
   /// Get seller profile by ID with products from Supabase
   static Future<SellerProfile?> getSellerProfile(String sellerId) async {
+    final requestUserId = _authenticatedUserId;
+    if (requestUserId == null) return null;
     try {
       // 1. Fetch seller info from public_profiles
       final sellerResponse =
@@ -125,7 +160,9 @@ class SellerService {
               .eq('id', sellerId)
               .maybeSingle();
 
-      if (sellerResponse == null) return null;
+      if (_authenticatedUserId != requestUserId || sellerResponse == null) {
+        return null;
+      }
 
       // Ensure a buyer profile cannot be accidentally interpreted as a seller
       final role = (sellerResponse['role'] ?? '').toString().toLowerCase();
@@ -143,6 +180,7 @@ class SellerService {
           .eq('seller_id', sellerId)
           .eq('status', 'approved');
 
+      if (_authenticatedUserId != requestUserId) return null;
       final List<dynamic> productsData = productsResponse;
       final products = productsData.map((p) => Product.fromJson(p)).toList();
 
@@ -170,7 +208,7 @@ class SellerService {
   static Future<int?> followSeller(String sellerId) async {
     try {
       final user = _client.auth.currentUser;
-      if (user == null) return null;
+      if (user == null || _authenticatedUserId != user.id) return null;
 
       // This is a placeholder for a more complex follow logic (e.g., a follows table)
       // For now, we'll just mock success if the user is authenticated
@@ -188,6 +226,7 @@ class SellerService {
     String? fromEmail,
   }) async {
     try {
+      if (_authenticatedUserId == null) return false;
       // In a real Supabase app, you might insert into a 'contact_requests' table
       // and have an Edge Function send the email.
       await _client.from('chat_messages').insert({
