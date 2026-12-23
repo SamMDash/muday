@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/utils/app_logger.dart';
@@ -7,6 +8,7 @@ import 'package:zemen/core/utils/app_logger.dart';
 /// Represents a pending sync operation
 class SyncOperation {
   final int id;
+  final String? userId;
   final String endpoint;
   final String method;
   final Map<String, dynamic>? data;
@@ -22,6 +24,7 @@ class SyncOperation {
 
   SyncOperation({
     required this.id,
+    this.userId,
     required this.endpoint,
     required this.method,
     this.data,
@@ -39,6 +42,7 @@ class SyncOperation {
   factory SyncOperation.fromMap(Map<String, dynamic> map) {
     return SyncOperation(
       id: map['id'] as int,
+      userId: map['userId'] as String?,
       endpoint: map['endpoint'] as String,
       method: map['method'] as String,
       data: map['data'] != null ? jsonDecode(map['data'] as String) : null,
@@ -158,12 +162,17 @@ class SyncManager {
     int priority = 0,
   }) async {
     try {
+      final userId = Supabase.instance.client.auth.currentUser?.id;
+      if (userId == null || userId.isEmpty) {
+        throw StateError('Offline mutations require an authenticated user.');
+      }
       final db = await _database.database;
       final now = DateTime.now().millisecondsSinceEpoch;
 
       await db.insert(
         'sync_queue',
         {
+          'userId': userId,
           'endpoint': endpoint,
           'method': method,
           'data': data != null ? jsonEncode(data) : null,
@@ -190,10 +199,13 @@ class SyncManager {
     bool readyOnly = false,
   }) async {
     try {
+      final userId = Supabase.instance.client.auth.currentUser?.id;
+      if (userId == null || userId.isEmpty) return [];
       final db = await _database.database;
       final results = await db.query(
         'sync_queue',
-        where: 'retries < maxRetries',
+        where: 'userId = ? AND retries < maxRetries',
+        whereArgs: [userId],
         orderBy: 'priority DESC, createdAt ASC, id ASC',
       );
 
@@ -283,6 +295,11 @@ class SyncManager {
 
   /// Process a single sync operation
   Future<bool> _processSingleOperation(SyncOperation op, Dio client) async {
+    final activeUserId = Supabase.instance.client.auth.currentUser?.id;
+    if (activeUserId == null || op.userId != activeUserId) {
+      _logger.w('Skipping outbox item not owned by the active account');
+      return false;
+    }
     _activeSyncIds.add(op.id);
 
     try {
