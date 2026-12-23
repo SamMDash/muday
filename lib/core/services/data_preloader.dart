@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:developer';
 import 'package:zemen/core/services/cache/cache_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -103,6 +102,7 @@ class DataPreloader {
               .toList() ??
           [];
 
+      if (!_hasAuthenticatedSession) return;
       await CacheService.set(
         _featuredProductsCacheKey,
         products,
@@ -139,6 +139,7 @@ class DataPreloader {
               .toList() ??
           [];
 
+      if (!_hasAuthenticatedSession) return;
       await CacheService.set(
         _topProductsCacheKey,
         products,
@@ -162,6 +163,7 @@ class DataPreloader {
       log('Preloading top sellers...');
       final sellers = await SellerService.getTopSellers(limit: 6);
 
+      if (!_hasAuthenticatedSession) return;
       await CacheService.set(
         _topSellersCacheKey,
         sellers,
