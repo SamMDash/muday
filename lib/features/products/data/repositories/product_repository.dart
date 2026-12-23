@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:zemen/core/database/local_entity_store.dart';
+import 'package:zemen/core/services/database/database_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
@@ -84,9 +86,21 @@ class ProductRepository {
     if (kIsWeb) return [];
     try {
       final rows = await _store.getAll(_entityType);
-      return rows
-          .map((row) => Product.fromJson(row.payload))
-          .toList(growable: false);
+      if (rows.isNotEmpty) {
+        return rows
+            .map((row) => Product.fromJson(row.payload))
+            .toList(growable: false);
+      }
+
+      // The previous repository used a separate, non-account-scoped public
+      // catalogue database. Products are public catalogue data, so import
+      // those rows into this authenticated account's new SQLite namespace.
+      final legacyProducts = await DatabaseService.instance.getOfflineProducts();
+      final userId = Supabase.instance.client.auth.currentUser?.id;
+      if (legacyProducts.isNotEmpty && userId != null) {
+        await syncProducts(legacyProducts, expectedUserId: userId);
+      }
+      return legacyProducts;
     } catch (_) {
       return [];
     }
