@@ -198,12 +198,6 @@ class _StartupAppState extends State<StartupApp> {
 
   Future<void> _bootstrapApp() async {
     try {
-      // Native apps retain their branded launch transition. The web app uses
-      // a lightweight loading state and should not impose an artificial delay.
-      final minimumDelay = kIsWeb
-          ? Future<void>.value()
-          : Future<void>.delayed(const Duration(seconds: 2));
-
       await _initializeApp().timeout(const Duration(seconds: 25));
 
       final providerContainer = ProviderContainer(
@@ -213,7 +207,6 @@ class _StartupAppState extends State<StartupApp> {
       );
 
       await _preloadAuthState(providerContainer);
-      await minimumDelay;
 
       if (!mounted) {
         providerContainer.dispose();
@@ -386,8 +379,6 @@ Future<void> _initializeApp() async {
     );
   }
 
-  await CrashReportingService.initialize();
-
   // Initialize SharedPreferences first (needed by other services)
   await _initializeSharedPreferences().timeout(const Duration(seconds: 5));
 
@@ -402,6 +393,7 @@ Future<void> _initializeApp() async {
 /// Services the first frame does not need. They warm up after the app is on
 /// screen so a slow push or analytics SDK never holds the splash.
 Future<void> _warmUpBackgroundServices() async {
+  await CrashReportingService.initialize();
   await _initializeNotifications();
   await _initializeOfflineFirst();
   await _initializeAnalytics();
