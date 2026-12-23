@@ -179,6 +179,7 @@ class DataPreloader {
 
   /// Get preloaded categories from cache
   static Future<List<CatalogItem>?> getPreloadedCategories() async {
+    if (!_hasAuthenticatedSession) return null;
     return CacheService.get<List<CatalogItem>>(
       _categoriesCacheKey,
       fromJson:
@@ -191,6 +192,7 @@ class DataPreloader {
 
   /// Get preloaded featured products from cache
   static Future<List<Product>?> getPreloadedFeaturedProducts() async {
+    if (!_hasAuthenticatedSession) return null;
     return CacheService.get<List<Product>>(
       _featuredProductsCacheKey,
       fromJson:
@@ -203,6 +205,7 @@ class DataPreloader {
 
   /// Get preloaded top products from cache
   static Future<List<Product>?> getPreloadedTopProducts() async {
+    if (!_hasAuthenticatedSession) return null;
     return CacheService.get<List<Product>>(
       _topProductsCacheKey,
       fromJson:
@@ -215,6 +218,7 @@ class DataPreloader {
 
   /// Get preloaded top sellers from cache
   static Future<List<SellerItem>?> getPreloadedTopSellers() async {
+    if (!_hasAuthenticatedSession) return null;
     return CacheService.get<List<SellerItem>>(
       _topSellersCacheKey,
       fromJson:
