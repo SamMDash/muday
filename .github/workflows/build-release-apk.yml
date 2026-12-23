@@ -33,8 +33,6 @@ jobs:
         runs-on: ubuntu-latest
         outputs:
             tag_name: ${{ steps.version.outputs.tag }}
-        env:
-            KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
@@ -118,6 +116,8 @@ jobs:
 
             - name: Decode keystore
               working-directory: android
+              env:
+                  KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
               run: |
                   umask 077
                   printf '%s' "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
@@ -210,6 +210,11 @@ jobs:
                   mkdir -p build/release-artifacts
                   cp build/app/outputs/flutter-apk/muday-*.apk build/release-artifacts/
                   cp build/app/outputs/bundle/release/muday-*.aab build/release-artifacts/
+
+            - name: Remove temporary Android signing and environment files
+              if: always()
+              run: |
+                  rm -f android/zemen_release.keystore android/key.properties .env
 
             - name: Upload Android obfuscation symbols for crash deobfuscation
               uses: actions/upload-artifact@v4
@@ -311,6 +316,10 @@ jobs:
                   zip -r "muday-${VERSION}-unsigned.ipa" Payload
                   mkdir -p build/ios/ipa-release
                   mv "muday-${VERSION}-unsigned.ipa" build/ios/ipa-release/
+
+            - name: Remove temporary iOS environment files
+              if: always()
+              run: rm -f .env
 
             - name: Upload IPA to Workflow Storage
               uses: actions/upload-artifact@v4
