@@ -45,9 +45,14 @@ class SecureSupabaseLocalStorage extends LocalStorage {
       key: persistSessionKey,
       value: persistSessionString,
     );
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.remove(persistSessionKey);
   }
 
   @override
-  Future<void> removePersistedSession() =>
-      _secureStorage.delete(key: persistSessionKey);
+  Future<void> removePersistedSession() async {
+    await _secureStorage.delete(key: persistSessionKey);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.remove(persistSessionKey);
+  }
 }
