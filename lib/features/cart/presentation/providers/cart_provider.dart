@@ -94,7 +94,7 @@ class CartNotifier extends StateNotifier<CartState> {
     final authState = _ref.read(authServiceProvider);
     final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
     if (ownerUserId == null || ownerUserId != _currentUserId) {
-      state = state.copyWith(error: 'Please sign in to use your cart.');
+      state = CartState(error: 'Please sign in to use your cart.');
       return null;
     }
     return ownerUserId;
