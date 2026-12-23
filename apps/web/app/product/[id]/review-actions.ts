@@ -6,8 +6,11 @@ import { createClient } from '@/lib/supabase/server';
 import { hasPurchased } from '@/lib/data/reviews';
 
 export async function submitReview(formData: FormData) {
-  const productId = String(formData.get('productId') ?? '');
-  const slug = String(formData.get('slug') ?? productId);
+  const productId = String(formData.get('productId') ?? '').trim();
+  const requestedSlug = String(formData.get('slug') ?? '').trim();
+  const slug = /^[a-z0-9-]{1,180}$/i.test(requestedSlug) ? requestedSlug : productId;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
   const rating = Number(formData.get('rating'));
   const title = String(formData.get('title') ?? '').trim();
   const comment = String(formData.get('comment') ?? '').trim();
@@ -15,7 +18,7 @@ export async function submitReview(formData: FormData) {
   const back = (message: string) =>
     redirect(`/product/${slug}?reviewError=${encodeURIComponent(message)}#reviews`);
 
-  if (!productId) return back('That product could not be found.');
+  if (!uuid.test(productId)) return back('That product could not be found.');
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return back('Choose a rating from 1 to 5 stars.');
   }
@@ -53,7 +56,8 @@ export async function submitReview(formData: FormData) {
   );
 
   if (error) {
-    return back(error.message);
+    console.error('product review submission failed:', error.code ?? 'unknown_database_error');
+    return back('Your review could not be submitted. Please check the details and try again.');
   }
 
   revalidatePath(`/product/${slug}`);
