@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/database/local_entity_store.dart';
 import '../models/navigation_model.dart';
@@ -76,6 +77,24 @@ class SellerService {
         requestedCategory: categoryUpper,
         isFallback: true,
       );
+    }
+
+    // Return the last committed local snapshot immediately, then reconcile silently.
+    try {
+      final cached = await _localStore.getAll(entityType, expectedUserId: requestUserId);
+      if (_authenticatedUserId != requestUserId) {
+        return CategorySellersResult(sellers: [], category: categoryUpper,
+            requestedCategory: categoryUpper, isFallback: true);
+      }
+      if (cached.isNotEmpty) {
+        unawaited(_refreshSellerCategory(entityType, categoryUpper, requestUserId));
+        return CategorySellersResult(
+          sellers: cached.map((entry) => SellerItem.fromJson(entry.payload)).toList(),
+          category: categoryUpper, requestedCategory: categoryUpper, isFallback: true);
+      }
+    } catch (cacheError) {
+      AppLogger.getModuleLogger('SellerService')
+          .w('Seller category local read deferred: $cacheError');
     }
 
     try {
@@ -195,6 +214,18 @@ class SellerService {
     if (requestUserId == null) return [];
     final entityType = 'seller_featured_$limit';
     try {
+      final cached = await _localStore.getAll(entityType, expectedUserId: requestUserId);
+      if (_authenticatedUserId != requestUserId) return [];
+      if (cached.isNotEmpty) {
+        unawaited(_refreshFeaturedSellers(entityType, limit, requestUserId));
+        return cached.map((entry) => SellerItem.fromJson(entry.payload))
+            .take(limit).toList(growable: false);
+      }
+    } catch (cacheError) {
+      AppLogger.getModuleLogger('SellerService')
+          .w('Featured seller local read deferred: $cacheError');
+    }
+    try {
       final response = await _client
           .from('public_profiles')
           .select('*')
@@ -243,6 +274,17 @@ class SellerService {
   static Future<SellerProfile?> getSellerProfile(String sellerId) async {
     final requestUserId = _authenticatedUserId;
     if (requestUserId == null) return null;
+    try {
+      final cached = await _localStore.getById('seller_profile', sellerId);
+      if (_authenticatedUserId != requestUserId) return null;
+      if (cached != null) {
+        unawaited(_refreshSellerProfile(sellerId, requestUserId));
+        return _sellerProfileFromPayload(cached.payload);
+      }
+    } catch (cacheError) {
+      AppLogger.getModuleLogger('SellerService')
+          .w('Seller profile local read deferred: $cacheError');
+    }
     try {
       // 1. Fetch seller info from public_profiles
       final sellerResponse =
@@ -335,6 +377,73 @@ class SellerService {
             .w('Seller profile cache unavailable: $cacheError');
         return null;
       }
+    }
+  }
+
+  static Future<void> _refreshSellerCategory(String entityType, String category,
+      String expectedUserId) async {
+    try {
+      final response = await _client.from('public_profiles').select('*')
+          .eq('role', 'seller').eq('business_category', category);
+      if (_authenticatedUserId != expectedUserId) return;
+      final rows = List<Map<String, dynamic>>.from(response);
+      await _localStore.replaceSnapshot(entityType: entityType,
+          expectedUserId: expectedUserId,
+          records: {for (final row in rows) row['id'].toString(): row});
+    } catch (e) {
+      AppLogger.getModuleLogger('SellerService')
+          .w('Background seller category refresh deferred (${e.runtimeType})');
+    }
+  }
+
+  static Future<void> _refreshFeaturedSellers(String entityType, int limit,
+      String expectedUserId) async {
+    try {
+      final response = await _client.from('public_profiles').select('*')
+          .eq('role', 'seller').limit(limit);
+      if (_authenticatedUserId != expectedUserId) return;
+      final rows = List<Map<String, dynamic>>.from(response);
+      await _localStore.replaceSnapshot(entityType: entityType,
+          expectedUserId: expectedUserId,
+          records: {for (final row in rows) row['id'].toString(): row});
+    } catch (e) {
+      AppLogger.getModuleLogger('SellerService')
+          .w('Background featured seller refresh deferred (${e.runtimeType})');
+    }
+  }
+
+  static SellerProfile _sellerProfileFromPayload(Map<String, dynamic> payload) {
+    final sellerJson = Map<String, dynamic>.from(payload['seller'] as Map);
+    final seller = SellerItem.fromJson(sellerJson);
+    final rawProducts = payload['products'] as List? ?? const [];
+    final products = rawProducts.map((item) =>
+        Product.fromJson(Map<String, dynamic>.from(item as Map))).toList(growable: false);
+    final profile = _sellerProfileMap(sellerJson);
+    return SellerProfile(
+      seller: seller, products: products,
+      followersCount: _toCount(profile['followers_count'] ?? profile['followersCount']),
+      reportsCount: _toCount(profile['reports_count'] ?? profile['reportsCount']));
+  }
+
+  static Future<void> _refreshSellerProfile(String sellerId, String expectedUserId) async {
+    try {
+      final sellerResponse = await _client.from('public_profiles').select('*')
+          .eq('id', sellerId).maybeSingle();
+      if (_authenticatedUserId != expectedUserId || sellerResponse == null) return;
+      final role = (sellerResponse['role'] ?? '').toString().toLowerCase();
+      final approval = (sellerResponse['approval_status'] ?? '').toString().toLowerCase();
+      if (role != 'seller' || (approval.isNotEmpty && approval != 'approved')) return;
+      final response = await _client.from('products').select()
+          .eq('seller_id', sellerId).eq('status', 'approved');
+      if (_authenticatedUserId != expectedUserId) return;
+      final products = List<Map<String, dynamic>>.from(response);
+      await _localStore.replaceSnapshot(entityType: 'seller_profile',
+          expectedUserId: expectedUserId,
+          records: {sellerId: {'seller': Map<String, dynamic>.from(sellerResponse),
+            'products': products}});
+    } catch (e) {
+      AppLogger.getModuleLogger('SellerService')
+          .w('Background seller profile refresh deferred (${e.runtimeType})');
     }
   }
 
