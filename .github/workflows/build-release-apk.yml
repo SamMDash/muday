@@ -204,14 +204,15 @@ jobs:
                     mv "$apk" "build/app/outputs/flutter-apk/muday-${VERSION}-${abi}.apk"
                   done
                   mv "$aab" "build/app/outputs/bundle/release/muday-${VERSION}.aab"
+                  mkdir -p build/release-artifacts
+                  cp build/app/outputs/flutter-apk/muday-*.apk build/release-artifacts/
+                  cp build/app/outputs/bundle/release/muday-*.aab build/release-artifacts/
 
             - name: Upload signed Android release artifacts to Workflow Storage
               uses: actions/upload-artifact@v4
               with:
                   name: android-release-artifacts
-                  path: |
-                      build/app/outputs/flutter-apk/muday-*.apk
-                      build/app/outputs/bundle/release/muday-*.aab
+                  path: build/release-artifacts/*
                   if-no-files-found: error
                   retention-days: 1
 
