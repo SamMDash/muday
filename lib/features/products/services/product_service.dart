@@ -112,6 +112,9 @@ class ProductService {
       }
       try {
         final cached = await _repository.getCachedProducts();
+        if (_currentUserId != requestUserId) {
+          throw StateError('The authenticated account changed while loading cached products.');
+        }
         if (cached.isNotEmpty) return cached;
       } catch (dbError) {
         logger.e('Offline cache failed: $dbError');
@@ -208,6 +211,9 @@ class ProductService {
         throw StateError('The authenticated account changed while loading products.');
       }
       final cached = await _repository.getCachedProducts();
+      if (_currentUserId != requestUserId) {
+        throw StateError('The authenticated account changed while loading cached products.');
+      }
       if (cached.isNotEmpty) {
         return {
           'products': cached,
@@ -243,6 +249,7 @@ class ProductService {
             'catalog_category',
             expectedUserId: requestUserId,
           );
+          if (_currentUserId != requestUserId) return [];
           if (cached.isNotEmpty) return cached;
         } catch (_) {
           // Static taxonomy remains available when SQLite is unavailable.
@@ -257,6 +264,7 @@ class ProductService {
           expectedUserId: requestUserId,
         );
       }
+      if (_currentUserId != requestUserId) return [];
       return brands;
     } catch (e) {
       logger.e('Error fetching main categories, using local catalogue: $e');
@@ -266,10 +274,12 @@ class ProductService {
           'catalog_category',
           expectedUserId: requestUserId,
         );
+        if (_currentUserId != requestUserId) return [];
         if (cached.isNotEmpty) return cached;
       } catch (_) {
         // Fall back to the bundled taxonomy if local storage is unavailable.
       }
+      if (_currentUserId != requestUserId) return [];
       return CatalogTaxonomy.primaryCategories;
     }
   }
@@ -304,6 +314,7 @@ class ProductService {
             expectedUserId: requestUserId,
           );
         }
+        if (_currentUserId != requestUserId) return [];
         return categories;
       }
     } catch (e) {
@@ -316,14 +327,17 @@ class ProductService {
           cacheType,
           expectedUserId: requestUserId,
         );
+        if (_currentUserId != requestUserId) return [];
         if (cached.isNotEmpty) return cached;
       } catch (_) {
         // Fall through to the bundled taxonomy if SQLite is unavailable.
       }
     }
     if (normalizedBrand != null) {
+      if (_currentUserId != requestUserId) return [];
       return CatalogTaxonomy.subcategoriesFor(normalizedBrand);
     }
+    if (_currentUserId != requestUserId) return [];
     return [category ?? 'GENERAL'];
   }
 
@@ -430,6 +444,9 @@ class ProductService {
         }
       }
 
+      if (_currentUserId != requestUserId) {
+        throw StateError('The authenticated account changed while loading the product.');
+      }
       return Product.fromJson(productJson);
     } catch (e) {
       logger.e('Error fetching product from Supabase: $e');
