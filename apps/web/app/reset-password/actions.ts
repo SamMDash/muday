@@ -19,7 +19,8 @@ export async function updatePassword(formData: FormData) {
   const { error } = await supabase.auth.updateUser({ password });
 
   if (error) {
-    redirect('/reset-password?error=' + encodeURIComponent(error.message));
+    console.error('password update failed:', error.code ?? 'auth_error');
+    redirect('/reset-password?error=' + encodeURIComponent('Your password could not be updated. The reset link may have expired; request a new one and try again.'));
   }
 
   revalidatePath('/', 'layout');
