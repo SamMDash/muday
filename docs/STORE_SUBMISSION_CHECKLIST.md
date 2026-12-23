@@ -51,6 +51,13 @@ Before submission, open each URL in a private browser session and confirm it is 
 - [ ] Confirm privacy choices, analytics opt-out and crash-reporting opt-out behave as described in the policy.
 - [ ] Review the privacy policy and terms with qualified legal counsel for the jurisdictions where the app will be offered.
 
+## Verified app links and universal links
+
+- [ ] Set `APPLE_DEVELOPER_TEAM_ID` in the Next.js production environment to the 10-character Apple Developer Team ID.
+- [ ] Set `ANDROID_SHA256_CERT_FINGERPRINTS` to one or more colon-separated SHA-256 fingerprints. Include the Google Play App Signing certificate fingerprint, not only the upload-key fingerprint; separate multiple fingerprints with commas.
+- [ ] Deploy the Next.js app to `app.mudayshop.com` and confirm both `https://app.mudayshop.com/.well-known/apple-app-site-association` and `https://app.mudayshop.com/.well-known/assetlinks.json` return HTTP 200 and valid JSON after configuration.
+- [ ] Verify Android App Links and iOS Universal Links on physical devices after the association files are live.
+
 ## Android signing and release artifact
 
 Required GitHub Actions secrets:
