@@ -458,6 +458,8 @@ class LocalEntityStore {
   }
 
   /// Apply a bounded server delta page and advance its sequence cursor atomically.
+  /// Snapshot feed events are expanded into the feature's existing local rows,
+  /// while the cursor remains scoped to the feed entity type.
   Future<void> applyServerPage({
     required String entityType,
     required List<Map<String, dynamic>> changes,
@@ -466,6 +468,17 @@ class LocalEntityStore {
     final owner = _activeUserId;
     final db = await _database.database;
     final now = DateTime.now().millisecondsSinceEpoch;
+    final snapshotTarget = switch (entityType) {
+      'cart_snapshot' => 'cart_item',
+      'wishlist_snapshot' => 'wishlist_item',
+      _ => null,
+    };
+    final pendingMarker = switch (entityType) {
+      'cart_snapshot' => 'cart_sync',
+      'wishlist_snapshot' => 'wishlist_sync',
+      _ => null,
+    };
+
     await db.transaction((txn) async {
       if (_activeUserId != owner) {
         throw StateError('Account changed during delta synchronization.');
@@ -483,6 +496,7 @@ class LocalEntityStore {
       if (nextSequence < currentCursor) {
         throw StateError('Delta cursor cannot move backwards.');
       }
+
       for (final change in changes) {
         final entityId = change['entity_id'] as String;
         final sequence = change['sequence'] as int;
@@ -490,6 +504,84 @@ class LocalEntityStore {
           throw FormatException('Delta page exceeds its cursor boundary.');
         }
         if (sequence <= currentCursor) continue;
+
+        if (snapshotTarget != null && pendingMarker != null) {
+          final pendingRows = await txn.query(
+            'local_entities',
+            columns: ['sync_state'],
+            where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+            whereArgs: [owner, pendingMarker, owner],
+            limit: 1,
+          );
+          if (pendingRows.isNotEmpty &&
+              pendingRows.first['sync_state'] == 'pending') {
+            throw StateError(
+              'Pending local snapshot blocks delta for $entityType.',
+            );
+          }
+
+          final payload = Map<String, dynamic>.from(
+            (change['payload'] as Map?)?.cast<String, dynamic>() ??
+                const <String, dynamic>{},
+          );
+          final rawItems = change['deleted_at'] == null
+              ? payload['items']
+              : const <dynamic>[];
+          if (rawItems is! List) {
+            throw FormatException('Invalid $entityType snapshot payload.');
+          }
+
+          await txn.delete(
+            'local_entities',
+            where: 'owner_user_id = ? AND entity_type = ?',
+            whereArgs: [owner, snapshotTarget],
+          );
+          for (final rawItem in rawItems) {
+            if (rawItem is! Map) {
+              throw FormatException('Invalid item in $entityType snapshot.');
+            }
+            final item = Map<String, dynamic>.from(rawItem);
+            final productId = (item['product_id'] ??
+                    item['productId'] ??
+                    item['product'] ??
+                    item['id'])
+                ?.toString();
+            if (productId == null || productId.isEmpty) {
+              throw FormatException('Snapshot item is missing its product ID.');
+            }
+            await txn.insert(
+              'local_entities',
+              {
+                'owner_user_id': owner,
+                'entity_type': snapshotTarget,
+                'entity_id': productId,
+                'payload': jsonEncode(item),
+                'server_version': sequence,
+                'updated_at': now,
+                'sync_state': 'synced',
+                'deleted_at': null,
+              },
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
+          // Keep a durable snapshot version even when the collection is empty.
+          await txn.insert(
+            'local_entities',
+            {
+              'owner_user_id': owner,
+              'entity_type': entityType,
+              'entity_id': entityId,
+              'payload': jsonEncode(payload),
+              'server_version': sequence,
+              'updated_at': now,
+              'sync_state': 'synced',
+              'deleted_at': change['deleted_at'] as int?,
+            },
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+          continue;
+        }
+
         final localRows = await txn.query(
           'local_entities',
           columns: ['sync_state'],
@@ -497,9 +589,6 @@ class LocalEntityStore {
           whereArgs: [owner, entityType, entityId],
           limit: 1,
         );
-        // Do not advance the cursor past a remote change that conflicts
-        // with a pending local write. Abort this page so it can be retried
-        // after the outbox push or a domain-specific conflict resolution.
         if (localRows.isNotEmpty &&
             localRows.first['sync_state'] == 'pending') {
           throw StateError(
@@ -539,7 +628,10 @@ class LocalEntityStore {
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
     });
-    if (_activeUserId == owner) _changes.add('$owner:$entityType');
+    if (_activeUserId == owner) {
+      _changes.add('$owner:$entityType');
+      if (snapshotTarget != null) _changes.add('$owner:$snapshotTarget');
+    }
   }
 
   Future<List<Map<String, Object?>>> getPendingMutations({
