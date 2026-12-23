@@ -519,7 +519,6 @@ Future<void> _initializeNotifications() async {
 Future<void> _initializeAnalytics() async {
   try {
     // Bounded: analytics initialization must not keep the splash screen up.
-    // request must not keep the splash screen up.
     await AnalyticsService.getInstance().timeout(
       const Duration(seconds: 6),
     );
