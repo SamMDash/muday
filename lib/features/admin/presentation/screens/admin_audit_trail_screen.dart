@@ -308,7 +308,7 @@ class _AuditDetail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              width: 100,
+              width: MediaQuery.sizeOf(context).width < 400 ? 84 : 100,
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
