@@ -97,6 +97,7 @@ void main() {
     late String pushAuditMigration;
     late String pushAttemptTimeMigration;
     late String pushRetryWorkerMigration;
+    late String cronHistoryCleanupMigration;
 
     setUpAll(() {
       notificationService = File('lib/features/notifications/presentation/providers/notification_provider.dart').readAsStringSync();
@@ -109,6 +110,7 @@ void main() {
       pushAuditMigration = File('supabase/migrations/20261223045213_preserve_push_delivery_audit_on_token_removal.sql').readAsStringSync();
       pushAttemptTimeMigration = File('supabase/migrations/20261223050050_track_push_delivery_attempt_time.sql').readAsStringSync();
       pushRetryWorkerMigration = File('supabase/migrations/20261223050758_schedule_push_delivery_retries.sql').readAsStringSync();
+      cronHistoryCleanupMigration = File('supabase/migrations/20261223051139_prune_push_retry_cron_history.sql').readAsStringSync();
     });
 
     test('notification data service does not reference widget/notifier mounted state', () {
@@ -163,6 +165,13 @@ void main() {
       expect(pushRetryWorkerMigration.contains("interval '7 days'"), isTrue);
       expect(pushRetryWorkerMigration.contains('REVOKE ALL ON FUNCTION public.dispatch_retryable_push_notifications() FROM PUBLIC, anon, authenticated, service_role'), isTrue);
       expect(pushRetryWorkerMigration.contains('x-push-dispatch-secret'), isTrue);
+    });
+
+    test('cron retry history is pruned without touching other jobs', () {
+      expect(cronHistoryCleanupMigration.contains("'muday-cron-run-history-cleanup'"), isTrue);
+      expect(cronHistoryCleanupMigration.contains("'15 3 * * *'"), isTrue);
+      expect(cronHistoryCleanupMigration.contains("'muday-push-delivery-retry'"), isTrue);
+      expect(cronHistoryCleanupMigration.contains("end_time < now() - interval '7 days'"), isTrue);
     });
 
     test('push retry timing does not rewrite the delivery creation timestamp', () {
