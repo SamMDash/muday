@@ -107,7 +107,8 @@ The client requests changes_after=last_sequence, applies a page in one SQLite tr
 ## Background behavior
 
 - On app start: restore local session/profile, render, then reconcile.
-- On connectivity restoration: drain the active account's outbox and pull deltas.
+- On connectivity restoration: drain the active account's existing feature outbox; a durable server delta feed is still pending.
+- On app resume: silently trigger the same authenticated outbox drain without blocking the resumed frame.
 - On app resume: perform the same lightweight reconciliation.
 - Background execution is best-effort on mobile OSes; correctness must not depend on a timer running while the OS has suspended the app.
 - No connectivity check or sync spinner blocks the dashboard.
