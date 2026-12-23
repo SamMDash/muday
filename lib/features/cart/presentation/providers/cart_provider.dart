@@ -89,6 +89,16 @@ class CartNotifier extends StateNotifier<CartState> {
   final Ref _ref;
   final CartService _cartService;
   String? get _currentUserId => Supabase.instance.client.auth.currentUser?.id;
+
+  String? _requireAuthenticatedOwner() {
+    final authState = _ref.read(authServiceProvider);
+    final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
+    if (ownerUserId == null || ownerUserId != _currentUserId) {
+      state = state.copyWith(error: 'Please sign in to use your cart.');
+      return null;
+    }
+    return ownerUserId;
+  }
   final SyncManager _syncManager = SyncManager.instance;
 
   // UUID for generating unique cart item IDs
@@ -121,6 +131,10 @@ class CartNotifier extends StateNotifier<CartState> {
   }
 
   Future<void> _handleAccountChange(String? userId) async {
+    if (userId == null) {
+      state = CartState();
+      return;
+    }
     state = CartState(isLoading: true);
     try {
       final localItems = await CartStorage.getLocalCart(userId: userId);
@@ -142,6 +156,10 @@ class CartNotifier extends StateNotifier<CartState> {
   /// Load cart on initialization - starts with local storage
   Future<void> _loadInitialCart() async {
     final ownerUserId = _currentUserId;
+    if (ownerUserId == null) {
+      state = CartState();
+      return;
+    }
     try {
       final localItems = await CartStorage.getLocalCart(userId: ownerUserId);
       if (_currentUserId != ownerUserId) return;
@@ -172,12 +190,8 @@ class CartNotifier extends StateNotifier<CartState> {
     try {
       final authState = _ref.read(authServiceProvider);
 
-      if (!authState.isAuthenticated) {
-        // User not signed in - just use local storage
-        final localItems = await CartStorage.getLocalCart(userId: requestUserId);
-        if (_currentUserId != requestUserId) return;
-        final List<CartItem> cleanItems = _filterCorruptedItems(localItems);
-        state = CartState(items: cleanItems, isLoading: false);
+      if (requestUserId == null || !authState.isAuthenticated) {
+        state = CartState();
         return;
       }
 
@@ -234,6 +248,8 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Add item to cart
   Future<void> addItem(Product product, {int quantity = 1}) async {
+    final ownerUserId = _requireAuthenticatedOwner();
+    if (ownerUserId == null) return;
     final existingIndex = state.items.indexWhere((item) => item.productId == product.id);
     final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
     final incrementError = CartQuantityPolicy.validate(
@@ -248,9 +264,6 @@ class CartNotifier extends StateNotifier<CartState> {
       state = state.copyWith(error: validationError);
       return;
     }
-
-    final authState = _ref.read(authServiceProvider);
-    final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
 
     // Update local state first for instant UI response
 
@@ -315,6 +328,8 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Remove item from cart
   Future<void> removeItem(String productId) async {
+    final ownerUserId = _requireAuthenticatedOwner();
+    if (ownerUserId == null) return;
     final authState = _ref.read(authServiceProvider);
     final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
 
@@ -349,6 +364,8 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Update item quantity
   Future<void> updateQuantity(String productId, int quantity) async {
+    final ownerUserId = _requireAuthenticatedOwner();
+    if (ownerUserId == null) return;
     final currentIndex = state.items.indexWhere((item) => item.productId == productId);
     if (currentIndex < 0) return;
     final currentItem = state.items[currentIndex];
@@ -420,6 +437,8 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Add item to cart (compatibility alias for CartItem)
   Future<void> addToCart(CartItem item) async {
+    final ownerUserId = _requireAuthenticatedOwner();
+    if (ownerUserId == null) return;
     final existingIndex = state.items.indexWhere((i) => i.productId == item.productId);
     final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
     final incrementError = CartQuantityPolicy.validate(
@@ -479,6 +498,8 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Clear cart
   Future<void> clearCart() async {
+    final ownerUserId = _requireAuthenticatedOwner();
+    if (ownerUserId == null) return;
     final authState = _ref.read(authServiceProvider);
     final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
 
@@ -531,31 +552,8 @@ class CartNotifier extends StateNotifier<CartState> {
       await fetchCart();
       if (_currentUserId != ownerUserId) return;
 
-      // Merge a guest cart into the signed-in account once, preserving the
-      // existing max-quantity merge rule and avoiding duplicate increments.
-      final mergedByProduct = <String, CartItem>{
-        for (final item in state.items) item.productId: item,
-      };
-      final guestItems = await CartStorage.getLocalCart();
-      if (_currentUserId != ownerUserId) return;
-      for (final guestItem in guestItems) {
-        final existing = mergedByProduct[guestItem.productId];
-        if (existing == null || guestItem.quantity > existing.quantity) {
-          mergedByProduct[guestItem.productId] = guestItem;
-        }
-      }
-
-      final mergedItems = mergedByProduct.values.toList();
-      for (final item in mergedItems) {
-        if (_currentUserId != ownerUserId) return;
-        await _cartService.setQuantityForUser(
-          expectedUserId: ownerUserId,
-          productId: item.productId,
-          quantity: item.quantity,
-        );
-      }
-      if (_currentUserId != ownerUserId) return;
-      await CartStorage.saveLocalCart(mergedItems, userId: ownerUserId);
+      // Legacy guest-cart content is intentionally not imported into an
+      // authenticated account. Clear it instead of reviving signed-out data.
       await CartStorage.clearLocalCart();
       await fetchCart();
     } catch (_) {
