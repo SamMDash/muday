@@ -47,9 +47,13 @@ class ProductService {
 
   /// Returns locally cached products for instant first paint.
   Future<List<Product>> getCachedProducts() async {
-    if (!_hasAuthenticatedSession) return [];
+    final requestUserId = _currentUserId;
+    if (requestUserId == null) return [];
     try {
-      return await _repository.getCachedProducts();
+      final products = await _repository.getCachedProducts(
+        expectedUserId: requestUserId,
+      );
+      return _currentUserId == requestUserId ? products : [];
     } catch (_) {
       return [];
     }
@@ -118,7 +122,7 @@ class ProductService {
         throw StateError('The authenticated account changed while loading products.');
       }
       try {
-        final cached = await _repository.getCachedProducts();
+        final cached = await _repository.getCachedProducts(expectedUserId: requestUserId);
         if (_currentUserId != requestUserId) {
           throw StateError('The authenticated account changed while loading cached products.');
         }
