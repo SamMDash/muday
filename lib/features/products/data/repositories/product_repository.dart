@@ -10,7 +10,10 @@ class ProductRepository {
 
   /// Syncs a paginated server response without deleting products from other
   /// pages already stored for this account.
-  Future<void> syncProducts(List<Product> products) async {
+  Future<void> syncProducts(
+    List<Product> products, {
+    String? expectedUserId,
+  }) async {
     if (kIsWeb || products.isEmpty) return;
     try {
       final records = <String, Map<String, dynamic>>{};
@@ -21,6 +24,7 @@ class ProductRepository {
         await _store.upsertRecords(
           entityType: _entityType,
           records: records,
+          expectedUserId: expectedUserId,
         );
       }
     } catch (e) {
