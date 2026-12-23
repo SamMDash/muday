@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final chatServiceProvider = Provider<ChatService>((ref) {
@@ -7,6 +8,7 @@ final chatServiceProvider = Provider<ChatService>((ref) {
 });
 
 class ChatService {
+  static final LocalEntityStore _localStore = LocalEntityStore();
   final SupabaseClient _client;
 
   ChatService(this._client);
@@ -256,22 +258,70 @@ class ChatService {
 
     final from = (page - 1) * limit;
     final to = from + limit - 1;
+    final entityType =
+        'chat_message:${productId ?? 'legacy-null'}:${bId ?? user.id}:${sId ?? user.id}';
 
-    final response = await query
-        .order('created_at', ascending: false)
-        .range(from, to);
+    try {
+      final response = await query
+          .order('created_at', ascending: false)
+          .range(from, to);
 
-    final List<dynamic> data = response;
-    return data
-        .map((item) {
-          final msg = Map<String, dynamic>.from(item);
-          msg['isMine'] = msg['sender_id'] == user.id;
-          return ChatMessage.fromJson(msg);
-        })
-        .toList()
-        .reversed
-        .toList();
+      final List<dynamic> data = response;
+      final messages = data.map((item) {
+        final msg = Map<String, dynamic>.from(item);
+        msg['isMine'] = msg['sender_id'] == user.id;
+        return ChatMessage.fromJson(msg);
+      }).toList().reversed.toList();
+
+      final records = <String, Map<String, dynamic>>{
+        for (final message in messages)
+          if (message.id.isNotEmpty)
+            message.id: _messageToLocalJson(message),
+      };
+      if (records.isNotEmpty) {
+        await _localStore.upsertRecords(
+          entityType: entityType,
+          records: records,
+        );
+      }
+      return messages;
+    } catch (_) {
+      // A network failure does not erase the last committed conversation view.
+      try {
+        final rows = await _localStore.getAll(entityType);
+        final cached = rows
+            .map((row) => ChatMessage.fromJson({
+                  ...row.payload,
+                  'isMine': row.payload['sender_id'] == user.id,
+                }))
+            .toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+        final start = (page - 1) * limit;
+        if (start >= cached.length) return const [];
+        return cached.skip(start).take(limit).toList(growable: false);
+      } catch (_) {
+        return const [];
+      }
+    }
   }
+
+  Map<String, dynamic> _messageToLocalJson(ChatMessage message) => {
+        'id': message.id,
+        'product_id': message.productId,
+        'buyer_id': message.buyerId,
+        'seller_id': message.sellerId,
+        'sender_id': message.senderId,
+        'receiver_id': message.receiverId,
+        'sender_name': message.senderName,
+        'sender_photo_url': message.senderPhotoUrl,
+        'message': message.text,
+        'type': message.type,
+        'product_snapshot': message.productSnapshot?.toJson(),
+        'is_read': message.isRead,
+        'isMine': message.isMine,
+        'created_at': message.createdAt.toIso8601String(),
+        'read_at': message.readAt?.toIso8601String(),
+      };
 
   Future<ChatMessage> sendMessage({
     required String? productId,
