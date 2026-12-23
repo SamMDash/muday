@@ -57,7 +57,19 @@ void main() {
         throwsA(isA<StateError>()),
       );
       await expectLater(
+        guestService.fetchProducts(),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        guestService.fetchProductById('product-1'),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
         guestService.getProductOptions(),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        guestService.getBrandCategoryMap(),
         throwsA(isA<StateError>()),
       );
     });
