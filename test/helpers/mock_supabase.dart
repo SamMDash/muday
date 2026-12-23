@@ -105,7 +105,13 @@ class FakeGoTrueClient extends Fake implements GoTrueClient {
   final String? userId;
 
   @override
-  User? get currentUser => userId == null ? null : User(id: userId!);
+  User? get currentUser => userId == null ? null : User(
+            id: userId!,
+            appMetadata: const <String, dynamic>{},
+            userMetadata: const <String, dynamic>{},
+            aud: 'authenticated',
+            createdAt: DateTime.utc(2026, 1, 1).toIso8601String(),
+          );
 
   @override
   Session? get currentSession => userId == null
@@ -113,7 +119,13 @@ class FakeGoTrueClient extends Fake implements GoTrueClient {
       : Session(
           accessToken: 'test-access-token',
           tokenType: 'bearer',
-          user: User(id: userId!),
+          user: User(
+            id: userId!,
+            appMetadata: const <String, dynamic>{},
+            userMetadata: const <String, dynamic>{},
+            aud: 'authenticated',
+            createdAt: DateTime.utc(2026, 1, 1).toIso8601String(),
+          ),
         );
 }
 
