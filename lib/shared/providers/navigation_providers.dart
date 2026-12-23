@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/core/database/local_entity_providers.dart';
 import '../models/navigation_model.dart';
 import '../services/navigation_service.dart';
 import '../services/seller_service.dart';
@@ -16,13 +18,27 @@ final sellersByCategoryProvider =
     });
 
 final sellersByCategoryResultProvider =
-    FutureProvider.family<CategorySellersResult, String>((ref, category) async {
-      return await SellerService.getSellersByCategoryResult(category);
-    });
+    StreamProvider.family<CategorySellersResult, String>((ref, category) {
+  final store = ref.watch(localEntityStoreProvider);
+  final normalized = category.toUpperCase();
+  // Starts a silent remote reconciliation; the screen itself observes SQLite.
+  unawaited(SellerService.getSellersByCategoryResult(category));
+  return store.watch('seller_category_$normalized').map((records) {
+    return CategorySellersResult(
+      sellers: records.map((record) => SellerItem.fromJson(record.payload)).toList(),
+      category: normalized,
+      requestedCategory: normalized,
+      isFallback: false,
+    );
+  });
+});
 
-/// Top Sellers Provider - provides top featured sellers for home screen
-final topSellersProvider = FutureProvider<List<SellerItem>>((ref) async {
-  return await SellerService.getTopSellers(limit: 6);
+/// Top sellers are rendered from SQLite; network refreshes only update the store.
+final topSellersProvider = StreamProvider<List<SellerItem>>((ref) {
+  final store = ref.watch(localEntityStoreProvider);
+  unawaited(SellerService.getTopSellers(limit: 6));
+  return store.watch('seller_featured_6').map((records) =>
+      records.map((record) => SellerItem.fromJson(record.payload)).toList());
 });
 
 /// All Sellers Provider - provides all sellers with categories for sellers screen
