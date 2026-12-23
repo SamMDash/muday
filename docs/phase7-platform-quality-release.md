@@ -45,6 +45,7 @@ The user has requested implementation first and will arrange verification later.
 ### Account-deletion reliability
 
 - The Supabase `delete-account` Edge Function now fails closed when order anonymization, any configured personal-data cleanup step, or Auth identity deletion fails. It no longer reports success after silently skipping a failed cleanup operation.
+- The cleanup list now targets only tables present in the repository schema. Cart and wishlist line items are stored as JSONB on their parent rows; nonexistent `cart_items` and `user_addresses` table references were removed so fail-closed handling does not block valid deletions.
 - Client-facing failure responses are generic and do not expose raw database/provider error details; server logs retain only the failing table and error code where available.
 - Added focused source-contract tests for requester authentication, administrator-only cross-account deletion, cleanup failure handling, deletion ordering and generic error responses, and included them in the manual verification workflow.
 
