@@ -172,10 +172,8 @@ Deno.serve(async (request: Request) => {
       const isUnregistered = fcmResponse.status === 404 ||
         details.some((detail: Record<string, unknown>) => detail?.errorCode === "UNREGISTERED");
       if (isUnregistered) {
-        const remove = await db(`device_push_tokens?id=eq.${device.id}`, {
-          method: "DELETE", headers: { Prefer: "return=minimal" },
-        });
-        if (!remove.ok) throw new Error("Could not remove expired device token");
+        // Persist the failure before deleting the token. The FK now uses
+        // ON DELETE SET NULL so the delivery audit row survives token cleanup.
         const deliveryUpdate = await db(filter, {
           method: "PATCH",
           body: JSON.stringify({ status: "failed", last_error: "FCM token expired; removed" }),
@@ -184,6 +182,10 @@ Deno.serve(async (request: Request) => {
         if (!deliveryUpdate.ok) {
           throw new Error("Could not persist expired-token delivery failure");
         }
+        const remove = await db(`device_push_tokens?id=eq.${device.id}`, {
+          method: "DELETE", headers: { Prefer: "return=minimal" },
+        });
+        if (!remove.ok) throw new Error("Could not remove expired device token");
         invalid++;
         continue;
       }
