@@ -41,38 +41,45 @@ class AppDatabase {
     if (oldVersion < 2) {
       // Freshly create the current schema; it already includes account scope.
       await _createTablesV2(db);
-    } else if (oldVersion < 3) {
-      // Existing anonymous queue entries cannot be safely attributed to an
-      // account. Rebuild the table with an account-scoped uniqueness key and
-      // discard legacy rows rather than risk cross-account replay.
-      await db.execute('DROP INDEX IF EXISTS idx_sync_queue_priority');
-      await db.execute('ALTER TABLE sync_queue RENAME TO sync_queue_legacy');
-      await db.execute('''
-        CREATE TABLE sync_queue(
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          userId TEXT NOT NULL,
-          endpoint TEXT NOT NULL,
-          method TEXT NOT NULL,
-          data TEXT,
-          headers TEXT,
-          entityType TEXT,
-          entityId TEXT,
-          priority INTEGER DEFAULT 0,
-          retries INTEGER DEFAULT 0,
-          maxRetries INTEGER DEFAULT 3,
-          lastRetryTime INTEGER,
-          error TEXT,
-          createdAt INTEGER NOT NULL,
-          UNIQUE(userId, endpoint, method, entityId)
-        )
-      ''');
-      await db.execute('DROP TABLE sync_queue_legacy');
-      await db.execute(
-        'CREATE INDEX IF NOT EXISTS idx_sync_queue_user_priority ON sync_queue(userId, priority DESC, createdAt ASC)',
-      );
-      await db.execute(
-        'CREATE INDEX IF NOT EXISTS idx_sync_queue_retries ON sync_queue(retries)',
-      );
+    }
+    if (oldVersion < 3) {
+      // Version-1 installations may have an older anonymous queue even when
+      // the other tables already exist. Inspect the real schema rather than
+      // relying only on the database version.
+      final columns = await db.rawQuery('PRAGMA table_info(sync_queue)');
+      final hasOwnerColumn =
+          columns.any((column) => column['name'] == 'userId');
+      if (!hasOwnerColumn) {
+        // Anonymous legacy rows cannot safely be assigned to an account.
+        await db.execute('DROP INDEX IF EXISTS idx_sync_queue_priority');
+        await db.execute('ALTER TABLE sync_queue RENAME TO sync_queue_legacy');
+        await db.execute('''
+          CREATE TABLE sync_queue(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            userId TEXT NOT NULL,
+            endpoint TEXT NOT NULL,
+            method TEXT NOT NULL,
+            data TEXT,
+            headers TEXT,
+            entityType TEXT,
+            entityId TEXT,
+            priority INTEGER DEFAULT 0,
+            retries INTEGER DEFAULT 0,
+            maxRetries INTEGER DEFAULT 3,
+            lastRetryTime INTEGER,
+            error TEXT,
+            createdAt INTEGER NOT NULL,
+            UNIQUE(userId, endpoint, method, entityId)
+          )
+        ''');
+        await db.execute('DROP TABLE sync_queue_legacy');
+        await db.execute(
+          'CREATE INDEX IF NOT EXISTS idx_sync_queue_user_priority ON sync_queue(userId, priority DESC, createdAt ASC)',
+        );
+        await db.execute(
+          'CREATE INDEX IF NOT EXISTS idx_sync_queue_retries ON sync_queue(retries)',
+        );
+      }
     }
     if (oldVersion < 4) {
       await _createLocalFirstTables(db);
