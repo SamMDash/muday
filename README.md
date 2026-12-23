@@ -63,7 +63,8 @@ The existing Supabase project is intentionally retained. Read these documents be
 - [Muday identity reset](docs/muday-identity-reset.md)
 - [Supabase setup guide](docs/SUPABASE_SETUP_GUIDE.md)
 - [Payment architecture and setup](docs/payments/payment-architecture-and-setup.md)
-- [Release readiness](docs/stage10-release-readiness.md)
+- [Phase 7 platform quality and release readiness](docs/phase7-platform-quality-release.md)
+- [Detailed release readiness](docs/stage10-release-readiness.md)
 
 Use `.env.example` and `apps/web/.env.example` as variable-name templates. Real environment files, service-role keys, signing keys, OAuth secrets and payment secrets must never be committed.
 
