@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/database/local_entity_store.dart';
+import 'package:zemen/core/sync/local_outbox_processor.dart';
 import '../data/models/cart_item.dart';
 
 /// SQLite-backed, account-scoped cart snapshots.
@@ -55,6 +57,7 @@ class CartStorage {
   static Future<void> saveLocalCart(
     List<CartItem> items, {
     String? userId,
+    bool queueSync = false,
   }) async {
     if (!_isActiveUser(userId)) return;
     try {
@@ -62,7 +65,26 @@ class CartStorage {
       for (final item in items) {
         records[item.productId] = item.toJson();
       }
-      await _store.replaceSnapshot(entityType: _entityType, records: records, expectedUserId: userId);
+      if (queueSync) {
+        await _store.replaceSnapshotAndEnqueueMutation(
+          entityType: _entityType,
+          records: records,
+          mutationEntityType: 'cart_sync',
+          mutationEntityId: userId!,
+          mutationPayload: {
+            'items': items.map((item) => {
+              'product_id': item.productId,
+              'qty': item.quantity,
+              ...item.toJson(),
+            }).toList(),
+          },
+          mutationType: 'cart_snapshot_upsert',
+          expectedUserId: userId,
+        );
+        unawaited(LocalOutboxProcessor.instance.processPending());
+      } else {
+        await _store.replaceSnapshot(entityType: _entityType, records: records, expectedUserId: userId);
+      }
     } catch (_) {
       // A stale account must never be allowed to write into another account.
     }
