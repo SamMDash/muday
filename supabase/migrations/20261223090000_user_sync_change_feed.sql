@@ -67,7 +67,7 @@ begin
     pg_catalog.jsonb_build_object('items', v_items), v_deleted_at
   );
 
-  return case when tg_op = 'DELETE' then old else new end;
+  if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $$;
 
