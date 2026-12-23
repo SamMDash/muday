@@ -367,6 +367,7 @@ class SellerService {
   /// Report a seller in Supabase
   static Future<int?> reportSeller(String sellerId, String reason) async {
     try {
+      if (_authenticatedUserId == null) return null;
       // Logic for reporting a seller (e.g., inserting into a reports table)
       return 1;
     } catch (e) {
