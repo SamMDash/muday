@@ -215,7 +215,7 @@ class DataPreloader {
   static Future<List<CatalogItem>?> getPreloadedCategories() async {
     final userId = _currentUserId;
     if (userId == null) return null;
-    return CacheService.get<List<CatalogItem>>(
+    final cached = await CacheService.get<List<CatalogItem>>(
       _accountCacheKey(_categoriesCacheKey, userId),
       fromJson:
           (json) =>
@@ -223,13 +223,14 @@ class DataPreloader {
                   .map((item) => CatalogItem.fromJson(item))
                   .toList(),
     );
+    return _isCurrentUser(userId) ? cached : null;
   }
 
   /// Get preloaded featured products from cache
   static Future<List<Product>?> getPreloadedFeaturedProducts() async {
     final userId = _currentUserId;
     if (userId == null) return null;
-    return CacheService.get<List<Product>>(
+    final cached = await CacheService.get<List<Product>>(
       _accountCacheKey(_featuredProductsCacheKey, userId),
       fromJson:
           (json) =>
@@ -237,13 +238,14 @@ class DataPreloader {
                   .map((item) => Product.fromJson(item))
                   .toList(),
     );
+    return _isCurrentUser(userId) ? cached : null;
   }
 
   /// Get preloaded top products from cache
   static Future<List<Product>?> getPreloadedTopProducts() async {
     final userId = _currentUserId;
     if (userId == null) return null;
-    return CacheService.get<List<Product>>(
+    final cached = await CacheService.get<List<Product>>(
       _accountCacheKey(_topProductsCacheKey, userId),
       fromJson:
           (json) =>
@@ -251,13 +253,14 @@ class DataPreloader {
                   .map((item) => Product.fromJson(item))
                   .toList(),
     );
+    return _isCurrentUser(userId) ? cached : null;
   }
 
   /// Get preloaded top sellers from cache
   static Future<List<SellerItem>?> getPreloadedTopSellers() async {
     final userId = _currentUserId;
     if (userId == null) return null;
-    return CacheService.get<List<SellerItem>>(
+    final cached = await CacheService.get<List<SellerItem>>(
       _accountCacheKey(_topSellersCacheKey, userId),
       fromJson:
           (json) =>
@@ -265,6 +268,7 @@ class DataPreloader {
                   .map((item) => SellerItem.fromJson(item))
                   .toList(),
     );
+    return _isCurrentUser(userId) ? cached : null;
   }
 
   /// Check if specific data type is preloaded
