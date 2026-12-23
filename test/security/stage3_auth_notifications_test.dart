@@ -70,6 +70,7 @@ void main() {
     late String preferencesModel;
     late String fcmService;
     late String pushRetryMigration;
+    late String pushAuditMigration;
 
     setUpAll(() {
       notificationService = File('lib/features/notifications/presentation/providers/notification_provider.dart').readAsStringSync();
@@ -79,6 +80,7 @@ void main() {
       preferencesModel = File('lib/features/notifications/data/models/notification_preferences_model.dart').readAsStringSync();
       fcmService = File('lib/features/notifications/data/services/fcm_push_service.dart').readAsStringSync();
       pushRetryMigration = File('supabase/migrations/20261223044926_retry_stale_push_delivery_claims.sql').readAsStringSync();
+      pushAuditMigration = File('supabase/migrations/20261223045213_preserve_push_delivery_audit_on_token_removal.sql').readAsStringSync();
     });
 
     test('notification data service does not reference widget/notifier mounted state', () {
@@ -122,6 +124,15 @@ void main() {
       expect(pushRetryMigration.contains("power(2"), isTrue);
       expect(pushFunction.contains('Could not persist failed push delivery'), isTrue);
       expect(pushFunction.contains('Could not persist expired-token delivery failure'), isTrue);
+    });
+
+    test('expired-token cleanup retains the delivery audit row', () {
+      expect(pushAuditMigration.contains('ALTER COLUMN device_token_id DROP NOT NULL'), isTrue);
+      expect(pushAuditMigration.contains('ON DELETE SET NULL'), isTrue);
+      final failureWrite = pushFunction.indexOf('FCM token expired; removed');
+      final tokenDelete = pushFunction.indexOf('device_push_tokens?id=eq.');
+      expect(failureWrite, greaterThanOrEqualTo(0));
+      expect(tokenDelete, greaterThan(failureWrite));
     });
 
     test('FCM dispatcher accepts Muday release and debug package identifiers', () {
