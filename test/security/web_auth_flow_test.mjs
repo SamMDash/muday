@@ -41,6 +41,14 @@ test('password recovery does not disclose whether an email is registered', () =>
   assert.match(reset, /NEXT_PUBLIC_SITE_URL/);
 });
 
+test('auth callback redirects only to the configured site origin', () => {
+  assert.match(callback, /process\.env\.NEXT_PUBLIC_SITE_URL/);
+  assert.match(callback, /configuredSiteOrigin\(\)/);
+  assert.doesNotMatch(callback, /new URL\(next, origin\).*request\.url/s);
+  assert.doesNotMatch(callback, /const \{ searchParams, origin \}/);
+  assert.match(callback, /status: 503/);
+});
+
 test('OAuth callback exchanges PKCE code and restricts the return path', () => {
   assert.match(callback, /exchangeCodeForSession\(code\)/);
   assert.match(callback, /safeInternalPath\(searchParams\.get\('next'\)\)/);
