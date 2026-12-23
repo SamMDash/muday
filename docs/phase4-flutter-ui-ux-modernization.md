@@ -30,6 +30,7 @@
 - The add-product publishing overlay now sizes to the available phone width, and its Drafts/Save/Publish actions stack below 420 logical pixels so the primary publishing action remains full-width and readable.
 - Cart item cards now reduce the product-image footprint on very narrow phones and wrap quantity/action groups instead of forcing them into one horizontal row. Quantity controls meet a 44×44 logical-pixel target and expose explicit decrease/increase labels to assistive technology.
 - Seller dashboard quick-stat cards now expose one concise screen-reader announcement combining each metric label and value; decorative iconography is hidden from assistive technology to avoid redundant or misleading announcements.
+- Saved-address and payment-method list headers now wrap their title and primary action rather than forcing both into one row on narrow layouts.
 - Saved-address forms now stack City/Region and Postal Code/Country pairs below 420 logical pixels instead of compressing required fields into narrow columns.
 - The seller profile editor stacks its City/Region fields on compact widths and stacks the specialty input/action below 360 logical pixels; desktop layouts retain their side-by-side form controls.
 - Order tracking now constrains long carrier/tracking identifiers to a two-line selectable region, preventing a long tracking code from pushing the package ledger beyond the phone viewport.
