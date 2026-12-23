@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/database/local_entity_store.dart';
+import 'package:zemen/core/sync/local_outbox_processor.dart';
 import '../../cart/data/models/cart_item.dart';
 
 /// SQLite-backed, account-scoped wishlist snapshots.
@@ -55,6 +57,7 @@ class WishlistStorage {
   static Future<void> saveLocalWishlist(
     List<CartItem> items, {
     String? userId,
+    bool queueSync = false,
   }) async {
     if (!_isActiveUser(userId)) return;
     try {
@@ -63,6 +66,15 @@ class WishlistStorage {
         records[item.productId] = item.toJson();
       }
       await _store.replaceSnapshot(entityType: _entityType, records: records, expectedUserId: userId);
+      if (queueSync && _isActiveUser(userId)) {
+        await _store.save(
+          entityType: 'wishlist_sync',
+          entityId: userId!,
+          payload: {'items': items.map((item) => item.toJson()).toList()},
+          mutationType: 'wishlist_upsert',
+        );
+        unawaited(LocalOutboxProcessor.instance.processPending());
+      }
     } catch (_) {
       // Ignore stale-account writes; never fall back to unscoped storage.
     }
