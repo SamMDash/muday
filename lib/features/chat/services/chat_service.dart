@@ -88,24 +88,29 @@ class ChatService {
           .count(CountOption.exact);
 
       if (_client.auth.currentUser?.id != user.id) return 0;
-      return response.count ?? 0;
+      final count = response.count ?? 0;
+      await _localStore.replaceSnapshot(
+        entityType: 'chat_unread_count',
+        records: {
+          'total': {'count': count},
+        },
+        expectedUserId: user.id,
+      );
+      return count;
     } catch (_) {
-      // Inbox summaries retain the last known unread totals for offline use.
+      // Keep this as a separate cache: the inbox is paginated, while unread
+      // counts must include every conversation in the account.
       if (_client.auth.currentUser?.id != user.id ||
           _client.auth.currentSession == null) {
         return 0;
       }
       try {
         final rows = await _localStore.getAll(
-          'chat_conversation',
+          'chat_unread_count',
           expectedUserId: user.id,
         );
-        if (_client.auth.currentUser?.id != user.id) return 0;
-        return rows.fold<int>(
-          0,
-          (total, row) =>
-              total + (int.tryParse('${row.payload['unread_count'] ?? 0}') ?? 0),
-        );
+        if (_client.auth.currentUser?.id != user.id || rows.isEmpty) return 0;
+        return int.tryParse('${rows.first.payload['count'] ?? 0}') ?? 0;
       } catch (_) {
         return 0;
       }
