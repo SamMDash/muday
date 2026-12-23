@@ -1081,7 +1081,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         color: Colors.black.withValues(alpha: 0.45),
         child: Center(
           child: Container(
-            width: 360,
+            width: (MediaQuery.sizeOf(context).width - 48).clamp(180.0, 360.0).toDouble(),
             margin: const EdgeInsets.all(24),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
