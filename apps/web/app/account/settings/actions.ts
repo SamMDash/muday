@@ -3,18 +3,14 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { getSiteOrigin } from '@/lib/site-origin';
 
 function emailChangeRedirectUrl(): string | null {
-  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? '';
-  try {
-    const parsed = new URL(configuredOrigin);
-    if (parsed.protocol !== 'https:' && parsed.hostname !== 'localhost') return null;
-    const callback = new URL('/auth/callback', parsed.origin);
-    callback.searchParams.set('next', '/account/settings?emailChangeSent=1');
-    return callback.toString();
-  } catch {
-    return null;
-  }
+  const origin = getSiteOrigin();
+  if (!origin) return null;
+  const callback = new URL('/auth/callback', origin);
+  callback.searchParams.set('next', '/account/settings?emailChangeSent=1');
+  return callback.toString();
 }
 
 export async function requestEmailChangeCode() {
