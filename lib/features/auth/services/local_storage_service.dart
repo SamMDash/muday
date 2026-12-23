@@ -4,6 +4,8 @@ import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/services/data_preloader.dart';
+import 'package:zemen/core/services/cache/cache_service.dart';
+import 'package:zemen/core/services/database/database_service.dart';
 import 'package:zemen/features/auth/utils/token_storage.dart';
 import 'package:zemen/features/profile/data/models/user.dart' as model;
 
@@ -79,6 +81,8 @@ class LocalStorageService {
       await prefs.remove(key);
     }
     await AppDatabase.instance.clearAllUserData();
+    await DatabaseService.instance.clearAllData();
+    await CacheService.clearAll();
     await LocalPersistenceManager.instance.clearAllCache();
     await ImageCacheManager.instance.clearCache();
     await DataPreloader.clearPreloadedData();
