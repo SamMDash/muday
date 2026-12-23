@@ -94,7 +94,7 @@ class _AdminContentReportsScreenState
         builder: (context, setDialogState) => AlertDialog(
           title: const Text('Review content report'),
           content: SizedBox(
-            width: 560,
+            width: (MediaQuery.sizeOf(context).width - 56).clamp(200.0, 560.0),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,7 +358,13 @@ class _ReportDetail extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(width: 100, child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700))),
+            SizedBox(
+              width: MediaQuery.sizeOf(context).width < 400 ? 84 : 100,
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
             Expanded(child: SelectableText(value)),
           ],
         ),
