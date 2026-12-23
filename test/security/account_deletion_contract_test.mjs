@@ -26,6 +26,13 @@ test("any configured personal-data cleanup failure stops deletion", () => {
   assert.doesNotMatch(source, /error\.message\.toLowerCase\(\)\.includes\("does not exist"\)/);
 });
 
+test("cleanup targets only real schema tables and relies on parent JSONB rows", () => {
+  const cleanupBlock = source.match(/const cleanupTables = \[([\\s\\S]*?)\] as const/)?.[1] ?? "";
+  assert.match(cleanupBlock, /"carts", "user_id"/);
+  assert.match(cleanupBlock, /"wishlists", "user_id"/);
+  assert.doesNotMatch(cleanupBlock, /"cart_items"|"user_addresses"/);
+});
+
 test("auth identity is deleted only after personal-data cleanup succeeds", () => {
   const cleanupPosition = source.indexOf("for (const [table, column] of cleanupTables)");
   const authDeletePosition = source.indexOf("serviceClient.auth.admin.deleteUser(targetUserId)");
