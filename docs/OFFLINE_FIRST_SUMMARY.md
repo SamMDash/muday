@@ -29,6 +29,7 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 - ProductRepository now stores paginated catalogue records and category taxonomy in the same account-scoped SQLite entity store; product-cache/catalogue reads are session-gated.
 - Buyer order history now hydrates from SQLite first, reconciles from Supabase, and imports the matching legacy order-history snapshot once.
 - Chat conversation summaries and message pages are cached in SQLite per authenticated account and are used when the network request fails.
+- SyncScheduler now silently drains the existing authenticated feature outbox when the app resumes, in addition to its connectivity-restoration trigger.
 
 ## Not yet complete
 
