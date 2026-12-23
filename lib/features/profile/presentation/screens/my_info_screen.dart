@@ -400,22 +400,33 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                             label: 'Street',
                           ),
                           const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _textField(
-                                  controller: _cityController,
-                                  label: 'City',
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: _textField(
-                                  controller: _regionController,
-                                  label: 'Region',
-                                ),
-                              ),
-                            ],
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final cityField = _textField(
+                                controller: _cityController,
+                                label: 'City',
+                              );
+                              final regionField = _textField(
+                                controller: _regionController,
+                                label: 'Region',
+                              );
+                              if (constraints.maxWidth < 420) {
+                                return Column(
+                                  children: [
+                                    cityField,
+                                    const SizedBox(height: 16),
+                                    regionField,
+                                  ],
+                                );
+                              }
+                              return Row(
+                                children: [
+                                  Expanded(child: cityField),
+                                  const SizedBox(width: 16),
+                                  Expanded(child: regionField),
+                                ],
+                              );
+                            },
                           ),
                           const SizedBox(height: 16),
                           _textField(
