@@ -728,11 +728,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                           color: AppDesignSystem.heading,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          '${fulfillment?.shippingCarrier ?? 'Carrier'}: ${fulfillment?.trackingNumber ?? 'Tracking pending'}',
-                          style: AppDesignSystem.labelSmall.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppDesignSystem.heading,
+                        Expanded(
+                          child: SelectableText(
+                            '${fulfillment?.shippingCarrier ?? 'Carrier'}: ${fulfillment?.trackingNumber ?? 'Tracking pending'}',
+                            maxLines: 2,
+                            style: AppDesignSystem.labelSmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppDesignSystem.heading,
+                            ),
                           ),
                         ),
                       ],
