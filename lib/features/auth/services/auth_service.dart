@@ -159,6 +159,7 @@ class AuthService extends StateNotifier<AuthState> {
       // authenticated session is available, hydrate the UI from the matching
       // local profile before attempting any profile API request.
       final cachedProfile = await _localStorageService.loadUser(session.user.id);
+      if (_client.auth.currentUser?.id != session.user.id) return;
       final metadata = session.user.userMetadata ?? const <String, dynamic>{};
       final profile = cachedProfile ?? model.User.fromJson({
         'id': session.user.id,
@@ -241,6 +242,7 @@ class AuthService extends StateNotifier<AuthState> {
         profile = await _authApiService.createProfileFromAuth(session.user);
       }
 
+      if (!mounted || _client.auth.currentUser?.id != session.user.id) return;
       await _localStorageService.persistUser(profile);
       final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
         profile.id,
