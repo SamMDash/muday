@@ -63,6 +63,17 @@ Files:
 - `apps/web/app/login/actions.ts`
 - `test/security/web_auth_flow_test.mjs`
 
+### Seller application and review submission hardening
+
+- Seller signup now uses the same canonical site-origin helper as the other auth flows; it no longer trusts the incoming request `Origin` header to build the email confirmation callback.
+- Seller signup failures log only the auth error code and return a generic message. The confirmation landing URL no longer includes the seller's email address in its query string.
+- Product review submission validates the product UUID, constrains the return slug to a safe path segment, and returns a generic database failure message while logging only the database error code.
+
+Files:
+- `apps/web/app/seller/apply/actions.ts`
+- `apps/web/app/product/[id]/review-actions.ts`
+- `test/security/web_auth_flow_test.mjs`
+
 ### Buyer order cancellation inventory semantics
 
 - Reviewed the buyer cancellation action against the database trigger chain rather than replacing it with an unverified RPC.
