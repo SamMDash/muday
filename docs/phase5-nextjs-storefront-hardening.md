@@ -1,0 +1,71 @@
+# Phase 5 — Next.js storefront and buyer-commerce hardening
+
+**Working branch:** `feat/ethiopian-luxe`  
+**Application:** `apps/web` (Next.js)  
+**Canonical browser storefront:** `https://app.mudayshop.com` (domain/provider configuration remains separately gated)  
+**Backend:** existing Supabase project `rqyudnsguyrelbgznaot`
+
+## Roadmap reconciliation
+
+This phase follows the focused Phase 1–4 remediation sequence and consolidates the unfinished web-facing work from the original Stage 5, Stage 7, Stage 8, Stage 9 and Stage 10 plans. It does not duplicate Flutter native work (Stage 6) or claim the overall release-readiness work (Stage 10) is complete.
+
+## Guardrails
+
+- Flutter remains the Android/iOS application; Next.js owns browser commerce; Astro remains the separate marketing website.
+- Preserve Muday's gold-and-black Ethiopian-luxe identity, Ethiopian pattern backgrounds and Tibeb accents.
+- Preserve the existing Supabase project, user records and RLS boundaries.
+- Keep physical-product card/Stripe/Telebirr payment processing disabled. Seller-direct settlement remains the current product-order model.
+- Do not change production domains, Vercel project assignments, production provider settings, or release signing configuration in this phase.
+- Work directly on `feat/ethiopian-luxe`; keep `main` untouched.
+
+## Scope
+
+1. Authentication/account: verify callback, redirect, confirmation, password-reset and account-session behavior; harden safe error handling.
+2. Discovery: search suggestions, filters, sorting, pagination, product galleries and loading/empty/error/out-of-stock states.
+3. Buyer commerce: cart persistence, address ownership/default invariants, idempotent checkout, stock concurrency, order history/tracking/cancellation/returns.
+4. Seller/admin handoffs: seller application and approval, product submission/moderation, fulfillment and report workflows.
+5. Web quality: responsive browser checks, keyboard/screen-reader semantics, focus, contrast, image delivery and Core Web Vitals.
+6. Verification: run existing web security/checkout tests, typecheck and production build when a permitted environment/Actions allowance is available; perform authenticated staging/browser workflows.
+
+## Implemented in this phase
+
+### Atomic saved-address writes
+
+- Next.js saved-address create/update now calls the existing authenticated `save_user_address(uuid, jsonb)` RPC rather than issuing multiple client-side writes.
+- Selecting a default address now calls `set_user_default_address(uuid)`; this preserves the per-user transaction lock and partial unique-index invariant already used by Flutter.
+- Checkout now persists the saved delivery address through `save_user_address`, reuses only an address owned by the signed-in user, and logs a persistence failure without falsely treating an already-committed order as failed (which could otherwise encourage a duplicate checkout retry).
+- The order's shipping snapshot remains authoritative and is committed independently by `create_order_with_inventory`.
+
+Files:
+- `apps/web/app/account/addresses/actions.ts`
+- `apps/web/app/checkout/actions.ts`
+
+## Acceptance checklist
+
+- [ ] OAuth Google/Apple, email confirmation, password reset and callback flows pass against configured staging provider settings.
+- [ ] Search suggestions, filters, sorting, pagination and product gallery work in a real browser.
+- [ ] Loading, empty, error and out-of-stock states are checked with representative data.
+- [ ] Concurrent stock reservation and idempotent retry are verified in a disposable/staging database.
+- [ ] Buyer order lifecycle is tested with separate buyer and seller accounts.
+- [ ] Saved-address ownership/default behavior and address-persistence failure messaging are tested.
+- [ ] Seller application, approval, product moderation, fulfillment, returns and analytics are exercised end-to-end.
+- [ ] Desktop/tablet/mobile browser and keyboard/screen-reader/contrast checks are completed.
+- [ ] Image delivery, caching and Core Web Vitals are reviewed on a verified deployment.
+- [ ] Node checkout/security tests, Next.js typecheck and production build pass.
+- [ ] No product-payment flag is enabled; no production domain/provider/release configuration is changed.
+
+## Verification boundary
+
+The address RPCs were inspected in source and the Next.js actions were updated to call their atomic interfaces. This remote GitHub-only workflow has not run Node tests, TypeScript checks, a Next.js production build, browser automation or staging buyer/seller flows. Do not describe Phase 5 as complete until those checks pass.
+
+Phase 4's Flutter analyzer/tests/native builds and Android/iOS accessibility/device review also remain open in `docs/phase4-flutter-ui-ux-modernization.md`; Phase 5 implementation can proceed without falsely closing those gates.
+
+## Progress
+
+- [x] Review the repository roadmap, Phase 1–4 records, original Stages 5–10, architecture, payment and release constraints.
+- [x] Record Phase 5 scope and safety guardrails.
+- [x] Route Next.js address create/update/default selection through atomic Supabase RPCs.
+- [x] Route checkout address persistence through the atomic RPC and avoid duplicate-order retry ambiguity.
+- [ ] Continue full Next.js route/action/component audit and remediation.
+- [ ] Add/extend focused regression tests for the web workflows.
+- [ ] Run permitted automated verification and authenticated browser/device-independent acceptance checks.
