@@ -1,5 +1,8 @@
 # 🏪 App Store & Play Store Readiness Analysis — Zemen (MUDAY)
 
+
+> **Historical snapshot — superseded for current release decisions (December 2026).** This report was written before the Muday rebrand and before several remediation phases. Do not treat its statements below as a current audit. In particular, the current branch already contains an iOS privacy manifest, iOS camera/photo usage descriptions, iOS associated-domain entitlements, the `in_app_purchase` dependency, an in-app account-deletion flow and a public deletion-instructions page. Product-card payments are disabled and seller-direct settlement is the active product-order model; the Stripe implementation remains behind fail-closed feature gates. Re-audit the current source and the Phase 7 checklist before acting on any finding in this historical document. Store signing, privacy-label accuracy, runtime permission behavior, legal-owner details and store-console declarations remain subject to final verification.
+
 **Project**: Zemen / MUDAY — Ethiopian Marketplace E-Commerce App  
 **Date**: August 29, 2026  
 **Verdict**: 🔴 **NOT READY for submission** — Multiple critical, high, and medium issues must be resolved
