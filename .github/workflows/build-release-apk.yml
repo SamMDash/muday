@@ -91,15 +91,15 @@ jobs:
               run: |
                   umask 077
                   {
-                    printf 'SUPABASE_URL=%s\\n' "$SUPABASE_URL"
-                    printf 'SUPABASE_ANON_KEY=%s\\n' "$SUPABASE_ANON_KEY"
-                    printf 'GOOGLE_WEB_CLIENT_ID=%s\\n' "$GOOGLE_WEB_CLIENT_ID"
-                    printf 'GOOGLE_ANDROID_RELEASE_CLIENT_ID=%s\\n' "$GOOGLE_ANDROID_RELEASE_CLIENT_ID"
-                    printf 'GOOGLE_ANDROID_DEBUG_CLIENT_ID=%s\\n' "$GOOGLE_ANDROID_DEBUG_CLIENT_ID"
-                    printf 'GOOGLE_IOS_CLIENT_ID=%s\\n' "$GOOGLE_IOS_CLIENT_ID"
-                    printf 'CLOUDINARY_CLOUD_NAME=%s\\n' "$CLOUDINARY_CLOUD_NAME"
-                    printf 'CLOUDINARY_UPLOAD_PRESET=%s\\n' "$CLOUDINARY_UPLOAD_PRESET"
-                    printf 'CLOUDINARY_AVATAR_PRESET=%s\\n' "$CLOUDINARY_AVATAR_PRESET"
+                    printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL"
+                    printf 'SUPABASE_ANON_KEY=%s\n' "$SUPABASE_ANON_KEY"
+                    printf 'GOOGLE_WEB_CLIENT_ID=%s\n' "$GOOGLE_WEB_CLIENT_ID"
+                    printf 'GOOGLE_ANDROID_RELEASE_CLIENT_ID=%s\n' "$GOOGLE_ANDROID_RELEASE_CLIENT_ID"
+                    printf 'GOOGLE_ANDROID_DEBUG_CLIENT_ID=%s\n' "$GOOGLE_ANDROID_DEBUG_CLIENT_ID"
+                    printf 'GOOGLE_IOS_CLIENT_ID=%s\n' "$GOOGLE_IOS_CLIENT_ID"
+                    printf 'CLOUDINARY_CLOUD_NAME=%s\n' "$CLOUDINARY_CLOUD_NAME"
+                    printf 'CLOUDINARY_UPLOAD_PRESET=%s\n' "$CLOUDINARY_UPLOAD_PRESET"
+                    printf 'CLOUDINARY_AVATAR_PRESET=%s\n' "$CLOUDINARY_AVATAR_PRESET"
                   } > .env
 
             - name: Validate Android release signing credentials
@@ -149,10 +149,10 @@ jobs:
                   ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
               run: |
                   {
-                    printf 'storePassword=%s\\n' "$ANDROID_KEYSTORE_PASSWORD"
-                    printf 'keyPassword=%s\\n' "$ANDROID_KEY_PASSWORD"
-                    printf 'keyAlias=%s\\n' "$ANDROID_KEY_ALIAS"
-                    printf 'storeFile=%s\\n' 'zemen_release.keystore'
+                    printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+                    printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+                    printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+                    printf 'storeFile=%s\n' 'zemen_release.keystore'
                   } > key.properties
                   chmod 600 key.properties
 
@@ -252,15 +252,15 @@ jobs:
                   CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
               run: |
                   {
-                    printf 'SUPABASE_URL=%s\\n' "$SUPABASE_URL"
-                    printf 'SUPABASE_ANON_KEY=%s\\n' "$SUPABASE_ANON_KEY"
-                    printf 'GOOGLE_WEB_CLIENT_ID=%s\\n' "$GOOGLE_WEB_CLIENT_ID"
-                    printf 'GOOGLE_ANDROID_RELEASE_CLIENT_ID=%s\\n' "$GOOGLE_ANDROID_RELEASE_CLIENT_ID"
-                    printf 'GOOGLE_ANDROID_DEBUG_CLIENT_ID=%s\\n' "$GOOGLE_ANDROID_DEBUG_CLIENT_ID"
-                    printf 'GOOGLE_IOS_CLIENT_ID=%s\\n' "$GOOGLE_IOS_CLIENT_ID"
-                    printf 'CLOUDINARY_CLOUD_NAME=%s\\n' "$CLOUDINARY_CLOUD_NAME"
-                    printf 'CLOUDINARY_UPLOAD_PRESET=%s\\n' "$CLOUDINARY_UPLOAD_PRESET"
-                    printf 'CLOUDINARY_AVATAR_PRESET=%s\\n' "$CLOUDINARY_AVATAR_PRESET"
+                    printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL"
+                    printf 'SUPABASE_ANON_KEY=%s\n' "$SUPABASE_ANON_KEY"
+                    printf 'GOOGLE_WEB_CLIENT_ID=%s\n' "$GOOGLE_WEB_CLIENT_ID"
+                    printf 'GOOGLE_ANDROID_RELEASE_CLIENT_ID=%s\n' "$GOOGLE_ANDROID_RELEASE_CLIENT_ID"
+                    printf 'GOOGLE_ANDROID_DEBUG_CLIENT_ID=%s\n' "$GOOGLE_ANDROID_DEBUG_CLIENT_ID"
+                    printf 'GOOGLE_IOS_CLIENT_ID=%s\n' "$GOOGLE_IOS_CLIENT_ID"
+                    printf 'CLOUDINARY_CLOUD_NAME=%s\n' "$CLOUDINARY_CLOUD_NAME"
+                    printf 'CLOUDINARY_UPLOAD_PRESET=%s\n' "$CLOUDINARY_UPLOAD_PRESET"
+                    printf 'CLOUDINARY_AVATAR_PRESET=%s\n' "$CLOUDINARY_AVATAR_PRESET"
                   } > .env
 
             - name: Pre-Generate iOS Build Environments
@@ -334,9 +334,9 @@ jobs:
               run: |
                   umask 077
                   {
-                    printf 'NEXT_PUBLIC_SUPABASE_URL=%s\\n' "$NEXT_PUBLIC_SUPABASE_URL"
-                    printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
-                    printf 'NEXT_PUBLIC_SITE_URL=%s\\n' 'https://verification.invalid'
+                    printf 'NEXT_PUBLIC_SUPABASE_URL=%s\n' "$NEXT_PUBLIC_SUPABASE_URL"
+                    printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+                    printf 'NEXT_PUBLIC_SITE_URL=%s\n' 'https://verification.invalid'
                   } > .env.local
 
             - name: Install Next.js dependencies
