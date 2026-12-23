@@ -9,6 +9,7 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 - Unused offline Riverpod provider module
 - Legacy TTL persistence manager from runtime initialization
 - Catalogue preloading while signed out
+- Guest catalogue/product/category/search access in Flutter services
 - Unauthenticated outbox processing
 
 ## Security and startup foundation now implemented
@@ -19,6 +20,8 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 - A missing Supabase session causes local private/cache cleanup; a local profile alone cannot unlock the app.
 - Logout locks the UI before cleanup and clears the Supabase local session, private databases, cache envelopes, and preloaded catalogue data.
 - Account switching purges the previous account's local data.
+- Flutter catalogue service calls require a valid session, recheck ownership after asynchronous reads, and reject guest product/category/search/detail requests.
+- Featured-product, category, and seller preloading is keyed by authenticated user ID to prevent account crossover during account switching.
 - Guest cart/wishlist reads and writes are disabled; legacy guest keys are cleared on logout.
 - Cart and wishlist mutations now use the account-scoped persistent sync queue when remote writes fail.
 - Outbox records are account-scoped; anonymous legacy queue rows are discarded during database migration.
