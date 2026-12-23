@@ -1,0 +1,104 @@
+import 'dart:convert';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
+import 'package:zemen/core/utils/app_logger.dart';
+
+/// Drains the typed SQLite outbox through explicit domain-owned handlers.
+/// Unknown mutation types remain queued; no arbitrary table writes are allowed.
+class LocalOutboxProcessor {
+  LocalOutboxProcessor._();
+
+  static final LocalOutboxProcessor instance = LocalOutboxProcessor._();
+  static final LocalEntityStore _store = LocalEntityStore();
+  static final ModuleLogger _logger =
+      AppLogger.getModuleLogger('LocalOutboxProcessor');
+
+  bool _isProcessing = false;
+
+  Future<int> processPending({int limit = 50}) async {
+    if (_isProcessing) return 0;
+    final client = Supabase.instance.client;
+    final owner = client.auth.currentUser?.id;
+    if (owner == null || client.auth.currentSession == null) return 0;
+
+    _isProcessing = true;
+    var completed = 0;
+    try {
+      final mutations = await _store.getPendingMutations(limit: limit);
+      for (final row in mutations) {
+        if (client.auth.currentUser?.id != owner ||
+            client.auth.currentSession == null) {
+          break;
+        }
+
+        final mutationId = row['mutation_id'] as String?;
+        if (mutationId == null) continue;
+        try {
+          if (row['owner_user_id'] != owner) continue;
+          if (row['mutation_type'] != 'wishlist_upsert' ||
+              row['entity_type'] != 'wishlist_sync' ||
+              row['entity_id'] != owner) {
+            continue;
+          }
+
+          final payload = Map<String, dynamic>.from(
+            jsonDecode(row['payload'] as String) as Map,
+          );
+          final items = payload['items'];
+          if (items is! List) {
+            throw const FormatException('Wishlist outbox payload is invalid.');
+          }
+
+          if (client.auth.currentUser?.id != owner) break;
+          await client.from('wishlists').upsert({
+            'user_id': owner,
+            'wishlist_items': items,
+            'updated_at': DateTime.now().toIso8601String(),
+          });
+          if (client.auth.currentUser?.id != owner) break;
+
+          await _store.acknowledgeMutation(mutationId);
+          completed++;
+        } catch (error, stackTrace) {
+          if (client.auth.currentUser?.id != owner) break;
+          final attempts = ((row['attempts'] as int?) ?? 0) + 1;
+          final exponent = (attempts - 1).clamp(0, 10).toInt();
+          final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
+          final message = error.toString();
+          try {
+            await _store.recordMutationFailure(
+              mutationId: mutationId,
+              attempts: attempts,
+              error: message.substring(
+                0,
+                message.length.clamp(0, 500).toInt(),
+              ),
+              delay: Duration(seconds: delaySeconds),
+            );
+          } catch (recordError, recordStack) {
+            _logger.e(
+              'Could not schedule outbox retry.',
+              error: recordError,
+              stackTrace: recordStack,
+            );
+          }
+          _logger.e(
+            'Outbox mutation failed; retry scheduled.',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+    } catch (error, stackTrace) {
+      _logger.e(
+        'Could not read pending local mutations.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _isProcessing = false;
+    }
+    return completed;
+  }
+}
