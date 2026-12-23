@@ -62,6 +62,19 @@ class FakePostgrestFilterBuilder extends Fake
   }
 
   @override
+  dynamic noSuchMethod(Invocation invocation) {
+    // Supabase filter/transform methods are fluent; the test fake keeps the
+    // configured response unchanged while allowing query chains such as eq/order.
+    if (invocation.memberName == #eq ||
+        invocation.memberName == #order ||
+        invocation.memberName == #ilike ||
+        invocation.memberName == #limit) {
+      return this;
+    }
+    return super.noSuchMethod(invocation);
+  }
+
+  @override
   Future<U> then<U>(
     FutureOr<U> Function(List<Map<String, dynamic>>) onValue, {
     Function? onError,
