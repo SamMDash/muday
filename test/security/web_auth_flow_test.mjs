@@ -51,7 +51,7 @@ test('auth callback redirects only to the configured site origin', () => {
 
 test('OAuth callback exchanges PKCE code and restricts the return path', () => {
   assert.match(callback, /exchangeCodeForSession\(code\)/);
-  assert.match(callback, /safeInternalPath\(searchParams\.get\('next'\)\)/);
+  assert.match(callback, /safeInternalPath\(requestUrl\.searchParams\.get\('next'\)\)/);
   assert.match(safeRedirect, /value\.startsWith\('\/\/'\)/);
   assert.match(safeRedirect, /value\.includes\('\\\\'\)/);
 });
