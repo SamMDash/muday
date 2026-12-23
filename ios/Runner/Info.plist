@@ -72,8 +72,6 @@
 	<string>MUDAY requires camera access to allow you to take photos of products, profile pictures, and upload verification documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>MUDAY requires photo library access to allow you to select and upload photos of products, profile pictures, and verification documents.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>MUDAY requires permission to save photos and receipts to your photo library.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
