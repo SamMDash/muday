@@ -65,7 +65,7 @@ void main() {
       expect(registerScreen.contains('Calling authService.register with email:'), isFalse);
       expect(loginScreen.contains('final message = e.toString()'), isFalse);
       expect(forgotPasswordScreen.contains('If an account exists for this address, recovery instructions will be sent.'), isTrue);
-      expect(forgotPasswordScreen.contains('dispatched to ${_emailController.text}'), isFalse);
+      expect(forgotPasswordScreen.contains('dispatched to \${_emailController.text}'), isFalse);
       expect(confirmationScreen.contains('If this address is eligible, a new verification email will be sent.'), isTrue);
       expect(confirmationScreen.contains('We could not resend the email.'), isFalse);
     });
