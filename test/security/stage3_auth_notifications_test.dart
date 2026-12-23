@@ -47,7 +47,7 @@ void main() {
     });
 
     test('profile email synchronization is left to the auth-user database trigger', () {
-      expect(authService.contains('final emailUpdated = await updateEmail(email)'), isTrue);
+      expect(authService.contains('final emailUpdated = await updateEmail(email, nonce: emailChangeNonce);'), isTrue);
       expect(authService.contains('if (updates.isNotEmpty)'), isTrue);
     });
 
