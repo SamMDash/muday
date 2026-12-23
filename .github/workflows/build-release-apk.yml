@@ -118,7 +118,9 @@ jobs:
 
             - name: Decode keystore
               working-directory: android
-              run: echo "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
+              run: |
+                  umask 077
+                  printf '%s' "$KEYSTORE_BASE64" | base64 --decode > zemen_release.keystore
 
             - name: Verify keystore password and alias
               env:
@@ -225,6 +227,11 @@ jobs:
                   if-no-files-found: error
                   retention-days: 1
 
+            - name: Remove temporary Android signing and environment files
+              if: always()
+              run: |
+                  rm -f android/zemen_release.keystore android/key.properties .env
+
     build-ios:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ios == true }}
         runs-on: macos-latest
@@ -288,26 +295,6 @@ jobs:
             - name: Pre-Generate iOS Build Environments
               run: flutter build ios --config-only --no-codesign
 
-            - name: Force Target Configurations
-              run: |
-                  cd ios
-                  sed -i '' "s/# platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
-                  sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" Podfile
-                  sed -i '' "s/# platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
-                  sed -i '' "s/platform :ios, '12.0'/platform :ios, '14.0'/g" Podfile
-
-                  cat << 'EOF' >> Podfile
-
-                  post_install do |installer|
-                    installer.pods_project.targets.each do |target|
-                      flutter_additional_ios_build_settings(target)
-                      target.build_configurations.each do |config|
-                        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.0'
-                      end
-                    end
-                  end
-                  EOF
-
             - name: Build Unsigned IPA Archive
               env:
                   VERSION: ${{ steps.version_ios.outputs.tag }}
@@ -331,6 +318,10 @@ jobs:
                   name: ios-ipa
                   path: build/ios/ipa-release/muday-*.ipa
                   retention-days: 1
+
+            - name: Remove temporary iOS environment files
+              if: always()
+              run: rm -f .env
 
     verify-nextjs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_web == true }}
