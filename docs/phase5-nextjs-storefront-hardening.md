@@ -52,6 +52,29 @@ Files:
 - `apps/web/app/register/actions.ts`
 - `apps/web/app/reset-password/actions.ts`
 
+### Seller product moderation and OAuth error handling
+
+- Editing a previously approved or rejected seller listing now resubmits it with `status = 'pending'`; the database moderation trigger clears the prior rejection reason and prevents the changed listing from remaining publicly approved before review.
+- The action reads the existing listing status under the authenticated seller ownership filter. Pending listings remain pending; seller-controlled fields cannot set an approved/rejected status.
+- OAuth initiation failures now log only the provider error code and return a generic actionable message rather than exposing raw provider details in a redirect URL.
+
+Files:
+- `apps/web/app/seller/dashboard/products/actions.ts`
+- `apps/web/app/login/actions.ts`
+- `test/security/web_auth_flow_test.mjs`
+
+### Buyer order cancellation inventory semantics
+
+- Reviewed the buyer cancellation action against the database trigger chain rather than replacing it with an unverified RPC.
+- A buyer can update only their own pending order. The `cancel_pending_order_fulfillments` trigger cascades cancellation to its pending reserved seller fulfillments; the fulfillment cancellation trigger releases stock and reservation-ledger entries exactly once.
+- The latest cancellation migration preserves NULL/unlimited stock and supports legacy product identifiers (`product_id`, `id`, and UUID-valued `product`). The existing server action is therefore aligned with the current atomic database implementation; no duplicate client-side stock adjustment was added.
+
+Files:
+- `apps/web/app/orders/actions.ts`
+- `supabase/migrations/20261216061234_secure_order_creation_and_atomic_inventory_reservation.sql`
+- `supabase/migrations/20261222214521_preserve_unlimited_stock_on_legacy_cancellation.sql`
+- `supabase/migrations/20261222214642_support_legacy_product_ids_in_returns_and_cancellation.sql`
+
 ### Catalogue filter correctness
 
 - Search results now apply the same minimum/maximum ETB price filters as the all-products and category listings; the filter state is retained when paging through search results.
