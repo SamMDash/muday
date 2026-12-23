@@ -226,15 +226,17 @@ class SellerService {
     String? fromEmail,
   }) async {
     try {
-      if (_authenticatedUserId == null) return false;
+      final requestUserId = _authenticatedUserId;
+      if (requestUserId == null) return false;
       // In a real Supabase app, you might insert into a 'contact_requests' table
       // and have an Edge Function send the email.
+      if (_authenticatedUserId != requestUserId) return false;
       await _client.from('chat_messages').insert({
         'receiver_id': sellerId,
         'message': '$subject: $message',
-        'sender_id': _client.auth.currentUser?.id,
+        'sender_id': requestUserId,
       });
-      return true;
+      return _authenticatedUserId == requestUserId;
     } catch (e) {
       return false;
     }
