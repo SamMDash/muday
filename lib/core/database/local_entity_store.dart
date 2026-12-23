@@ -65,8 +65,12 @@ class LocalEntityStore {
     return userId;
   }
 
-  Future<List<LocalEntity>> getAll(String entityType) async {
+  Future<List<LocalEntity>> getAll(
+    String entityType, {
+    String? expectedUserId,
+  }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) return const [];
     final db = await _database.database;
     if (_activeUserId != owner) return const [];
     final rows = await db.query(
@@ -246,8 +250,12 @@ class LocalEntityStore {
   Future<void> upsertRecords({
     required String entityType,
     required Map<String, Map<String, dynamic>> records,
+    String? expectedUserId,
   }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) {
+      throw StateError('Account changed before entity page write.');
+    }
     final db = await _database.database;
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.transaction((txn) async {
@@ -279,8 +287,12 @@ class LocalEntityStore {
   Future<void> replaceSnapshot({
     required String entityType,
     required Map<String, Map<String, dynamic>> records,
+    String? expectedUserId,
   }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) {
+      throw StateError('Account changed before snapshot write.');
+    }
     final db = await _database.database;
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.transaction((txn) async {
