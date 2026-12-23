@@ -454,25 +454,45 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
 
                           const SizedBox(height: 32),
                           _sectionTitle('Specialties'),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _textField(
-                                  controller: _specialtyController,
-                                  label: 'Add a specialty',
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              ElevatedButton(
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final field = _textField(
+                                controller: _specialtyController,
+                                label: 'Add a specialty',
+                              );
+                              final addButton = ElevatedButton(
                                 onPressed: _addSpecialty,
                                 style: ElevatedButton.styleFrom(
+                                  minimumSize: const Size(64, 48),
                                   backgroundColor: AppDesignSystem.warmGold,
                                   foregroundColor: AppDesignSystem.heading,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
                                 ),
                                 child: const Text('Add'),
-                              ),
-                            ],
+                              );
+                              if (constraints.maxWidth < 360) {
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    field,
+                                    const SizedBox(height: 8),
+                                    Align(
+                                      alignment: Alignment.centerRight,
+                                      child: addButton,
+                                    ),
+                                  ],
+                                );
+                              }
+                              return Row(
+                                children: [
+                                  Expanded(child: field),
+                                  const SizedBox(width: 8),
+                                  addButton,
+                                ],
+                              );
+                            },
                           ),
                           const SizedBox(height: 12),
                           Wrap(
