@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../cart/data/models/cart_item.dart';
 import '../../../auth/services/auth_service.dart';
 import '../../utils/wishlist_storage.dart';
+import '../../../../core/sync/sync_manager.dart';
 
 class WishlistState {
   final bool isLoading;
@@ -28,6 +29,7 @@ final wishlistProvider = StateNotifierProvider<WishlistNotifier, WishlistState>(
 
 class WishlistNotifier extends StateNotifier<WishlistState> {
   WishlistNotifier(this._ref) : super(WishlistState()) {
+    _syncManager.registerOperationHandler('wishlist', _processQueuedWishlistOperation);
     _ref.listen<AuthState>(authServiceProvider, (previous, next) {
       if (previous?.user?.id != next.user?.id) {
         unawaited(_handleAccountChange(next.user?.id));
@@ -38,10 +40,53 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
   final Ref _ref;
   final _client = Supabase.instance.client;
+  final SyncManager _syncManager = SyncManager.instance;
   String? get _currentUserId => _client.auth.currentUser?.id;
+
+  Future<void> _processQueuedWishlistOperation(SyncOperation operation) async {
+    final data = operation.data ?? const <String, dynamic>{};
+    final ownerUserId = data['ownerUserId']?.toString() ?? '';
+    if (ownerUserId.isEmpty || _currentUserId != ownerUserId) {
+      throw const SyncOperationDeferred(
+        'Waiting for the account that created this wishlist change.',
+      );
+    }
+    final rawItems = data['items'];
+    final items = rawItems is List
+        ? rawItems.map((item) => Map<String, dynamic>.from(item as Map)).toList()
+        : <Map<String, dynamic>>[];
+    await _client.from('wishlists').upsert({
+      'user_id': ownerUserId,
+      'wishlist_items': items,
+      'updated_at': DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<void> _queueWishlistWrite(
+    String ownerUserId,
+    List<CartItem> items,
+  ) async {
+    await _syncManager.queueOperation(
+      endpoint: 'wishlist/set',
+      method: 'PUT',
+      data: {
+        'ownerUserId': ownerUserId,
+        'items': items.map((item) => item.toJson()).toList(),
+      },
+      entityType: 'wishlist',
+      entityId: '$ownerUserId|wishlist',
+      priority: 1,
+    );
+  }
 
   void clearError() {
     state = WishlistState(items: state.items);
+  }
+
+  @override
+  void dispose() {
+    _syncManager.unregisterOperationHandler('wishlist');
+    super.dispose();
   }
 
   /// Load wishlist on initialization - starts with local storage
@@ -138,40 +183,27 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
   }
 
   Future<void> addToWishlist(CartItem item) async {
+    final authState = _ref.read(authServiceProvider);
+    final ownerUserId = authState.isAuthenticated ? authState.user?.id : null;
+    if (ownerUserId == null || ownerUserId != _currentUserId) {
+      state = WishlistState(error: 'Please sign in to save items to your wishlist.');
+      return;
+    }
+
     try {
-      final authState = _ref.read(authServiceProvider);
-      if (!authState.isAuthenticated || _currentUserId == null) {
-        state = WishlistState(error: 'Please sign in to save items to your wishlist.');
-        return;
-      }
-
-      final user = _client.auth.currentUser;
-      if (user == null) return;
-
-      // Add to local storage first
-      await WishlistStorage.addToLocalWishlist(item, userId: _currentUserId);
-      final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
+      await WishlistStorage.addToLocalWishlist(item, userId: ownerUserId);
+      final localItems = await WishlistStorage.getLocalWishlist(userId: ownerUserId);
+      if (_currentUserId != ownerUserId) return;
       state = WishlistState(items: localItems);
 
-      // Update Supabase
-      final currentWishlist = await _client
-          .from('wishlists')
-          .select('wishlist_items')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
-      List<dynamic> items = [];
-      if (currentWishlist != null && currentWishlist['wishlist_items'] != null) {
-        items = List<dynamic>.from(currentWishlist['wishlist_items']);
-      }
-
-      if (!items.any((i) => i['productId'] == item.productId)) {
-        items.add(item.toJson());
+      try {
         await _client.from('wishlists').upsert({
-          'user_id': user.id,
-          'wishlist_items': items,
+          'user_id': ownerUserId,
+          'wishlist_items': localItems.map((entry) => entry.toJson()).toList(),
           'updated_at': DateTime.now().toIso8601String(),
         });
+      } catch (_) {
+        await _queueWishlistWrite(ownerUserId, localItems);
       }
     } catch (e) {
       state = WishlistState(error: e.toString(), items: state.items);
@@ -184,25 +216,21 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       state = WishlistState();
       return;
     }
+    final ownerUserId = user.id;
     try {
-      await WishlistStorage.removeFromLocalWishlist(productId, userId: _currentUserId);
-      final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
+      await WishlistStorage.removeFromLocalWishlist(productId, userId: ownerUserId);
+      final localItems = await WishlistStorage.getLocalWishlist(userId: ownerUserId);
+      if (_currentUserId != ownerUserId) return;
       state = WishlistState(items: localItems);
 
-      final currentWishlist = await _client
-          .from('wishlists')
-          .select('wishlist_items')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
-      if (currentWishlist != null && currentWishlist['wishlist_items'] != null) {
-        List<dynamic> items = List<dynamic>.from(currentWishlist['wishlist_items']);
-        items.removeWhere((i) => i['productId'] == productId);
-        
-        await _client.from('wishlists').update({
-          'wishlist_items': items,
+      try {
+        await _client.from('wishlists').upsert({
+          'user_id': ownerUserId,
+          'wishlist_items': localItems.map((entry) => entry.toJson()).toList(),
           'updated_at': DateTime.now().toIso8601String(),
-        }).eq('user_id', user.id);
+        });
+      } catch (_) {
+        await _queueWishlistWrite(ownerUserId, localItems);
       }
     } catch (e) {
       state = WishlistState(error: e.toString(), items: state.items);
@@ -227,17 +255,21 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       state = WishlistState();
       return;
     }
-    final existingItems = List<CartItem>.from(state.items);
-    state = WishlistState(items: const [], isLoading: false);
-
+    final ownerUserId = user.id;
     try {
-      await WishlistStorage.clearLocalWishlist(userId: _currentUserId);
-      await _client.from('wishlists').update({
-          'wishlist_items': [],
+      await WishlistStorage.clearLocalWishlist(userId: ownerUserId);
+      state = WishlistState();
+      try {
+        await _client.from('wishlists').upsert({
+          'user_id': ownerUserId,
+          'wishlist_items': <Map<String, dynamic>>[],
           'updated_at': DateTime.now().toIso8601String(),
-      }).eq('user_id', user.id);
+        });
+      } catch (_) {
+        await _queueWishlistWrite(ownerUserId, const <CartItem>[]);
+      }
     } catch (e) {
-      state = WishlistState(items: existingItems, error: 'Failed to clear wishlist');
+      state = WishlistState(error: 'Failed to clear wishlist');
     }
   }
 
@@ -246,7 +278,13 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       final user = _client.auth.currentUser;
       if (user == null) return;
 
-      final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
+      final applied = await _syncManager.processPendingOperationsForEntity(
+        entityType: 'wishlist',
+        entityIdPrefix: user.id,
+      );
+      if (!applied || _currentUserId != user.id) return;
+
+      final localItems = await WishlistStorage.getLocalWishlist(userId: user.id);
       if (localItems.isEmpty) return;
 
       await _client.from('wishlists').upsert({
