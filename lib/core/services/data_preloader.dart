@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 import 'package:zemen/core/services/cache/cache_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/shared/services/seller_service.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
@@ -22,6 +23,9 @@ class DataPreloader {
   /// Start background preloading of essential data
   /// This should be called during app initialization
   static Future<void> startBackgroundPreloading() async {
+    // Public catalogue data is still private app content in Muday: do not
+    // hydrate or reuse it unless Supabase has an authenticated session.
+    if (Supabase.instance.client.auth.currentSession == null) return;
     if (_isPreloading) {
       log('Data preloading already in progress');
       return;
