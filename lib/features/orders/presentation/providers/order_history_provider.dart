@@ -176,7 +176,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     required int generation,
   }) async {
     try {
-      var rows = await _store.getAll(_entityType);
+      var rows = await _store.getAll(_entityType, expectedUserId: userId);
       if (!_isCurrentRequest(userId, generation)) return;
 
       // Import the old account-scoped order history once, then remove the
@@ -196,7 +196,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
           if (_isCurrentRequest(userId, generation)) {
             await prefs.remove(key);
           }
-          rows = await _store.getAll(_entityType);
+          rows = await _store.getAll(_entityType, expectedUserId: userId);
         }
       }
 
@@ -224,7 +224,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     for (final order in orders) {
       if (order.id.isNotEmpty) records[order.id] = order.toJson();
     }
-    await _store.replaceSnapshot(entityType: _entityType, records: records);
+    await _store.replaceSnapshot(entityType: _entityType, records: records, expectedUserId: userId);
   }
 
   Future<void> addOrder(Order order) async {
@@ -242,6 +242,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
     await _store.replaceSnapshot(
       entityType: _entityType,
       records: const {},
+      expectedUserId: userId,
     );
   }
 
