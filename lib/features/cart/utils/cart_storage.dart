@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/models/cart_item.dart';
 
 /// Local storage service for cart items
-/// This allows users to save cart items locally even when not signed in
+/// Stores account-scoped cart snapshots; null user IDs never read or write data
 class CartStorage {
   static const String _cartKey = 'local_cart_items';
 
