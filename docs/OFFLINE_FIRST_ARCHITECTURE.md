@@ -143,6 +143,7 @@ Completed foundation:
 - logout locks the UI before cleanup and clears both legacy databases and cache envelopes;
 - account switching clears the previous account's local data;
 - guest cart/wishlist reads and writes are disabled, and legacy guest keys are purged on logout;
+- cart and wishlist mutations are queued under the active account when their remote write fails;
 - outbox rows now carry an authenticated userId, and legacy anonymous outbox rows are discarded during schema migration;
 - sync scheduler refuses to process an outbox without an active Supabase session;
 - removed offline banner, cache-management screen/route, offline settings section, and unused offline providers;
