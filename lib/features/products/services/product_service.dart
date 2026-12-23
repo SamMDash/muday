@@ -19,7 +19,15 @@ class ProductService {
   final SupabaseClient _client;
   final ProductRepository _repository = ProductRepository();
 
-  bool get _hasAuthenticatedSession => _client.auth.currentSession != null;
+  String? get _currentUserId {
+    try {
+      return _client.auth.currentUser?.id;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool get _hasAuthenticatedSession => _currentUserId != null;
 
   ProductService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
@@ -199,15 +207,16 @@ class ProductService {
 
   // Missing methods for compatibility
   Future<List<String>> getMainCategories({bool useCache = true}) async {
-    if (!_hasAuthenticatedSession) return [];
-    final requestUserId = _client.auth.currentUser?.id;
+    // The product catalogue is public; guests must be able to browse it.
+    // Only persist category snapshots when a signed-in owner is available.
+    final requestUserId = _currentUserId;
     try {
       final response = await _client
           .from('product_categories')
           .select('category')
           .eq('is_active', true)
           .order('display_order');
-      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) {
+      if (requestUserId != null && _currentUserId != requestUserId) {
         return [];
       }
       final List<dynamic> data = response;
@@ -218,24 +227,35 @@ class ProductService {
           .toSet()
           .toList();
       if (brands.isEmpty) {
-        final cached = await _repository.getCachedCategoryNames('catalog_category', expectedUserId: requestUserId);
-        return cached.isNotEmpty ? cached : CatalogTaxonomy.primaryCategories;
+        if (requestUserId != null) {
+          final cached = await _repository.getCachedCategoryNames(
+            'catalog_category',
+            expectedUserId: requestUserId,
+          );
+          if (cached.isNotEmpty) return cached;
+        }
+        return CatalogTaxonomy.primaryCategories;
       }
       if (!brands.contains('OTHERS')) brands.add('OTHERS');
-      await _repository.syncCategoryNames(
-        'catalog_category',
-        brands,
-        expectedUserId: requestUserId,
-      );
+      if (requestUserId != null) {
+        await _repository.syncCategoryNames(
+          'catalog_category',
+          brands,
+          expectedUserId: requestUserId,
+        );
+      }
       return brands;
     } catch (e) {
       logger.e('Error fetching main categories, using local catalogue: $e');
-      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
-      final cached = await _repository.getCachedCategoryNames(
-        'catalog_category',
-        expectedUserId: requestUserId,
-      );
-      return cached.isNotEmpty ? cached : CatalogTaxonomy.primaryCategories;
+      if (requestUserId != null && _currentUserId != requestUserId) return [];
+      if (requestUserId != null) {
+        final cached = await _repository.getCachedCategoryNames(
+          'catalog_category',
+          expectedUserId: requestUserId,
+        );
+        if (cached.isNotEmpty) return cached;
+      }
+      return CatalogTaxonomy.primaryCategories;
     }
   }
 
@@ -312,7 +332,7 @@ class ProductService {
   Future<Map<String, List<String>>> getBrandCategoryMap({
     bool useCache = true,
   }) async {
-    if (!_hasAuthenticatedSession) return {};
+    // Brands/categories are public catalogue metadata and are available to guests.
     try {
       final response = await _client.from('products').select('brand, category');
       final List<dynamic> data = response;
