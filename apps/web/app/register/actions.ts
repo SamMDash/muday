@@ -52,7 +52,7 @@ export async function signUp(formData: FormData) {
     redirect('/register?error=' + encodeURIComponent('Your passwords do not match.'));
   }
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+  const origin = getSiteOrigin();
   if (!origin) redirect('/register?error=' + encodeURIComponent('The account confirmation URL is not configured.'));
   const callbackUrl = new URL('/auth/callback', origin);
   callbackUrl.searchParams.set('next', next);
