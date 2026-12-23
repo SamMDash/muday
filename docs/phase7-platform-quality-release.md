@@ -129,7 +129,7 @@ GitHub Actions usage and Vercel deployment quotas have previously constrained ve
 ### Permission and store-metadata audit follow-up
 
 - Updated the Flutter package description to identify MUDAY as the Ethiopian cultural marketplace. The internal Dart package identifier remains `zemen` because it is used by existing Dart import paths; it is not the Android application ID or iOS bundle identifier, both of which are `com.mudayshop.app`.
-- Added the required iOS App Tracking Transparency usage explanation because the current startup flow requests ATT and the tracking service reads the advertising identifier only after authorization.
+- Removed the unnecessary App Tracking Transparency prompt from startup: the inspected analytics implementation sends first-party events to the Muday Supabase backend, and no caller of the advertising-identifier accessor or cross-app tracking flow was found. Analytics remains governed by the in-app privacy preference; no ATT prompt is presented for this first-party analytics path.
 - Removed the iOS microphone usage description and Android video-library permission: the inspected seller-registration media flow captures/selects still images, and no microphone/video-capture flow was found. Camera and photo-library permissions remain for seller image uploads.
 - Kept the dormant Stripe code/dependency intact rather than risk removing a transitive platform integration mid-release. It remains disabled by default and guarded by both client and server feature flags; this is not authorization to enable product payments.
 - Marked the old `app_store_readiness_report.md` as a historical snapshot because it contains findings already addressed by later phases and must not be used as the current submission checklist.
