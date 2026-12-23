@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/persistence/local_persistence_manager.dart';
@@ -13,7 +14,8 @@ import 'package:zemen/features/profile/data/models/user.dart' as model;
 /// image caching, and user data persistence.
 class LocalStorageService {
   static const String _legacyUserDataKey = 'user_data';
-  static String _userDataKey(String userId) => 'user_data_$userId';
+  static String _userDataKey(String userId) => 'muday_profile_$userId';
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
   static const String _registrationFeeSkippedPrefix = 'registration_fee_skipped_';
 
   String _registrationFeeSkippedKey(String userId) =>
@@ -36,7 +38,7 @@ class LocalStorageService {
   Future<model.User?> loadUser(String userId) async {
     if (userId.isEmpty) return null;
     final prefs = await SharedPreferences.getInstance();
-    final scoped = prefs.getString(_userDataKey(userId));
+    final scoped = await _secureStorage.read(key: _userDataKey(userId));
     if (scoped != null) {
       try {
         final user = model.User.fromJson(
@@ -44,7 +46,7 @@ class LocalStorageService {
         );
         return user.id == userId ? user : null;
       } catch (_) {
-        await prefs.remove(_userDataKey(userId));
+        await _secureStorage.delete(key: _userDataKey(userId));
       }
     }
 
@@ -69,7 +71,10 @@ class LocalStorageService {
   /// Persist the profile under its account ID to prevent account crossover.
   Future<void> persistUser(model.User user) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_userDataKey(user.id), json.encode(user.toJson()));
+    await _secureStorage.write(
+      key: _userDataKey(user.id),
+      value: json.encode(user.toJson()),
+    );
   }
 
   /// Clean all local caches, SQLite databases, tokens, and settings during sign-out.
@@ -79,6 +84,10 @@ class LocalStorageService {
     await prefs.remove(_legacyUserDataKey);
     for (final key in prefs.getKeys().where((key) => key.startsWith('user_data_'))) {
       await prefs.remove(key);
+    }
+    final secureValues = await _secureStorage.readAll();
+    for (final key in secureValues.keys.where((key) => key.startsWith('muday_profile_'))) {
+      await _secureStorage.delete(key: key);
     }
     await AppDatabase.instance.clearAllUserData();
     await DatabaseService.instance.clearAllData();
