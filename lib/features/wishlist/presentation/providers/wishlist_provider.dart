@@ -54,7 +54,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     final localItems = await WishlistStorage.getLocalWishlist(userId: userId);
     if (_currentUserId != userId) return;
     state = WishlistState(items: localItems);
-    await fetchWishlist();
+    unawaited(fetchWishlist());
   }
 
   Future<void> _handleAccountChange(String? userId) async {
@@ -65,19 +65,21 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     final localItems = await WishlistStorage.getLocalWishlist(userId: userId);
     if (_currentUserId != userId) return;
     state = WishlistState(items: localItems);
-    await fetchWishlist();
+    unawaited(fetchWishlist());
   }
 
   Future<void> fetchWishlist() async {
-    if (state.items.isEmpty) {
-      state = WishlistState(isLoading: true, items: state.items);
+    final requestUserId = _currentUserId;
+    if (requestUserId == null) {
+      state = WishlistState();
+      return;
     }
 
     try {
       final user = _client.auth.currentUser;
 
-      if (user == null) {
-        state = WishlistState();
+      if (user == null || user.id != requestUserId) {
+        if (_currentUserId == null) state = WishlistState();
         return;
       }
 
@@ -87,6 +89,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
           .eq('user_id', user.id)
           .maybeSingle();
 
+      if (_currentUserId != requestUserId) return;
       if (response != null && response['wishlist_items'] != null) {
         final wishlistItems = response['wishlist_items'] as List;
 
@@ -110,11 +113,13 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
         state = WishlistState(items: mergedItems);
         await WishlistStorage.saveLocalWishlist(mergedItems, userId: user.id);
       } else {
-        final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
+        final localItems = await WishlistStorage.getLocalWishlist(userId: requestUserId);
+        if (_currentUserId != requestUserId) return;
         state = WishlistState(items: localItems);
       }
     } catch (e) {
-      final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
+      if (_currentUserId != requestUserId) return;
+      final localItems = await WishlistStorage.getLocalWishlist(userId: requestUserId);
       final fallbackItems = state.items.isNotEmpty ? state.items : localItems;
 
       // If there are no items to show, treat fetch failures as an empty state
@@ -135,11 +140,8 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
   Future<void> addToWishlist(CartItem item) async {
     try {
       final authState = _ref.read(authServiceProvider);
-      if (!authState.isAuthenticated) {
-        state = WishlistState(
-          error: 'Please sign in to save items to your wishlist.',
-          items: state.items,
-        );
+      if (!authState.isAuthenticated || _currentUserId == null) {
+        state = WishlistState(error: 'Please sign in to save items to your wishlist.');
         return;
       }
 
