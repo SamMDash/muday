@@ -44,7 +44,13 @@ final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((
   ref,
 ) {
   final productService = ref.watch(productServiceProvider);
-  return ProductNotifier(productService, ref);
+  final notifier = ProductNotifier(productService, ref);
+  ref.listen<AuthState>(authServiceProvider, (previous, next) {
+    if (!next.isAuthenticated || previous?.user?.id != next.user?.id) {
+      notifier.reset();
+    }
+  });
+  return notifier;
 });
 
 class ProductNotifier extends StateNotifier<ProductState> {
@@ -53,6 +59,7 @@ class ProductNotifier extends StateNotifier<ProductState> {
 
   // Track internal page for pagination
   int _currentPage = 1;
+  int _fetchGeneration = 0;
 
   ProductNotifier(this._productService, this._ref) : super(ProductState());
 
@@ -66,12 +73,25 @@ class ProductNotifier extends StateNotifier<ProductState> {
     bool append = false,
     bool useCache = true,
   }) async {
+    final generation = ++_fetchGeneration;
+    final ownerId = _ref.read(authServiceProvider).user?.id;
+    if (!_ref.read(authServiceProvider).isAuthenticated || ownerId == null) {
+      reset();
+      return;
+    }
+    bool isCurrentRequest() =>
+        mounted &&
+        generation == _fetchGeneration &&
+        _ref.read(authServiceProvider).isAuthenticated &&
+        _ref.read(authServiceProvider).user?.id == ownerId;
+
     // If appending, use next page by default
     final fetchPage = append ? (_currentPage + 1) : page;
 
     // Local-first: show cached products immediately on initial page load (if useCache is true).
     if (!append && fetchPage == 1 && useCache) {
       final cachedProducts = await _productService.getCachedProducts();
+      if (!isCurrentRequest()) return;
       if (cachedProducts.isNotEmpty) {
         state = state.copyWith(
           isLoading: true,
@@ -111,6 +131,7 @@ class ProductNotifier extends StateNotifier<ProductState> {
         useCache: useCache,
       );
 
+      if (!isCurrentRequest()) return;
       final List<Product> newProducts = result['products'] as List<Product>;
 
       _currentPage = fetchPage;
@@ -134,6 +155,7 @@ class ProductNotifier extends StateNotifier<ProductState> {
         error: null,
       );
     } catch (e) {
+      if (!isCurrentRequest()) return;
       state = state.copyWith(
         isLoading: false,
         error: e.toString(),
@@ -153,6 +175,7 @@ class ProductNotifier extends StateNotifier<ProductState> {
 
   /// Reset products list
   void reset() {
+    _fetchGeneration++;
     _currentPage = 1;
     state = ProductState();
   }
