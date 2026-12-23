@@ -27,6 +27,7 @@
 - The native storefront search header's notification action now has a 44×44 logical-pixel target, with zero vertical inner padding so existing 44–46 pixel header variants do not clip or overflow.
 - The buyer profile shortcut grid now switches from two columns to a single full-width row below 520 logical pixels, keeping labels and tap areas usable on narrow phones and split-screen layouts.
 - Mobile checkout line-item names are now capped at two lines with ellipsis, preventing long product titles from squeezing the quantity and price columns on narrow devices.
+- Seller dashboard quick-stat cards now expose one concise screen-reader announcement combining each metric label and value; decorative iconography is hidden from assistive technology to avoid redundant or misleading announcements.
 - The administrator content-report review dialog now sizes itself to the available viewport (up to its existing 560-pixel desktop maximum), and its detail-label column tightens on narrow screens so long report metadata remains readable without forcing a fixed-width dialog.
 - No database, payment, auth or seller-approval business logic was changed.
 
