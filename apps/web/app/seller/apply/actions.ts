@@ -1,9 +1,9 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { CATEGORIES } from '@/lib/catalogue';
 import { createClient } from '@/lib/supabase/server';
+import { getSiteOrigin } from '@/lib/site-origin';
 
 const fail = (message: string): never =>
   redirect('/seller/apply?error=' + encodeURIComponent(message));
@@ -63,19 +63,8 @@ export async function applyAsSeller(formData: FormData) {
   }
   if (website && !/^https?:\/\//i.test(website)) fail('Enter a website URL beginning with http:// or https://.');
 
-  const requestOrigin = (await headers()).get('origin') ?? '';
-  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? requestOrigin;
-  const callbackOrigin = (() => {
-    try {
-      const parsedOrigin = new URL(configuredOrigin);
-      if (parsedOrigin.protocol !== 'https:' && parsedOrigin.hostname !== 'localhost') {
-        return null;
-      }
-      return parsedOrigin.origin;
-    } catch {
-      return null;
-    }
-  })() ?? fail('The seller application confirmation URL is not configured.');
+  const callbackOrigin = getSiteOrigin();
+  if (!callbackOrigin) fail('The seller application confirmation URL is not configured.');
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -108,7 +97,10 @@ export async function applyAsSeller(formData: FormData) {
     },
   });
 
-  if (error) fail(error.message);
+  if (error) {
+    console.error('seller application signup failed:', error.code ?? 'unknown_auth_error');
+    fail('We could not submit your seller application. Check your details and try again.');
+  }
   if (!data.user) fail('We could not create your account. Please try again.');
-  redirect('/seller/application-submitted?email=' + encodeURIComponent(email));
+  redirect('/seller/application-submitted');
 }
