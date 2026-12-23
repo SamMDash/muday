@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CATEGORIES, categoryCodeFromSlug } from '@/lib/catalogue';
+import { CATEGORIES, categoryCodeFromSlug, parsePriceFilter } from '@/lib/catalogue';
 import { getProducts } from '@/lib/data/products';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
@@ -58,8 +58,8 @@ export default async function CategoryPage({
   if (!match) notFound();
 
   const page = Math.max(1, Number(pageParam) || 1);
-  const minPrice = Number(minParam) > 0 ? Number(minParam) : null;
-  const maxPrice = Number(maxParam) > 0 ? Number(maxParam) : null;
+  const minPrice = parsePriceFilter(minParam);
+  const maxPrice = parsePriceFilter(maxParam);
   const sort =
     sortParam === 'price-asc' || sortParam === 'price-desc' || sortParam === 'rating'
       ? sortParam
