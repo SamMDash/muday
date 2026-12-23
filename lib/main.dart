@@ -71,7 +71,6 @@ import 'package:zemen/core/services/database/database_service.dart';
 import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/sync/offline_first_initializer.dart';
 import 'package:zemen/core/sync/sync_scheduler.dart';
-import 'package:zemen/shared/widgets/cache_management_widget.dart';
 import 'shared/presentation/screens/screen_capture_protection_demo_screen.dart';
 import 'shared/widgets/app_background.dart';
 
@@ -1011,11 +1010,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/screen-capture-protection-demo',
         name: 'screenCaptureProtectionDemo',
         builder: (context, state) => const ScreenCaptureProtectionDemoScreen(),
-      ),
-      GoRoute(
-        path: '/cache-management',
-        name: 'cacheManagement',
-        builder: (context, state) => const CacheManagementWidget(),
       ),
       GoRoute(
         path: '/my-info',
