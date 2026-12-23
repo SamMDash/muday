@@ -82,7 +82,9 @@ class LocalStorageService {
     await prefs.remove(_legacyUserDataKey);
     for (final key in prefs.getKeys().where((key) =>
         key.startsWith('user_data_') ||
-        key.startsWith(_registrationFeeSkippedPrefix))) {
+        key.startsWith(_registrationFeeSkippedPrefix) ||
+        key.startsWith('local_cart_items') ||
+        key.startsWith('local_wishlist_items'))) {
       await prefs.remove(key);
     }
     final secureValues = await _secureStorage.readAll();
