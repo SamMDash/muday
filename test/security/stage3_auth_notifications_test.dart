@@ -39,7 +39,7 @@ void main() {
       expect(authService.contains('UserAttributes(email: normalizedEmail, nonce: nonce)'), isTrue);
       expect(authService.contains('Future<bool> requestReauthentication()'), isTrue);
       expect(authService.contains('emailRedirectTo: kIsWeb'), isTrue);
-      expect(authService.contains('emailChangeNonce: emailChangeNonce'), isTrue);
+      expect(authService.contains('nonce: emailChangeNonce'), isTrue);
       expect(nativeProfileEditor.contains('requestReauthentication()'), isTrue);
       expect(nativeProfileEditor.contains('emailChangeNonce: emailChangeNonce'), isTrue);
       expect(authService.contains("updates['email'] = email"), isFalse);
