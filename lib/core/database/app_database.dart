@@ -80,7 +80,11 @@ class AppDatabase {
   }
 
   Future<void> _createAllTables(Database db) async {
-    await _createTablesV2(db);\n    await _createLocalFirstTables(db);\n  }\n\n  Future<void> _createLocalFirstTables(Database db) async {
+    await _createTablesV2(db);
+    await _createLocalFirstTables(db);
+  }
+
+  Future<void> _createLocalFirstTables(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS local_entities(
         owner_user_id TEXT NOT NULL,
