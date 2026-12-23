@@ -143,3 +143,12 @@ GitHub Actions usage and Vercel deployment quotas have previously constrained ve
 - Restricted permissions on the decoded Android release keystore and added unconditional cleanup of temporary Android signing files and app environment files after build jobs.
 - Added unconditional cleanup of the temporary iOS app environment file after the unsigned IPA artifact step.
 - These are source/configuration corrections only; no iOS or Android build has been run.
+
+
+### Verified app-link association endpoints
+
+- Added dynamic Next.js routes for `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` on the app storefront host.
+- Apple association is generated from `APPLE_DEVELOPER_TEAM_ID` and binds the Team ID to `com.mudayshop.app` for product, short-product, password-reset and auth-callback paths.
+- Android association is generated from `ANDROID_SHA256_CERT_FINGERPRINTS` and binds the release package `com.mudayshop.app` to the supplied SHA-256 signing-certificate fingerprints. Multiple fingerprints are supported for key rotation.
+- Both endpoints return HTTP 503 with `Cache-Control: no-store` until valid owner-provided values exist; they never publish placeholder signing identities. Once configured, they return JSON with cache headers.
+- Android fingerprint must include the Google Play App Signing certificate (not merely the upload certificate) for Play-distributed builds. Apple Team ID and certificate details remain owner-controlled release inputs.
