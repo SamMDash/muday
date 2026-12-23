@@ -533,14 +533,28 @@ class SellerProfile {
   });
 
   factory SellerProfile.fromJson(Map<String, dynamic> json) {
+    final sellerJson = Map<String, dynamic>.from(
+      (json['seller'] as Map?) ?? json,
+    );
+    final profile = SellerService._sellerProfileMap(sellerJson);
+    final rawProducts = json['products'] as List? ?? const [];
     return SellerProfile(
-      seller: SellerItem.fromJson(json['seller'] ?? json),
-      products:
-          (json['products'] as List? ?? [])
-              .map((p) => Product.fromJson(p))
-              .toList(),
-      followersCount: json['followersCount'] ?? 0,
-      reportsCount: json['reportsCount'] ?? 0,
+      seller: SellerItem.fromJson(sellerJson),
+      products: rawProducts
+          .map((product) => Product.fromJson(
+                Map<String, dynamic>.from(product as Map),
+              ))
+          .toList(growable: false),
+      followersCount: SellerService._toCount(
+        json['followersCount'] ??
+            profile['followers_count'] ??
+            profile['followersCount'],
+      ),
+      reportsCount: SellerService._toCount(
+        json['reportsCount'] ??
+            profile['reports_count'] ??
+            profile['reportsCount'],
+      ),
     );
   }
 }
