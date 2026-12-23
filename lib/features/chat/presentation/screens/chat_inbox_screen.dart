@@ -84,7 +84,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       return;
     }
 
-    final requestUserId = _authService.user?.id;
+    final requestUserId = ref.read(authServiceProvider).user?.id;
     final requestGeneration = _inboxGeneration;
     if (requestUserId == null) return;
     _isRefreshingRealtime = true;
@@ -92,7 +92,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       final latest = await _chatService.getConversations(page: 1, limit: 20);
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
-          requestUserId != _authService.user?.id) {
+          requestUserId != ref.read(authServiceProvider).user?.id) {
         return;
       }
       final latestIds = latest.map((item) => item.conversationId).toSet();
@@ -166,7 +166,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
 
   Future<void> _loadConversations({bool initial = false}) async {
     if (!mounted) return;
-    final requestUserId = _authService.user?.id;
+    final requestUserId = ref.read(authServiceProvider).user?.id;
     final requestGeneration = _inboxGeneration;
     if (requestUserId == null) {
       if (mounted) setState(() => _isLoading = false);
@@ -182,7 +182,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       await ref.read(chatProvider.notifier).fetchUnreadCount();
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
-          requestUserId != _authService.user?.id) return;
+          requestUserId != ref.read(authServiceProvider).user?.id) return;
     }
 
     try {
@@ -193,7 +193,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
 
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
-          requestUserId != _authService.user?.id) return;
+          requestUserId != ref.read(authServiceProvider).user?.id) return;
       setState(() {
         if (initial) {
           _conversations
@@ -211,7 +211,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     } catch (_) {
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
-          requestUserId != _authService.user?.id) return;
+          requestUserId != ref.read(authServiceProvider).user?.id) return;
       setState(() {
         _isLoading = false;
         _isLoadingMore = false;
