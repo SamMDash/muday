@@ -97,14 +97,13 @@ class AuthService extends StateNotifier<AuthState> {
             );
             await _handleSignIn(
               session,
-              forceRefresh: true,
               passwordRecovery: true,
             );
           } else if (event == AuthChangeEvent.signedIn ||
               event == AuthChangeEvent.tokenRefreshed ||
               event == AuthChangeEvent.userUpdated) {
             if (session != null) {
-              await _handleSignIn(session, forceRefresh: true);
+              await _handleSignIn(session);
             }
           } else if (event == AuthChangeEvent.signedOut) {
             await _handleSignOut();
@@ -141,13 +140,19 @@ class AuthService extends StateNotifier<AuthState> {
   /// This implements the "upsert" pattern for profiles
   Future<void> _handleSignIn(
     Session session, {
-    bool forceRefresh = false,
     bool passwordRecovery = false,
   }) async {
     final isNewUser = _pendingNewUser;
     _pendingNewUser = false;
 
     try {
+      // If a different account replaces the current one, lock the old UI and
+      // purge its local records/outbox before hydrating the new account.
+      if (state.isAuthenticated && state.user?.id != session.user.id) {
+        state = AuthState.loading;
+        await _localStorageService.clearLocalData();
+      }
+
       // The Supabase SDK restores its persisted session locally. Once that
       // authenticated session is available, hydrate the UI from the matching
       // local profile before attempting any profile API request.
@@ -188,7 +193,6 @@ class AuthService extends StateNotifier<AuthState> {
       // a signed-out state or block the first authenticated frame.
       unawaited(_refreshProfile(
         session,
-        fallback: profile,
         createIfMissing: isNewUser,
       ));
     } catch (e) {
@@ -218,7 +222,6 @@ class AuthService extends StateNotifier<AuthState> {
 
   Future<void> _refreshProfile(
     Session session, {
-    required model.User fallback,
     bool createIfMissing = false,
   }) async {
     try {
