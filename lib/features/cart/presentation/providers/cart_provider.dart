@@ -188,6 +188,9 @@ class CartNotifier extends StateNotifier<CartState> {
         return;
       }
 
+      await LocalOutboxProcessor.instance.processPending();
+      if (_currentUserId != requestUserId) return;
+      if (await LocalOutboxProcessor.instance.hasPendingCartSync(requestUserId)) return;
       final cartData = await _cartService.getCart();
       if (_currentUserId != requestUserId) return;
 
@@ -292,31 +295,7 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId);
-
-    if (ownerUserId != null && _currentUserId == ownerUserId) {
-      final exactQuantity = updatedItems
-          .firstWhere((item) => item.productId == product.id)
-          .quantity;
-      try {
-        await _cartService.setQuantityForUser(
-          expectedUserId: ownerUserId,
-          productId: product.id,
-          quantity: exactQuantity,
-        );
-      } catch (_) {
-        await _queueCartWrite(
-          endpoint: 'cart/set',
-          method: 'PUT',
-          ownerUserId: ownerUserId,
-          data: {
-            'ownerUserId': ownerUserId,
-            'productId': product.id,
-            'quantity': exactQuantity,
-          },
-        );
-      }
-    }
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId, queueSync: true);
   }
 
   /// Remove item from cart
@@ -328,28 +307,7 @@ class CartNotifier extends StateNotifier<CartState> {
     ).toList();
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId);
-
-    if (ownerUserId != null && _currentUserId == ownerUserId) {
-      try {
-        await _cartService.setQuantityForUser(
-          expectedUserId: ownerUserId,
-          productId: productId,
-          quantity: 0,
-        );
-      } catch (_) {
-        await _queueCartWrite(
-          endpoint: 'cart/set',
-          method: 'PUT',
-          ownerUserId: ownerUserId,
-          data: {
-            'ownerUserId': ownerUserId,
-            'productId': productId,
-            'quantity': 0,
-          },
-        );
-      }
-    }
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId, queueSync: true);
   }
 
   /// Update item quantity
@@ -377,28 +335,7 @@ class CartNotifier extends StateNotifier<CartState> {
     }).where((item) => item.quantity > 0).toList();
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId);
-
-    if (ownerUserId != null && _currentUserId == ownerUserId) {
-      try {
-        await _cartService.setQuantityForUser(
-          expectedUserId: ownerUserId,
-          productId: productId,
-          quantity: quantity,
-        );
-      } catch (_) {
-        await _queueCartWrite(
-          endpoint: 'cart/set',
-          method: 'PUT',
-          ownerUserId: ownerUserId,
-          data: {
-            'ownerUserId': ownerUserId,
-            'productId': productId,
-            'quantity': quantity,
-          },
-        );
-      }
-    }
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId, queueSync: true);
   }
 
   /// Increase quantity by 1
@@ -453,31 +390,7 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     state = state.copyWith(items: updatedItems);
-    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId);
-
-    if (ownerUserId != null && _currentUserId == ownerUserId) {
-      final exactQuantity = updatedItems
-          .firstWhere((entry) => entry.productId == item.productId)
-          .quantity;
-      try {
-        await _cartService.setQuantityForUser(
-          expectedUserId: ownerUserId,
-          productId: item.productId,
-          quantity: exactQuantity,
-        );
-      } catch (_) {
-        await _queueCartWrite(
-          endpoint: 'cart/set',
-          method: 'PUT',
-          ownerUserId: ownerUserId,
-          data: {
-            'ownerUserId': ownerUserId,
-            'productId': item.productId,
-            'quantity': exactQuantity,
-          },
-        );
-      }
-    }
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId, queueSync: true);
   }
 
   /// Clear cart
@@ -485,20 +398,7 @@ class CartNotifier extends StateNotifier<CartState> {
     final ownerUserId = _requireAuthenticatedOwner();
     if (ownerUserId == null) return;
     state = state.copyWith(items: []);
-    await CartStorage.saveLocalCart([], userId: ownerUserId);
-
-    if (ownerUserId != null && _currentUserId == ownerUserId) {
-      try {
-        await _cartService.clearCartForUser(ownerUserId);
-      } catch (_) {
-        await _queueCartWrite(
-          endpoint: 'cart/clear',
-          method: 'DELETE',
-          ownerUserId: ownerUserId,
-          data: {'ownerUserId': ownerUserId},
-        );
-      }
-    }
+    await CartStorage.saveLocalCart([], userId: ownerUserId, queueSync: true);
   }
 
   /// Coupon redemption is unavailable until the server order transaction
