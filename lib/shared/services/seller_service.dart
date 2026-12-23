@@ -179,7 +179,7 @@ class SellerService {
   static Future<List<SellerItem>> getTopSellers({int limit = 6}) async {
     final requestUserId = _authenticatedUserId;
     if (requestUserId == null) return [];
-    const entityType = 'seller_featured';
+    final entityType = 'seller_featured_$limit';
     try {
       final response = await _client
           .from('public_profiles')
@@ -309,12 +309,14 @@ class SellerService {
         return SellerProfile(
           seller: seller,
           products: products,
-          followersCount: (sellerJson['seller_profile']?['followers_count'] ??
-                  sellerJson['seller_profile']?['followersCount'] ??
-                  0) as int,
-          reportsCount: (sellerJson['seller_profile']?['reports_count'] ??
-                  sellerJson['seller_profile']?['reportsCount'] ??
-                  0) as int,
+          followersCount: ((sellerJson['seller_profile']?['followers_count'] ??
+                      sellerJson['seller_profile']?['followersCount'] ??
+                      0) as num)
+              .toInt(),
+          reportsCount: ((sellerJson['seller_profile']?['reports_count'] ??
+                      sellerJson['seller_profile']?['reportsCount'] ??
+                      0) as num)
+              .toInt(),
         );
       } catch (cacheError) {
         AppLogger.getModuleLogger('SellerService')
