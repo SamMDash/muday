@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/profile/data/models/address_model.dart';
 import 'package:zemen/features/profile/services/address_service.dart';
 
@@ -12,7 +14,15 @@ final addressProvider = StateNotifierProvider<AddressNotifier, AddressState>((
   ref,
 ) {
   final service = ref.watch(addressServiceProvider);
-  return AddressNotifier(service);
+  final notifier = AddressNotifier(service);
+  ref.listen<AuthState>(authServiceProvider, (previous, next) {
+    final previousId = previous?.user?.id;
+    final nextId = next.user?.id;
+    if (!next.isAuthenticated || previousId != nextId) {
+      notifier.clearForAccountChange();
+    }
+  });
+  return notifier;
 });
 
 class AddressState {
@@ -52,14 +62,38 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
   AddressNotifier(this._service) : super(AddressState());
 
+  int _generation = 0;
+
+  String? get _activeOwner {
+    final auth = Supabase.instance.client.auth;
+    final id = auth.currentUser?.id;
+    return id != null && id.isNotEmpty && auth.currentSession != null ? id : null;
+  }
+
+  bool _isCurrent(String? owner, int generation) =>
+      owner != null && generation == _generation && _activeOwner == owner;
+
+  void clearForAccountChange() {
+    _generation++;
+    state = AddressState();
+  }
+
   // Fetch all addresses
   Future<void> fetchAddresses() async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) {
+      clearForAccountChange();
+      return;
+    }
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final addresses = await _service.getAddresses();
+      if (!_isCurrent(owner, generation)) return;
       state = state.copyWith(addresses: addresses, isLoading: false);
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
