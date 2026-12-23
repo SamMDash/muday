@@ -18,6 +18,7 @@ class DataPreloader {
 
   static final Set<String> _preloadingUsers = {};
   static final Set<String> _preloadedKeys = {};
+  static int _cacheGeneration = 0;
 
   static String? get _currentUserId {
     final auth = Supabase.instance.client.auth;
@@ -29,6 +30,9 @@ class DataPreloader {
   }
 
   static bool _isCurrentUser(String userId) => _currentUserId == userId;
+
+  static bool _canCache(String userId, int generation) =>
+      _isCurrentUser(userId) && generation == _cacheGeneration;
 
   static String _accountCacheKey(String baseKey, String userId) =>
       '${baseKey}_$userId';
@@ -45,12 +49,18 @@ class DataPreloader {
 
     try {
       log('Starting background data preloading for authenticated account');
-      await Future.wait([
-        _preloadCategories(userId),
-        _preloadFeaturedProducts(userId),
-        _preloadTopProducts(userId),
-        _preloadTopSellers(userId),
-      ]);
+      do {
+        final generation = _cacheGeneration;
+        await Future.wait([
+          _preloadCategories(userId, generation),
+          _preloadFeaturedProducts(userId, generation),
+          _preloadTopProducts(userId, generation),
+          _preloadTopSellers(userId, generation),
+        ]);
+        // If logout/cache purge raced an in-flight request and the same user
+        // has since signed back in, rerun under the new cache generation.
+        if (generation == _cacheGeneration || !_isCurrentUser(userId)) break;
+      } while (true);
       log('Background data preloading completed');
     } catch (e) {
       log('Error starting background preloading: $e');
@@ -60,15 +70,15 @@ class DataPreloader {
   }
 
   /// Preload primary categories with seller counts
-  static Future<void> _preloadCategories(String userId) async {
+  static Future<void> _preloadCategories(String userId, int generation) async {
     final cacheKey = _accountCacheKey(_categoriesCacheKey, userId);
     try {
-      if (!_isCurrentUser(userId) || _preloadedKeys.contains(cacheKey)) return;
+      if (!_canCache(userId, generation) || _preloadedKeys.contains(cacheKey)) return;
 
       log('Preloading categories...');
       final categories = await SellerService.getCategoriesWithSellerCounts();
 
-      if (!_isCurrentUser(userId)) return;
+      if (!_canCache(userId, generation)) return;
       await CacheService.set(
         cacheKey,
         categories,
@@ -77,6 +87,10 @@ class DataPreloader {
         ), // Longer cache for categories
       );
 
+      if (!_canCache(userId, generation)) {
+        await CacheService.remove(cacheKey);
+        return;
+      }
       _preloadedKeys.add(cacheKey);
       log('Categories preloaded successfully');
     } catch (e) {
@@ -85,10 +99,10 @@ class DataPreloader {
   }
 
   /// Preload featured products for banners
-  static Future<void> _preloadFeaturedProducts(String userId) async {
+  static Future<void> _preloadFeaturedProducts(String userId, int generation) async {
     final cacheKey = _accountCacheKey(_featuredProductsCacheKey, userId);
     try {
-      if (!_isCurrentUser(userId) || _preloadedKeys.contains(cacheKey)) return;
+      if (!_canCache(userId, generation) || _preloadedKeys.contains(cacheKey)) return;
 
       log('Preloading featured products...');
       final productService = ProductService();
@@ -108,13 +122,17 @@ class DataPreloader {
               .toList() ??
           [];
 
-      if (!_isCurrentUser(userId)) return;
+      if (!_canCache(userId, generation)) return;
       await CacheService.set(
         cacheKey,
         products,
         options: CacheOptions(expiration: Duration(hours: 1)),
       );
 
+      if (!_canCache(userId, generation)) {
+        await CacheService.remove(cacheKey);
+        return;
+      }
       _preloadedKeys.add(cacheKey);
       log('Featured products preloaded successfully');
     } catch (e) {
@@ -123,10 +141,10 @@ class DataPreloader {
   }
 
   /// Preload top/latest products for home screen
-  static Future<void> _preloadTopProducts(String userId) async {
+  static Future<void> _preloadTopProducts(String userId, int generation) async {
     final cacheKey = _accountCacheKey(_topProductsCacheKey, userId);
     try {
-      if (!_isCurrentUser(userId) || _preloadedKeys.contains(cacheKey)) return;
+      if (!_canCache(userId, generation) || _preloadedKeys.contains(cacheKey)) return;
 
       log('Preloading top products...');
       final productService = ProductService();
@@ -146,7 +164,7 @@ class DataPreloader {
               .toList() ??
           [];
 
-      if (!_isCurrentUser(userId)) return;
+      if (!_canCache(userId, generation)) return;
       await CacheService.set(
         cacheKey,
         products,
@@ -155,6 +173,10 @@ class DataPreloader {
         ), // Shorter cache for products
       );
 
+      if (!_canCache(userId, generation)) {
+        await CacheService.remove(cacheKey);
+        return;
+      }
       _preloadedKeys.add(cacheKey);
       log('Top products preloaded successfully');
     } catch (e) {
@@ -163,21 +185,25 @@ class DataPreloader {
   }
 
   /// Preload top sellers for home screen
-  static Future<void> _preloadTopSellers(String userId) async {
+  static Future<void> _preloadTopSellers(String userId, int generation) async {
     final cacheKey = _accountCacheKey(_topSellersCacheKey, userId);
     try {
-      if (!_isCurrentUser(userId) || _preloadedKeys.contains(cacheKey)) return;
+      if (!_canCache(userId, generation) || _preloadedKeys.contains(cacheKey)) return;
 
       log('Preloading top sellers...');
       final sellers = await SellerService.getTopSellers(limit: 6);
 
-      if (!_isCurrentUser(userId)) return;
+      if (!_canCache(userId, generation)) return;
       await CacheService.set(
         cacheKey,
         sellers,
         options: CacheOptions(expiration: Duration(hours: 1)),
       );
 
+      if (!_canCache(userId, generation)) {
+        await CacheService.remove(cacheKey);
+        return;
+      }
       _preloadedKeys.add(cacheKey);
       log('Top sellers preloaded successfully');
     } catch (e) {
@@ -250,7 +276,7 @@ class DataPreloader {
 
   /// Clear all preloaded data
   static Future<void> clearPreloadedData() async {
-    _preloadingUsers.clear();
+    _cacheGeneration++;
     _preloadedKeys.clear();
     // Includes account-scoped keys and any legacy unscoped preloaded keys.
     await CacheService.clearWithPrefix('preloaded_');
