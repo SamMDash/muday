@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import '../models/navigation_model.dart';
 import '../../features/products/data/models/product.dart';
 import 'package:zemen/core/utils/app_logger.dart';
@@ -9,6 +10,8 @@ import '../constants/catalog_taxonomy.dart';
 /// Handles Supabase calls to fetch sellers (users with role 'seller')
 class SellerService {
   static final SupabaseClient _client = Supabase.instance.client;
+  static final LocalEntityStore _localStore =
+      LocalEntityStore(supabase: _client);
 
   static const List<String> _preferredCategories =
       CatalogTaxonomy.primaryCategories;
@@ -50,6 +53,7 @@ class SellerService {
     String category,
   ) async {
     final categoryUpper = category.toUpperCase();
+    final entityType = 'seller_category_$categoryUpper';
     final requestUserId = _authenticatedUserId;
     if (requestUserId == null) {
       return CategorySellersResult(
@@ -78,6 +82,27 @@ class SellerService {
       }
       final List<dynamic> data = response;
       final sellers = data.map((s) => SellerItem.fromJson(s)).toList();
+      try {
+        await _localStore.replaceSnapshot(
+          entityType: entityType,
+          expectedUserId: requestUserId,
+          records: {
+            for (final row in data)
+              row['id'].toString(): Map<String, dynamic>.from(row as Map),
+          },
+        );
+      } catch (cacheError) {
+        AppLogger.getModuleLogger('SellerService')
+            .w('Seller category cache write deferred: $cacheError');
+      }
+      if (_authenticatedUserId != requestUserId) {
+        return CategorySellersResult(
+          sellers: [],
+          category: categoryUpper,
+          requestedCategory: categoryUpper,
+          isFallback: true,
+        );
+      }
 
       return CategorySellersResult(
         sellers: sellers,
@@ -89,6 +114,31 @@ class SellerService {
       AppLogger.getModuleLogger(
         'SellerService',
       ).e('Error fetching sellers: $e');
+      if (_authenticatedUserId != requestUserId) {
+        return CategorySellersResult(
+          sellers: [],
+          category: categoryUpper,
+          requestedCategory: categoryUpper,
+          isFallback: true,
+        );
+      }
+      try {
+        final cached = await _localStore.getAll(
+          entityType,
+          expectedUserId: requestUserId,
+        );
+        if (_authenticatedUserId == requestUserId && cached.isNotEmpty) {
+          return CategorySellersResult(
+            sellers: cached.map((entry) => SellerItem.fromJson(entry.payload)).toList(),
+            category: categoryUpper,
+            requestedCategory: categoryUpper,
+            isFallback: true,
+          );
+        }
+      } catch (cacheError) {
+        AppLogger.getModuleLogger('SellerService')
+            .w('Seller category cache unavailable: $cacheError');
+      }
       return CategorySellersResult(
         sellers: [],
         category: categoryUpper,
@@ -129,6 +179,7 @@ class SellerService {
   static Future<List<SellerItem>> getTopSellers({int limit = 6}) async {
     final requestUserId = _authenticatedUserId;
     if (requestUserId == null) return [];
+    const entityType = 'seller_featured';
     try {
       final response = await _client
           .from('public_profiles')
@@ -138,11 +189,38 @@ class SellerService {
 
       if (_authenticatedUserId != requestUserId) return [];
       final List<dynamic> data = response;
-      return data.map((s) => SellerItem.fromJson(s)).toList();
+      final sellers = data.map((s) => SellerItem.fromJson(s)).toList();
+      try {
+        await _localStore.replaceSnapshot(
+          entityType: entityType,
+          expectedUserId: requestUserId,
+          records: {
+            for (final row in data)
+              row['id'].toString(): Map<String, dynamic>.from(row as Map),
+          },
+        );
+      } catch (cacheError) {
+        AppLogger.getModuleLogger('SellerService')
+            .w('Featured seller cache write deferred: $cacheError');
+      }
+      return _authenticatedUserId == requestUserId ? sellers : [];
     } catch (e) {
       AppLogger.getModuleLogger(
         'SellerService',
       ).e('Error fetching top sellers: $e');
+      if (_authenticatedUserId != requestUserId) return [];
+      try {
+        final cached = await _localStore.getAll(
+          entityType,
+          expectedUserId: requestUserId,
+        );
+        if (_authenticatedUserId == requestUserId) {
+          return cached.map((entry) => SellerItem.fromJson(entry.payload)).toList();
+        }
+      } catch (cacheError) {
+        AppLogger.getModuleLogger('SellerService')
+            .w('Featured seller cache unavailable: $cacheError');
+      }
       return [];
     }
   }
@@ -184,6 +262,24 @@ class SellerService {
       final List<dynamic> productsData = productsResponse;
       final products = productsData.map((p) => Product.fromJson(p)).toList();
 
+      try {
+        await _localStore.replaceSnapshot(
+          entityType: 'seller_profile',
+          expectedUserId: requestUserId,
+          records: {
+            sellerId: {
+              'seller': Map<String, dynamic>.from(sellerResponse),
+              'products': productsData
+                  .map((item) => Map<String, dynamic>.from(item as Map))
+                  .toList(),
+            },
+          },
+        );
+      } catch (cacheError) {
+        AppLogger.getModuleLogger('SellerService')
+            .w('Seller profile cache write deferred: $cacheError');
+      }
+      if (_authenticatedUserId != requestUserId) return null;
       return SellerProfile(
         seller: seller,
         products: products,
@@ -200,7 +296,31 @@ class SellerService {
       AppLogger.getModuleLogger(
         'SellerService',
       ).e('Error fetching seller profile: $e');
-      return null;
+      if (_authenticatedUserId != requestUserId) return null;
+      try {
+        final cached = await _localStore.getById('seller_profile', sellerId);
+        if (_authenticatedUserId != requestUserId || cached == null) return null;
+        final sellerJson = Map<String, dynamic>.from(cached.payload['seller'] as Map);
+        final seller = SellerItem.fromJson(sellerJson);
+        final rawProducts = cached.payload['products'] as List? ?? const [];
+        final products = rawProducts
+            .map((item) => Product.fromJson(Map<String, dynamic>.from(item as Map)))
+            .toList();
+        return SellerProfile(
+          seller: seller,
+          products: products,
+          followersCount: (sellerJson['seller_profile']?['followers_count'] ??
+                  sellerJson['seller_profile']?['followersCount'] ??
+                  0) as int,
+          reportsCount: (sellerJson['seller_profile']?['reports_count'] ??
+                  sellerJson['seller_profile']?['reportsCount'] ??
+                  0) as int,
+        );
+      } catch (cacheError) {
+        AppLogger.getModuleLogger('SellerService')
+            .w('Seller profile cache unavailable: $cacheError');
+        return null;
+      }
     }
   }
 
