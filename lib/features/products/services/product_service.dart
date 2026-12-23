@@ -366,6 +366,7 @@ class ProductService {
       return map;
     } catch (e) {
       logger.e('Error fetching brand category map, using fallback: $e');
+      if (_currentUserId != requestUserId) return {};
       return Map<String, List<String>>.from(CatalogTaxonomy.subcategories);
     }
   }
