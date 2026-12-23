@@ -30,8 +30,8 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - OAuth and signup callbacks now require the configured `NEXT_PUBLIC_SITE_URL` instead of trusting the incoming `Origin` header. The PKCE callback also pins success and error redirects to that configured origin, preventing Host-header-controlled redirects.
 - Password-reset responses are intentionally generic to prevent account enumeration.
 - Added a two-step email-change flow in both the Next.js account settings and Flutter profile editor: send a reauthentication code to the current email, then submit the code with the new address; Supabase sends the confirmation links and the callback returns to account settings.
-- Signup confirmation can be resent from the Next.js registration screen without putting the email address in the URL. Signup, resend, password-reset and login errors no longer reveal whether an email address is registered.
-- Added a Node security test suite for the web authentication paths, including callback-origin and nested-form regression checks.
+- Signup confirmation can be resent from the Next.js registration screen without putting the email address in the URL. Web and native signup, resend, password-reset and login responses are now generic to avoid account enumeration; native auth logs no longer print email addresses, full Supabase user/session responses or raw signup errors.
+- Added a Node security test suite for the web authentication paths, including callback-origin and nested-form regression checks, plus Flutter static regression coverage for native account-enumeration protections.
 
 ### Notifications and app links
 
