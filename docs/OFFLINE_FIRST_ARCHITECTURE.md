@@ -48,6 +48,8 @@ The UI observes SQLite-backed repository streams. Remote responses are never ren
 - Profile refresh is a background reconciliation. A transient network error must not turn a valid session into a signed-out state.
 - Token refresh and revocation are owned by Supabase Auth. If Supabase emits signedOut, the app locks and purges local private data.
 - Switching accounts purges the previous account's local records before hydrating the new account.
+- Product, category, search, and product-detail service entry points require a valid Supabase session; public database policies do not grant guest UI access.
+- Preloaded catalogue and seller snapshots use user-specific cache keys, and an in-flight preload cannot publish one account's response into another account's cache.
 - A local profile without a Supabase session is ignored and purged.
 
 ## SQLite data model target
