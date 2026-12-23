@@ -29,6 +29,23 @@ class NotificationPreferencesModel {
     );
   }
 
+  bool allowsType(String type) {
+    if (!allowPushNotifications || pauseAll) return false;
+    final normalized = type.toLowerCase();
+    if (RegExp(r'order|shipment|delivery|fulfillment').hasMatch(normalized)) {
+      return orderUpdates;
+    }
+    if (RegExp(r'promotion|offer|campaign').hasMatch(normalized)) {
+      return promotions;
+    }
+    if (RegExp(r'restock|stock').hasMatch(normalized)) return restockAlerts;
+    if (RegExp(r'security|account|password').hasMatch(normalized)) {
+      return securityAlerts;
+    }
+    if (RegExp(r'message|chat').hasMatch(normalized)) return messageAlerts;
+    return true;
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'allowPushNotifications': allowPushNotifications,
