@@ -96,25 +96,45 @@ class LocalEntityStore {
   Stream<List<LocalEntity>> watch(String entityType) {
     late final StreamController<List<LocalEntity>> controller;
     StreamSubscription<String>? subscription;
+    StreamSubscription<AuthState>? authSubscription;
+    var activeOwner = '';
+    Future<void> emitSnapshot() async {
+      try {
+        final owner = _activeUserId;
+        activeOwner = owner;
+        controller.add(await getAll(entityType));
+      } catch (_) {
+        activeOwner = '';
+        controller.add(const []);
+      }
+    }
+
     controller = StreamController<List<LocalEntity>>(
       onListen: () async {
-        final owner = _activeUserId;
-        subscription = _changes.stream
-            .where((key) => key == '$owner:$entityType')
-            .listen((_) async {
-          try {
-            controller.add(await getAll(entityType));
-          } catch (_) {
-            controller.add(const []);
+        try {
+          activeOwner = _activeUserId;
+        } catch (_) {
+          activeOwner = '';
+        }
+        subscription = _changes.stream.listen((key) {
+          if (key == '$activeOwner:$entityType' ||
+              key == '$activeOwner:*') {
+            unawaited(emitSnapshot());
           }
         });
-        try {
-          controller.add(await getAll(entityType));
-        } catch (_) {
+        // Auth changes invalidate the previous account's visible snapshot
+        // before loading any data belonging to the newly active account.
+        authSubscription = _supabase.auth.onAuthStateChange.listen((_) {
+          activeOwner = '';
           controller.add(const []);
-        }
+          unawaited(emitSnapshot());
+        });
+        await emitSnapshot();
       },
-      onCancel: () => subscription?.cancel(),
+      onCancel: () async {
+        await subscription?.cancel();
+        await authSubscription?.cancel();
+      },
     );
     return controller.stream;
   }
