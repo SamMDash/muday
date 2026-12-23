@@ -12,7 +12,7 @@ class AppDatabase {
 
   Database? _database;
   static const String _dbName = 'zemen.db';
-  static const int _dbVersion = 2; // Incremented for new schema
+  static const int _dbVersion = 3; // Account-scoped outbox
 
   AppDatabase._internal();
 
@@ -39,8 +39,13 @@ class AppDatabase {
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     // Handle schema migrations
     if (oldVersion < 2) {
-      // Migration from v1 to v2
       await _createTablesV2(db);
+    }
+    if (oldVersion < 3) {
+      // Existing anonymous queue entries cannot be safely attributed to an
+      // account, so discard them rather than risk cross-account replay.
+      await db.execute('ALTER TABLE sync_queue ADD COLUMN userId TEXT');
+      await db.delete('sync_queue');
     }
   }
 
@@ -129,6 +134,7 @@ class AppDatabase {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS sync_queue(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId TEXT NOT NULL,
         endpoint TEXT NOT NULL,
         method TEXT NOT NULL,
         data TEXT,
@@ -223,7 +229,7 @@ class AppDatabase {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_orders_createdAt ON orders(createdAt)');
 
     // Sync queue indexes
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_sync_queue_priority ON sync_queue(priority DESC, createdAt ASC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_sync_queue_user_priority ON sync_queue(userId, priority DESC, createdAt ASC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_sync_queue_retries ON sync_queue(retries)');
 
     // Cache metadata indexes
