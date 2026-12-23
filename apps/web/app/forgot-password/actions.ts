@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { getSiteOrigin } from '@/lib/site-origin';
 
 export async function requestReset(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim();
@@ -10,18 +11,10 @@ export async function requestReset(formData: FormData) {
   }
 
   // Never derive an auth redirect from an untrusted request Origin header.
-  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? '';
-  const redirectTo = (() => {
-    try {
-      const parsedOrigin = new URL(configuredOrigin);
-      if (parsedOrigin.protocol !== 'https:' && parsedOrigin.hostname !== 'localhost') {
-        return null;
-      }
-      return new URL('/auth/callback?next=/reset-password', parsedOrigin.origin).toString();
-    } catch {
-      return null;
-    }
-  })();
+  const origin = getSiteOrigin();
+  const redirectTo = origin
+    ? new URL('/auth/callback?next=/reset-password', origin).toString()
+    : null;
 
   if (!redirectTo) {
     redirect('/forgot-password?error=' + encodeURIComponent('The password-reset URL is not configured.'));
