@@ -91,11 +91,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         } else if (e is FormatException) {
           _errorMessage = "Unexpected response from server. Please try again.";
         } else {
-          final message = e.toString();
-          _errorMessage =
-              message.contains('Exception:')
-                  ? message.split('Exception:')[1].trim()
-                  : "An unexpected error occurred. Please try again.";
+          _errorMessage = 'Email or password is incorrect. Please try again.';
         }
       });
       logger.e('Login request failed (${e.runtimeType})');
