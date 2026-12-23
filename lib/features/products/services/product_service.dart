@@ -199,30 +199,42 @@ class ProductService {
   // Missing methods for compatibility
   Future<List<String>> getMainCategories({bool useCache = true}) async {
     if (!_hasAuthenticatedSession) return [];
+    final requestUserId = _client.auth.currentUser?.id;
     try {
       final response = await _client
           .from('product_categories')
           .select('category')
           .eq('is_active', true)
           .order('display_order');
+      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) {
+        return [];
+      }
       final List<dynamic> data = response;
-      final brands =
-          data
-              .map((item) => (item['category'] as String?)?.trim().toUpperCase())
-              .where((brand) => brand != null && brand.isNotEmpty)
-              .cast<String>()
-              .toSet()
-              .toList();
+      final brands = data
+          .map((item) => (item['category'] as String?)?.trim().toUpperCase())
+          .where((brand) => brand != null && brand.isNotEmpty)
+          .cast<String>()
+          .toSet()
+          .toList();
       if (brands.isEmpty) {
-        return CatalogTaxonomy.primaryCategories;
+        final cached = await _repository.getCachedCategoryNames('catalog_category', expectedUserId: requestUserId);
+        return cached.isNotEmpty ? cached : CatalogTaxonomy.primaryCategories;
       }
-      if (!brands.contains('OTHERS')) {
-        brands.add('OTHERS');
-      }
+      if (!brands.contains('OTHERS')) brands.add('OTHERS');
+      await _repository.syncCategoryNames(
+        'catalog_category',
+        brands,
+        expectedUserId: requestUserId,
+      );
       return brands;
     } catch (e) {
-      logger.e('Error fetching main categories, using fallback: $e');
-      return CatalogTaxonomy.primaryCategories;
+      logger.e('Error fetching main categories, using local catalogue: $e');
+      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
+      final cached = await _repository.getCachedCategoryNames(
+        'catalog_category',
+        expectedUserId: requestUserId,
+      );
+      return cached.isNotEmpty ? cached : CatalogTaxonomy.primaryCategories;
     }
   }
 
@@ -232,8 +244,12 @@ class ProductService {
     bool useCache = true,
   }) async {
     if (!_hasAuthenticatedSession) return [];
+    final requestUserId = _client.auth.currentUser?.id;
     final normalizedBrand =
         brand == null ? null : CatalogTaxonomy.normalizePrimary(brand);
+    final cacheType = normalizedBrand == null
+        ? null
+        : 'catalog_subcategory_$normalizedBrand';
     try {
       final response = await _client
           .from('product_categories')
@@ -241,13 +257,30 @@ class ProductService {
           .eq('category', normalizedBrand ?? '')
           .eq('is_active', true)
           .order('display_order');
-      final categories =
-          (response as List)
-              .map((item) => item['subcategory'] as String)
-              .toList();
-      if (categories.isNotEmpty) return categories;
+      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
+      final categories = (response as List)
+          .map((item) => item['subcategory'] as String)
+          .toList();
+      if (categories.isNotEmpty) {
+        if (cacheType != null) {
+          await _repository.syncCategoryNames(
+            cacheType,
+            categories,
+            expectedUserId: requestUserId,
+          );
+        }
+        return categories;
+      }
     } catch (e) {
       logger.w('Using local category fallback: $e');
+    }
+    if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
+    if (cacheType != null) {
+      final cached = await _repository.getCachedCategoryNames(
+        cacheType,
+        expectedUserId: requestUserId,
+      );
+      if (cached.isNotEmpty) return cached;
     }
     if (normalizedBrand != null) {
       return CatalogTaxonomy.subcategoriesFor(normalizedBrand);
