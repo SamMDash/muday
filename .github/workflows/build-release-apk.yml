@@ -89,6 +89,7 @@ jobs:
                   CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
                   CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
               run: |
+                  umask 077
                   {
                     printf 'SUPABASE_URL=%s\\n' "$SUPABASE_URL"
                     printf 'SUPABASE_ANON_KEY=%s\\n' "$SUPABASE_ANON_KEY"
@@ -331,6 +332,7 @@ jobs:
                   NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
                   NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
               run: |
+                  umask 077
                   {
                     printf 'NEXT_PUBLIC_SUPABASE_URL=%s\\n' "$NEXT_PUBLIC_SUPABASE_URL"
                     printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
