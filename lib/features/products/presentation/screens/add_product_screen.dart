@@ -1322,7 +1322,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 ],
               );
             },
-          )
+          ),
           // Auto-save indicator
           if (_isAutoSaving)
             Padding(
