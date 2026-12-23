@@ -366,11 +366,43 @@ class ChatService {
     } catch (_) {
       // A network failure does not erase the last committed conversation view.
       try {
-        final rows = await _localStore.getAll(entityType, expectedUserId: user.id);
-        final cached = rows
-            .map((row) => ChatMessage.fromJson({
-                  ...row.payload,
-                  'isMine': row.payload['sender_id'] == user.id,
+        // Merge the conversation page cache with the durable participant-scoped
+        // delta feed. The feed covers messages received while this device was
+        // offline or missed realtime delivery.
+        final cachedRows = await _localStore.getAll(
+          entityType,
+          expectedUserId: user.id,
+        );
+        final deltaRows = await _localStore.getAll(
+          'chat_message',
+          expectedUserId: user.id,
+        );
+        final byId = <String, Map<String, dynamic>>{};
+
+        bool belongsToConversation(Map<String, dynamic> payload) {
+          if (payload['product_id']?.toString() != productId) return false;
+          final sender = payload['sender_id']?.toString();
+          final receiver = payload['receiver_id']?.toString();
+          if (bId != null && sId != null) {
+            return (sender == bId && receiver == sId) ||
+                (sender == sId && receiver == bId);
+          }
+          return sender == user.id || receiver == user.id;
+        }
+
+        for (final row in cachedRows) {
+          byId[row.entityId] = row.payload;
+        }
+        for (final row in deltaRows) {
+          if (belongsToConversation(row.payload)) {
+            byId[row.entityId] = row.payload;
+          }
+        }
+
+        final cached = byId.values
+            .map((payload) => ChatMessage.fromJson({
+                  ...payload,
+                  'isMine': payload['sender_id'] == user.id,
                 }))
             .toList()
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
