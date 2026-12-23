@@ -1,219 +1,159 @@
-# Zemen Offline-First Architecture
+# Muday Telegram-Style Local-First Architecture
 
-## Overview
+## Product contract
 
-The offline-first system enables Zemen to work seamlessly with or without internet connectivity, providing an instant-loading experience similar to Telegram or WhatsApp.
+Muday is an authenticated application, not a public catalogue with an offline mode.
 
-## Architecture Layers
+1. A Supabase session is the only authority for entering the app.
+2. A cached profile or cached record never grants authentication.
+3. With a valid persisted session, the app restores the matching local account profile and opens without waiting for a profile API request or connectivity probe.
+4. Without a session, show the appropriate authentication flow. Do not render home, shop, product, chat, cart, wishlist, order, or profile content.
+5. Local private records are account-scoped. Logout immediately locks the UI, removes the Supabase session, and purges private local data and queued writes.
+6. There is no offline banner, offline-mode page, cache-management page, or user-facing cache status.
+7. Connectivity only controls synchronization. It never decides whether a signed-in user can view already-synchronized local data.
 
-```
-┌─────────────────────────────────────────────┐
-│         Presentation (UI / Screens)         │
-├─────────────────────────────────────────────┤
-│      State Management (Riverpod Providers)  │
-├─────────────────────────────────────────────┤
-│    Repository Layer (Domain Models)         │
-├─────────────────────────────────────────────┤
-│  Local Data Layer    │   Remote Data Layer  │
-│  (Hive/SQLite + Cache)  (API + HTTP)        │
-├─────────────────────────────────────────────┤
-│         Connectivity Layer                  │
-└─────────────────────────────────────────────┘
-```
+## Existing Muday stack
 
-## Directory Structure
+- Flutter Android/iOS application
+- Riverpod for application state
+- Supabase Auth, Postgres, RLS, Realtime, Storage, and Edge Functions
+- SQLite through sqflite
+- flutter_secure_storage for mobile session/profile secrets
+- connectivity_plus for connectivity events
+- Dio for existing HTTP operations
 
-```
-lib/
-├── core/
-│   ├── database/
-│   │   ├── app_database.dart         # Main database service
-│   │   ├── migrations/               # Schema versions
-│   │   └── models/
-│   ├── persistence/
-│   │   ├── hive_adapters/           # Hive serialization
-│   │   ├── local_cache_manager.dart
-│   │   └── offline_storage.dart
-│   ├── sync/
-│   │   ├── sync_manager.dart         # Offline queue & sync
-│   │   ├── sync_scheduler.dart       # Background sync
-│   │   └── connectivity_handler.dart
-│   └── services/
-│       └── image_cache_manager.dart  # Image caching
-│
-├── features/
-│   └── [feature]/
-│       ├── data/
-│       │   ├── datasources/
-│       │   │   ├── local_datasource.dart
-│       │   │   └── remote_datasource.dart
-│       │   ├── repositories/
-│       │   │   └── [feature]_repository.dart
-│       │   └── models/
-│       │       └── [feature]_model.dart
-│       └── presentation/
-│           ├── providers/
-│           └── screens/
-│
-└── shared/
-    ├── models/
-    └── services/
-```
+The browser storefront is Next.js and is not part of this Flutter data layer.
 
-## Key Components
+## Target architecture
 
-### 1. Session Management System
-- **File**: `lib/features/auth/services/session_manager.dart`
-- **Features**:
-  - Persistent session using `flutter_secure_storage`
-  - Automatic token refresh before expiry
-  - Auto-restoration on app launch
-  - Clean logout with data clearing
+Widgets
+  -> Riverpod providers (StreamProvider / AsyncNotifier)
+    -> Feature repositories
+      -> Local SQLite datasource (read/write authority)
+      -> Supabase datasource (remote reconciliation only)
+      -> Persistent outbox
+        -> Sync coordinator
+          -> connectivity / app-resume triggers
+          -> delta pull by server change sequence
+          -> idempotent mutation push
 
-### 2. Database Layer
-- **Primary**: SQLite via `sqflite` (already integrated)
-- **Tables**: Products, Users, Cart, Wishlist, Orders, SyncQueue, Cache metadata
+The UI observes SQLite-backed repository streams. Remote responses are never rendered directly; they are validated and committed to SQLite first. SQLite commits then notify Riverpod and update the UI.
 
-### 3. Local Cache Manager
-- **In-Memory Cache**: Frequently accessed data (5min TTL)
-- **Disk Cache**: Shared Preferences + SQLite
-- **Expiration Strategy**: Time-based + manual refresh
-- **Statistics**: Track cache hit/miss ratios
+## Authentication and account isolation
 
-### 4. Sync Manager
-- **Offline Queue**: Persist pending write operations
-- **Background Sync**: Upload when connection restored
-- **Conflict Resolution**: Server-wins strategy
-- **Retry Logic**: Exponential backoff
+- Supabase's persisted session is restored by the SDK from platform secure storage on mobile.
+- The session is migrated from the existing project-scoped SharedPreferences key to secure storage during upgrade.
+- The locally persisted profile is keyed by Supabase user ID and stored in secure storage.
+- On startup, only a profile whose ID matches currentSession.user.id may hydrate the UI.
+- Profile refresh is a background reconciliation. A transient network error must not turn a valid session into a signed-out state.
+- Token refresh and revocation are owned by Supabase Auth. If Supabase emits signedOut, the app locks and purges local private data.
+- Switching accounts purges the previous account's local records before hydrating the new account.
+- A local profile without a Supabase session is ignored and purged.
 
-### 5. Image Cache Manager
-- **Local Storage**: `path_provider` + file system
-- **HTTP Cache**: `flutter_cache_manager`
-- **Cleanup**: Automatic LRU eviction
+## SQLite data model target
 
-### 6. Connectivity Layer
-- **Network Detection**: `connectivity_plus`
-- **Offline Indicator**: Show to user
-- **Queue Management**: Queue writes in offline mode
-- **Auto-Sync**: Trigger on connection restore
+Every private row must include an owner:
 
-## Data Flow
+| Field | Purpose |
+|---|---|
+| user_id | Supabase Auth UID; required on private data |
+| id | Stable server or client-generated entity ID |
+| payload | Normalized entity payload |
+| server_version | Server sequence/version last applied |
+| updated_at | Last local mutation time |
+| sync_state | synced, pending, failed, or conflict |
+| deleted_at | Tombstone for offline deletes |
 
-### Online - Fresh Data
-```
-UI → Check Local Cache (expired?) → YES → API Fetch → Save Local → UI Update
-                                   ↓
-                                  NO → Return Cached (background sync)
-```
+Required infrastructure tables:
 
-### Offline - Cached Data
-```
-UI → Local Cache/DB → Return (Offline Indicator) ↔ Queue Writes
-```
+- local_entities: account-scoped entity snapshots
+- sync_cursors: last applied server change sequence per account and entity type
+- sync_outbox: account-scoped pending mutations with idempotency keys, retry state, and timestamps
 
-### Write Operations
-```
-User Action → Queue in DB → If online: Sync immediately → Update local
-           → If offline: Queue & wait → Auto-sync on reconnect
-```
+Do not use a timestamp alone as a cursor: two updates can share the same timestamp. The server should expose a monotonically increasing change sequence and return changes after that sequence. A cursor is advanced in the same local transaction that applies the corresponding page of changes.
 
-## Cache Invalidation Strategy
+## Read and write rules
 
-### Time-Based (TTL)
-- **Products**: 24 hours
-- **User Profile**: 1 hour
-- **User Profile**: 1 hour
-- **Search Results**: 30 minutes
-- **Cart**: Immediate
+### Reads
 
-### Event-Based
-- User logout → Clear all
-- Explicit clear cache → Clear except auth
-- Pull-to-refresh → Bypass cache
+1. Subscribe to local SQLite records for the active user.
+2. Render the local result immediately, including an empty local result.
+3. Trigger background reconciliation when a valid session and network are available.
+4. Upsert server deltas transactionally.
+5. Never clear a working local view just because a request failed.
 
-### Server-Driven
-- Accept `Cache-Control` headers
-- Support `ETag` for conditional requests
+### Writes
 
-## Offline Behavior
+1. Generate a stable mutation UUID.
+2. In one SQLite transaction, apply the optimistic entity change and insert an outbox row.
+3. Notify the local stream immediately.
+4. When online, push queued mutations with the same idempotency key on every retry.
+5. Mark success and reconcile the server result in one local transaction.
+6. Retry transient errors with exponential backoff and jitter. Do not retry permanent validation/authorization failures indefinitely.
+7. Preserve failed mutations for an explicit domain-level resolution; do not silently discard them.
 
-### Read Operations
-- ✅ Display cached data
-- ✅ Show "offline mode" indicator
-- ✅ Disable real-time features (reviews, live chat)
+## Delta synchronization
 
-### Write Operations
-- ✅ Queue in local DB
-- ✅ Show optimistic UI updates
-- ✅ Mark as pending
-- ✅ Retry on reconnect
-- ⚠️ Handle conflicts gracefully
+The Supabase backend must expose a stable change feed, ideally backed by a sync_changes table with a monotonic sequence. The feed must:
+- derive user_id from the authenticated JWT, never from a client-supplied owner ID;
+- enforce RLS / authorization for every entity;
+- include inserts, updates, and delete tombstones;
+- return a bounded page ordered by sequence;
+- support idempotent replay;
+- retain changes long enough for inactive devices to catch up.
 
-### UI Indicators
-- **Offline badge**: Top-right corner
-- **Pending badges**: On cart/order items
-- **Sync status**: In-progress spinner
+The client requests changes_after=last_sequence, applies a page in one SQLite transaction, then commits the new cursor. Realtime is a low-latency wake-up signal; the durable change feed remains the recovery mechanism.
 
-## Token Management
+## Background behavior
 
-### Flow
-1. **App Start**: Check `flutter_secure_storage` for token
-2. **Token Valid**: Restore session, skip login
-3. **Token Expired**: Silently refresh
-4. **Refresh Fails**: Show login (should be rare)
-5. **Logout**: Delete tokens + clear local data
+- On app start: restore local session/profile, render, then reconcile.
+- On connectivity restoration: drain the active account's outbox and pull deltas.
+- On app resume: perform the same lightweight reconciliation.
+- Background execution is best-effort on mobile OSes; correctness must not depend on a timer running while the OS has suspended the app.
+- No connectivity check or sync spinner blocks the dashboard.
 
-### Token Storage
-- Access token: `secure_storage` (15 min exp)
-- Refresh token: `secure_storage` (30 day exp)
-- Token expiry: `SharedPreferences` (for refresh timing)
+## Conflict policy
 
-## Performance Optimizations
+Use server versions and domain-specific rules. A generic server-wins policy is unsafe for every entity:
+- cart quantities can use a documented merge rule;
+- wishlist operations can be set-based and idempotent;
+- chat messages are append-only with client UUIDs;
+- orders and payment state are server-authoritative;
+- profile fields use field-level or explicit last-write-wins rules.
 
-1. **Lazy Loading**: Paginate products (20 items/page)
-2. **Image Optimization**: Compress & resize locally
-3. **Batch Writes**: Group sync operations
-4. **Background Isolate**: Heavy operations in separate thread
-5. **Memory Management**: Clear old cache entries periodically
+Payments, orders, account roles, seller approval, and registration-fee status must never be finalized from optimistic local state.
 
-## Edge Cases Handled
+## Logout and revocation
 
-1. **Token Expired**: Refresh silently or show login
-2. **Corrupted Cache**: Fall back to fresh fetch
-3. **Sync Conflict**: Server-wins strategy
-4. **Large Download**: Background download manager
-5. **Network Switch**: Detect & trigger sync
-6. **Device Storage Full**: Delete old cache
+Logout is a security boundary:
+1. lock protected UI immediately;
+2. unregister push token best-effort;
+3. clear the local Supabase session even if the device is offline;
+4. delete the account profile, private entity rows, cursors, outbox, legacy cached catalogue, and account-specific media metadata;
+5. navigate to login.
 
-## Configuration
+A failed remote push-token unregister must not keep the user inside the app. A queued mutation from one account must never be replayed under another account.
 
-```dart
-// Cache TTLs (configurable)
-const productCacheTtl = Duration(hours: 24);
-const profileCacheTtl = Duration(hours: 1);
-const searchCacheTtl = Duration(minutes: 30);
-const maxSyncRetries = 3;
-const syncRetryDelay = Duration(seconds: 5);
-```
+## Implementation status on this branch
 
-## Testing Strategy
+Completed foundation:
+- account-matched local profile restoration before remote profile refresh;
+- mobile Supabase session storage moved to platform secure storage with migration from the existing preferences key;
+- account profile stored in secure storage;
+- logout locks the UI before cleanup and clears both legacy databases and cache envelopes;
+- account switching clears the previous account's local data;
+- outbox rows now carry an authenticated userId, and legacy anonymous outbox rows are discarded during schema migration;
+- sync scheduler refuses to process an outbox without an active Supabase session;
+- removed offline banner, cache-management screen/route, offline settings section, and unused offline providers;
+- removed legacy TTL persistence manager from runtime initialization;
+- disabled catalog preloading while signed out and clear preloaded entries on logout;
+- removed the artificial two-second splash delay.
 
-1. **Unit Tests**: Cache service, sync logic
-2. **Integration Tests**: Offline scenarios
-3. **E2E Tests**: Full login → browse offline → sync flow
-4. **Network Simulation**: Test on poor 2G connections
+Remaining implementation work (required before calling the system complete):
+1. Replace direct network/cache reads for products, categories, sellers, cart, wishlist, orders, chat, and profile with SQLite-backed repositories and Riverpod streams.
+2. Add the normalized account-scoped local entity tables and migration.
+3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS.
+4. Replace raw endpoint queueing with typed, idempotent outbox mutations and domain conflict handling.
+5. Add app-resume and OS background scheduling, then test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
 
-## Monitoring & Analytics
-
-1. **Cache Hit Rate**: % of requests served from cache
-2. **Sync Success Rate**: % of queued items synced
-3. **Offline Time**: Track user offline durations
-4. **Error Rate**: Categorize failures
-
-## Future Enhancements
-
-1. **Delta Sync**: Only sync changed fields
-2. **Selective Sync**: User chooses what to download
-3. **Background Download**: Pre-fetch trending items
-4. **Local Search**: Full-text search on cached data
-5. **Conflict UI**: Manual resolution for conflicts
+This is an incremental migration. The current foundation closes the unauthenticated-cache exposure and establishes secure session/outbox boundaries; it does not yet make every feature a SQLite single source of truth.
