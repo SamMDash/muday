@@ -25,6 +25,20 @@ class SellerService {
     return userId;
   }
 
+  static int _toCount(dynamic value) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  static Map<String, dynamic> _sellerProfileMap(Map<String, dynamic> seller) {
+    final raw = seller['seller_profile'] ?? seller['seller_profiles'];
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    if (raw is List && raw.isNotEmpty && raw.first is Map) {
+      return Map<String, dynamic>.from(raw.first as Map);
+    }
+    return {};
+  }
+
   static List<String> get supportedCategories =>
       List.unmodifiable(_preferredCategories);
 
@@ -280,17 +294,16 @@ class SellerService {
             .w('Seller profile cache write deferred: $cacheError');
       }
       if (_authenticatedUserId != requestUserId) return null;
+      final sellerProfile = _sellerProfileMap(sellerResponse);
       return SellerProfile(
         seller: seller,
         products: products,
-        followersCount:
-            (sellerResponse['seller_profile']?['followers_count'] ??
-                sellerResponse['seller_profile']?['followersCount'] ??
-                0),
-        reportsCount:
-            (sellerResponse['seller_profile']?['reports_count'] ??
-                sellerResponse['seller_profile']?['reportsCount'] ??
-                0),
+        followersCount: _toCount(
+          sellerProfile['followers_count'] ?? sellerProfile['followersCount'],
+        ),
+        reportsCount: _toCount(
+          sellerProfile['reports_count'] ?? sellerProfile['reportsCount'],
+        ),
       );
     } catch (e) {
       AppLogger.getModuleLogger(
@@ -306,17 +319,16 @@ class SellerService {
         final products = rawProducts
             .map((item) => Product.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList();
+        final sellerProfile = _sellerProfileMap(sellerJson);
         return SellerProfile(
           seller: seller,
           products: products,
-          followersCount: ((sellerJson['seller_profile']?['followers_count'] ??
-                      sellerJson['seller_profile']?['followersCount'] ??
-                      0) as num)
-              .toInt(),
-          reportsCount: ((sellerJson['seller_profile']?['reports_count'] ??
-                      sellerJson['seller_profile']?['reportsCount'] ??
-                      0) as num)
-              .toInt(),
+          followersCount: _toCount(
+            sellerProfile['followers_count'] ?? sellerProfile['followersCount'],
+          ),
+          reportsCount: _toCount(
+            sellerProfile['reports_count'] ?? sellerProfile['reportsCount'],
+          ),
         );
       } catch (cacheError) {
         AppLogger.getModuleLogger('SellerService')
