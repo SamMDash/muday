@@ -106,6 +106,7 @@ class ChatService {
           .order('created_at', ascending: false)
           .range(from, to);
 
+      if (_client.auth.currentUser?.id != user.id) return const [];
       final messages =
           (response as List)
               .map((item) => Map<String, dynamic>.from(item as Map))
@@ -304,6 +305,7 @@ class ChatService {
           .order('created_at', ascending: false)
           .range(from, to);
 
+      if (_client.auth.currentUser?.id != user.id) return const [];
       final List<dynamic> data = response;
       final messages = data.map((item) {
         final msg = Map<String, dynamic>.from(item);
