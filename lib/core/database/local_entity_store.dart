@@ -296,11 +296,14 @@ class LocalEntityStore {
           whereArgs: [owner, entityType, entityId],
           limit: 1,
         );
-        // Do not let a pull overwrite a locally pending mutation. The push
-        // acknowledgement or domain conflict resolver must settle it first.
+        // Do not advance the cursor past a remote change that conflicts
+        // with a pending local write. Abort this page so it can be retried
+        // after the outbox push or a domain-specific conflict resolution.
         if (localRows.isNotEmpty &&
             localRows.first['sync_state'] == 'pending') {
-          continue;
+          throw StateError(
+            'Pending local mutation blocks delta for $entityType/$entityId.',
+          );
         }
         final payload = Map<String, dynamic>.from(
           (change['payload'] as Map?)?.cast<String, dynamic>() ??
