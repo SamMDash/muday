@@ -199,7 +199,7 @@ class AuthService extends StateNotifier<AuthState> {
         createIfMissing: isNewUser,
       ));
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || _client.auth.currentUser?.id != session.user.id) return;
       _logger.e('Local session restoration failed (${e.runtimeType})');
       // A valid Supabase session still represents an authenticated user.
       // Keep a minimal identity instead of incorrectly showing the login UI.
@@ -251,7 +251,9 @@ class AuthService extends StateNotifier<AuthState> {
           !profile.registrationFeePaid &&
           !skippedFee;
 
-      if (!mounted || state.user?.id != session.user.id) return;
+      if (!mounted ||
+          _client.auth.currentUser?.id != session.user.id ||
+          state.user?.id != session.user.id) return;
       state = AuthState(
         isAuthenticated: true,
         user: profile,
