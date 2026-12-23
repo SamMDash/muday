@@ -5,6 +5,7 @@ import '../../../cart/data/models/cart_item.dart';
 import '../../../auth/services/auth_service.dart';
 import '../../utils/wishlist_storage.dart';
 import '../../../../core/sync/local_outbox_processor.dart';
+import '../../../../core/sync/sync_manager.dart';
 
 class WishlistState {
   final bool isLoading;
@@ -29,6 +30,7 @@ final wishlistProvider = StateNotifierProvider<WishlistNotifier, WishlistState>(
 
 class WishlistNotifier extends StateNotifier<WishlistState> {
   WishlistNotifier(this._ref) : super(WishlistState()) {
+    _syncManager.registerOperationHandler('wishlist', _processLegacyWishlistOperation);
     _ref.listen<AuthState>(authServiceProvider, (previous, next) {
       if (previous?.user?.id != next.user?.id) {
         unawaited(_handleAccountChange(next.user?.id));
@@ -39,7 +41,33 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
   final Ref _ref;
   final _client = Supabase.instance.client;
+  final SyncManager _syncManager = SyncManager.instance;
   String? get _currentUserId => _client.auth.currentUser?.id;
+
+  Future<void> _processLegacyWishlistOperation(SyncOperation operation) async {
+    final data = operation.data ?? const <String, dynamic>{};
+    final owner = data['ownerUserId']?.toString() ?? '';
+    if (owner.isEmpty || owner != _currentUserId) {
+      throw const SyncOperationDeferred(
+        'Waiting for the account that created this wishlist change.',
+      );
+    }
+    final items = data['items'];
+    if (items is! List) {
+      throw const FormatException('Legacy wishlist payload is invalid.');
+    }
+    await _client.from('wishlists').upsert({
+      'user_id': owner,
+      'wishlist_items': items,
+      'updated_at': DateTime.now().toIso8601String(),
+    });
+  }
+
+  @override
+  void dispose() {
+    _syncManager.unregisterOperationHandler('wishlist');
+    super.dispose();
+  }
 
   void clearError() {
     state = WishlistState(items: state.items);
@@ -78,6 +106,11 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     }
 
     try {
+      await LocalOutboxProcessor.instance.processPending();
+      if (_currentUserId != requestUserId) return;
+      if (await LocalOutboxProcessor.instance.hasPendingWishlistSync(requestUserId)) {
+        return;
+      }
       final user = _client.auth.currentUser;
 
       if (user == null || user.id != requestUserId) {
