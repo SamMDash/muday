@@ -109,7 +109,7 @@ The client requests changes_after=last_sequence, applies a page in one SQLite tr
 - On app start: restore local session/profile, render, then reconcile.
 - On connectivity restoration: drain the active account's existing feature-specific outbox; a durable server delta feed is still pending.
 - On app resume: silently trigger the same authenticated legacy outbox drain without blocking the resumed frame.
-- The typed SQLite outbox now has an authenticated processor for wishlist snapshot upserts. It validates the active owner, targets the unique `wishlists.user_id` constraint explicitly, acknowledges only after server success, and applies exponential retry delays. New wishlist snapshots and their outbox records commit atomically; superseded pending snapshots are coalesced to the newest full state. The scheduler drains it on connectivity, periodic sync, and app resume.
+- The typed SQLite outbox now has authenticated processors for cart and wishlist snapshot upserts. They validate the active owner, use explicit unique-owner conflict targets, acknowledge only after server success, and apply exponential retry delays. New snapshots and their outbox records commit atomically; superseded pending snapshots are coalesced to the newest full state. The scheduler drains the typed outbox on connectivity, periodic sync, and app resume.
 - Background execution is best-effort on mobile OSes; correctness must not depend on a timer running while the OS has suspended the app.
 - No connectivity check or sync spinner blocks the dashboard.
 
@@ -144,7 +144,7 @@ Completed foundation:
 - logout locks the UI before cleanup and clears both legacy databases and cache envelopes;
 - account switching clears the previous account's local data;
 - guest cart/wishlist reads and writes are disabled, and legacy guest keys are purged on logout;
-- cart and wishlist mutations are queued under the active account when their remote write fails;
+- cart and wishlist snapshots are persisted locally first and queued atomically under the active account for remote reconciliation;
 - outbox rows now carry an authenticated userId, and legacy anonymous outbox rows are discarded during schema migration;
 - added SQLite schema v4 with account-scoped `local_entities`, monotonic per-entity `sync_cursors`, and a UUID-keyed `sync_outbox`;
 - added `LocalEntityStore` with authenticated reads, optimistic entity + outbox transactions, delete tombstones, retry metadata, atomic delta-page/cursor commits, and account-switch guards;
@@ -168,7 +168,7 @@ Remaining implementation work (required before calling the system complete):
 1. Migrate seller/profile repositories and remaining feature providers to the SQLite store; address-book reads are now cached, but profile identity and seller profile data still need a durable local repository.
 2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
 3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS; the client-side cursor/page transaction is ready but no remote feed is deployed.
-4. Expand the typed outbox handler registry beyond wishlist snapshots, add server-side idempotency receipts for mutation UUIDs, and define domain conflict handling. Cart still retains its existing feature-specific remote retry path. The new generic processor must not write arbitrary tables; each additional handler must use its domain's verified RLS/RPC contract.
-5. Add the Supabase monotonic delta feed and integrate bounded cursor pulls; then add best-effort OS background scheduling and test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
+4. Expand the typed outbox handler registry beyond cart and wishlist snapshots, add server-side idempotency receipts for mutation UUIDs, and define domain conflict handling. The new generic processor must not write arbitrary tables; each additional handler must use its domain's verified RLS/RPC contract.
+5. Integrate the Supabase monotonic delta feed with bounded cursor pulls, then add best-effort OS background scheduling and test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
 
 This is an incremental migration. The current foundation closes the unauthenticated-cache exposure and establishes secure session/outbox boundaries; it does not yet make every feature a SQLite single source of truth or provide complete Telegram-like offline writes.
