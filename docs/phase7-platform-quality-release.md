@@ -140,8 +140,8 @@ GitHub Actions usage and Vercel deployment quotas have previously constrained ve
 
 - Added the missing tracked `ios/Podfile` using Flutter's standard CocoaPods integration and aligned the iOS deployment target to 15.0, matching the Xcode project settings.
 - Removed the release workflow's fragile `sed`/append mutation of a nonexistent Podfile. The previous step would fail before the unsigned iOS archive could be built.
-- Restricted permissions on the decoded Android release keystore and added unconditional cleanup of temporary Android signing files and app environment files after build jobs.
-- Added unconditional cleanup of the temporary iOS app environment file after the unsigned IPA artifact step.
+- Restricted permissions on the decoded Android release keystore, scoped the base64 keystore secret to its decode step only, and added unconditional cleanup of temporary Android signing files and app environment files before artifact-upload actions run.
+- Added unconditional cleanup of the temporary iOS app environment file before the unsigned IPA artifact-upload action runs.
 - These are source/configuration corrections only; no iOS or Android build has been run.
 
 
