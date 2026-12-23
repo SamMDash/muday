@@ -97,14 +97,19 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
   // Create payment method
   Future<bool> createPaymentMethod(PaymentMethodModel method) async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final newMethod = await _service.createPaymentMethod(method);
+      if (!_isCurrent(owner, generation)) return false;
       final updatedList = [...state.paymentMethods, newMethod];
       state = state.copyWith(paymentMethods: updatedList, isLoading: false);
       return true;
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return false;
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
@@ -112,6 +117,9 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
   // Update payment method
   Future<bool> updatePaymentMethod(
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     String methodId,
     PaymentMethodModel method,
   ) async {
@@ -119,6 +127,7 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
     try {
       final updatedMethod = await _service.updatePaymentMethod(
+      if (!_isCurrent(owner, generation)) return false;
         methodId,
         method,
       );
@@ -129,6 +138,7 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
       state = state.copyWith(paymentMethods: updatedList, isLoading: false);
       return true;
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return false;
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
@@ -136,15 +146,20 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
   // Delete payment method
   Future<bool> deletePaymentMethod(String methodId) async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       await _service.deletePaymentMethod(methodId);
+      if (!_isCurrent(owner, generation)) return false;
       final updatedList =
           state.paymentMethods.where((m) => m.id != methodId).toList();
       state = state.copyWith(paymentMethods: updatedList, isLoading: false);
       return true;
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return false;
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
@@ -152,10 +167,14 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
   // Set default payment method
   Future<bool> setDefaultPaymentMethod(String methodId) async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final updatedMethod = await _service.setDefaultPaymentMethod(methodId);
+      if (!_isCurrent(owner, generation)) return false;
       final updatedList =
           state.paymentMethods.map((m) {
             if (m.id == methodId) {
@@ -168,6 +187,7 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
       state = state.copyWith(paymentMethods: updatedList, isLoading: false);
       return true;
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return false;
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
