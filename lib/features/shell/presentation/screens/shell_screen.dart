@@ -19,6 +19,7 @@ import 'package:zemen/features/notifications/presentation/providers/notification
 import 'package:zemen/features/notifications/data/services/fcm_push_service.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
+import 'package:zemen/core/services/data_preloader.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -110,6 +111,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           ref.read(cartProviderNotifier.notifier).syncLocalCartToServer();
           ref.read(notificationProvider.notifier).initialize();
           ref.read(chatProvider.notifier).initialize();
+          DataPreloader.startBackgroundPreloading();
           ref
               .read(notificationProvider.notifier)
               .syncPushTokenForAuthenticatedUser();
