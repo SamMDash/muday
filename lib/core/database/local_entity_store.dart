@@ -249,11 +249,38 @@ class LocalEntityStore {
       if (_activeUserId != owner) {
         throw StateError('Account changed during delta synchronization.');
       }
+      final cursorRows = await txn.query(
+        'sync_cursors',
+        columns: ['last_sequence'],
+        where: 'owner_user_id = ? AND entity_type = ?',
+        whereArgs: [owner, entityType],
+        limit: 1,
+      );
+      final currentCursor = cursorRows.isEmpty
+          ? 0
+          : cursorRows.first['last_sequence']! as int;
+      if (nextSequence < currentCursor) {
+        throw StateError('Delta cursor cannot move backwards.');
+      }
       for (final change in changes) {
         final entityId = change['entity_id'] as String;
         final sequence = change['sequence'] as int;
         if (sequence > nextSequence) {
           throw FormatException('Delta page exceeds its cursor boundary.');
+        }
+        if (sequence <= currentCursor) continue;
+        final localRows = await txn.query(
+          'local_entities',
+          columns: ['sync_state'],
+          where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+          whereArgs: [owner, entityType, entityId],
+          limit: 1,
+        );
+        // Do not let a pull overwrite a locally pending mutation. The push
+        // acknowledgement or domain conflict resolver must settle it first.
+        if (localRows.isNotEmpty &&
+            localRows.first['sync_state'] == 'pending') {
+          continue;
         }
         final payload = Map<String, dynamic>.from(
           (change['payload'] as Map?)?.cast<String, dynamic>() ??
@@ -330,13 +357,22 @@ class LocalEntityStore {
             'AND deleted_at IS NOT NULL',
         whereArgs: [owner, entityType, entityId],
       );
-      await txn.update(
-        'local_entities',
-        {'sync_state': 'synced'},
-        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
-            'AND deleted_at IS NULL',
+      final remaining = await txn.query(
+        'sync_outbox',
+        columns: ['mutation_id'],
+        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
         whereArgs: [owner, entityType, entityId],
+        limit: 1,
       );
+      if (remaining.isEmpty) {
+        await txn.update(
+          'local_entities',
+          {'sync_state': 'synced'},
+          where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
+              'AND deleted_at IS NULL',
+          whereArgs: [owner, entityType, entityId],
+        );
+      }
     });
     if (_activeUserId == owner && entityType != null) {
       _changes.add('$owner:$entityType');
