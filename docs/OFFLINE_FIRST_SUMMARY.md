@@ -34,10 +34,20 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 - Chat conversation summaries and message pages are cached in SQLite per authenticated account and are used when the network request fails.
 - Seller category lists, featured sellers, and seller detail snapshots use account-scoped SQLite read-through caches with offline fallback only for the matching authenticated user.
 - Seller discovery and seller actions reject unauthenticated callers; the static business-category taxonomy remains available to the registration/onboarding flow.
-- SyncScheduler now silently drains the existing authenticated feature outbox when the app resumes, in addition to its connectivity-restoration trigger.
+- Profile identity is restored from secure storage only when its embedded user ID matches the active Supabase session. Profile refresh and profile mutations are guarded against stale account-switch responses.
+- Address and payment-method provider state is cleared on sign-out/account changes; in-flight reads and mutations cannot repopulate the previous account's view.
+- Product and chat provider state is invalidated on auth changes, and late responses from an earlier account are discarded.
+- SyncScheduler silently drains the authenticated feature outbox on app resume and connectivity restoration.
 
-## Not yet complete
+## Remaining boundaries before APK validation
 
-This branch is not yet a full SQLite single-source-of-truth implementation. Remaining feature migrations: seller and profile repositories. Product, category taxonomy, cart, wishlist, buyer order history, chat inbox, and chat message pages now have account-scoped SQLite snapshots. Remote reconciliation and mutation handling still use feature-specific paths; order creation and chat sending remain online-only. The client cursor and typed outbox primitives exist, but the Supabase delta feed, remote mutation processor, domain conflict resolution, and OS background scheduling are not yet implemented.
+The Flutter app now has a secure authenticated local-first foundation, but it is not accurate to claim every feature works offline like Telegram yet:
 
-Do not describe the app as fully offline-first until those remaining items and airplane-mode/account-isolation tests pass.
+- Durable offline mutation replay and the monotonic server change feed currently cover cart and wishlist snapshots only.
+- Product/category, buyer order history, chat inbox/message pages, seller discovery/profile, and address-book data have authenticated account-scoped local snapshots for offline reads.
+- Chat message sending, order creation/checkout, address mutations, payment-method operations, and other server-authoritative actions remain online-only by design. Payments, orders, seller approval, account roles, and registration-fee status must never be finalized from optimistic local state.
+- The server delta feed must be extended to additional entities only alongside verified RLS/RPC contracts, idempotency receipts, and domain-specific conflict rules. The generic outbox must not write arbitrary tables.
+- Background sync is best-effort on mobile OSes; startup, app resume, and connectivity restoration remain the reliable sync triggers.
+- Airplane-mode, expired/revoked-session, cross-account, account-switch-during-request, logout, outbox retry, and cross-device delta tests still need to pass.
+
+Run the Flutter analysis and test suite, resolve any failures, then build and install a release APK before calling this milestone complete.
