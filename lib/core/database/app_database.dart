@@ -405,7 +405,10 @@ class AppDatabase {
       await txn.delete('search_history');
       await txn.delete('user_profile');
       await txn.delete('product_details');
-      await txn.delete('sync_queue');\n      await txn.delete('local_entities');\n      await txn.delete('sync_cursors');\n      await txn.delete('sync_outbox');
+      await txn.delete('sync_queue');
+      await txn.delete('local_entities');
+      await txn.delete('sync_cursors');
+      await txn.delete('sync_outbox');
       await txn.delete('cache_metadata');
       await txn.delete('image_cache');
     });
@@ -432,7 +435,8 @@ class AppDatabase {
     // Count records in each table
     final tables = [
       'user_profile', 'products', 'cart', 'wishlist', 
-      'orders', 'sync_queue', 'cache_metadata', 'image_cache',\n      'local_entities', 'sync_cursors', 'sync_outbox'
+      'orders', 'sync_queue', 'cache_metadata', 'image_cache',
+      'local_entities', 'sync_cursors', 'sync_outbox'
     ];
     
     for (final table in tables) {
