@@ -1,3 +1,7 @@
+> **Superseded plan — do not apply to current Muday branding.** This document records an earlier “Clean Marketplace” experiment that used a green accent. The approved direction for the current `feat/ethiopian-luxe` work is Muday's gold-and-black / Ethiopian-luxe identity, including the existing Ethiopian pattern backgrounds and Tibeb accents. Do not retheme the app to green or remove heritage artwork based on the historical phases below. The current native UI/UX scope is tracked in [Phase 4 — Flutter native UI/UX modernization](docs/phase4-flutter-ui-ux-modernization.md). Flutter owns Android/iOS; Next.js owns the browser storefront.
+
+---
+
 # Zemen — Clean Marketplace Frontend Overhaul
 
 ## Goal and users
