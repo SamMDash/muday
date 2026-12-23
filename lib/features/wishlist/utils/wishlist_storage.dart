@@ -65,15 +65,25 @@ class WishlistStorage {
       for (final item in items) {
         records[item.productId] = item.toJson();
       }
-      await _store.replaceSnapshot(entityType: _entityType, records: records, expectedUserId: userId);
-      if (queueSync && _isActiveUser(userId)) {
-        await _store.save(
-          entityType: 'wishlist_sync',
-          entityId: userId!,
-          payload: {'items': items.map((item) => item.toJson()).toList()},
+      if (queueSync) {
+        await _store.replaceSnapshotAndEnqueueMutation(
+          entityType: _entityType,
+          records: records,
+          mutationEntityType: 'wishlist_sync',
+          mutationEntityId: userId!,
+          mutationPayload: {
+            'items': items.map((item) => item.toJson()).toList(),
+          },
           mutationType: 'wishlist_upsert',
+          expectedUserId: userId,
         );
         unawaited(LocalOutboxProcessor.instance.processPending());
+      } else {
+        await _store.replaceSnapshot(
+          entityType: _entityType,
+          records: records,
+          expectedUserId: userId,
+        );
       }
     } catch (_) {
       // Ignore stale-account writes; never fall back to unscoped storage.
