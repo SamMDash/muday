@@ -19,6 +19,7 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 - A missing Supabase session causes local private/cache cleanup; a local profile alone cannot unlock the app.
 - Logout locks the UI before cleanup and clears the Supabase local session, private databases, cache envelopes, and preloaded catalogue data.
 - Account switching purges the previous account's local data.
+- Guest cart/wishlist reads and writes are disabled; legacy guest keys are cleared on logout.
 - Outbox records are account-scoped; anonymous legacy queue rows are discarded during database migration.
 
 ## Not yet complete
