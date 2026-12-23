@@ -1,11 +1,23 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/sync/connectivity_handler.dart';
 import 'package:zemen/core/sync/sync_manager.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
 /// Configuration for sync scheduler
+class _ResumeSyncObserver with WidgetsBindingObserver {
+  _ResumeSyncObserver(this.onResume);
+
+  final VoidCallback onResume;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) onResume();
+  }
+}
+
 class SyncSchedulerConfig {
   /// How often to sync pending operations (if online)
   final Duration syncInterval;
@@ -50,6 +62,7 @@ class SyncScheduler {
   Timer? _cleanupTimer;
   bool _isInitialized = false;
   bool _isSyncing = false;
+  _ResumeSyncObserver? _lifecycleObserver;
 
   SyncScheduler._internal();
 
@@ -65,6 +78,13 @@ class SyncScheduler {
     _config = config;
 
     _logger.d('Initializing SyncScheduler');
+
+    // Resume is another silent synchronization trigger. It never blocks
+    // the resumed frame or displays an offline/sync status banner.
+    _lifecycleObserver = _ResumeSyncObserver(() {
+      if (_connectivity.isOnline) unawaited(_performSync());
+    });
+    WidgetsBinding.instance.addObserver(_lifecycleObserver!);
 
     // Listen for connectivity changes
     _connectivity.addOnlineCallback(_handleOnline);
@@ -192,6 +212,9 @@ class SyncScheduler {
     _syncTimer?.cancel();
     _cleanupTimer?.cancel();
     _connectivity.removeOnlineCallback(_handleOnline);
+    final observer = _lifecycleObserver;
+    if (observer != null) WidgetsBinding.instance.removeObserver(observer);
+    _lifecycleObserver = null;
     _isInitialized = false;
     _logger.d('SyncScheduler disposed');
   }
