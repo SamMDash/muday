@@ -68,6 +68,8 @@ class TokenStorage {
             key: secureAccessTokenKey,
             value: prefsToken,
           );
+          await prefs.remove(accessTokenKey);
+          await prefs.remove(tokenKey);
         } catch (_) {
           // Ignore migration failures; fallback token is still usable.
         }
@@ -98,6 +100,7 @@ class TokenStorage {
             key: secureRefreshTokenKey,
             value: prefsToken,
           );
+          await prefs.remove(refreshTokenKey);
         } catch (_) {
           // Ignore migration failures; fallback token is still usable.
         }
@@ -229,9 +232,10 @@ class TokenStorage {
       // Save to secure storage
       await _secureStorage.write(key: secureAccessTokenKey, value: token);
 
-      // Also save to SharedPreferences for backward compatibility
+      // Tokens are never duplicated into plaintext SharedPreferences.
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(accessTokenKey, token);
+      await prefs.remove(accessTokenKey);
+      await prefs.remove(tokenKey);
 
       // Extract and save the expiry time
       final expiry = getTokenExpiry(token);
@@ -249,9 +253,9 @@ class TokenStorage {
       // Save to secure storage
       await _secureStorage.write(key: secureRefreshTokenKey, value: token);
 
-      // Also save to SharedPreferences for backward compatibility
+      // Tokens are never duplicated into plaintext SharedPreferences.
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(refreshTokenKey, token);
+      await prefs.remove(refreshTokenKey);
     } catch (e) {
       _logger.e('Error saving refresh token: $e');
     }
