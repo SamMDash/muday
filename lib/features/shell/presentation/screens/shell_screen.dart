@@ -19,8 +19,6 @@ import 'package:zemen/features/notifications/presentation/providers/notification
 import 'package:zemen/features/notifications/data/services/fcm_push_service.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:zemen/shared/providers/offline_providers.dart';
-import 'package:zemen/shared/widgets/offline_banner.dart';
 
 /// Main shell screen that contains the navigation and content screens
 class ShellScreen extends ConsumerStatefulWidget {
@@ -98,7 +96,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       _ => null,
     };
     final selectedIndex = routeTabIndex ?? navigationState.selectedTabIndex;
-    final isOffline = ref.watch(isOfflineProvider);
 
     // Listen for auth state changes and sync wishlist when user signs in
     ref.listen(authServiceProvider, (AuthState? previous, AuthState current) {
@@ -128,14 +125,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     });
 
     return Scaffold(
-      body: Column(
-        children: [
-          if (isOffline) const OfflineBanner(),
-          Expanded(
-            child: IndexedStack(index: selectedIndex, children: _screens),
-          ),
-        ],
-      ),
+      body: IndexedStack(index: selectedIndex, children: _screens),
       // The application-level WebsiteFrame supplies web navigation. The
       // native app retains its own bottom tabs and contextual floating action.
       bottomNavigationBar: kIsWeb ? null : const ShellNavigation(),
