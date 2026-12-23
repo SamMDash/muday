@@ -65,3 +65,16 @@ No Apple signing identity, provisioning profile, or APNs private key is stored i
 ## Current release status
 
 A production release is not being created by this hardening change. The Android signing secrets have not been verified from their values, iOS distribution signing is not configured in this repository, and physical-device acceptance tests still require execution. The workflow now prevents an unsigned/debug artifact from being represented as a production release.
+
+
+## Phase 7 release-readiness updates
+
+The authoritative roadmap's Phase 7 record is maintained in `docs/phase7-platform-quality-release.md`. The Phase 7 implementation pass also:
+
+- Reconciles the Flutter-packaged, Next.js and public Astro legal text with the current seller-direct physical-goods order model; Stripe/Telebirr card processing for physical goods remains disabled.
+- Removes the stale fixed membership price from public terms and requires the active Apple/Google purchase screen to disclose the current price and billing period.
+- Adds a public account-deletion instruction page to the Astro marketing-site branch at `/account-deletion/`, linked from the footer, sitemap and privacy policy. The URL must be deployed and checked before entering it in Play Console.
+- Rewrites the store-submission checklist around the current package ID, data disclosures, membership sandbox checks, account deletion and release-signing requirements.
+- Moves GitHub Actions secret values out of inline shell-script interpolation and into step environment variables. Environment files are created using quoted `printf` arguments and restrictive file permissions; signing properties are also permission-restricted.
+
+These changes are implementation-only. They do not mean the deletion flow has been fully exercised, public URLs are live, provider credentials are configured, or release artifacts have passed device review.
