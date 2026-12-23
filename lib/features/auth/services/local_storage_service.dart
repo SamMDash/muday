@@ -43,7 +43,9 @@ class LocalStorageService {
         final user = model.User.fromJson(
           Map<String, dynamic>.from(json.decode(scoped) as Map),
         );
-        return user.id == userId ? user : null;
+        if (user.id == userId) return user;
+        await _secureStorage.delete(key: _userDataKey(userId));
+        return null;
       } catch (_) {
         await _secureStorage.delete(key: _userDataKey(userId));
       }
@@ -57,7 +59,10 @@ class LocalStorageService {
       final user = model.User.fromJson(
         Map<String, dynamic>.from(json.decode(legacy) as Map),
       );
-      if (user.id != userId) return null;
+      if (user.id != userId) {
+        await prefs.remove(_legacyUserDataKey);
+        return null;
+      }
       await persistUser(user);
       await prefs.remove(_legacyUserDataKey);
       return user;
