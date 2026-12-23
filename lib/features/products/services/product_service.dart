@@ -69,8 +69,8 @@ class ProductService {
 
   /// Fetch all products from Supabase
   Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
-    if (!_hasAuthenticatedSession) return [];
-    final requestUserId = _client.auth.currentUser?.id;
+    // Products are public; only the offline cache is account-scoped.
+    final requestUserId = _currentUserId;
     try {
       final from = (page - 1) * limit;
       final to = from + limit - 1;
@@ -81,19 +81,23 @@ class ProductService {
           .range(from, to)
           .order('created_at', ascending: false);
 
-      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
+      if (requestUserId != null && _currentUserId != requestUserId) return [];
       final List<dynamic> data = response;
       final products = data.map((json) => Product.fromJson(json)).toList();
 
       // Cache to account-scoped offline SQLite database
-      _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) {
-        logger.e('Failed to sync to offline db: $e');
-      });
+      if (requestUserId != null) {
+        _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) {
+          logger.e('Failed to sync to offline db: $e');
+        });
+      }
 
       return products;
     } catch (e) {
       logger.e('Exception in getProducts: $e, falling back to offline cache');
-      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
+      if (requestUserId == null || _currentUserId != requestUserId) {
+        throw Exception('Failed to load public products: $e');
+      }
       try {
         final cached = await _repository.getCachedProducts();
         if (cached.isNotEmpty) return cached;
@@ -114,10 +118,8 @@ class ProductService {
     int limit = 20,
     bool useCache = true,
   }) async {
-    if (!_hasAuthenticatedSession) {
-      return {'products': <Product>[], 'page': page, 'pages': 0, 'total': 0};
-    }
-    final requestUserId = _client.auth.currentUser?.id;
+    // The catalogue is public. Keep private offline cache writes owner-scoped.
+    final requestUserId = _currentUserId;
     try {
       dynamic query = _client.from('products').select('*');
 
@@ -167,7 +169,7 @@ class ProductService {
           .order('created_at', ascending: false)
           .count(CountOption.exact);
 
-      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) {
+      if (requestUserId != null && _currentUserId != requestUserId) {
         return {'products': <Product>[], 'page': page, 'pages': 0, 'total': 0};
       }
       final List<dynamic> data = response.data;
@@ -177,7 +179,9 @@ class ProductService {
       int total = response.count ?? products.length;
 
       // Sync with local repository
-      _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) => logger.e(e));
+      if (requestUserId != null) {
+        _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) => logger.e(e));
+      }
 
       return {
         'products': products,
@@ -189,8 +193,8 @@ class ProductService {
       logger.e(
         'Error fetching products from Supabase: $e, falling back to cache',
       );
-      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) {
-        return {'products': <Product>[], 'page': page, 'pages': 0, 'total': 0};
+      if (requestUserId == null || _currentUserId != requestUserId) {
+        rethrow;
       }
       final cached = await _repository.getCachedProducts();
       if (cached.isNotEmpty) {
@@ -264,8 +268,7 @@ class ProductService {
     String? category,
     bool useCache = true,
   }) async {
-    if (!_hasAuthenticatedSession) return [];
-    final requestUserId = _client.auth.currentUser?.id;
+    final requestUserId = _currentUserId;
     final normalizedBrand =
         brand == null ? null : CatalogTaxonomy.normalizePrimary(brand);
     final cacheType = normalizedBrand == null
@@ -278,12 +281,12 @@ class ProductService {
           .eq('category', normalizedBrand ?? '')
           .eq('is_active', true)
           .order('display_order');
-      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
+      if (requestUserId != null && _currentUserId != requestUserId) return [];
       final categories = (response as List)
           .map((item) => item['subcategory'] as String)
           .toList();
       if (categories.isNotEmpty) {
-        if (cacheType != null) {
+        if (cacheType != null && requestUserId != null) {
           await _repository.syncCategoryNames(
             cacheType,
             categories,
@@ -295,8 +298,8 @@ class ProductService {
     } catch (e) {
       logger.w('Using local category fallback: $e');
     }
-    if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
-    if (cacheType != null) {
+    if (requestUserId != null && _currentUserId != requestUserId) return [];
+    if (cacheType != null && requestUserId != null) {
       final cached = await _repository.getCachedCategoryNames(
         cacheType,
         expectedUserId: requestUserId,
@@ -318,7 +321,6 @@ class ProductService {
   }
 
   Future<List<String>> getSearchSuggestions(String query) async {
-    if (!_hasAuthenticatedSession) return [];
     final response = await _client
         .from('products')
         .select('name')
@@ -369,9 +371,7 @@ class ProductService {
 
   /// Fetch a single product by ID
   Future<Product> fetchProductById(String id, {bool useCache = true}) async {
-    if (!_hasAuthenticatedSession) {
-      throw StateError('Sign in to access product details.');
-    }
+    // Public product details remain available before sign-in.
     try {
       final response =
           await _client.from('products').select('*').eq('id', id).single();
