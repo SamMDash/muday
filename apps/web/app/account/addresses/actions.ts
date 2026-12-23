@@ -20,7 +20,6 @@ export async function saveAddress(formData: FormData) {
   const { supabase, user } = await requireUser();
   const id = String(formData.get('id') ?? '').trim();
   const record = {
-    user_id: user.id,
     full_name: String(formData.get('fullName') ?? '').trim(),
     phone_number: String(formData.get('phone') ?? '').trim(),
     address_line1: String(formData.get('address') ?? '').trim(),
@@ -39,21 +38,15 @@ export async function saveAddress(formData: FormData) {
     return addressError('One or more address fields are too long.');
   }
 
-  const result = id
-    ? await supabase.from('addresses').update(record).eq('id', id).eq('user_id', user.id).select('id').maybeSingle()
-    : await supabase.from('addresses').insert(record).select('id').single();
-
-  const savedAddressId = result.data?.id;
-  if (result.error || !savedAddressId) {
+  const { data: savedAddress, error } = await supabase.rpc('save_user_address', {
+    p_address_id: id || null,
+    p_address: record,
+  });
+  const savedAddressId = savedAddress && typeof savedAddress === 'object'
+    ? (savedAddress as { id?: string }).id
+    : null;
+  if (error || !savedAddressId) {
     return addressError('The address could not be saved. Check the details and try again.');
-  }
-
-  if (record.is_default) {
-    const { error } = await supabase.from('addresses')
-      .update({ is_default: false })
-      .eq('user_id', user.id)
-      .neq('id', savedAddressId);
-    if (error) return addressError('The address was saved, but the default address could not be updated.');
   }
 
   revalidatePath('/account/addresses');
@@ -66,19 +59,10 @@ export async function makeDefault(formData: FormData) {
   const id = String(formData.get('id') ?? '').trim();
   if (!id) redirect('/account/addresses');
 
-  const { data, error: selectedError } = await supabase.from('addresses')
-    .update({ is_default: true })
-    .eq('id', id)
-    .eq('user_id', user.id)
-    .select('id')
-    .maybeSingle();
-  if (selectedError || !data) return addressError('That saved address could not be found.');
-
-  const { error } = await supabase.from('addresses')
-    .update({ is_default: false })
-    .eq('user_id', user.id)
-    .neq('id', id);
-  if (error) return addressError('The default address could not be updated.');
+  const { data, error } = await supabase.rpc('set_user_default_address', {
+    p_address_id: id,
+  });
+  if (error || !data) return addressError('That saved address could not be found or selected.');
 
   revalidatePath('/account/addresses');
   revalidatePath('/checkout');
