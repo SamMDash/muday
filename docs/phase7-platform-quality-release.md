@@ -58,7 +58,8 @@ The user has requested implementation first and will arrange verification later.
 ### Existing release-safety controls retained
 
 - Android release builds fail closed without `android/key.properties`, all four signing values and the referenced keystore file.
-- The manual Android release workflow now builds both a signed Play-ready AAB and ABI-specific signed APKs, validates that both artifact types exist, and uploads both to workflow storage / the GitHub release.
+- The manual Android release workflow now builds both a signed Play-ready AAB and ABI-specific signed APKs with Dart obfuscation enabled, validates that both artifact types exist, and uploads both to workflow storage / the GitHub release.
+- Android obfuscation symbol maps are uploaded separately as a private workflow artifact (90-day retention) for crash deobfuscation; they are not attached to the public GitHub release.
 - The release workflow validates the keystore password and alias and does not fall back to debug signing.
 - Release tags are required to use semantic versioning.
 - The current iOS workflow artifact is unsigned verification output only; signed TestFlight/App Store distribution requires Apple team, certificate, provisioning profile and APNs capability configuration.
@@ -119,7 +120,7 @@ GitHub Actions usage and Vercel deployment quotas have previously constrained ve
 - [x] Publish public account-deletion instructions in the Astro site source and add footer/sitemap/privacy links.
 - [x] Make account deletion fail closed on incomplete cleanup and add security contract coverage.
 - [x] Harden GitHub Actions secret handling in verification and release workflows.
-- [x] Add signed Android App Bundle generation and artifact validation to the release workflow.
+- [x] Add signed Android App Bundle generation, Dart obfuscation and artifact validation to the release workflow.
 - [x] Preserve Android fail-closed release signing and unsigned-iOS-artifact guardrails.
 - [ ] Complete remaining cross-platform code/security audit and remediation.
 - [ ] Run the deferred automated, integration, browser and device verification pass.
