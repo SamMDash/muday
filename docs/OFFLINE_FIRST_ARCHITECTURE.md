@@ -109,7 +109,7 @@ The client requests changes_after=last_sequence, applies a page in one SQLite tr
 - On app start: restore local session/profile, render, then reconcile.
 - On connectivity restoration: drain the active account's existing feature-specific outbox; a durable server delta feed is still pending.
 - On app resume: silently trigger the same authenticated legacy outbox drain without blocking the resumed frame.
-- The new `LocalEntityStore.sync_outbox` is durable locally but is not yet connected to a remote mutation processor; app-resume does not drain it.
+- The typed SQLite outbox now has an authenticated processor for wishlist snapshot upserts. It validates the active owner, uses idempotent owner-keyed upserts, acknowledges only after server success, and applies exponential retry delays. The scheduler drains it on connectivity, periodic sync, and app resume.
 - Background execution is best-effort on mobile OSes; correctness must not depend on a timer running while the OS has suspended the app.
 - No connectivity check or sync spinner blocks the dashboard.
 
@@ -168,7 +168,7 @@ Remaining implementation work (required before calling the system complete):
 1. Migrate seller/profile repositories and remaining feature providers to the SQLite store; address-book reads are now cached, but profile identity and seller profile data still need a durable local repository.
 2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
 3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS; the client-side cursor/page transaction is ready but no remote feed is deployed.
-4. Connect the typed UUID outbox to a server mutation endpoint and domain conflict handling; the new outbox is not yet wired to a remote mutation processor. Cart/wishlist currently retain their existing feature-specific remote retry path.
-5. Add best-effort OS background scheduling and test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
+4. Expand the typed outbox handler registry beyond wishlist snapshots, add server-side idempotency receipts for mutation UUIDs, and define domain conflict handling. Cart still retains its existing feature-specific remote retry path.
+5. Add the Supabase monotonic delta feed and integrate bounded cursor pulls; then add best-effort OS background scheduling and test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
 
 This is an incremental migration. The current foundation closes the unauthenticated-cache exposure and establishes secure session/outbox boundaries; it does not yet make every feature a SQLite single source of truth or provide complete Telegram-like offline writes.
