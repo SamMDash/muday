@@ -128,52 +128,26 @@ export async function placeOrder(formData: FormData) {
   }
 
   const addressRecord = {
-    user_id: user.id,
     full_name: fullName,
     phone_number: phone,
     address_line1: addressLine,
     address_line2: addressLine2 || null,
     city,
     state: region,
-    postal_code: postalCode || null,
+    postal_code: postalCode || '0000',
     country: 'Ethiopia',
+    is_default: true,
   };
 
-  if (addressId) {
-    const { data: selectedAddress } = await supabase
-      .from('addresses')
-      .select('id')
-      .eq('id', addressId)
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    if (selectedAddress?.id) {
-      await supabase.from('addresses').update(addressRecord).eq('id', selectedAddress.id);
-    } else {
-      const { data: defaultAddress } = await supabase
-        .from('addresses')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('is_default', true)
-        .maybeSingle();
-      if (defaultAddress?.id) {
-        await supabase.from('addresses').update(addressRecord).eq('id', defaultAddress.id);
-      } else {
-        await supabase.from('addresses').insert({ ...addressRecord, is_default: true });
-      }
-    }
-  } else {
-    const { data: defaultAddress } = await supabase
-      .from('addresses')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('is_default', true)
-      .maybeSingle();
-    if (defaultAddress?.id) {
-      await supabase.from('addresses').update(addressRecord).eq('id', defaultAddress.id);
-    } else {
-      await supabase.from('addresses').insert({ ...addressRecord, is_default: true });
-    }
+  // The order is already committed. Persist the address through the same
+  // per-user atomic RPC used by the native app; never turn an address-save
+  // failure into a false checkout failure or a duplicate order retry.
+  const addressResult = await supabase.rpc('save_user_address', {
+    p_address_id: isUuid(addressId) ? addressId : null,
+    p_address: addressRecord,
+  });
+  if (addressResult.error) {
+    console.error('order placed but saved-address update failed:', addressResult.error.message);
   }
 
   revalidatePath('/orders');
