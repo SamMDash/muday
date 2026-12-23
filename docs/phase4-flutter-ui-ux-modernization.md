@@ -26,6 +26,7 @@
 - Each approval metric exposes a concise combined screen-reader announcement (for example, “Pending: 4”) instead of forcing assistive-technology users to navigate the decorative icon and duplicated visual text separately.
 - The native storefront search header's notification action now has a 44×44 logical-pixel target, with zero vertical inner padding so existing 44–46 pixel header variants do not clip or overflow.
 - The buyer profile shortcut grid now switches from two columns to a single full-width row below 520 logical pixels, keeping labels and tap areas usable on narrow phones and split-screen layouts.
+- Mobile checkout line-item names are now capped at two lines with ellipsis, preventing long product titles from squeezing the quantity and price columns on narrow devices.
 - No database, payment, auth or seller-approval business logic was changed.
 
 ## Acceptance criteria
