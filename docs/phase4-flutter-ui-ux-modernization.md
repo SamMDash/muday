@@ -1,0 +1,50 @@
+# Phase 4 — Flutter native UI/UX modernization
+
+**Working branch:** `feat/ethiopian-luxe`  
+**Platform boundary:** Flutter is the native Android/iOS application. Next.js remains the browser storefront. Do not expand Flutter Web as part of this phase.
+
+## Design guardrails
+
+- Preserve Muday's approved gold-and-black / Ethiopian-luxe identity.
+- Keep the Ethiopian pattern background artwork and Tibeb accents; do not remove or replace them with generic gradients.
+- Keep the shared `AppDesignSystem` and `MudayBrandTokens` as the design-token source of truth.
+- Preserve existing commerce, authentication, moderation and payment rules. This phase changes presentation and interaction quality, not business policy.
+- Maintain readable light and dark themes; do not regress the warm ivory and espresso palettes.
+
+## Scope
+
+1. Audit every native screen and shared component for inconsistent visual treatment, fixed-width overflow, weak hierarchy, inaccessible controls and avoidable interaction friction.
+2. Refine the buyer journey: storefront/home, category and product discovery, search/filtering, product details, cart, checkout, orders/tracking, wishlist and profile.
+3. Modernize seller workflows: dashboard, product management, orders, analytics and seller profile.
+4. Modernize administrator workflows: seller approvals, user/role management, catalogue moderation, reports, audit trail and operational health.
+5. Improve phone/tablet layouts, dynamic text scaling, screen-reader semantics, focus order, touch targets and reduced-motion behavior.
+6. Reduce unnecessary rebuilds, layout work and image-loading jank without changing data contracts.
+
+## Initial implementation
+
+- Seller approval summary metrics now adapt to available width: three columns on wide layouts, two columns on typical phone/tablet widths, and one column on very narrow viewports. This avoids compressing three metric cards into unreadable phone-width tiles.
+- No database, payment, auth or seller-approval business logic was changed.
+
+## Acceptance criteria
+
+- No horizontal overflow at 320, 360, 390, 600, 768, 900 and 1280 logical-pixel widths across representative buyer, seller and admin screens.
+- Buyer, seller and admin flows retain consistent typography, spacing, surfaces, controls and status treatments.
+- Light and dark modes remain legible and coherent; Ethiopian patterns remain visible as intentional heritage accents.
+- Interactive controls have accessible labels, adequate touch targets and visible focus; text scaling does not clip critical actions.
+- Reduced-motion preferences are respected and transitions remain purposeful.
+- Flutter analyzer, unit/widget tests and native builds pass. Physical Android and iOS review remains required before release.
+
+## Verification boundary
+
+Phase 3 implementation is complete on this branch and its Vercel preview for the documentation commit reached READY. Phase 3 still has external release gates (hosted Supabase email/OAuth settings, Firebase/APNs credentials, Android domain association and real-device authentication/push tests); these do not block starting this native UI/UX phase.
+
+Flutter analyzer/tests and physical-device checks are not claimed as passed by the remote GitHub-only workflow. The user's GitHub Actions allowance was previously exhausted, so verification must be reported honestly and run when the allowance is available.
+
+## Progress
+
+- [x] Confirm Phase 3 preview deployment reached READY.
+- [x] Record Phase 4 scope and design guardrails.
+- [x] Make the first admin responsive-layout improvement.
+- [ ] Continue the full screen-by-screen audit and remediation.
+- [ ] Run analyzer, tests and native builds.
+- [ ] Complete Android/iOS visual, accessibility and interaction review.
