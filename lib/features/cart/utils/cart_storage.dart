@@ -86,6 +86,8 @@ class CartStorage {
         await _store.replaceSnapshot(entityType: _entityType, records: records, expectedUserId: userId);
       }
     } catch (_) {
+      // Durable writes must report local persistence failures to the caller.
+      if (queueSync) rethrow;
       // A stale account must never be allowed to write into another account.
     }
   }
