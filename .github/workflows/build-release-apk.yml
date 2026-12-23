@@ -200,7 +200,7 @@ jobs:
                     exit 1
                   fi
                   for apk in "${apks[@]}"; do
-                    abi=$(basename "$apk" | sed 's/app-\\(.*\\)-release\\.apk/\\1/')
+                    abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
                     mv "$apk" "build/app/outputs/flutter-apk/muday-${VERSION}-${abi}.apk"
                   done
                   mv "$aab" "build/app/outputs/bundle/release/muday-${VERSION}.aab"
@@ -409,8 +409,8 @@ jobs:
                   body: |
                       ## MUDAY App Release
 
-                      ### Android signed APKs
-                      This release contains ABI-specific, release-signed APKs:
+                      ### Android signed release artifacts
+                      This release includes a signed Android App Bundle (AAB) for Google Play submission and ABI-specific, release-signed APKs for direct device testing:
                       - **ARM64 (arm64-v8a):** recommended for most modern Android phones.
                       - **ARMv7 (armeabi-v7a):** for compatible 32-bit ARM devices.
                       - **x86_64:** for compatible x86-64 devices and emulators.
