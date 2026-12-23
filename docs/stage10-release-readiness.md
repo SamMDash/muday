@@ -81,3 +81,5 @@ These changes are implementation-only. They do not mean the deletion flow has be
 
 
 The Phase 7 release workflow now produces both a signed Android App Bundle (AAB) for Google Play and ABI-specific signed APKs for direct device testing. It validates that the AAB and APK outputs exist before artifact upload. This is a pipeline implementation change only; no release workflow was dispatched and no signing secret values were inspected in this work.
+
+The account-deletion Edge Function now fails closed if order anonymization, any configured personal-data cleanup step, or Auth identity deletion fails. Its client-facing error is generic; focused source-contract tests are included in the manual verification workflow. These tests have not been run in this implementation pass.
