@@ -11,14 +11,15 @@ const login = read('apps/web/app/login/actions.ts');
 const signup = read('apps/web/app/register/actions.ts');
 const reset = read('apps/web/app/forgot-password/actions.ts');
 const callback = read('apps/web/app/auth/callback/route.ts');
+const siteOrigin = read('apps/web/lib/site-origin.ts');
 const safeRedirect = read('apps/web/lib/safe-redirect.ts');
 const settingsActions = read('apps/web/app/account/settings/actions.ts');
 const settingsPage = read('apps/web/app/account/settings/page.tsx');
 const resetPage = read('apps/web/app/reset-password/actions.ts');
 
 test('OAuth and signup callbacks use an explicitly configured site origin', () => {
-  assert.match(login, /process\.env\.NEXT_PUBLIC_SITE_URL/);
-  assert.match(signup, /process\.env\.NEXT_PUBLIC_SITE_URL/);
+  assert.match(login, /getSiteOrigin\(\)/);
+  assert.match(signup, /getSiteOrigin\(\)/);
   assert.doesNotMatch(login, /headers\(\).*get\(['"]origin['"]\)/s);
   assert.doesNotMatch(signup, /headers\(\).*get\(['"]origin['"]\)/s);
   assert.match(login, /\/auth\/callback/);
@@ -38,12 +39,15 @@ test('password recovery does not disclose whether an email is registered', () =>
   assert.match(reset, /password reset request failed/);
   assert.match(reset, /redirect\('\/forgot-password\?sent=1'\)/);
   assert.doesNotMatch(reset, /error\.message/);
-  assert.match(reset, /NEXT_PUBLIC_SITE_URL/);
+  assert.match(reset, /getSiteOrigin\(\)/);
 });
 
 test('auth callback redirects only to the configured site origin', () => {
-  assert.match(callback, /process\.env\.NEXT_PUBLIC_SITE_URL/);
-  assert.match(callback, /configuredSiteOrigin\(\)/);
+  assert.match(callback, /getSiteOrigin\(\)/);
+  assert.match(siteOrigin, /process\.env\.NEXT_PUBLIC_SITE_URL/);
+  assert.match(siteOrigin, /process\.env\.VERCEL_URL/);
+  assert.match(siteOrigin, /process\.env\.VERCEL_ENV === 'production'/);
+  assert.match(siteOrigin, /https:\/\/app\.mudayshop\.com/);
   assert.doesNotMatch(callback, /new URL\(next, origin\).*request\.url/s);
   assert.doesNotMatch(callback, /const \{ searchParams, origin \}/);
   assert.match(callback, /status: 503/);
@@ -62,7 +66,7 @@ test('email change requires an authenticated session and a reauthentication nonc
   assert.ok(settingsActions.includes(String.raw`if (!/^\d{6}$/.test(nonce))`));
   assert.match(settingsActions, /supabase\.auth\.updateUser\([\s\S]*\{ email, nonce \}/);
   assert.match(settingsActions, /emailRedirectTo/);
-  assert.match(settingsActions, /NEXT_PUBLIC_SITE_URL/);
+  assert.match(settingsActions, /getSiteOrigin\(\)/);
   assert.match(settingsPage, /Send email-change verification code/);
   assert.match(settingsPage, /name="nonce"/);
 });
