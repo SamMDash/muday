@@ -397,8 +397,21 @@ class _AdminSellerApprovalsScreenState
   Widget _buildSummary(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 20) / 3;
-        return Row(
+        // Three narrow metrics in one row are difficult to scan on phones.
+        // Keep the desktop dashboard compact, use two columns on phones and
+        // tablets, and fall back to a single column on very narrow viewports.
+        const spacing = 10.0;
+        final columns = constraints.maxWidth >= 600
+            ? 3
+            : constraints.maxWidth >= 340
+                ? 2
+                : 1;
+        final cardWidth =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
           children: [
             SizedBox(
               width: cardWidth,
@@ -410,7 +423,6 @@ class _AdminSellerApprovalsScreenState
                 Icons.schedule_rounded,
               ),
             ),
-            const SizedBox(width: 10),
             SizedBox(
               width: cardWidth,
               child: _buildMetric(
@@ -421,7 +433,6 @@ class _AdminSellerApprovalsScreenState
                 Icons.verified_rounded,
               ),
             ),
-            const SizedBox(width: 10),
             SizedBox(
               width: cardWidth,
               child: _buildMetric(
