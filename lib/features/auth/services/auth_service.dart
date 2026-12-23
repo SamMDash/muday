@@ -362,15 +362,20 @@ class AuthService extends StateNotifier<AuthState> {
 
       // Supabase owns the persisted session. Use local scope so offline logout
       // does not depend on a successful server revocation request.
+      Object? signOutError;
       try {
         await _client.auth
             .signOut(scope: SignOutScope.local)
             .timeout(const Duration(seconds: 5));
       } catch (e) {
-        _logger.w('Supabase local sign-out returned an error (${e.runtimeType})');
+        signOutError = e;
       }
 
+      // Purge local data even if the secure-session adapter reports an error.
       await _localStorageService.clearLocalData();
+      if (signOutError != null) {
+        throw StateError('The local Supabase session could not be cleared.');
+      }
       return true;
     } catch (e) {
       _logger.e('Local logout cleanup failed (${e.runtimeType})');
