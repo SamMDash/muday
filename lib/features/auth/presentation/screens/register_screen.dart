@@ -71,7 +71,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
       _errorMessage = null;
     });
 
-    logger.i('Register button pressed with email: ${_emailController.text}');
+    logger.i('Register button pressed');
 
     if (!_formKey.currentState!.validate()) {
       logger.w('Form validation failed');
@@ -91,9 +91,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     try {
-      logger.i(
-        'Calling authService.register with email: ${_emailController.text}',
-      );
+      logger.i('Starting buyer account registration');
       final authService = ref.read(authServiceProvider.notifier);
       final (success, _) = await authService.register(
         name: _nameController.text,
@@ -134,10 +132,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         }
       }
     } catch (e) {
-      logger.e(
-        'Exception during registration: $e',
-        stackTrace: StackTrace.current,
-      );
+      logger.e('Registration request failed (${e.runtimeType})');
       if (!mounted) return;
 
       setState(() {
@@ -149,11 +144,8 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         } else if (e is FormatException) {
           _errorMessage = "Unexpected response from server. Please try again.";
         } else {
-          final message = e.toString();
           _errorMessage =
-              message.contains('Exception:')
-                  ? message.split('Exception:')[1].trim()
-                  : "An unexpected error occurred: $message";
+              'We could not create the account with those details. If you already have an account, sign in or reset your password.';
         }
       });
     } finally {
@@ -186,7 +178,7 @@ class RegisterScreenState extends ConsumerState<RegisterScreen> {
         _errorMessage =
             'An unexpected error occurred during sign-in. Please try again.';
       });
-      logger.e('Social registration error: $e');
+      logger.e('Social registration failed (${e.runtimeType})');
     } finally {
       if (mounted) {
         setState(() {
