@@ -458,7 +458,11 @@ class _AdminSellerApprovalsScreenState
   ) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Container(
+    return Semantics(
+      container: true,
+      label: '$label: $value',
+      child: ExcludeSemantics(
+        child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -503,6 +507,8 @@ class _AdminSellerApprovalsScreenState
             child: Icon(icon, size: 16, color: accent),
           ),
         ],
+      ),
+        ),
       ),
     );
   }
