@@ -28,7 +28,7 @@
 - The buyer profile shortcut grid now switches from two columns to a single full-width row below 520 logical pixels, keeping labels and tap areas usable on narrow phones and split-screen layouts.
 - Mobile checkout line-item names are now capped at two lines with ellipsis, preventing long product titles from squeezing the quantity and price columns on narrow devices.
 - The add-product publishing overlay now sizes to the available phone width, and its Drafts/Save/Publish actions stack below 420 logical pixels so the primary publishing action remains full-width and readable.
-- Cart item cards now reduce the product-image footprint on very narrow phones and wrap quantity/action groups instead of forcing them into one horizontal row. Quantity controls meet a 40×40 logical-pixel target and expose explicit decrease/increase labels to assistive technology.
+- Cart item cards now reduce the product-image footprint on very narrow phones and wrap quantity/action groups instead of forcing them into one horizontal row. Quantity controls meet a 44×44 logical-pixel target and expose explicit decrease/increase labels to assistive technology.
 - Seller dashboard quick-stat cards now expose one concise screen-reader announcement combining each metric label and value; decorative iconography is hidden from assistive technology to avoid redundant or misleading announcements.
 - Saved-address forms now stack City/Region and Postal Code/Country pairs below 420 logical pixels instead of compressing required fields into narrow columns.
 - The seller profile editor stacks its City/Region fields on compact widths and stacks the specialty input/action below 360 logical pixels; desktop layouts retain their side-by-side form controls.
