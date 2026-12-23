@@ -56,16 +56,17 @@ class ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (mounted) {
         setState(() {
           _successMessage =
-              'A password reset link has been dispatched to ${_emailController.text}. Please inspect your inbox.';
+              'If an account exists for this address, recovery instructions will be sent. Check your inbox and spam folder.';
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Unable to send a reset link. Please verify the email and try again.';
+          _successMessage =
+              'If an account exists for this address, recovery instructions will be sent. Check your inbox and spam folder.';
         });
       }
-      logger.e('Password reset error: $e');
+      logger.w('Password recovery request failed (${e.runtimeType})');
     } finally {
       if (mounted) {
         setState(() {
