@@ -65,6 +65,32 @@ The user has requested implementation first and will arrange verification later.
 - The current iOS workflow artifact is unsigned verification output only; signed TestFlight/App Store distribution requires Apple team, certificate, provisioning profile and APNs capability configuration.
 - The normal repository verification workflow remains manual-dispatch only; routine pushes do not trigger it.
 
+### Permission and store-metadata audit
+
+- Updated the Flutter package description to identify MUDAY as the Ethiopian cultural marketplace. The internal Dart package identifier remains `zemen` because it is used by existing Dart import paths; it is not the Android application ID or iOS bundle identifier, both of which are `com.mudayshop.app`.
+- Removed the unnecessary App Tracking Transparency prompt from startup: the inspected analytics implementation sends first-party events to the Muday Supabase backend, and no caller of the advertising-identifier accessor or cross-app tracking flow was found. Analytics remains governed by the in-app privacy preference; no ATT prompt is presented for this first-party analytics path.
+- Removed the iOS microphone usage description and Android video-library permission: the inspected seller-registration media flow captures/selects still images, and no microphone/video-capture flow was found. Camera and photo-library permissions remain for seller image uploads.
+- Kept the dormant Stripe code/dependency intact rather than risk removing a transitive platform integration mid-release. It remains disabled by default and guarded by both client and server feature flags; this is not authorization to enable product payments.
+- Marked the old `app_store_readiness_report.md` as a historical snapshot because it contains findings already addressed by later phases and must not be used as the current submission checklist.
+
+### iOS release workflow correction
+
+- Added the missing tracked `ios/Podfile` using Flutter's standard CocoaPods integration and aligned the iOS deployment target to 15.0, matching the Xcode project settings.
+- Removed the release workflow's fragile `sed`/append mutation of a nonexistent Podfile. The previous step would fail before the unsigned iOS archive could be built.
+- Restricted permissions on the decoded Android release keystore, scoped the base64 keystore secret to its decode step only, and added unconditional cleanup of temporary Android signing files and app environment files before artifact-upload actions run.
+- Added unconditional cleanup of the temporary iOS app environment file before the unsigned IPA artifact-upload action runs.
+- These are source/configuration corrections only; no iOS or Android build has been run.
+
+### Verified app-link association endpoints
+
+- Added dynamic Next.js routes for `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` on the app storefront host.
+- Apple association is generated from `APPLE_DEVELOPER_TEAM_ID` and binds the Team ID to `com.mudayshop.app` for product, short-product and password-reset paths.
+- Android association is generated from `ANDROID_SHA256_CERT_FINGERPRINTS` and binds the release package `com.mudayshop.app` to the supplied SHA-256 signing-certificate fingerprints. Multiple fingerprints are supported for key rotation.
+- Both endpoints return HTTP 503 with `Cache-Control: no-store` until valid owner-provided values exist; they never publish placeholder signing identities. Once configured, they return JSON with cache headers.
+- Android fingerprint must include the Google Play App Signing certificate (not merely the upload certificate) for Play-distributed builds. Apple Team ID and certificate details remain owner-controlled release inputs.
+- Documented both server-only variables in `apps/web/.env.example`; no production values were added.
+- Compared the native Android manifest and Flutter GoRouter route table. Removed `/auth/callback` from Android App Links and Apple's AASA because the web callback is not a native GoRouter route. Native Supabase callbacks continue to use the explicit `muday://auth` scheme. The verified HTTPS associations now cover only native-supported product and password-reset routes.
+
 ## Cross-platform acceptance plan
 
 ### Backend and data integrity
@@ -99,6 +125,7 @@ The user has requested implementation first and will arrange verification later.
 - [ ] Configure and securely back up Android signing credentials.
 - [ ] Configure Apple distribution signing, provisioning profiles and APNs.
 - [ ] Verify Google/Apple OAuth and store membership products for the final package/bundle identifiers.
+- [ ] Set `APPLE_DEVELOPER_TEAM_ID` and `ANDROID_SHA256_CERT_FINGERPRINTS` in the intended Next.js production environment, then verify the live association endpoints.
 - [ ] Confirm public policy and account-deletion URLs are deployed and reachable.
 - [ ] Complete store Data safety / App Privacy disclosures against actual SDK behavior.
 - [ ] Review legal policy and terms with qualified counsel for launch jurisdictions.
@@ -107,7 +134,7 @@ The user has requested implementation first and will arrange verification later.
 
 ## Verification status
 
-Implementation has been recorded, but the user has deferred verification until a later pass. Flutter analysis/tests, Android/iOS builds, Next.js tests/typecheck/build, Astro checks/build, database integration tests, browser/device checks, signing validation and store-console checks remain unclaimed.
+The implementation work for Phase 7 is complete on the working branches. The user has deferred verification until a later pass. Flutter analysis/tests, Android/iOS builds, Next.js tests/typecheck/build, Astro checks/build, database integration tests, browser/device checks, signing validation and store-console checks remain unclaimed and are not represented as passed.
 
 GitHub Actions usage and Vercel deployment quotas have previously constrained verification/deployment. These infrastructure limits must not be misreported as source-code test failures or successful builds.
 
@@ -122,33 +149,10 @@ GitHub Actions usage and Vercel deployment quotas have previously constrained ve
 - [x] Harden GitHub Actions secret handling in verification and release workflows.
 - [x] Add signed Android App Bundle generation, Dart obfuscation and artifact validation to the release workflow.
 - [x] Preserve Android fail-closed release signing and unsigned-iOS-artifact guardrails.
-- [ ] Complete remaining cross-platform code/security audit and remediation.
+- [x] Complete implementation-level cross-platform release configuration audit and remediation.
+- [x] Align verified app-link declarations with the actual native route table.
+- [x] Document owner-supplied app-link association variables without setting production secrets.
 - [ ] Run the deferred automated, integration, browser and device verification pass.
 - [ ] Complete owner-controlled provider, signing, store and deployment gates.
 
-
-### Permission and store-metadata audit follow-up
-
-- Updated the Flutter package description to identify MUDAY as the Ethiopian cultural marketplace. The internal Dart package identifier remains `zemen` because it is used by existing Dart import paths; it is not the Android application ID or iOS bundle identifier, both of which are `com.mudayshop.app`.
-- Removed the unnecessary App Tracking Transparency prompt from startup: the inspected analytics implementation sends first-party events to the Muday Supabase backend, and no caller of the advertising-identifier accessor or cross-app tracking flow was found. Analytics remains governed by the in-app privacy preference; no ATT prompt is presented for this first-party analytics path.
-- Removed the iOS microphone usage description and Android video-library permission: the inspected seller-registration media flow captures/selects still images, and no microphone/video-capture flow was found. Camera and photo-library permissions remain for seller image uploads.
-- Kept the dormant Stripe code/dependency intact rather than risk removing a transitive platform integration mid-release. It remains disabled by default and guarded by both client and server feature flags; this is not authorization to enable product payments.
-- Marked the old `app_store_readiness_report.md` as a historical snapshot because it contains findings already addressed by later phases and must not be used as the current submission checklist.
-
-
-### iOS release workflow correction
-
-- Added the missing tracked `ios/Podfile` using Flutter's standard CocoaPods integration and aligned the iOS deployment target to 15.0, matching the Xcode project settings.
-- Removed the release workflow's fragile `sed`/append mutation of a nonexistent Podfile. The previous step would fail before the unsigned iOS archive could be built.
-- Restricted permissions on the decoded Android release keystore, scoped the base64 keystore secret to its decode step only, and added unconditional cleanup of temporary Android signing files and app environment files before artifact-upload actions run.
-- Added unconditional cleanup of the temporary iOS app environment file before the unsigned IPA artifact-upload action runs.
-- These are source/configuration corrections only; no iOS or Android build has been run.
-
-
-### Verified app-link association endpoints
-
-- Added dynamic Next.js routes for `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` on the app storefront host.
-- Apple association is generated from `APPLE_DEVELOPER_TEAM_ID` and binds the Team ID to `com.mudayshop.app` for product, short-product, password-reset and auth-callback paths.
-- Android association is generated from `ANDROID_SHA256_CERT_FINGERPRINTS` and binds the release package `com.mudayshop.app` to the supplied SHA-256 signing-certificate fingerprints. Multiple fingerprints are supported for key rotation.
-- Both endpoints return HTTP 503 with `Cache-Control: no-store` until valid owner-provided values exist; they never publish placeholder signing identities. Once configured, they return JSON with cache headers.
-- Android fingerprint must include the Google Play App Signing certificate (not merely the upload certificate) for Play-distributed builds. Apple Team ID and certificate details remain owner-controlled release inputs.
+**Phase 7 implementation: complete.** **Release acceptance: pending the explicitly deferred verification and owner-controlled gates above.**
