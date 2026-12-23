@@ -1,40 +1,53 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:zemen/core/services/database/database_service.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
+/// Account-scoped SQLite repository for the authenticated product catalogue.
 class ProductRepository {
-  final DatabaseService _dbService = DatabaseService.instance;
+  static final LocalEntityStore _store = LocalEntityStore();
+  static const String _entityType = 'product';
 
-  /// Syncs an incoming list of products into the local SQLite database.
+  /// Syncs a paginated server response without deleting products from other
+  /// pages already stored for this account.
   Future<void> syncProducts(List<Product> products) async {
-    if (kIsWeb) return;
-    
+    if (kIsWeb || products.isEmpty) return;
     try {
-      await _dbService.saveProducts(products);
+      final records = <String, Map<String, dynamic>>{};
+      for (final product in products) {
+        if (product.id.isNotEmpty) records[product.id] = product.toJson();
+      }
+      if (records.isNotEmpty) {
+        await _store.upsertRecords(
+          entityType: _entityType,
+          records: records,
+        );
+      }
     } catch (e) {
-      AppLogger.warning('Skipping product offline sync: $e');
+      AppLogger.warning('Skipping product local sync: $e');
     }
   }
 
-  /// Watch all local products in real-time.
+  /// Watch the current account's local catalogue.
   Future<Stream<List<Product>>> watchProducts() async {
-    if (kIsWeb) return Stream.value([]);
-    
-    try {
-      return Stream.fromFuture(_dbService.getOfflineProducts());
-    } catch (e) {
-      return Stream.value([]);
-    }
+    if (kIsWeb) return Stream.value(const <Product>[]);
+    return _store.watch(_entityType).map(
+      (rows) => rows
+          .map((row) => Product.fromJson(row.payload))
+          .toList(growable: false),
+    );
   }
-  
-  /// Get cached products directly.
+
+  /// Read the local catalogue. LocalEntityStore requires a live authenticated
+  /// Supabase session and returns no cross-account records.
   Future<List<Product>> getCachedProducts() async {
     if (kIsWeb) return [];
-    
     try {
-      return await _dbService.getOfflineProducts();
-    } catch (e) {
+      final rows = await _store.getAll(_entityType);
+      return rows
+          .map((row) => Product.fromJson(row.payload))
+          .toList(growable: false);
+    } catch (_) {
       return [];
     }
   }
