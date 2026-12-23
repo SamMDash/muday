@@ -59,6 +59,7 @@ class ProductService {
   /// not passed seller/admin moderation. The query remains paginated so large
   /// catalogues do not silently stop at the first page.
   Future<List<Product>> getApprovedProducts({int pageSize = 100}) async {
+    final requestUserId = _requireAuthenticatedUserId();
     final approved = <Product>[];
     var page = 1;
     var totalPages = 1;
@@ -69,6 +70,9 @@ class ProductService {
         page: page,
         limit: pageSize,
       );
+      if (_currentUserId != requestUserId) {
+        throw StateError('The authenticated account changed during catalogue pagination.');
+      }
       final pageProducts = result['products'] as List<Product>;
       approved.addAll(
         pageProducts.where((product) => product.status.toLowerCase() == 'approved'),
@@ -77,6 +81,9 @@ class ProductService {
       page++;
     } while (page <= totalPages && page <= 50);
 
+    if (_currentUserId != requestUserId) {
+      throw StateError('The authenticated account changed during catalogue pagination.');
+    }
     return approved;
   }
 
@@ -473,17 +480,21 @@ class ProductService {
     int limit = TrendingAlgorithm.defaultLimit,
     String? category,
   }) async {
+    final requestUserId = _requireAuthenticatedUserId();
     try {
       final candidates = await getProducts(page: 1, limit: 30);
+      if (_currentUserId != requestUserId) return [];
       return TrendingAlgorithm.rankTrending(
         candidates,
         limit: limit,
         category: category,
       );
     } catch (e) {
+      if (_currentUserId != requestUserId) return [];
       logger.w('fetchTrendingProducts failed, falling back to cache: $e');
       try {
         final cached = await getCachedProducts();
+        if (_currentUserId != requestUserId) return [];
         return TrendingAlgorithm.rankTrending(
           cached,
           limit: limit,
@@ -510,8 +521,15 @@ class ProductService {
   }
 
   Future<Map<String, dynamic>> getProductOptions() async {
+    final requestUserId = _requireAuthenticatedUserId();
     final categories = await getCategories();
+    if (_currentUserId != requestUserId) {
+      throw StateError('The authenticated account changed while loading product options.');
+    }
     final brands = await getBrandCategoryMap();
+    if (_currentUserId != requestUserId) {
+      throw StateError('The authenticated account changed while loading product options.');
+    }
 
     // Default options for fields we don't have distinct tables for yet
     return {
