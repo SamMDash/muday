@@ -335,6 +335,99 @@ class LocalEntityStore {
     if (_activeUserId == owner) _changes.add('$owner:$entityType');
   }
 
+  /// Replaces a local collection and enqueues its remote snapshot mutation
+  /// atomically. A process crash cannot leave the optimistic snapshot committed
+  /// without its corresponding durable outbox row.
+  Future<String> replaceSnapshotAndEnqueueMutation({
+    required String entityType,
+    required Map<String, Map<String, dynamic>> records,
+    required String mutationEntityType,
+    required String mutationEntityId,
+    required Map<String, dynamic> mutationPayload,
+    required String mutationType,
+    String? mutationId,
+    String? expectedUserId,
+  }) async {
+    final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) {
+      throw StateError('Account changed before snapshot mutation.');
+    }
+    final db = await _database.database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final idempotencyKey = mutationId ?? _uuid.v4();
+
+    await db.transaction((txn) async {
+      if (_activeUserId != owner) {
+        throw StateError('Account changed before snapshot mutation commit.');
+      }
+      final existing = await txn.query(
+        'local_entities',
+        columns: ['entity_id'],
+        where: 'owner_user_id = ? AND entity_type = ?',
+        whereArgs: [owner, entityType],
+      );
+      final keepIds = records.keys.toSet();
+      for (final row in existing) {
+        final id = row['entity_id']! as String;
+        if (!keepIds.contains(id)) {
+          await txn.delete(
+            'local_entities',
+            where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+            whereArgs: [owner, entityType, id],
+          );
+        }
+      }
+      for (final entry in records.entries) {
+        await txn.insert(
+          'local_entities',
+          {
+            'owner_user_id': owner,
+            'entity_type': entityType,
+            'entity_id': entry.key,
+            'payload': jsonEncode(entry.value),
+            'updated_at': now,
+            'sync_state': 'synced',
+            'deleted_at': null,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+      await txn.insert(
+        'local_entities',
+        {
+          'owner_user_id': owner,
+          'entity_type': mutationEntityType,
+          'entity_id': mutationEntityId,
+          'payload': jsonEncode(mutationPayload),
+          'updated_at': now,
+          'sync_state': 'pending',
+          'deleted_at': null,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'sync_outbox',
+        {
+          'mutation_id': idempotencyKey,
+          'owner_user_id': owner,
+          'entity_type': mutationEntityType,
+          'entity_id': mutationEntityId,
+          'mutation_type': mutationType,
+          'payload': jsonEncode(mutationPayload),
+          'created_at': now,
+          'status': 'pending',
+        },
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    });
+
+    if (_activeUserId == owner) {
+      _changes.add('$owner:$entityType');
+      _changes.add('$owner:$mutationEntityType');
+    }
+    return idempotencyKey;
+  }
+
   Future<int> getCursor(String entityType) async {
     final owner = _activeUserId;
     final db = await _database.database;
