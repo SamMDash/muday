@@ -39,7 +39,14 @@ The user has requested implementation first and will arrange verification later.
 - Added a public Astro page at `/account-deletion/` describing the in-app deletion path and support-assisted request path for users who cannot sign in.
 - Added the page to the marketing-site footer, sitemap and privacy-policy cross-link.
 - The page instructs users not to email passwords, one-time codes or payment credentials and explains that certain records may be retained where legally or operationally required.
+- The published deletion instructions now match the actual Flutter Settings navigation: **Settings → Account actions → Delete account**.
 - The corresponding public URL is intended for the Play Console account-deletion declaration once the page is deployed and confirmed publicly accessible.
+
+### CI workflow secret-handling hardening
+
+- Removed secret-value interpolation from GitHub Actions shell-script bodies in the verification and Android/iOS/web release workflows.
+- Secret values are supplied through step environment variables and written to temporary environment files using fixed-format `printf` arguments, avoiding shell-source injection from interpolated values.
+- Temporary environment and Android signing-property files are created with restrictive file permissions.
 
 ### Existing release-safety controls retained
 
@@ -102,6 +109,7 @@ GitHub Actions usage and Vercel deployment quotas have previously constrained ve
 - [x] Reconcile account-deletion retention language with legitimate record-retention obligations.
 - [x] Modernize the store-submission checklist.
 - [x] Publish public account-deletion instructions in the Astro site source and add footer/sitemap/privacy links.
+- [x] Harden GitHub Actions secret handling in verification and release workflows.
 - [x] Preserve Android fail-closed release signing and unsigned-iOS-artifact guardrails.
 - [ ] Complete remaining cross-platform code/security audit and remediation.
 - [ ] Run the deferred automated, integration, browser and device verification pass.
