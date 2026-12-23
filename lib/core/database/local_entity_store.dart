@@ -242,6 +242,56 @@ class LocalEntityStore {
     return idempotencyKey;
   }
 
+  /// Replaces one account-owned collection snapshot in a single SQLite
+  /// transaction. This adapter is used while legacy domain-specific remote
+  /// mutation handlers remain responsible for pushing changes.
+  Future<void> replaceSnapshot({
+    required String entityType,
+    required Map<String, Map<String, dynamic>> records,
+  }) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction((txn) async {
+      if (_activeUserId != owner) {
+        throw StateError('Account changed before snapshot commit.');
+      }
+      final existing = await txn.query(
+        'local_entities',
+        columns: ['entity_id'],
+        where: 'owner_user_id = ? AND entity_type = ?',
+        whereArgs: [owner, entityType],
+      );
+      final keepIds = records.keys.toSet();
+      for (final row in existing) {
+        final id = row['entity_id']! as String;
+        if (!keepIds.contains(id)) {
+          await txn.delete(
+            'local_entities',
+            where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+            whereArgs: [owner, entityType, id],
+          );
+        }
+      }
+      for (final entry in records.entries) {
+        await txn.insert(
+          'local_entities',
+          {
+            'owner_user_id': owner,
+            'entity_type': entityType,
+            'entity_id': entry.key,
+            'payload': jsonEncode(entry.value),
+            'updated_at': now,
+            'sync_state': 'synced',
+            'deleted_at': null,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
+    if (_activeUserId == owner) _changes.add('$owner:$entityType');
+  }
+
   Future<int> getCursor(String entityType) async {
     final owner = _activeUserId;
     final db = await _database.database;
