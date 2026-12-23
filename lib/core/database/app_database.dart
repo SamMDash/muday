@@ -314,8 +314,20 @@ class AppDatabase {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_orders_syncStatus ON orders(syncStatus)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_orders_createdAt ON orders(createdAt)');
 
-    // Sync queue indexes
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_sync_queue_user_priority ON sync_queue(userId, priority DESC, createdAt ASC)');
+    // Sync queue indexes. Older installations may still have the
+    // anonymous v1 queue until the upgrade migration rebuilds it.
+    final queueColumns = await db.rawQuery('PRAGMA table_info(sync_queue)');
+    if (queueColumns.any((column) => column['name'] == 'userId')) {
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sync_queue_user_priority '
+        'ON sync_queue(userId, priority DESC, createdAt ASC)',
+      );
+    } else {
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sync_queue_priority '
+        'ON sync_queue(priority DESC, createdAt ASC)',
+      );
+    }
     await db.execute('CREATE INDEX IF NOT EXISTS idx_sync_queue_retries ON sync_queue(retries)');
 
     // Cache metadata indexes
