@@ -194,14 +194,14 @@ jobs:
                   fi
                   for apk in "${apks[@]}"; do
                     abi=$(basename "$apk" | sed 's/app-\(.*\)-release\.apk/\1/')
-                    mv "$apk" "build/app/outputs/flutter-apk/zemen-${VERSION}-${abi}.apk"
+                    mv "$apk" "build/app/outputs/flutter-apk/muday-${VERSION}-${abi}.apk"
                   done
 
             - name: Upload APKs to Workflow Storage
               uses: actions/upload-artifact@v4
               with:
                   name: android-apks
-                  path: build/app/outputs/flutter-apk/zemen-*.apk
+                  path: build/app/outputs/flutter-apk/muday-*.apk
                   retention-days: 1
 
     build-ios:
@@ -300,15 +300,15 @@ jobs:
               run: |
                   mkdir -p Payload
                   mv build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app Payload/
-                  zip -r "zemen-${VERSION}-unsigned.ipa" Payload
+                  zip -r "muday-${VERSION}-unsigned.ipa" Payload
                   mkdir -p build/ios/ipa-release
-                  mv "zemen-${VERSION}-unsigned.ipa" build/ios/ipa-release/
+                  mv "muday-${VERSION}-unsigned.ipa" build/ios/ipa-release/
 
             - name: Upload IPA to Workflow Storage
               uses: actions/upload-artifact@v4
               with:
                   name: ios-ipa
-                  path: build/ios/ipa-release/zemen-*.ipa
+                  path: build/ios/ipa-release/muday-*.ipa
                   retention-days: 1
 
     verify-nextjs:
