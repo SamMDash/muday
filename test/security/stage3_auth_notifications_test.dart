@@ -67,12 +67,18 @@ void main() {
     late String androidManifest;
     late String pushFunction;
     late String iosEntitlements;
+    late String preferencesModel;
+    late String fcmService;
+    late String pushRetryMigration;
 
     setUpAll(() {
       notificationService = File('lib/features/notifications/presentation/providers/notification_provider.dart').readAsStringSync();
       androidManifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
       pushFunction = File('supabase/functions/send-push-notification/index.ts').readAsStringSync();
       iosEntitlements = File('ios/Runner/Runner.entitlements').readAsStringSync();
+      preferencesModel = File('lib/features/notifications/data/models/notification_preferences_model.dart').readAsStringSync();
+      fcmService = File('lib/features/notifications/data/services/fcm_push_service.dart').readAsStringSync();
+      pushRetryMigration = File('supabase/migrations/20261223044926_retry_stale_push_delivery_claims.sql').readAsStringSync();
     });
 
     test('notification data service does not reference widget/notifier mounted state', () {
@@ -90,6 +96,32 @@ void main() {
 
     test('iOS associated domain matches the canonical Muday app host', () {
       expect(iosEntitlements.contains('applinks:app.mudayshop.com'), isTrue);
+    });
+
+    test('local notification banners respect each category preference', () {
+      expect(preferencesModel.contains('bool allowsType(String type)'), isTrue);
+      expect(preferencesModel.contains('return orderUpdates;'), isTrue);
+      expect(preferencesModel.contains('return promotions;'), isTrue);
+      expect(preferencesModel.contains('return restockAlerts;'), isTrue);
+      expect(preferencesModel.contains('return securityAlerts;'), isTrue);
+      expect(preferencesModel.contains('return messageAlerts;'), isTrue);
+      expect(notificationService.contains('state.preferences.allowsType(notification.type)'), isTrue);
+    });
+
+    test('FCM token refresh and cleanup are safe across account switches', () {
+      expect(fcmService.contains('_registerTokenSafely(token)'), isTrue);
+      expect(fcmService.contains('client.auth.currentUser?.id != userId'), isTrue);
+      expect(fcmService.contains('client.auth.currentUser?.id == userId'), isTrue);
+      expect(fcmService.contains('never leak token material in logs'), isTrue);
+    });
+
+    test('push delivery claims recover stale sends with bounded backoff', () {
+      expect(pushRetryMigration.contains("status = 'sending'"), isTrue);
+      expect(pushRetryMigration.contains("interval '10 minutes'"), isTrue);
+      expect(pushRetryMigration.contains("attempt_count < 5"), isTrue);
+      expect(pushRetryMigration.contains("power(2"), isTrue);
+      expect(pushFunction.contains('Could not persist failed push delivery'), isTrue);
+      expect(pushFunction.contains('Could not persist expired-token delivery failure'), isTrue);
     });
 
     test('FCM dispatcher accepts Muday release and debug package identifiers', () {
