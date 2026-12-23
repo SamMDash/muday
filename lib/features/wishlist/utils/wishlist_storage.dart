@@ -1,11 +1,21 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../cart/data/models/cart_item.dart';
 
 /// Local storage service for wishlist items
 /// Stores account-scoped wishlist snapshots; null user IDs never read or write data
 class WishlistStorage {
   static const String _wishlistKey = 'local_wishlist_items';
+
+  static bool _isActiveUser(String? userId) {
+    if (userId == null || userId.isEmpty) return false;
+    try {
+      return Supabase.instance.client.auth.currentUser?.id == userId;
+    } catch (_) {
+      return false;
+    }
+  }
 
   static String? _keyForUser(String? userId) =>
       userId == null || userId.isEmpty ? null : '${_wishlistKey}_${userId}';
@@ -15,7 +25,7 @@ class WishlistStorage {
     try {
       final prefs = await SharedPreferences.getInstance();
       final key = _keyForUser(userId);
-      if (key == null) return [];
+      if (key == null || !_isActiveUser(userId)) return [];
       final wishlistJson = prefs.getString(key);
 
       if (wishlistJson == null) {
@@ -36,7 +46,7 @@ class WishlistStorage {
     try {
       final prefs = await SharedPreferences.getInstance();
       final key = _keyForUser(userId);
-      if (key == null) return;
+      if (key == null || !_isActiveUser(userId)) return;
       final wishlistJson = json.encode(
         items.map((item) => item.toJson()).toList(),
       );
