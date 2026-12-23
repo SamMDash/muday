@@ -21,13 +21,13 @@ export async function GET() {
       details: [
         {
           appIDs: [`${teamId}.com.mudayshop.app`],
+          // Only paths handled by native GoRouter are associated with the app.
+          // /auth/callback remains a browser/Supabase web callback.
           components: [
             { '/': '/product/*' },
             { '/': '/p/*' },
             { '/': '/reset-password' },
             { '/': '/reset-password/*' },
-            { '/': '/auth/callback' },
-            { '/': '/auth/callback/*' },
           ],
         },
       ],
