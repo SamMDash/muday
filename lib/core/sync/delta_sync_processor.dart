@@ -30,6 +30,7 @@ class DeltaSyncProcessor {
       for (final entityType in const [
         'cart_snapshot',
         'wishlist_snapshot',
+        'chat_message',
       ]) {
         for (var page = 0; page < _maxPagesPerEntity; page++) {
           if (client.auth.currentUser?.id != owner ||
