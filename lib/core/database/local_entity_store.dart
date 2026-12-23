@@ -52,7 +52,7 @@ class LocalEntityStore {
 
   final AppDatabase _database;
   final SupabaseClient _supabase;
-  final Uuid _uuid = const Uuid();
+  final Uuid _uuid = Uuid();
   final StreamController<String> _changes =
       StreamController<String>.broadcast();
 
