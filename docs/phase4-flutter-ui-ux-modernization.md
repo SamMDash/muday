@@ -30,9 +30,7 @@
 - Cart item cards now reduce the product-image footprint on very narrow phones and wrap quantity/action groups instead of forcing them into one horizontal row. Quantity controls meet a 40×40 logical-pixel target and expose explicit decrease/increase labels to assistive technology.
 - Seller dashboard quick-stat cards now expose one concise screen-reader announcement combining each metric label and value; decorative iconography is hidden from assistive technology to avoid redundant or misleading announcements.
 - The seller profile editor stacks its City/Region fields on compact widths and stacks the specialty input/action below 360 logical pixels; desktop layouts retain their side-by-side form controls.
-- Order tracking now keeps long carrier and tracking identifiers inside a two-line selectable region rather than allowing the tracking ledger row to expand horizontally.
 - Order tracking now constrains long carrier/tracking identifiers to a two-line selectable region, preventing a long tracking code from pushing the package ledger beyond the phone viewport.
-- Seller profile editing now stacks City/Region fields below 420 logical pixels and moves the specialty Add action below its input on compact phones, preventing cramped side-by-side form controls.
 - Administrator audit-trail and crash-report detail dialogs now constrain their widths to the available viewport while preserving their desktop maximums, so long diagnostic metadata can be inspected on phones without horizontal overflow.
 - Inventory-adjustment, product-approval and product-rejection dialogs in the admin dashboard now use viewport-aware widths instead of fixed 400–450 pixel content widths.
 - Cart wishlist and remove actions now also meet a 44×44 logical-pixel touch target.
