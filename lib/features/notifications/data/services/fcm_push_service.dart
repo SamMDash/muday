@@ -105,7 +105,7 @@ class FcmPushService {
       );
 
       _tokenSubscription ??= messaging.onTokenRefresh.listen((token) {
-        unawaited(_registerToken(token));
+        unawaited(_registerTokenSafely(token));
       });
       _tapSubscription ??= FirebaseMessaging.onMessageOpenedApp.listen((message) {
         final id = message.data['notification_id']?.toString();
@@ -156,11 +156,22 @@ class FcmPushService {
     await _registerToken(token);
   }
 
+  Future<void> _registerTokenSafely(String token) async {
+    try {
+      await _registerToken(token);
+    } catch (_) {
+      // Token refresh is best-effort; never leak token material in logs.
+      debugPrint('MUDAY FCM token refresh registration failed.');
+    }
+  }
+
   Future<void> _registerToken(String token) async {
     final client = Supabase.instance.client;
-    if (client.auth.currentUser == null || token.isEmpty) return;
+    final userId = client.auth.currentUser?.id;
+    if (userId == null || token.isEmpty) return;
 
     final package = await PackageInfo.fromPlatform();
+    if (client.auth.currentUser?.id != userId) return;
     final platform = Platform.isIOS ? 'ios' : 'android';
     await client.rpc('register_device_push_token', params: {
       'p_token': token,
@@ -175,9 +186,13 @@ class FcmPushService {
       return;
     }
     try {
+      final client = Supabase.instance.client;
+      final userId = client.auth.currentUser?.id;
+      if (userId == null) return;
       final token = await FirebaseMessaging.instance.getToken();
-      if (token != null && token.isNotEmpty) {
-        await Supabase.instance.client.rpc(
+      if (token != null && token.isNotEmpty &&
+          client.auth.currentUser?.id == userId) {
+        await client.rpc(
           'unregister_device_push_token',
           params: {'p_token': token},
         );
