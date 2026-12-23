@@ -77,16 +77,39 @@ class ChatService {
   /// This is deliberately independent of the inbox pagination limit.
   Future<int> getUnreadCount() async {
     final user = _client.auth.currentUser;
-    if (user == null) return 0;
+    if (user == null || _client.auth.currentSession == null) return 0;
 
-    final response = await _client
-        .from('chat_messages')
-        .select('id')
-        .eq('receiver_id', user.id)
-        .or('is_read.eq.false,is_read.is.null')
-        .count(CountOption.exact);
+    try {
+      final response = await _client
+          .from('chat_messages')
+          .select('id')
+          .eq('receiver_id', user.id)
+          .or('is_read.eq.false,is_read.is.null')
+          .count(CountOption.exact);
 
-    return response.count ?? 0;
+      if (_client.auth.currentUser?.id != user.id) return 0;
+      return response.count ?? 0;
+    } catch (_) {
+      // Inbox summaries retain the last known unread totals for offline use.
+      if (_client.auth.currentUser?.id != user.id ||
+          _client.auth.currentSession == null) {
+        return 0;
+      }
+      try {
+        final rows = await _localStore.getAll(
+          'chat_conversation',
+          expectedUserId: user.id,
+        );
+        if (_client.auth.currentUser?.id != user.id) return 0;
+        return rows.fold<int>(
+          0,
+          (total, row) =>
+              total + (int.tryParse('${row.payload['unread_count'] ?? 0}') ?? 0),
+        );
+      } catch (_) {
+        return 0;
+      }
+    }
   }
 
   Future<List<ChatConversationSummary>> getConversations({
@@ -231,13 +254,22 @@ class ChatService {
         for (final summary in summaries)
           summary.conversationId: _conversationToLocalJson(summary),
       };
-      if (records.isNotEmpty) {
+      if (page == 1) {
+        // Page one is the current inbox snapshot; remove conversations that
+        // disappeared remotely instead of retaining stale cached entries.
+        await _localStore.replaceSnapshot(
+          entityType: 'chat_conversation',
+          records: records,
+          expectedUserId: user.id,
+        );
+      } else if (records.isNotEmpty) {
         await _localStore.upsertRecords(
           entityType: 'chat_conversation',
           records: records,
           expectedUserId: user.id,
         );
       }
+      if (_client.auth.currentUser?.id != user.id) return const [];
       return summaries;
     } catch (_) {
       try {
