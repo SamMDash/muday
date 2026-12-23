@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/features/chat/services/chat_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 final chatProvider = StateNotifierProvider<ChatNotifier, ChatState>((ref) {
   final service = ref.watch(chatServiceProvider);
