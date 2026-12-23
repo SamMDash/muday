@@ -110,7 +110,16 @@ class ChatService {
           (response as List)
               .map((item) => Map<String, dynamic>.from(item as Map))
               .toList();
-      if (messages.isEmpty) return const [];
+      if (messages.isEmpty) {
+        if (page == 1) {
+          await _localStore.replaceSnapshot(
+            entityType: 'chat_conversation',
+            records: const {},
+            expectedUserId: user.id,
+          );
+        }
+        return const [];
+      }
 
       // Fetch all unread rows separately so a conversation's badge is not
       // limited to the latest page of messages.
@@ -217,9 +226,38 @@ class ChatService {
           a.lastMessageCreatedAt ?? DateTime(0),
         ),
       );
+      final records = <String, Map<String, dynamic>>{
+        for (final summary in summaries)
+          summary.conversationId: _conversationToLocalJson(summary),
+      };
+      if (records.isNotEmpty) {
+        await _localStore.upsertRecords(
+          entityType: 'chat_conversation',
+          records: records,
+          expectedUserId: user.id,
+        );
+      }
       return summaries;
-    } catch (e) {
-      rethrow;
+    } catch (_) {
+      try {
+        final rows = await _localStore.getAll(
+          'chat_conversation',
+          expectedUserId: user.id,
+        );
+        final cached = rows
+            .map((row) => ChatConversationSummary.fromJson(row.payload))
+            .toList()
+          ..sort(
+            (a, b) => (b.lastMessageCreatedAt ?? DateTime(0)).compareTo(
+              a.lastMessageCreatedAt ?? DateTime(0),
+            ),
+          );
+        final start = (page - 1) * limit;
+        if (start >= cached.length) return const [];
+        return cached.skip(start).take(limit).toList(growable: false);
+      } catch (_) {
+        return const [];
+      }
     }
   }
 
@@ -305,6 +343,33 @@ class ChatService {
       }
     }
   }
+
+  Map<String, dynamic> _conversationToLocalJson(
+    ChatConversationSummary summary,
+  ) =>
+      {
+        'conversation_id': summary.conversationId,
+        'product_id': summary.productId,
+        'product': {
+          'id': summary.productId,
+          'name': summary.productName,
+          'thumbnail_url': summary.productThumbnailUrl,
+        },
+        'buyer_id': summary.buyerId,
+        'seller_id': summary.sellerId,
+        'is_current_user_seller': summary.isCurrentUserSeller,
+        'seller_name': summary.sellerName,
+        'buyer_name': summary.buyerName,
+        'unread_count': summary.unreadCount,
+        'last_message': {
+          'id': summary.lastMessageId,
+          'message': summary.lastMessageText,
+          'sender_id': summary.lastMessageSenderId,
+          'sender_name': summary.lastMessageSenderName,
+          'created_at': summary.lastMessageCreatedAt?.toIso8601String(),
+          'is_read': summary.lastMessageRead,
+        },
+      };
 
   Map<String, dynamic> _messageToLocalJson(ChatMessage message) => {
         'id': message.id,
