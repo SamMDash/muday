@@ -313,17 +313,24 @@ class CartItemWidget extends ConsumerWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: (isDelete ? AppDesignSystem.error : AppDesignSystem.warmGold).withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: isDelete ? AppDesignSystem.error : AppDesignSystem.warmGold,
+        borderRadius: BorderRadius.circular(22),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: (isDelete ? AppDesignSystem.error : AppDesignSystem.warmGold).withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: isDelete ? AppDesignSystem.error : AppDesignSystem.warmGold,
+              ),
+            ),
           ),
         ),
       ),
