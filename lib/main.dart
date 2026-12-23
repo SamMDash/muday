@@ -67,7 +67,6 @@ import 'package:zemen/app/config/config.dart';
 import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
-import 'package:zemen/core/services/analytics/tracking_transparency_service.dart';
 import 'package:zemen/core/services/database/database_service.dart';
 import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/sync/offline_first_initializer.dart';
@@ -516,13 +515,10 @@ Future<void> _initializeNotifications() async {
   }
 }
 
-/// Initialize analytics and App Tracking Transparency (ATT)
+/// Initialize first-party analytics without requesting cross-app tracking permission.
 Future<void> _initializeAnalytics() async {
   try {
-    await TrackingTransparencyService.requestTrackingPermission().timeout(
-      const Duration(seconds: 5),
-    );
-    // Bounded: the analytics SDK loads over the network on web, and a stalled
+    // Bounded: analytics initialization must not keep the splash screen up.
     // request must not keep the splash screen up.
     await AnalyticsService.getInstance().timeout(
       const Duration(seconds: 6),
