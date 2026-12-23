@@ -42,7 +42,26 @@ class FakeCartNotifier extends CartNotifier {
 
   @override
   Future<void> fetchCart() async {
-    // Do nothing in tests to prevent clearing pre-populated items
+    // Do nothing in tests to prevent clearing pre-populated items.
+  }
+
+  @override
+  Future<void> removeFromCart(String productId) async {
+    state = state.copyWith(
+      items: state.items.where((item) => item.productId != productId).toList(),
+    );
+  }
+
+  @override
+  Future<void> updateQuantity(String productId, int quantity) async {
+    state = state.copyWith(
+      items: state.items
+          .map((item) => item.productId == productId
+              ? item.copyWith(quantity: quantity)
+              : item)
+          .where((item) => item.quantity > 0)
+          .toList(),
+    );
   }
 }
 
