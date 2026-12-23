@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       run_flutter_tests:
-        description: Run Flutter analysis, tests, and a debug APK build
+        description: Run Flutter analysis and tests
         type: boolean
         required: true
         default: true
@@ -14,11 +14,6 @@ on:
         type: boolean
         required: true
         default: true
-      run_android_apk:
-        description: Build and upload an Android debug APK
-        type: boolean
-        required: true
-        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -81,19 +76,6 @@ jobs:
 
       - name: Run Flutter tests
         run: flutter test --no-pub
-
-      - name: Build Android debug APK
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_android_apk }}
-        run: flutter build apk --debug --no-pub
-
-      - name: Upload verification APK
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_android_apk }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: muday-android-verification-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-          retention-days: 3
 
   web-verification:
     if: ${{ github.event_name == 'push' || inputs.run_web_typecheck }}
