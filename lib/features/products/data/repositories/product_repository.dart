@@ -82,23 +82,45 @@ class ProductRepository {
 
   /// Read the local catalogue. LocalEntityStore requires a live authenticated
   /// Supabase session and returns no cross-account records.
-  Future<List<Product>> getCachedProducts() async {
+  Future<List<Product>> getCachedProducts({String? expectedUserId}) async {
     if (kIsWeb) return [];
+    final auth = Supabase.instance.client.auth;
+    final userId = auth.currentUser?.id;
+    if (userId == null ||
+        auth.currentSession == null ||
+        (expectedUserId != null && expectedUserId != userId)) {
+      return [];
+    }
+
     try {
-      final rows = await _store.getAll(_entityType);
+      final rows = await _store.getAll(
+        _entityType,
+        expectedUserId: userId,
+      );
+      if (Supabase.instance.client.auth.currentUser?.id != userId ||
+          Supabase.instance.client.auth.currentSession == null) {
+        return [];
+      }
       if (rows.isNotEmpty) {
         return rows
             .map((row) => Product.fromJson(row.payload))
             .toList(growable: false);
       }
 
-      // The previous repository used a separate, non-account-scoped public
-      // catalogue database. Products are public catalogue data, so import
-      // those rows into this authenticated account's new SQLite namespace.
-      final legacyProducts = await DatabaseService.instance.getOfflineProducts();
-      final userId = Supabase.instance.client.auth.currentUser?.id;
-      if (legacyProducts.isNotEmpty && userId != null) {
+      // Import legacy catalogue rows only into the currently authenticated
+      // account's namespace. Recheck after every asynchronous boundary.
+      final legacyProducts =
+          await DatabaseService.instance.getOfflineProducts();
+      if (Supabase.instance.client.auth.currentUser?.id != userId ||
+          Supabase.instance.client.auth.currentSession == null) {
+        return [];
+      }
+      if (legacyProducts.isNotEmpty) {
         await syncProducts(legacyProducts, expectedUserId: userId);
+      }
+      if (Supabase.instance.client.auth.currentUser?.id != userId ||
+          Supabase.instance.client.auth.currentSession == null) {
+        return [];
       }
       return legacyProducts;
     } catch (_) {
