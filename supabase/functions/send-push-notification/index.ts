@@ -176,20 +176,26 @@ Deno.serve(async (request: Request) => {
           method: "DELETE", headers: { Prefer: "return=minimal" },
         });
         if (!remove.ok) throw new Error("Could not remove expired device token");
-        await db(filter, {
+        const deliveryUpdate = await db(filter, {
           method: "PATCH",
           body: JSON.stringify({ status: "failed", last_error: "FCM token expired; removed" }),
           headers: { Prefer: "return=minimal" },
         });
+        if (!deliveryUpdate.ok) {
+          throw new Error("Could not persist expired-token delivery failure");
+        }
         invalid++;
         continue;
       }
 
-      await db(filter, {
+      const deliveryUpdate = await db(filter, {
         method: "PATCH",
         body: JSON.stringify({ status: "failed", last_error: `FCM HTTP ${fcmResponse.status}` }),
         headers: { Prefer: "return=minimal" },
       });
+      if (!deliveryUpdate.ok) {
+        throw new Error("Could not persist failed push delivery");
+      }
       failed++;
     }
 
