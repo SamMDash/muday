@@ -7,14 +7,16 @@ import '../../cart/data/models/cart_item.dart';
 class WishlistStorage {
   static const String _wishlistKey = 'local_wishlist_items';
 
-  static String _keyForUser(String? userId) =>
-      userId == null ? _wishlistKey : '${_wishlistKey}_${userId}';
+  static String? _keyForUser(String? userId) =>
+      userId == null || userId.isEmpty ? null : '${_wishlistKey}_${userId}';
 
   /// Get wishlist items from local storage
   static Future<List<CartItem>> getLocalWishlist({String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final wishlistJson = prefs.getString(_keyForUser(userId));
+      final key = _keyForUser(userId);
+      if (key == null) return [];
+      final wishlistJson = prefs.getString(key);
 
       if (wishlistJson == null) {
         return [];
@@ -33,10 +35,12 @@ class WishlistStorage {
   static Future<void> saveLocalWishlist(List<CartItem> items, {String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final key = _keyForUser(userId);
+      if (key == null) return;
       final wishlistJson = json.encode(
         items.map((item) => item.toJson()).toList(),
       );
-      await prefs.setString(_keyForUser(userId), wishlistJson);
+      await prefs.setString(key, wishlistJson);
     } catch (e) {
       // Handle error silently or log to proper logging service
     }
@@ -74,7 +78,12 @@ class WishlistStorage {
   static Future<void> clearLocalWishlist({String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_keyForUser(userId));
+      final key = _keyForUser(userId);
+      if (key == null) {
+        await prefs.remove(_wishlistKey);
+      } else {
+        await prefs.remove(key);
+      }
     } catch (e) {
       // Handle error silently
     }
