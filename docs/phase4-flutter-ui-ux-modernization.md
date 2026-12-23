@@ -40,13 +40,14 @@
 
 Phase 3 implementation is complete on this branch and its Vercel preview for the documentation commit reached READY. Phase 3 still has external release gates (hosted Supabase email/OAuth settings, Firebase/APNs credentials, Android domain association and real-device authentication/push tests); these do not block starting this native UI/UX phase.
 
-Flutter analyzer/tests and physical-device checks are not claimed as passed by the remote GitHub-only workflow. The user's GitHub Actions allowance was previously exhausted, so verification must be reported honestly and run when the allowance is available.
+Flutter analyzer/tests and physical-device checks are not claimed as passed by the remote GitHub-only workflow. The user's GitHub Actions allowance was previously exhausted, so verification must be reported honestly and run when the allowance is available. The latest available web Preview, built from commit `e4057bb`, reached `READY`; the homepage plus `/products`, `/search`, `/login`, `/register`, `/cart`, `/wishlist` and `/seller` returned HTTP 200. `/account`, `/orders` and `/checkout` correctly resolved to the login route while unauthenticated. These are Next.js web checks only; they do not execute the native Flutter UI. A further deployment request was refused by Vercel's 100-deployments-per-day API limit, so no new deployment was created for the later native-only changes.
 
 ## Progress
 
 - [x] Confirm Phase 3 preview deployment reached READY.
 - [x] Record Phase 4 scope and design guardrails.
 - [x] Make the first admin responsive-layout improvement.
+- [x] Add accessible metric announcements and improve the native search-header notification touch target.
 - [ ] Continue the full screen-by-screen audit and remediation.
 - [ ] Run analyzer, tests and native builds.
 - [ ] Complete Android/iOS visual, accessibility and interaction review.
