@@ -27,11 +27,11 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 ### Next.js storefront authentication
 
 - The Next.js storefront uses server-side Supabase clients and a PKCE `/auth/callback` route; return destinations are restricted to same-site paths.
-- OAuth and signup callbacks now require the configured `NEXT_PUBLIC_SITE_URL` instead of trusting the incoming `Origin` header.
+- OAuth and signup callbacks now require the configured `NEXT_PUBLIC_SITE_URL` instead of trusting the incoming `Origin` header. The PKCE callback also pins success and error redirects to that configured origin, preventing Host-header-controlled redirects.
 - Password-reset responses are intentionally generic to prevent account enumeration.
 - Added a two-step email-change flow in both the Next.js account settings and Flutter profile editor: send a reauthentication code to the current email, then submit the code with the new address; Supabase sends the confirmation links and the callback returns to account settings.
 - Signup confirmation can be resent from the Next.js registration screen without putting the email address in the URL. Signup, resend, password-reset and login errors no longer reveal whether an email address is registered.
-- Added a Node security test suite for the web authentication paths.
+- Added a Node security test suite for the web authentication paths, including callback-origin and nested-form regression checks.
 
 ### Notifications and app links
 
@@ -39,8 +39,11 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - Android custom callback uses `muday://auth`; Android HTTPS app-link hosts now use `app.mudayshop.com` rather than the legacy `muday.com`.
 - iOS Associated Domains already targets `applinks:app.mudayshop.com`.
 - FCM dispatcher now accepts the Muday release/debug application identifiers while retaining legacy identifiers during transition.
-- Deployed `send-push-notification` Edge Function version 18. It keeps JWT verification disabled only because the database webhook authenticates with the dedicated dispatch secret; request validation and constant-time secret comparison remain in place. The FCM project defaults to the project ID inside the service-account credential unless an explicit matching `FCM_PROJECT_ID` is configured.
-- Live Supabase already contains the device-token registry, delivery ledger, atomic claim RPC, and an INSERT trigger that dispatches notifications to the Edge Function. The trigger uses the Vault secret `muday_push_dispatch_secret`; secret values were not read or exposed. RLS isolates notifications/tokens by `auth.uid()`, the delivery ledger is inaccessible to anon/authenticated roles, and push claim is service-role-only.
+- Local realtime notification banners now respect the same per-category settings as remote push (orders, promotions, restock, security and messages).
+- FCM token refresh registration is best-effort and checks the signed-in user again after asynchronous package lookup; token cleanup similarly verifies the account has not changed.
+- Push delivery failure writes are checked rather than silently ignored. The live `claim_push_delivery` RPC now permits bounded retries for failed deliveries with exponential backoff, and recovers stale `sending` claims after ten minutes (maximum five attempts).
+- Deployed `send-push-notification` Edge Function version 19. It keeps JWT verification disabled only because the database webhook authenticates with the dedicated dispatch secret; request validation and constant-time secret comparison remain in place. The FCM project defaults to the project ID inside the service-account credential unless an explicit matching `FCM_PROJECT_ID` is configured.
+- Live Supabase already contains the device-token registry, delivery ledger, atomic claim RPC, and an INSERT trigger that dispatches notifications to the Edge Function. The retry policy is deployed in migration `20261223044926_retry_stale_push_delivery_claims`; `claim_push_delivery` remains executable only by `service_role`. The trigger uses the Vault secret `muday_push_dispatch_secret`; secret values were not read or exposed. RLS isolates notifications/tokens by `auth.uid()`, the delivery ledger is inaccessible to anon/authenticated roles, and push claim is service-role-only.
 - Current live registry has three legacy `com.hibir.zemen` Android tokens and no Muday release/debug tokens. Two push deliveries were recorded as sent in the last 30 days. New-device delivery still needs real Muday Firebase configuration and test devices.
 
 ## Release and configuration gates still open
