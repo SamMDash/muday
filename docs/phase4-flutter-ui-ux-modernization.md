@@ -29,6 +29,7 @@
 - Mobile checkout line-item names are now capped at two lines with ellipsis, preventing long product titles from squeezing the quantity and price columns on narrow devices.
 - Cart item cards now reduce the product-image footprint on very narrow phones and wrap quantity/action groups instead of forcing them into one horizontal row. Quantity controls meet a 40×40 logical-pixel target and expose explicit decrease/increase labels to assistive technology.
 - Seller dashboard quick-stat cards now expose one concise screen-reader announcement combining each metric label and value; decorative iconography is hidden from assistive technology to avoid redundant or misleading announcements.
+- Seller profile editing now stacks City/Region fields below 420 logical pixels and moves the specialty Add action below its input on compact phones, preventing cramped side-by-side form controls.
 - Administrator audit-trail and crash-report detail dialogs now constrain their widths to the available viewport while preserving their desktop maximums, so long diagnostic metadata can be inspected on phones without horizontal overflow.
 - Inventory-adjustment, product-approval and product-rejection dialogs in the admin dashboard now use viewport-aware widths instead of fixed 400–450 pixel content widths.
 - Cart wishlist and remove actions now also meet a 44×44 logical-pixel touch target.
