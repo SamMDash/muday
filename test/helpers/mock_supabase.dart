@@ -99,9 +99,35 @@ class FakeSupabaseQueryBuilder extends Fake implements SupabaseQueryBuilder {
 
 /// A fake implementation of [SupabaseClient] that returns configured mock data
 /// for table queries.
+class FakeGoTrueClient extends Fake implements GoTrueClient {
+  FakeGoTrueClient(this.userId);
+
+  final String? userId;
+
+  @override
+  User? get currentUser => userId == null ? null : User(id: userId!);
+
+  @override
+  Session? get currentSession => userId == null
+      ? null
+      : Session(
+          accessToken: 'test-access-token',
+          tokenType: 'bearer',
+          user: User(id: userId!),
+        );
+}
+
 class FakeSupabaseClient extends Fake implements SupabaseClient {
   final Map<String, dynamic> mockResponses;
-  FakeSupabaseClient(this.mockResponses);
+  final GoTrueClient _auth;
+
+  FakeSupabaseClient(
+    this.mockResponses, {
+    String? authenticatedUserId,
+  }) : _auth = FakeGoTrueClient(authenticatedUserId);
+
+  @override
+  GoTrueClient get auth => _auth;
 
   @override
   SupabaseQueryBuilder from(String table) {
