@@ -96,6 +96,7 @@ void main() {
     late String pushRetryMigration;
     late String pushAuditMigration;
     late String pushAttemptTimeMigration;
+    late String pushRetryWorkerMigration;
 
     setUpAll(() {
       notificationService = File('lib/features/notifications/presentation/providers/notification_provider.dart').readAsStringSync();
@@ -107,6 +108,7 @@ void main() {
       pushRetryMigration = File('supabase/migrations/20261223044926_retry_stale_push_delivery_claims.sql').readAsStringSync();
       pushAuditMigration = File('supabase/migrations/20261223045213_preserve_push_delivery_audit_on_token_removal.sql').readAsStringSync();
       pushAttemptTimeMigration = File('supabase/migrations/20261223050050_track_push_delivery_attempt_time.sql').readAsStringSync();
+      pushRetryWorkerMigration = File('supabase/migrations/20261223050758_schedule_push_delivery_retries.sql').readAsStringSync();
     });
 
     test('notification data service does not reference widget/notifier mounted state', () {
@@ -150,6 +152,17 @@ void main() {
       expect(pushRetryMigration.contains("power(2"), isTrue);
       expect(pushFunction.contains('Could not persist failed push delivery'), isTrue);
       expect(pushFunction.contains('Could not persist expired-token delivery failure'), isTrue);
+    });
+
+    test('scheduled push retry worker is bounded and service-only', () {
+      expect(pushRetryWorkerMigration.contains('CREATE EXTENSION IF NOT EXISTS pg_cron'), isTrue);
+      expect(pushRetryWorkerMigration.contains("'muday-push-delivery-retry'"), isTrue);
+      expect(pushRetryWorkerMigration.contains("'* * * * *'"), isTrue);
+      expect(pushRetryWorkerMigration.contains('LIMIT 100'), isTrue);
+      expect(pushRetryWorkerMigration.contains("interval '5 minutes'"), isTrue);
+      expect(pushRetryWorkerMigration.contains("interval '7 days'"), isTrue);
+      expect(pushRetryWorkerMigration.contains('REVOKE ALL ON FUNCTION public.dispatch_retryable_push_notifications() FROM PUBLIC, anon, authenticated, service_role'), isTrue);
+      expect(pushRetryWorkerMigration.contains('x-push-dispatch-secret'), isTrue);
     });
 
     test('push retry timing does not rewrite the delivery creation timestamp', () {
