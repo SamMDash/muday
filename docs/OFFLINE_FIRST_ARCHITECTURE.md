@@ -154,6 +154,8 @@ Completed foundation:
 - migrated main/subcategory taxonomy snapshots into account-scoped SQLite;
 - migrated buyer order-history snapshots from SharedPreferences to SQLite, including one-time legacy import and account-change invalidation;
 - added account-scoped SQLite caching for chat inbox summaries and conversation message pages, with cached reads as the network-failure fallback;
+- cached authenticated address-book snapshots in SQLite for offline reads, while keeping address mutations online-only because their server RPC enforces atomic default-address rules;
+- kept payment methods server-only rather than placing card/bank metadata in the general-purpose SQLite cache, and scoped every payment-method read/write/delete to the authenticated owner;
 - cached the complete chat unread count separately from paginated inbox summaries, so the offline badge does not undercount conversations outside the visible inbox page;
 - refreshes the cached inbox snapshot on page one, removing conversations that are no longer present instead of retaining stale rows.
 - sync scheduler refuses to process an outbox without an active Supabase session;
@@ -163,7 +165,7 @@ Completed foundation:
 - removed the artificial two-second splash delay.
 
 Remaining implementation work (required before calling the system complete):
-1. Migrate seller/profile repositories and remaining feature providers to the SQLite store; confirm every private feature hydrates from local state before remote refresh.
+1. Migrate seller/profile repositories and remaining feature providers to the SQLite store; address-book reads are now cached, but profile identity and seller profile data still need a durable local repository.
 2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
 3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS; the client-side cursor/page transaction is ready but no remote feed is deployed.
 4. Connect the typed UUID outbox to a server mutation endpoint and domain conflict handling; the new outbox is not yet wired to a remote mutation processor. Cart/wishlist currently retain their existing feature-specific remote retry path.
