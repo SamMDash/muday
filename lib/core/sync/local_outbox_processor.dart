@@ -16,6 +16,11 @@ class LocalOutboxProcessor {
 
   bool _isProcessing = false;
 
+  Future<bool> hasPendingCartSync(String ownerUserId) async {
+    final row = await _store.getById('cart_sync', ownerUserId);
+    return row != null && row.syncState == 'pending';
+  }
+
   Future<bool> hasPendingWishlistSync(String ownerUserId) async {
     final row = await _store.getById('wishlist_sync', ownerUserId);
     return row != null && row.syncState == 'pending';
@@ -41,9 +46,36 @@ class LocalOutboxProcessor {
         if (mutationId == null) continue;
         try {
           if (row['owner_user_id'] != owner) continue;
-          if (row['mutation_type'] != 'wishlist_upsert' ||
-              row['entity_type'] != 'wishlist_sync' ||
-              row['entity_id'] != owner) {
+          final mutationType = row['mutation_type'];
+          final entityType = row['entity_type'];
+          final entityId = row['entity_id'];
+          if (mutationType == 'cart_snapshot_upsert' &&
+              entityType == 'cart_sync' && entityId == owner) {
+            final payload = Map<String, dynamic>.from(
+              jsonDecode(row['payload'] as String) as Map,
+            );
+            final items = payload['items'];
+            if (items is! List || items.any((item) =>
+                item is! Map ||
+                (item['product_id'] ?? '').toString().isEmpty ||
+                int.tryParse((item['qty'] ?? '').toString()) == null ||
+                int.parse((item['qty'] ?? '0').toString()) < 1 ||
+                int.parse((item['qty'] ?? '0').toString()) > 99)) {
+              throw const FormatException('Cart outbox snapshot is invalid.');
+            }
+            if (client.auth.currentUser?.id != owner) break;
+            await client.from('carts').upsert({
+              'user_id': owner,
+              'cart_items': items,
+              'updated_at': DateTime.now().toIso8601String(),
+            }, onConflict: 'user_id');
+            if (client.auth.currentUser?.id != owner) break;
+            await _store.acknowledgeMutation(mutationId);
+            completed++;
+            continue;
+          }
+          if (mutationType != 'wishlist_upsert' ||
+              entityType != 'wishlist_sync' || entityId != owner) {
             continue;
           }
 
