@@ -1,6 +1,6 @@
 # Phase 3 — Authentication, Email and Notifications
 
-Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` remains untouched.
+Status: implementation complete; production release validation remains gated on hosted provider configuration and end-to-end testing. Work is on `feat/ethiopian-luxe`; `main` remains untouched.
 
 ## Scope
 
@@ -56,7 +56,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 4. **Firebase/APNs:** Firebase configuration files are intentionally not committed. Confirm the CI secrets/build variables for `FIREBASE_PROJECT_ID`, Android app IDs/API keys, iOS app ID/API key, and the APNs configuration. Confirm the server's `FCM_SERVICE_ACCOUNT_JSON` project matches the client Firebase project. Do not infer this from the old Zemen project identifier.
 5. **FCM end-to-end:** send test pushes to Android and iOS sandbox/test devices; verify foreground, background, terminated-state, opt-out, pause-all, expired-token cleanup, duplicate webhook delivery and cross-account isolation.
 6. **Auth end-to-end:** verify email signup, resend, recovery on web and native app, email-change reauthentication and confirmation on both inboxes, reauthentication-required password updates, Google sign-in, Apple sign-in, account switching and logout.
-7. **Vercel deployment:** the latest Production deployment and the latest `feat/ethiopian-luxe` Preview deployment are both `BLOCKED` by Vercel team configuration before build logs are created. The custom domain still aliases the last `READY` Production deployment from commit `68cbd3b0`; the new environment variables and branch changes are not live until Vercel allows a new deployment.
+7. **Vercel deployment:** the `feat/ethiopian-luxe` Preview has now been manually created through the authorized Vercel project connection and reached `READY` from commit `f3b411b9fb4ed7262a22ddf43f92fa23031e3ab9`; its generated preview URL is `https://muday-nbcjy6aft-muday.vercel.app`. The normal Git-triggered deployment path remains blocked by Vercel team/commit-author permission configuration. The production custom domain remains on the last known `READY` Production deployment from commit `68cbd3b0`; this preview has not been promoted.
 8. **Automated verification:** the manual `Verify MUDAY` workflow now runs the Flutter test suite, the Next.js `test:security` suite (checkout plus auth), typecheck and production build, and backend security/integration checks. Trigger it when the Actions quota is available. These tests have not been run as part of this change.
 
 ## Security notes
