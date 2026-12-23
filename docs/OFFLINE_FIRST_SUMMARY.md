@@ -33,6 +33,8 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 - Buyer order history now hydrates from SQLite first, reconciles from Supabase, and imports the matching legacy order-history snapshot once.
 - Chat conversation summaries and message pages are cached in SQLite per authenticated account and are used when the network request fails.
 - Seller category lists, featured sellers, and seller detail snapshots use account-scoped SQLite read-through caches with offline fallback only for the matching authenticated user.
+- Seller category, featured-seller, and seller-profile screens now observe SQLite-backed Riverpod streams; cached records render before silent remote reconciliation, while cold-cache screens retain their initial loading state until the first fetch completes.
+- Seller profile snapshots preserve follower/report metrics and approved product lists when reconstructed from SQLite. The signed-in account profile remains user-ID-keyed in secure storage and hydrates before background profile refresh.
 - Seller discovery and seller actions reject unauthenticated callers; the static business-category taxonomy remains available to the registration/onboarding flow.
 - Profile identity is restored from secure storage only when its embedded user ID matches the active Supabase session. Profile refresh and profile mutations are guarded against stale account-switch responses.
 - Address and payment-method provider state is cleared on sign-out/account changes; in-flight reads and mutations cannot repopulate the previous account's view.
@@ -44,6 +46,7 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 The Flutter app now has a secure authenticated local-first foundation, but it is not accurate to claim every feature works offline like Telegram yet:
 
 - Durable offline mutation replay and the monotonic server change feed currently cover cart and wishlist snapshots only.
+- Seller discovery and seller detail reads are now SQLite-first/reactive. The authenticated user's own profile is restored from secure storage, but profile editing still needs a dedicated repository/reactive local-state contract.
 - Product/category, buyer order history, chat inbox/message pages, seller discovery/profile, and address-book data have authenticated account-scoped local snapshots for offline reads.
 - Chat message sending, order creation/checkout, address mutations, payment-method operations, and other server-authoritative actions remain online-only by design. Payments, orders, seller approval, account roles, and registration-fee status must never be finalized from optimistic local state.
 - The server delta feed must be extended to additional entities only alongside verified RLS/RPC contracts, idempotency receipts, and domain-specific conflict rules. The generic outbox must not write arbitrary tables.
