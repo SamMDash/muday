@@ -1,6 +1,6 @@
 # Terms of Service — MUDAY
 
-**Last Updated**: August 30, 2026  
+**Last Updated**: December 23, 2026  
 **Effective Date**: August 30, 2026
 
 ---
@@ -16,7 +16,7 @@ Welcome to **MUDAY** ("we," "our," or "us"). By creating an account, downloading
 MUDAY is a multi-vendor e-commerce marketplace platform that connects Ethiopian artisans, designers, sellers, and creators with buyers worldwide. 
 
 - **Our Services Include**: Providing product listing catalog tools, search and discovery features, buyer-seller messaging, order management, and digital marketplace infrastructure.
-- **Transactions**: For marketplace purchases, sellers are independent third parties responsible for product quality, inventory, and fulfillment.
+- **Transactions**: Sellers are independent third parties responsible for product quality, inventory and fulfillment. MUDAY currently provides discovery, communication and order-management tools but does not process card payments through Stripe or Telebirr for physical marketplace goods. Buyers and sellers must follow the payment and fulfillment instructions presented for their order.
 
 ---
 
@@ -35,7 +35,7 @@ You are responsible for all activities occurring under your account.
 ## 4. Memberships, Fees, and In-App Purchases
 
 ### 4.1 Buyer Membership
-MUDAY offers an optional yearly membership ($9.99/year) providing full access to unlimited product browsing, direct seller messaging, custom item requests, and exclusive member features.
+MUDAY may offer an optional paid membership that unlocks additional marketplace features. The current price, billing period, benefits and any applicable taxes are displayed in the relevant app-store purchase screen before you confirm.
 
 ### 4.2 Billing and Auto-Renewal
 - Membership fees are billed and processed through **Apple In-App Purchases (App Store)** for iOS devices or **Google Play Billing** for Android devices.
@@ -43,7 +43,7 @@ MUDAY offers an optional yearly membership ($9.99/year) providing full access to
 - You can manage or cancel your subscription at any time through your Apple ID Subscriptions settings (iOS) or Google Play Subscriptions settings (Android).
 
 ### 4.3 Refund Policy
-Refund requests for in-app purchases and subscriptions are handled in accordance with the refund policies of Apple (App Store) and Google (Google Play Store).
+Refund requests for in-app memberships are handled under the applicable Apple App Store or Google Play refund policies. MUDAY does not currently collect card payments for physical marketplace goods; buyers should follow the order-specific instructions shown in the marketplace and contact the seller about product or fulfillment concerns. Contact MUDAY support if you need help using the platform.
 
 ---
 
