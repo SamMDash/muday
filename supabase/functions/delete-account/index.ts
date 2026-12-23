@@ -82,14 +82,14 @@ serve(async (req) => {
     const cleanupTables = [
       ["notifications", "user_id"],
       ["carts", "user_id"],
-      ["cart_items", "user_id"],
       ["wishlists", "user_id"],
       ["addresses", "user_id"],
-      ["user_addresses", "user_id"],
       ["buyer_profiles", "id"],
       ["seller_profiles", "id"],
       ["profiles", "id"],
     ] as const;
+    // Cart and wishlist line items are JSONB fields on their parent rows,
+    // not standalone cart_items/user_addresses tables in this schema.
 
     for (const [table, column] of cleanupTables) {
       const { error } = await serviceClient.from(table).delete().eq(column, targetUserId);
