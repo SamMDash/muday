@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/sync/connectivity_handler.dart';
 import 'package:zemen/core/sync/sync_manager.dart';
 import 'package:zemen/core/utils/app_logger.dart';
@@ -125,6 +126,13 @@ class SyncScheduler {
 
     if (!_connectivity.isOnline) {
       _logger.d('Device offline, skipping sync');
+      return;
+    }
+
+    // Never drain an outbox while signed out. Logout clears pending writes;
+    // this guard also protects cold starts before auth restoration completes.
+    if (Supabase.instance.client.auth.currentSession == null) {
+      _logger.d('No authenticated session, skipping sync');
       return;
     }
 
