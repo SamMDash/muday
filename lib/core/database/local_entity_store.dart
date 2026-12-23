@@ -242,6 +242,37 @@ class LocalEntityStore {
     return idempotencyKey;
   }
 
+  /// Upserts a page of entities without deleting records from other pages.
+  Future<void> upsertRecords({
+    required String entityType,
+    required Map<String, Map<String, dynamic>> records,
+  }) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction((txn) async {
+      if (_activeUserId != owner) {
+        throw StateError('Account changed before entity page commit.');
+      }
+      for (final entry in records.entries) {
+        await txn.insert(
+          'local_entities',
+          {
+            'owner_user_id': owner,
+            'entity_type': entityType,
+            'entity_id': entry.key,
+            'payload': jsonEncode(entry.value),
+            'updated_at': now,
+            'sync_state': 'synced',
+            'deleted_at': null,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
+    if (_activeUserId == owner) _changes.add('$owner:$entityType');
+  }
+
   /// Replaces one account-owned collection snapshot in a single SQLite
   /// transaction. This adapter is used while legacy domain-specific remote
   /// mutation handlers remain responsible for pushing changes.
