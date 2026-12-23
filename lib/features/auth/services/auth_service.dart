@@ -702,10 +702,10 @@ class AuthService extends StateNotifier<AuthState> {
       );
       _pendingNewUser = false;
       final failure = AuthFailure.fromSupabase(e);
-      _logger.e(
-        'Auth failure code: ${failure.code}, message: ${failure.message}',
+      _logger.e('Seller signup failed (${failure.code})');
+      state = AuthState.error(
+        'We could not create the seller account with those details. If you already have an account, sign in or contact support.',
       );
-      state = AuthState.error(failure.message);
       return (false, false);
     }
   }
