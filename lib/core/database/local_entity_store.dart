@@ -53,7 +53,7 @@ class LocalEntityStore {
   final AppDatabase _database;
   final SupabaseClient _supabase;
   final Uuid _uuid = Uuid();
-  final StreamController<String> _changes =
+  static final StreamController<String> _changes =
       StreamController<String>.broadcast();
 
   String get _activeUserId {
@@ -534,5 +534,7 @@ class LocalEntityStore {
     _changes.add('$userId:*');
   }
 
-  Future<void> dispose() => _changes.close();
+  /// The notification bus is shared across repository instances and lives
+  /// for the application lifetime; disposing one repository must not close it.
+  Future<void> dispose() async {}
 }
