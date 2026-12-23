@@ -43,6 +43,15 @@ Files:
 - `apps/web/app/account/addresses/actions.ts`
 - `apps/web/app/checkout/actions.ts`
 
+### Authentication callback consistency and safer reset errors
+
+- Signup confirmation now derives its callback URL through the same canonical-origin helper as login, OAuth and password-reset flows. This keeps production on the app domain and uses the initiating Vercel preview URL for preview deployments.
+- Password-reset update failures now return a generic, actionable message while logging only the provider error code; raw auth-provider error messages are no longer exposed in the URL/UI.
+
+Files:
+- `apps/web/app/register/actions.ts`
+- `apps/web/app/reset-password/actions.ts`
+
 ### Catalogue filter correctness
 
 - Search results now apply the same minimum/maximum ETB price filters as the all-products and category listings; the filter state is retained when paging through search results.
@@ -87,6 +96,7 @@ Phase 4's Flutter analyzer/tests/native builds and Android/iOS accessibility/dev
 - [x] Route Next.js address create/update/default selection through atomic Supabase RPCs.
 - [x] Route checkout address persistence through the atomic RPC and avoid duplicate-order retry ambiguity.
 - [x] Apply ETB price filters consistently on search results and validate numeric query parameters.
+- [x] Use the canonical site-origin helper for signup confirmation and avoid exposing raw password-reset provider errors.
 - [x] Align the Phase 5 record with the authoritative seven-phase roadmap and keep Astro marketing work (Phase 6) and release gates (Phase 7) separate.
 - [ ] Continue full Next.js route/action/component audit and remediation.
 - [ ] Add/extend focused regression tests for the web workflows.
