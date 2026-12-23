@@ -18,27 +18,41 @@ final sellersByCategoryProvider =
     });
 
 final sellersByCategoryResultProvider =
-    StreamProvider.family<CategorySellersResult, String>((ref, category) {
+    StreamProvider.family<CategorySellersResult, String>((ref, category) async* {
   final store = ref.watch(localEntityStoreProvider);
   final normalized = category.toUpperCase();
-  // Starts a silent remote reconciliation; the screen itself observes SQLite.
-  unawaited(SellerService.getSellersByCategoryResult(category));
-  return store.watch('seller_category_$normalized').map((records) {
-    return CategorySellersResult(
+  final entityType = 'seller_category_$normalized';
+  var records = await store.getAll(entityType);
+  if (records.isNotEmpty) {
+    yield CategorySellersResult(
       sellers: records.map((record) => SellerItem.fromJson(record.payload)).toList(),
-      category: normalized,
-      requestedCategory: normalized,
-      isFallback: false,
-    );
-  });
+      category: normalized, requestedCategory: normalized, isFallback: false);
+  }
+  // On a cold cache, wait for the first successful fetch rather than showing
+  // an empty "no sellers" state while the initial snapshot is being populated.
+  await SellerService.getSellersByCategoryResult(category);
+  records = await store.getAll(entityType);
+  yield CategorySellersResult(
+    sellers: records.map((record) => SellerItem.fromJson(record.payload)).toList(),
+    category: normalized, requestedCategory: normalized, isFallback: false);
+  yield* store.watch(entityType).map((next) => CategorySellersResult(
+    sellers: next.map((record) => SellerItem.fromJson(record.payload)).toList(),
+    category: normalized, requestedCategory: normalized, isFallback: false));
 });
 
 /// Top sellers are rendered from SQLite; network refreshes only update the store.
-final topSellersProvider = StreamProvider<List<SellerItem>>((ref) {
+final topSellersProvider = StreamProvider<List<SellerItem>>((ref) async* {
   final store = ref.watch(localEntityStoreProvider);
-  unawaited(SellerService.getTopSellers(limit: 6));
-  return store.watch('seller_featured_6').map((records) =>
-      records.map((record) => SellerItem.fromJson(record.payload)).toList());
+  const entityType = 'seller_featured_6';
+  var records = await store.getAll(entityType);
+  if (records.isNotEmpty) {
+    yield records.map((record) => SellerItem.fromJson(record.payload)).toList();
+  }
+  await SellerService.getTopSellers(limit: 6);
+  records = await store.getAll(entityType);
+  yield records.map((record) => SellerItem.fromJson(record.payload)).toList();
+  yield* store.watch(entityType).map((next) =>
+      next.map((record) => SellerItem.fromJson(record.payload)).toList());
 });
 
 /// All Sellers Provider - provides all sellers with categories for sellers screen
