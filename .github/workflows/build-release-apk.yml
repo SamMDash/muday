@@ -78,18 +78,28 @@ jobs:
               run: bash tool/refresh_brand_assets.sh
 
             - name: Create .env from secrets
+              env:
+                  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+                  SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+                  GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+                  GOOGLE_ANDROID_RELEASE_CLIENT_ID: ${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+                  GOOGLE_ANDROID_DEBUG_CLIENT_ID: ${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+                  GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+                  CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+                  CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+                  CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
               run: |
-                  cat > .env << 'EOF'
-                  SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-                  SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-                  GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-                  GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
-                  GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
-                  GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
-                  CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
-                  CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-                  CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
-                  EOF
+                  {
+                    printf 'SUPABASE_URL=%s\\n' "$SUPABASE_URL"
+                    printf 'SUPABASE_ANON_KEY=%s\\n' "$SUPABASE_ANON_KEY"
+                    printf 'GOOGLE_WEB_CLIENT_ID=%s\\n' "$GOOGLE_WEB_CLIENT_ID"
+                    printf 'GOOGLE_ANDROID_RELEASE_CLIENT_ID=%s\\n' "$GOOGLE_ANDROID_RELEASE_CLIENT_ID"
+                    printf 'GOOGLE_ANDROID_DEBUG_CLIENT_ID=%s\\n' "$GOOGLE_ANDROID_DEBUG_CLIENT_ID"
+                    printf 'GOOGLE_IOS_CLIENT_ID=%s\\n' "$GOOGLE_IOS_CLIENT_ID"
+                    printf 'CLOUDINARY_CLOUD_NAME=%s\\n' "$CLOUDINARY_CLOUD_NAME"
+                    printf 'CLOUDINARY_UPLOAD_PRESET=%s\\n' "$CLOUDINARY_UPLOAD_PRESET"
+                    printf 'CLOUDINARY_AVATAR_PRESET=%s\\n' "$CLOUDINARY_AVATAR_PRESET"
+                  } > .env
 
             - name: Validate Android release signing credentials
               env:
@@ -132,31 +142,42 @@ jobs:
 
             - name: Create key.properties
               working-directory: android
+              env:
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+                  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
               run: |
-                  cat > key.properties << 'EOF'
-                  storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-                  keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
-                  keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-                  storeFile=zemen_release.keystore
-                  EOF
+                  {
+                    printf 'storePassword=%s\\n' "$ANDROID_KEYSTORE_PASSWORD"
+                    printf 'keyPassword=%s\\n' "$ANDROID_KEY_PASSWORD"
+                    printf 'keyAlias=%s\\n' "$ANDROID_KEY_ALIAS"
+                    printf 'storeFile=%s\\n' 'zemen_release.keystore'
+                  } > key.properties
+                  chmod 600 key.properties
 
             - name: Build signed release APKs
               env:
                   VERSION: ${{ steps.version.outputs.tag }}
+                  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+                  SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
                   GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+                  GOOGLE_ANDROID_RELEASE_CLIENT_ID: ${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+                  CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+                  CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+                  CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
                   _JAVA_OPTIONS: -Xmx4g
                   GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
               run: |
                   BUILD_NAME="${VERSION#v}"
                   flutter build apk --release \
                     --split-per-abi \
-                    --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-                    --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
-                    --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
-                    --dart-define=GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }} \
-                    --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }} \
-                    --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }} \
-                    --dart-define=CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }} \
+                    --dart-define="SUPABASE_URL=$SUPABASE_URL" \
+                    --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" \
+                    --dart-define="GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID" \
+                    --dart-define="GOOGLE_ANDROID_RELEASE_CLIENT_ID=$GOOGLE_ANDROID_RELEASE_CLIENT_ID" \
+                    --dart-define="CLOUDINARY_CLOUD_NAME=$CLOUDINARY_CLOUD_NAME" \
+                    --dart-define="CLOUDINARY_UPLOAD_PRESET=$CLOUDINARY_UPLOAD_PRESET" \
+                    --dart-define="CLOUDINARY_AVATAR_PRESET=$CLOUDINARY_AVATAR_PRESET" \
                     --build-name="$BUILD_NAME" \
                     --build-number="$GITHUB_RUN_NUMBER"
 
@@ -218,18 +239,28 @@ jobs:
               run: bash tool/refresh_brand_assets.sh
 
             - name: Create .env from secrets
+              env:
+                  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+                  SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+                  GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+                  GOOGLE_ANDROID_RELEASE_CLIENT_ID: ${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+                  GOOGLE_ANDROID_DEBUG_CLIENT_ID: ${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+                  GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+                  CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+                  CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+                  CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
               run: |
-                  cat > .env << 'EOF'
-                  SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-                  SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-                  GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-                  GOOGLE_ANDROID_RELEASE_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
-                  GOOGLE_ANDROID_DEBUG_CLIENT_ID=${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
-                  GOOGLE_IOS_CLIENT_ID=${{ secrets.GOOGLE_IOS_CLIENT_ID }}
-                  CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
-                  CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-                  CLOUDINARY_AVATAR_PRESET=${{ secrets.CLOUDINARY_AVATAR_PRESET }}
-                  EOF
+                  {
+                    printf 'SUPABASE_URL=%s\\n' "$SUPABASE_URL"
+                    printf 'SUPABASE_ANON_KEY=%s\\n' "$SUPABASE_ANON_KEY"
+                    printf 'GOOGLE_WEB_CLIENT_ID=%s\\n' "$GOOGLE_WEB_CLIENT_ID"
+                    printf 'GOOGLE_ANDROID_RELEASE_CLIENT_ID=%s\\n' "$GOOGLE_ANDROID_RELEASE_CLIENT_ID"
+                    printf 'GOOGLE_ANDROID_DEBUG_CLIENT_ID=%s\\n' "$GOOGLE_ANDROID_DEBUG_CLIENT_ID"
+                    printf 'GOOGLE_IOS_CLIENT_ID=%s\\n' "$GOOGLE_IOS_CLIENT_ID"
+                    printf 'CLOUDINARY_CLOUD_NAME=%s\\n' "$CLOUDINARY_CLOUD_NAME"
+                    printf 'CLOUDINARY_UPLOAD_PRESET=%s\\n' "$CLOUDINARY_UPLOAD_PRESET"
+                    printf 'CLOUDINARY_AVATAR_PRESET=%s\\n' "$CLOUDINARY_AVATAR_PRESET"
+                  } > .env
 
             - name: Pre-Generate iOS Build Environments
               run: flutter build ios --config-only --no-codesign
@@ -296,12 +327,15 @@ jobs:
                   cache-dependency-path: apps/web/package-lock.json
 
             - name: Create verification environment
+              env:
+                  NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+                  NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
               run: |
-                  cat > .env.local << 'EOF'
-                  NEXT_PUBLIC_SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-                  NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-                  NEXT_PUBLIC_SITE_URL=https://verification.invalid
-                  EOF
+                  {
+                    printf 'NEXT_PUBLIC_SUPABASE_URL=%s\\n' "$NEXT_PUBLIC_SUPABASE_URL"
+                    printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+                    printf 'NEXT_PUBLIC_SITE_URL=%s\\n' 'https://verification.invalid'
+                  } > .env.local
 
             - name: Install Next.js dependencies
               run: npm ci
