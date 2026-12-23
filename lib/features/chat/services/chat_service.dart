@@ -282,13 +282,14 @@ class ChatService {
         await _localStore.upsertRecords(
           entityType: entityType,
           records: records,
+          expectedUserId: user.id,
         );
       }
       return messages;
     } catch (_) {
       // A network failure does not erase the last committed conversation view.
       try {
-        final rows = await _localStore.getAll(entityType);
+        final rows = await _localStore.getAll(entityType, expectedUserId: user.id);
         final cached = rows
             .map((row) => ChatMessage.fromJson({
                   ...row.payload,
