@@ -39,3 +39,10 @@ export function prettify(value: string | null | undefined) {
     .toLowerCase()
     .replace(/(^|[\s\-/])[a-z]/g, (match) => match.toUpperCase());
 }
+
+/** Parse an optional price query without allowing NaN or Infinity into PostgREST filters. */
+export function parsePriceFilter(value: string | undefined): number | null {
+  if (value == null || value.trim() === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
