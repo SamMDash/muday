@@ -23,6 +23,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - Replaced manually generated OAuth URLs opened in a second browser tab with Supabase-managed OAuth flows. Android Apple OAuth now returns to `muday://auth`.
 - Signup confirmation and resend redirects now select the web origin for browser builds and `muday://auth` for native builds. Removed the redundant second confirmation-email send immediately after signup.
 - Added canonical production web callback URLs to the repository's local Supabase Auth redirect allowlist. Hosted Auth URL configuration still needs to be checked/updated in the Supabase Dashboard.
+- Added `apps/web/lib/site-origin.ts`: Production uses `https://app.mudayshop.com`; preview deployments use Vercel's deployment-specific `VERCEL_URL`; local development defaults to `http://localhost:3000`.
 
 ### Next.js storefront authentication
 
@@ -32,6 +33,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - Added a two-step email-change flow in both the Next.js account settings and Flutter profile editor: send a reauthentication code to the current email, then submit the code with the new address; Supabase sends the confirmation links and the callback returns to account settings.
 - Signup confirmation can be resent from the Next.js registration screen without putting the email address in the URL. Web and native signup, resend, password-reset and login responses are now generic to avoid account enumeration; native auth logs no longer print email addresses, full Supabase user/session responses or raw signup errors.
 - Added a Node security test suite for the web authentication paths, including callback-origin and nested-form regression checks, plus Flutter regression coverage for native account-enumeration protections and executable unit tests for notification category preferences.
+- Verified the actual Vercel project serving `app.mudayshop.com` and configured `NEXT_PUBLIC_SUPABASE_URL` plus `NEXT_PUBLIC_SUPABASE_ANON_KEY` for Production and Preview, and `NEXT_PUBLIC_SITE_URL=https://app.mudayshop.com` for Production. The publishable key is public by design; no service-role key was exposed.
 
 ### Notifications and app links
 
@@ -49,12 +51,13 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 ## Release and configuration gates still open
 
 1. **Hosted Supabase Auth and email delivery:** add/confirm `https://app.mudayshop.com`, `https://app.mudayshop.com/reset-password`, `https://app.mudayshop.com/auth/callback`, and `muday://auth` in the hosted project's Auth URL Configuration. Updating `supabase/config.toml` alone does not change hosted Dashboard settings. Configure production SMTP (Resend or equivalent), verify the confirmation/recovery/reauthentication templates and test delivery/rate limits; local templates do not automatically update hosted Auth templates.
-2. **OAuth provider configuration:** verify the hosted Supabase Google and Apple providers, their exact client IDs/Services ID, authorized callback URLs, and Apple signing credentials. Set `NEXT_PUBLIC_SITE_URL=https://app.mudayshop.com` in Vercel Production and the exact deployment URL in Preview.
+2. **OAuth provider configuration:** verify the hosted Supabase Google and Apple providers, their exact client IDs/Services ID, authorized callback URLs, and Apple signing credentials. Vercel Production now has the canonical site origin; Preview uses `VERCEL_URL`, so the hosted Supabase Auth redirect allowlist must also permit the exact preview URL pattern.
 3. **Android App Links:** publish `/.well-known/assetlinks.json` on `app.mudayshop.com` with the correct package name and release signing-certificate SHA-256 fingerprint. The manifest's `autoVerify` entry is not proof of domain verification.
 4. **Firebase/APNs:** Firebase configuration files are intentionally not committed. Confirm the CI secrets/build variables for `FIREBASE_PROJECT_ID`, Android app IDs/API keys, iOS app ID/API key, and the APNs configuration. Confirm the server's `FCM_SERVICE_ACCOUNT_JSON` project matches the client Firebase project. Do not infer this from the old Zemen project identifier.
 5. **FCM end-to-end:** send test pushes to Android and iOS sandbox/test devices; verify foreground, background, terminated-state, opt-out, pause-all, expired-token cleanup, duplicate webhook delivery and cross-account isolation.
 6. **Auth end-to-end:** verify email signup, resend, recovery on web and native app, email-change reauthentication and confirmation on both inboxes, reauthentication-required password updates, Google sign-in, Apple sign-in, account switching and logout.
-7. **Automated verification:** the manual `Verify MUDAY` workflow now runs the Flutter test suite, the Next.js `test:security` suite (checkout plus auth), typecheck and production build, and backend security/integration checks. Trigger it when the Actions quota is available. These tests have not been run as part of this change.
+7. **Vercel deployment:** the latest Production deployment and the latest `feat/ethiopian-luxe` Preview deployment are both `BLOCKED` by Vercel team configuration before build logs are created. The custom domain still aliases the last `READY` Production deployment from commit `68cbd3b0`; the new environment variables and branch changes are not live until Vercel allows a new deployment.
+8. **Automated verification:** the manual `Verify MUDAY` workflow now runs the Flutter test suite, the Next.js `test:security` suite (checkout plus auth), typecheck and production build, and backend security/integration checks. Trigger it when the Actions quota is available. These tests have not been run as part of this change.
 
 ## Security notes
 
