@@ -21,13 +21,26 @@ class ProductService {
 
   String? get _currentUserId {
     try {
-      return _client.auth.currentUser?.id;
+      final session = _client.auth.currentSession;
+      final user = _client.auth.currentUser;
+      if (session == null || user == null || session.user.id != user.id) {
+        return null;
+      }
+      return user.id;
     } catch (_) {
       return null;
     }
   }
 
   bool get _hasAuthenticatedSession => _currentUserId != null;
+
+  String _requireAuthenticatedUserId() {
+    final userId = _currentUserId;
+    if (userId == null) {
+      throw StateError('Sign in is required to access Muday.');
+    }
+    return userId;
+  }
 
   ProductService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
@@ -67,10 +80,9 @@ class ProductService {
     return approved;
   }
 
-  /// Fetch all products from Supabase
+  /// Fetch products for the currently authenticated account.
   Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
-    // Products are public; only the offline cache is account-scoped.
-    final requestUserId = _currentUserId;
+    final requestUserId = _requireAuthenticatedUserId();
     try {
       final from = (page - 1) * limit;
       final to = from + limit - 1;
@@ -81,7 +93,7 @@ class ProductService {
           .range(from, to)
           .order('created_at', ascending: false);
 
-      if (requestUserId != null && _currentUserId != requestUserId) return [];
+      if (_currentUserId != requestUserId) return [];
       final List<dynamic> data = response;
       final products = data.map((json) => Product.fromJson(json)).toList();
 
@@ -118,8 +130,7 @@ class ProductService {
     int limit = 20,
     bool useCache = true,
   }) async {
-    // The catalogue is public. Keep private offline cache writes owner-scoped.
-    final requestUserId = _currentUserId;
+    final requestUserId = _requireAuthenticatedUserId();
     try {
       dynamic query = _client.from('products').select('*');
 
@@ -211,9 +222,7 @@ class ProductService {
 
   // Missing methods for compatibility
   Future<List<String>> getMainCategories({bool useCache = true}) async {
-    // The product catalogue is public; guests must be able to browse it.
-    // Only persist category snapshots when a signed-in owner is available.
-    final requestUserId = _currentUserId;
+    final requestUserId = _requireAuthenticatedUserId();
     try {
       final response = await _client
           .from('product_categories')
@@ -251,7 +260,7 @@ class ProductService {
       return brands;
     } catch (e) {
       logger.e('Error fetching main categories, using local catalogue: $e');
-      if (requestUserId != null && _currentUserId != requestUserId) return [];
+      if (_currentUserId != requestUserId) return [];
       if (requestUserId != null) {
         final cached = await _repository.getCachedCategoryNames(
           'catalog_category',
@@ -268,7 +277,7 @@ class ProductService {
     String? category,
     bool useCache = true,
   }) async {
-    final requestUserId = _currentUserId;
+    final requestUserId = _requireAuthenticatedUserId();
     final normalizedBrand =
         brand == null ? null : CatalogTaxonomy.normalizePrimary(brand);
     final cacheType = normalizedBrand == null
@@ -281,12 +290,12 @@ class ProductService {
           .eq('category', normalizedBrand ?? '')
           .eq('is_active', true)
           .order('display_order');
-      if (requestUserId != null && _currentUserId != requestUserId) return [];
+      if (_currentUserId != requestUserId) return [];
       final categories = (response as List)
           .map((item) => item['subcategory'] as String)
           .toList();
       if (categories.isNotEmpty) {
-        if (cacheType != null && requestUserId != null) {
+        if (cacheType != null) {
           await _repository.syncCategoryNames(
             cacheType,
             categories,
@@ -298,8 +307,8 @@ class ProductService {
     } catch (e) {
       logger.w('Using local category fallback: $e');
     }
-    if (requestUserId != null && _currentUserId != requestUserId) return [];
-    if (cacheType != null && requestUserId != null) {
+    if (_currentUserId != requestUserId) return [];
+    if (cacheType != null) {
       final cached = await _repository.getCachedCategoryNames(
         cacheType,
         expectedUserId: requestUserId,
@@ -321,12 +330,14 @@ class ProductService {
   }
 
   Future<List<String>> getSearchSuggestions(String query) async {
+    final requestUserId = _requireAuthenticatedUserId();
     final response = await _client
         .from('products')
         .select('name')
         .ilike('name', '%$query%')
         .eq('status', 'approved')
         .limit(5);
+    if (_currentUserId != requestUserId) return [];
     final List<dynamic> data = response;
     return data.map((item) => item['name'] as String).toList();
   }
@@ -334,9 +345,10 @@ class ProductService {
   Future<Map<String, List<String>>> getBrandCategoryMap({
     bool useCache = true,
   }) async {
-    // Brands/categories are public catalogue metadata and are available to guests.
+    final requestUserId = _requireAuthenticatedUserId();
     try {
       final response = await _client.from('products').select('brand, category');
+      if (_currentUserId != requestUserId) return {};
       final List<dynamic> data = response;
       Map<String, List<String>> map = {};
       for (var item in data) {
@@ -371,11 +383,14 @@ class ProductService {
 
   /// Fetch a single product by ID
   Future<Product> fetchProductById(String id, {bool useCache = true}) async {
-    // Public product details remain available before sign-in.
+    final requestUserId = _requireAuthenticatedUserId();
     try {
       final response =
           await _client.from('products').select('*').eq('id', id).single();
 
+      if (_currentUserId != requestUserId) {
+        throw StateError('The authenticated account changed while loading the product.');
+      }
       Map<String, dynamic> productJson = response;
 
       // Fetch seller profile (profiles and seller_profiles) if seller_id exists
