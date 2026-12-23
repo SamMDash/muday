@@ -52,6 +52,11 @@ void main() {
         client: FakeSupabaseClient({}, authenticatedUserId: null),
       );
 
+      expect(await guestService.getCachedProducts(), isEmpty);
+      await expectLater(
+        guestService.getApprovedProducts(),
+        throwsA(isA<StateError>()),
+      );
       await expectLater(
         guestService.getProducts(),
         throwsA(isA<StateError>()),
@@ -64,6 +69,15 @@ void main() {
         guestService.fetchProductById('product-1'),
         throwsA(isA<StateError>()),
       );
+      await expectLater(
+        guestService.fetchProductsByCategory('CHIFFON'),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        guestService.fetchTrendingProducts(),
+        throwsA(isA<StateError>()),
+      );
+      expect(await guestService.fetchOnSaleProducts(), isEmpty);
       await expectLater(
         guestService.getProductOptions(),
         throwsA(isA<StateError>()),
