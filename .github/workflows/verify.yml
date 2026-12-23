@@ -113,8 +113,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Test checkout input validation
-        run: npm run test:checkout
+      - name: Run checkout and web authentication security tests
+        run: npm run test:security
 
       - name: Typecheck Next.js
         run: npm run typecheck
