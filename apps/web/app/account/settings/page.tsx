@@ -78,7 +78,7 @@ export default async function SettingsPage({
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <section className="account-panel rounded-[var(--radius)] border border-line bg-surface p-6 shadow-[0_8px_28px_rgba(48,35,24,0.035)]">
             <h2 className="font-display text-xl text-heading">Your details</h2>
-                        <form action={updateProfile} className="mt-5 space-y-4">
+            <form action={updateProfile} className="mt-5 space-y-4">
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-ink">Full name</span>
                 <input name="fullName" required defaultValue={profile?.name ?? ''} autoComplete="name" className={fieldClass} />
@@ -117,7 +117,8 @@ export default async function SettingsPage({
                   </button>
                 </form>
               )}
-            </div>          </section>
+            </div>
+          </section>
 
           <section className="rounded-[var(--radius)] border border-line bg-surface p-6 shadow-[0_8px_28px_rgba(48,35,24,0.035)]">
             <h2 className="font-display text-xl text-heading">Password</h2>
