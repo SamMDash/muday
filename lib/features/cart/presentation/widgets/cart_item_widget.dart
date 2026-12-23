@@ -51,8 +51,8 @@ class CartItemWidget extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Product image
-              _buildProductImage(),
-              const SizedBox(width: 16),
+              _buildProductImage(context),
+              SizedBox(width: MediaQuery.sizeOf(context).width < 360 ? 12 : 16),
 
               // Product details
               Expanded(
@@ -109,11 +109,12 @@ class CartItemWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildProductImage() {
+  Widget _buildProductImage(BuildContext context) {
+    final imageWidth = MediaQuery.sizeOf(context).width < 360 ? 76.0 : 100.0;
     return RepaintBoundary(
       child: Container(
-        width: 100,
-        height: 125,
+        width: imageWidth,
+        height: imageWidth * 1.25,
         decoration: BoxDecoration(
           color: AppDesignSystem.warmCream.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(12),
@@ -201,43 +202,54 @@ class CartItemWidget extends ConsumerWidget {
     WidgetRef ref,
     BuildContext context,
   ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         // Premium Quantity Controls
         Container(
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             color: AppDesignSystem.warmGold.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               _buildQuantityButton(
                 icon: Icons.remove_rounded,
+                tooltip: 'Decrease quantity',
                 onTap: () => _handleDecreaseQuantity(cartNotifier, ref, context),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Text(
-                  '${item.quantity}',
-                  style: AppDesignSystem.labelLarge.copyWith(
-                    color: AppDesignSystem.heading,
-                    fontWeight: FontWeight.w900,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Semantics(
+                  label: 'Quantity ${item.quantity}',
+                  child: ExcludeSemantics(
+                    child: Text(
+                      '${item.quantity}',
+                      style: AppDesignSystem.labelLarge.copyWith(
+                        color: AppDesignSystem.heading,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
                 ),
               ),
               _buildQuantityButton(
                 icon: Icons.add_rounded,
+                tooltip: 'Increase quantity',
                 onTap: () => cartNotifier.increaseQuantity(item.productId),
                 isPrimary: true,
               ),
             ],
           ),
         ),
-        
         // Circular action buttons
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             _buildActionButton(
               icon: Icons.favorite_border_rounded,
@@ -260,22 +272,32 @@ class CartItemWidget extends ConsumerWidget {
   Widget _buildQuantityButton({
     required IconData icon,
     required VoidCallback onTap,
+    required String tooltip,
     bool isPrimary = false,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          color: isPrimary ? AppDesignSystem.warmGold : Colors.transparent,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          size: 16,
-          color: isPrimary ? AppDesignSystem.darkOnPrimary : AppDesignSystem.heading,
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isPrimary ? AppDesignSystem.warmGold : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: isPrimary ? AppDesignSystem.darkOnPrimary : AppDesignSystem.heading,
+              ),
+            ),
+          ),
         ),
       ),
     );
