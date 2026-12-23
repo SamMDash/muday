@@ -19,11 +19,14 @@ class ProductService {
   final SupabaseClient _client;
   final ProductRepository _repository = ProductRepository();
 
+  bool get _hasAuthenticatedSession => _client.auth.currentSession != null;
+
   ProductService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
 
   /// Returns locally cached products for instant first paint.
   Future<List<Product>> getCachedProducts() async {
+    if (!_hasAuthenticatedSession) return [];
     try {
       return await _repository.getCachedProducts();
     } catch (_) {
@@ -58,6 +61,7 @@ class ProductService {
 
   /// Fetch all products from Supabase
   Future<List<Product>> getProducts({int page = 1, int limit = 20}) async {
+    if (!_hasAuthenticatedSession) return [];
     try {
       final from = (page - 1) * limit;
       final to = from + limit - 1;
@@ -99,6 +103,9 @@ class ProductService {
     int limit = 20,
     bool useCache = true,
   }) async {
+    if (!_hasAuthenticatedSession) {
+      return {'products': <Product>[], 'page': page, 'pages': 0, 'total': 0};
+    }
     try {
       dynamic query = _client.from('products').select('*');
 
@@ -182,6 +189,7 @@ class ProductService {
 
   // Missing methods for compatibility
   Future<List<String>> getMainCategories({bool useCache = true}) async {
+    if (!_hasAuthenticatedSession) return [];
     try {
       final response = await _client
           .from('product_categories')
@@ -214,6 +222,7 @@ class ProductService {
     String? category,
     bool useCache = true,
   }) async {
+    if (!_hasAuthenticatedSession) return [];
     final normalizedBrand =
         brand == null ? null : CatalogTaxonomy.normalizePrimary(brand);
     try {
@@ -246,6 +255,7 @@ class ProductService {
   }
 
   Future<List<String>> getSearchSuggestions(String query) async {
+    if (!_hasAuthenticatedSession) return [];
     final response = await _client
         .from('products')
         .select('name')
@@ -259,6 +269,7 @@ class ProductService {
   Future<Map<String, List<String>>> getBrandCategoryMap({
     bool useCache = true,
   }) async {
+    if (!_hasAuthenticatedSession) return {};
     try {
       final response = await _client.from('products').select('brand, category');
       final List<dynamic> data = response;
@@ -295,6 +306,9 @@ class ProductService {
 
   /// Fetch a single product by ID
   Future<Product> fetchProductById(String id, {bool useCache = true}) async {
+    if (!_hasAuthenticatedSession) {
+      throw StateError('Sign in to access product details.');
+    }
     try {
       final response =
           await _client.from('products').select('*').eq('id', id).single();
