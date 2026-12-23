@@ -43,11 +43,35 @@ class AppDatabase {
       await _createTablesV2(db);
     } else if (oldVersion < 3) {
       // Existing anonymous queue entries cannot be safely attributed to an
-      // account, so discard them rather than risk cross-account replay.
-      await db.execute('ALTER TABLE sync_queue ADD COLUMN userId TEXT');
-      await db.delete('sync_queue');
+      // account. Rebuild the table with an account-scoped uniqueness key and
+      // discard legacy rows rather than risk cross-account replay.
+      await db.execute('DROP INDEX IF EXISTS idx_sync_queue_priority');
+      await db.execute('ALTER TABLE sync_queue RENAME TO sync_queue_legacy');
+      await db.execute('''
+        CREATE TABLE sync_queue(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          userId TEXT NOT NULL,
+          endpoint TEXT NOT NULL,
+          method TEXT NOT NULL,
+          data TEXT,
+          headers TEXT,
+          entityType TEXT,
+          entityId TEXT,
+          priority INTEGER DEFAULT 0,
+          retries INTEGER DEFAULT 0,
+          maxRetries INTEGER DEFAULT 3,
+          lastRetryTime INTEGER,
+          error TEXT,
+          createdAt INTEGER NOT NULL,
+          UNIQUE(userId, endpoint, method, entityId)
+        )
+      ''');
+      await db.execute('DROP TABLE sync_queue_legacy');
       await db.execute(
         'CREATE INDEX IF NOT EXISTS idx_sync_queue_user_priority ON sync_queue(userId, priority DESC, createdAt ASC)',
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sync_queue_retries ON sync_queue(retries)',
       );
     }
   }
@@ -150,7 +174,7 @@ class AppDatabase {
         lastRetryTime INTEGER,
         error TEXT,
         createdAt INTEGER NOT NULL,
-        UNIQUE(endpoint, method, entityId)
+        UNIQUE(userId, endpoint, method, entityId)
       )
     ''');
 
