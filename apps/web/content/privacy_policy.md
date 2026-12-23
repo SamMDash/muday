@@ -1,7 +1,7 @@
 # Privacy Policy — MUDAY
 
 **Effective Date**: August 30, 2026  
-**Last Updated**: August 30, 2026
+**Last Updated**: December 23, 2026
 
 ---
 
@@ -39,7 +39,7 @@ If you register as a seller, we collect:
 
 ### 2.4 Payment & Transaction Information
 - **Memberships & Digital Subscriptions**: Processed directly and securely through Apple In-App Purchases (iOS) or Google Play Billing (Android). We receive receipt verification data but never store your credit card or banking details.
-- **Physical Marketplace Orders**: Processed securely via PCI-compliant payment gateways (e.g., Stripe). Payment card credentials are tokenized directly with the payment processor.
+- **Physical Marketplace Orders**: MUDAY does not currently process card payments through Stripe or Telebirr for physical goods. Order, delivery and relevant communication details may be shared with the seller so the buyer and seller can coordinate fulfillment and any payment arrangements described in the marketplace.
 
 ---
 
@@ -60,7 +60,7 @@ We use the information we collect to:
 
 We **never sell** your personal information. We only share information in the following limited circumstances:
 - **Between Buyers and Sellers**: Relevant order and delivery information is shared between the parties to fulfill transactions and communicate via in-app chat.
-- **Service Providers**: Trusted third-party vendors who provide infrastructure, cloud hosting, analytics, customer support, and payment processing services.
+- **Service Providers**: Trusted third-party vendors who provide infrastructure, cloud hosting, analytics, customer support, membership receipt verification and other services needed to operate the platform.
 - **Legal Compliance**: When required by law, regulation, subpoena, or lawful government request, or to protect the safety and property of our users.
 
 ---
