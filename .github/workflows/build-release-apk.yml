@@ -232,11 +232,6 @@ jobs:
                   if-no-files-found: error
                   retention-days: 1
 
-            - name: Remove temporary Android signing and environment files
-              if: always()
-              run: |
-                  rm -f android/zemen_release.keystore android/key.properties .env
-
     build-ios:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ios == true }}
         runs-on: macos-latest
