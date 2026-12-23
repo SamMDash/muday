@@ -51,7 +51,8 @@ export async function signInWithProvider(formData: FormData) {
   });
 
   if (error || !data.url) {
-    redirect('/login?error=' + encodeURIComponent(error?.message ?? 'Unable to start social sign-in.'));
+    console.error('social sign-in initiation failed:', error?.code ?? 'missing_authorization_url');
+    redirect('/login?error=' + encodeURIComponent('Unable to start social sign-in. Check your provider configuration or try again later.'));
   }
 
   redirect(data.url);
