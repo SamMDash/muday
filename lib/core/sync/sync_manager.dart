@@ -310,9 +310,9 @@ class SyncManager {
           : _operationHandlers[op.entityType];
       if (handler != null) {
         await handler(op);
-      } else if (op.entityType == 'cart') {
-        throw const SyncOperationDeferred(
-          'Cart synchronization handler is not initialized yet.',
+      } else if (op.entityType == 'cart' || op.entityType == 'wishlist') {
+        throw SyncOperationDeferred(
+          '${op.entityType} synchronization handler is not initialized yet.',
         );
       } else {
         await _executeRequest(op, client);
