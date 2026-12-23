@@ -148,6 +148,8 @@ Completed foundation:
 - added SQLite schema v4 with account-scoped `local_entities`, monotonic per-entity `sync_cursors`, and a UUID-keyed `sync_outbox`;
 - added `LocalEntityStore` with authenticated reads, optimistic entity + outbox transactions, delete tombstones, retry metadata, atomic delta-page/cursor commits, and account-switch guards;
 - added Riverpod `localEntitiesProvider` streams that emit an empty view on sign-out/account changes and then hydrate from the newly active account;
+- migrated cart and wishlist snapshots from SharedPreferences to account-scoped SQLite records, including one-time migration of each matching account's legacy snapshot;
+- migrated the product catalogue repository to account-scoped SQLite upserts, preserving paginated records and requiring an active session for product-cache and catalogue reads.
 - sync scheduler refuses to process an outbox without an active Supabase session;
 - removed offline banner, cache-management screen/route, offline settings section, and unused offline providers;
 - removed legacy TTL persistence manager from runtime initialization;
@@ -156,7 +158,7 @@ Completed foundation:
 
 Remaining implementation work (required before calling the system complete):
 1. Migrate products, categories, sellers, cart, wishlist, orders, chat, and profile feature repositories/providers to use the new SQLite store; existing feature providers still need conversion.
-2. Complete repository-specific mapping, indexes, pagination, and feature-level tests on top of the new generic local entity tables.
+2. Complete domain-specific mapping, indexing, pagination, and tests; product pages currently upsert into the local catalogue, while category and seller snapshots are not yet migrated.
 3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS; the client-side cursor/page transaction is ready but no remote feed is deployed.
 4. Connect the typed UUID outbox to a server mutation endpoint and domain conflict handling; the new outbox is not yet wired to a remote mutation processor.
 5. Add app-resume and OS background scheduling, then test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
