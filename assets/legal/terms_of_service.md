@@ -70,7 +70,7 @@ We maintain a zero-tolerance policy for abusive or illegal content and provide i
 
 ## 7. Account Deletion and Termination
 
-You may terminate your account at any time directly in the app by visiting **Settings → Account → Delete Account**. 
+You may terminate your account at any time directly in the app by visiting **Settings → Account actions → Delete account**. 
 
 We may suspend or terminate your access immediately if you breach these Terms or engage in conduct detrimental to other users or the platform.
 
