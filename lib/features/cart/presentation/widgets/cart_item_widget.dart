@@ -284,8 +284,8 @@ class CartItemWidget extends ConsumerWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(20),
           child: SizedBox(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: isPrimary ? AppDesignSystem.warmGold : Colors.transparent,
