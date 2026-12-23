@@ -57,6 +57,8 @@ void main() {
     test('native auth responses do not reveal account existence or credentials', () {
       expect(authService.contains('Email or password is incorrect. Please try again.'), isTrue);
       expect(authService.contains('We could not create the account with those details.'), isTrue);
+      expect(authService.contains('We could not create the seller account with those details.'), isTrue);
+      expect(authService.contains('Apple sign-in could not be completed.'), isTrue);
       expect(authApiService.contains('response.user?.email:'), isFalse);
       expect(authApiService.contains('response.session:'), isFalse);
       expect(registerScreen.contains('Register button pressed with email:'), isFalse);
