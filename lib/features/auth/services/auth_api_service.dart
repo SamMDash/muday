@@ -156,8 +156,6 @@ class AuthApiService {
 
       return (true, needsEmailConfirmation);
     } catch (e) {
-      _logger.e('=== _client.auth.signUp (seller) threw error ===');
-      _logger.e('Error type: ${e.runtimeType}');
       final code = e is supabase.AuthException ? (e.statusCode ?? 'auth_error') : 'unexpected_error';
       _logger.e('Seller signup failed ($code)');
       rethrow;
