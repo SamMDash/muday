@@ -11,6 +11,10 @@ void main() {
     late String authConfig;
     late String authApiService;
     late String nativeProfileEditor;
+    late String loginScreen;
+    late String registerScreen;
+    late String forgotPasswordScreen;
+    late String confirmationScreen;
 
     setUpAll(() {
       authState = File('lib/features/auth/services/auth_state.dart').readAsStringSync();
@@ -20,6 +24,10 @@ void main() {
       authConfig = File('supabase/config.toml').readAsStringSync();
       authApiService = File('lib/features/auth/services/auth_api_service.dart').readAsStringSync();
       nativeProfileEditor = File('lib/features/profile/presentation/screens/my_info_screen.dart').readAsStringSync();
+      loginScreen = File('lib/features/auth/presentation/screens/login_screen.dart').readAsStringSync();
+      registerScreen = File('lib/features/auth/presentation/screens/register_screen.dart').readAsStringSync();
+      forgotPasswordScreen = File('lib/features/auth/presentation/screens/forgot_password_screen.dart').readAsStringSync();
+      confirmationScreen = File('lib/features/auth/presentation/screens/email_confirmation_screen.dart').readAsStringSync();
     });
 
     test('keeps password recovery distinct from ordinary authenticated sessions', () {
@@ -44,6 +52,20 @@ void main() {
       expect(nativeProfileEditor.contains('emailChangeNonce: emailChangeNonce'), isTrue);
       expect(authService.contains("updates['email'] = email"), isFalse);
       expect(authService.contains('await FcmPushService.instance.unregisterCurrentDevice();'), isTrue);
+    });
+
+    test('native auth responses do not reveal account existence or credentials', () {
+      expect(authService.contains('Email or password is incorrect. Please try again.'), isTrue);
+      expect(authService.contains('We could not create the account with those details.'), isTrue);
+      expect(authApiService.contains('response.user?.email:'), isFalse);
+      expect(authApiService.contains('response.session:'), isFalse);
+      expect(registerScreen.contains('Register button pressed with email:'), isFalse);
+      expect(registerScreen.contains('Calling authService.register with email:'), isFalse);
+      expect(loginScreen.contains('final message = e.toString()'), isFalse);
+      expect(forgotPasswordScreen.contains('If an account exists for this address, recovery instructions will be sent.'), isTrue);
+      expect(forgotPasswordScreen.contains('dispatched to ${_emailController.text}'), isFalse);
+      expect(confirmationScreen.contains('If this address is eligible, a new verification email will be sent.'), isTrue);
+      expect(confirmationScreen.contains('We could not resend the email.'), isFalse);
     });
 
     test('profile email synchronization is left to the auth-user database trigger', () {
