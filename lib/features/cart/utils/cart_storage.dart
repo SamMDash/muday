@@ -10,7 +10,7 @@ class CartStorage {
   static const String _legacyKey = 'local_cart_items';
   static const String _entityType = 'cart_item';
 
-  static LocalEntityStore get _store => LocalEntityStore();
+  static final LocalEntityStore _store = LocalEntityStore();
 
   static bool _isActiveUser(String? userId) =>
       userId != null &&
