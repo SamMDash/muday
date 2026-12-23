@@ -94,7 +94,9 @@ class _AdminContentReportsScreenState
         builder: (context, setDialogState) => AlertDialog(
           title: const Text('Review content report'),
           content: SizedBox(
-            width: (MediaQuery.sizeOf(context).width - 80).clamp(180.0, 560.0),
+            width: (MediaQuery.sizeOf(context).width - 80)
+                .clamp(180.0, 560.0)
+                .toDouble(),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
