@@ -79,7 +79,7 @@ We implement industry-standard administrative, technical, and physical safeguard
 You have complete control over your personal data. Depending on your jurisdiction (including GDPR, CCPA/CPRA), your rights include:
 - **Access & Portability**: View and export your personal information.
 - **Correction**: Update or correct inaccurate account details at any time via your profile.
-- **Account Deletion**: You can permanently delete your account and all associated data directly in the app at any time by navigating to **Settings → Account → Delete Account**. You may also email us at [support@muday.com](mailto:support@muday.com) with the subject "Account Deletion Request".
+- **Account Deletion**: You can request account deletion in the app via **Settings → Account → Delete Account**. If you cannot sign in, follow our [public account deletion instructions](https://mudayshop.com/account-deletion/) or email us at [support@muday.com](mailto:support@muday.com) with the subject "Account Deletion Request".
 - **Opt-Out**: Disable optional analytics tracking directly in **Settings → Your Privacy Choices**.
 
 ---
