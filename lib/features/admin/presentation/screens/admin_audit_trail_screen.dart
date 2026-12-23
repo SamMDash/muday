@@ -223,7 +223,7 @@ class _AdminAuditTrailScreenState extends ConsumerState<AdminAuditTrailScreen> {
       builder: (dialogContext) => AlertDialog(
         title: Text('${event['action']} · ${event['entity_table']}'),
         content: SizedBox(
-          width: 560,
+          width: (MediaQuery.sizeOf(dialogContext).width - 80).clamp(180.0, 560.0),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
