@@ -238,12 +238,14 @@ class ProductService {
           .toSet()
           .toList();
       if (brands.isEmpty) {
-        {
+        try {
           final cached = await _repository.getCachedCategoryNames(
             'catalog_category',
             expectedUserId: requestUserId,
           );
           if (cached.isNotEmpty) return cached;
+        } catch (_) {
+          // Static taxonomy remains available when SQLite is unavailable.
         }
         return CatalogTaxonomy.primaryCategories;
       }
@@ -259,12 +261,14 @@ class ProductService {
     } catch (e) {
       logger.e('Error fetching main categories, using local catalogue: $e');
       if (_currentUserId != requestUserId) return [];
-      {
+      try {
         final cached = await _repository.getCachedCategoryNames(
           'catalog_category',
           expectedUserId: requestUserId,
         );
         if (cached.isNotEmpty) return cached;
+      } catch (_) {
+        // Fall back to the bundled taxonomy if local storage is unavailable.
       }
       return CatalogTaxonomy.primaryCategories;
     }
@@ -307,11 +311,15 @@ class ProductService {
     }
     if (_currentUserId != requestUserId) return [];
     if (cacheType != null) {
-      final cached = await _repository.getCachedCategoryNames(
-        cacheType,
-        expectedUserId: requestUserId,
-      );
-      if (cached.isNotEmpty) return cached;
+      try {
+        final cached = await _repository.getCachedCategoryNames(
+          cacheType,
+          expectedUserId: requestUserId,
+        );
+        if (cached.isNotEmpty) return cached;
+      } catch (_) {
+        // Fall through to the bundled taxonomy if SQLite is unavailable.
+      }
     }
     if (normalizedBrand != null) {
       return CatalogTaxonomy.subcategoriesFor(normalizedBrand);
