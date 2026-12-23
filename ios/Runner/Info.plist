@@ -8,8 +8,6 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>MUDAY</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Allow MUDAY to use your device advertising identifier only if you authorize tracking, so we can measure advertising effectiveness.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
