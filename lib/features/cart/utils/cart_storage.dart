@@ -1,11 +1,21 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/models/cart_item.dart';
 
 /// Local storage service for cart items
 /// Stores account-scoped cart snapshots; null user IDs never read or write data
 class CartStorage {
   static const String _cartKey = 'local_cart_items';
+
+  static bool _isActiveUser(String? userId) {
+    if (userId == null || userId.isEmpty) return false;
+    try {
+      return Supabase.instance.client.auth.currentUser?.id == userId;
+    } catch (_) {
+      return false;
+    }
+  }
 
   static String? _keyForUser(String? userId) =>
       userId == null || userId.isEmpty ? null : '${_cartKey}_${userId}';
@@ -15,7 +25,7 @@ class CartStorage {
     try {
       final prefs = await SharedPreferences.getInstance();
       final key = _keyForUser(userId);
-      if (key == null) return [];
+      if (key == null || !_isActiveUser(userId)) return [];
       final cartJson = prefs.getString(key);
 
       if (cartJson == null) {
@@ -35,7 +45,7 @@ class CartStorage {
     try {
       final prefs = await SharedPreferences.getInstance();
       final key = _keyForUser(userId);
-      if (key == null) return;
+      if (key == null || !_isActiveUser(userId)) return;
       final cartJson = json.encode(items.map((item) => item.toJson()).toList());
       await prefs.setString(key, cartJson);
     } catch (e) {
