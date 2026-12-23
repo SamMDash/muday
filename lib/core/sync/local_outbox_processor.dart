@@ -16,6 +16,11 @@ class LocalOutboxProcessor {
 
   bool _isProcessing = false;
 
+  Future<bool> hasPendingWishlistSync(String ownerUserId) async {
+    final row = await _store.getById('wishlist_sync', ownerUserId);
+    return row != null && row.syncState == 'pending';
+  }
+
   Future<int> processPending({int limit = 50}) async {
     if (_isProcessing) return 0;
     final client = Supabase.instance.client;
