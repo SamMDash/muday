@@ -92,3 +92,17 @@ test('password reset action only updates a signed-in recovery session', () => {
   assert.match(resetPage, /supabase\.auth\.updateUser\(\{ password \}\)/);
   assert.match(read('apps/web/app/reset-password/page.tsx'), /if \(!user\) redirect\('\/forgot-password'\)/);
 });
+
+test('OAuth initiation failures expose only a generic message', () => {
+  assert.match(login, /social sign-in initiation failed/);
+  assert.match(login, /error\?\.code/);
+  assert.match(login, /Unable to start social sign-in/);
+  assert.doesNotMatch(login, /error\?\.message/);
+});
+
+test('editing an approved or rejected seller listing resubmits it for moderation', () => {
+  const productActions = read('apps/web/app/seller/dashboard/products/actions.ts');
+  assert.match(productActions, /select\('id, images, status'\)/);
+  assert.match(productActions, /ownedProduct\.status === 'approved' \|\| ownedProduct\.status === 'rejected'/);
+  assert.match(productActions, /status: 'pending'/);
+});
