@@ -27,7 +27,7 @@ test("any configured personal-data cleanup failure stops deletion", () => {
 });
 
 test("cleanup targets only real schema tables and relies on parent JSONB rows", () => {
-  const cleanupBlock = source.match(/const cleanupTables = \[([\\s\\S]*?)\] as const/)?.[1] ?? "";
+  const cleanupBlock = source.match(/const cleanupTables = \[([\s\S]*?)\] as const/)?.[1] ?? "";
   assert.match(cleanupBlock, /"carts", "user_id"/);
   assert.match(cleanupBlock, /"wishlists", "user_id"/);
   assert.doesNotMatch(cleanupBlock, /"cart_items"|"user_addresses"/);
