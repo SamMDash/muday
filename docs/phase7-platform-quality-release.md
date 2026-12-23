@@ -42,6 +42,12 @@ The user has requested implementation first and will arrange verification later.
 - The published deletion instructions now match the actual Flutter Settings navigation: **Settings → Account actions → Delete account**.
 - The corresponding public URL is intended for the Play Console account-deletion declaration once the page is deployed and confirmed publicly accessible.
 
+### Account-deletion reliability
+
+- The Supabase `delete-account` Edge Function now fails closed when order anonymization, any configured personal-data cleanup step, or Auth identity deletion fails. It no longer reports success after silently skipping a failed cleanup operation.
+- Client-facing failure responses are generic and do not expose raw database/provider error details; server logs retain only the failing table and error code where available.
+- Added focused source-contract tests for requester authentication, administrator-only cross-account deletion, cleanup failure handling, deletion ordering and generic error responses, and included them in the manual verification workflow.
+
 ### CI workflow secret-handling hardening
 
 - Removed secret-value interpolation from GitHub Actions shell-script bodies in the verification and Android/iOS/web release workflows.
@@ -110,6 +116,7 @@ GitHub Actions usage and Vercel deployment quotas have previously constrained ve
 - [x] Reconcile account-deletion retention language with legitimate record-retention obligations.
 - [x] Modernize the store-submission checklist.
 - [x] Publish public account-deletion instructions in the Astro site source and add footer/sitemap/privacy links.
+- [x] Make account deletion fail closed on incomplete cleanup and add security contract coverage.
 - [x] Harden GitHub Actions secret handling in verification and release workflows.
 - [x] Add signed Android App Bundle generation and artifact validation to the release workflow.
 - [x] Preserve Android fail-closed release signing and unsigned-iOS-artifact guardrails.
