@@ -655,7 +655,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Once auth settles, the loading route resolves to the storefront or login.
       if (path == '/loading') {
         if (authState.isLoading) return null;
-        return authState.isAuthenticated ? '/' : '/login';
+        return authState.isAuthenticated
+            ? '/'
+            : (!kIsWeb && !hasSeenOnboarding ? '/onboarding' : '/login');
       }
 
       // Signup confirmation must remain visible while AuthState settles back
