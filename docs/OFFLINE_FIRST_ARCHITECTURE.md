@@ -145,6 +145,9 @@ Completed foundation:
 - guest cart/wishlist reads and writes are disabled, and legacy guest keys are purged on logout;
 - cart and wishlist mutations are queued under the active account when their remote write fails;
 - outbox rows now carry an authenticated userId, and legacy anonymous outbox rows are discarded during schema migration;
+- added SQLite schema v4 with account-scoped `local_entities`, monotonic per-entity `sync_cursors`, and a UUID-keyed `sync_outbox`;
+- added `LocalEntityStore` with authenticated reads, optimistic entity + outbox transactions, delete tombstones, retry metadata, atomic delta-page/cursor commits, and account-switch guards;
+- added Riverpod `localEntitiesProvider` streams that emit an empty view on sign-out/account changes and then hydrate from the newly active account;
 - sync scheduler refuses to process an outbox without an active Supabase session;
 - removed offline banner, cache-management screen/route, offline settings section, and unused offline providers;
 - removed legacy TTL persistence manager from runtime initialization;
@@ -152,10 +155,10 @@ Completed foundation:
 - removed the artificial two-second splash delay.
 
 Remaining implementation work (required before calling the system complete):
-1. Replace direct network/cache reads for products, categories, sellers, cart, wishlist, orders, chat, and profile with SQLite-backed repositories and Riverpod streams.
-2. Add the normalized account-scoped local entity tables and migration.
-3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS.
-4. Replace raw endpoint queueing with typed, idempotent outbox mutations and domain conflict handling.
+1. Migrate products, categories, sellers, cart, wishlist, orders, chat, and profile feature repositories/providers to use the new SQLite store; existing feature providers still need conversion.
+2. Complete repository-specific mapping, indexes, pagination, and feature-level tests on top of the new generic local entity tables.
+3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS; the client-side cursor/page transaction is ready but no remote feed is deployed.
+4. Connect the typed UUID outbox to a server mutation endpoint and domain conflict handling; the new outbox is not yet wired to a remote mutation processor.
 5. Add app-resume and OS background scheduling, then test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
 
 This is an incremental migration. The current foundation closes the unauthenticated-cache exposure and establishes secure session/outbox boundaries; it does not yet make every feature a SQLite single source of truth.
