@@ -65,8 +65,8 @@ export default async function AllProductsPage({
     if (q) params.set('q', q);
     if (sort !== 'newest') params.set('sort', sort);
     if (inStock === '1') params.set('inStock', '1');
-    if (minPrice) params.set('minPrice', String(minPrice));
-    if (maxPrice) params.set('maxPrice', String(maxPrice));
+    if (minPrice !== null) params.set('minPrice', String(minPrice));
+    if (maxPrice !== null) params.set('maxPrice', String(maxPrice));
     return `/products?${params.toString()}`;
   };
 
