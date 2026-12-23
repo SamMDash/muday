@@ -100,10 +100,14 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
   // Create address
   Future<bool> createAddress(AddressModel address) async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final newAddress = await _service.createAddress(address);
+      if (!_isCurrent(owner, generation)) return false;
       final updatedList = [
         ...state.addresses.map(
           (existing) => newAddress.isDefault
@@ -115,6 +119,7 @@ class AddressNotifier extends StateNotifier<AddressState> {
       state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return false;
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
@@ -122,10 +127,14 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
   // Update address
   Future<bool> updateAddress(String addressId, AddressModel address) async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final updatedAddress = await _service.updateAddress(addressId, address);
+      if (!_isCurrent(owner, generation)) return false;
       final updatedList = state.addresses.map((existing) {
         if (existing.id == addressId) return updatedAddress;
         if (updatedAddress.isDefault && existing.isDefault) {
@@ -136,6 +145,7 @@ class AddressNotifier extends StateNotifier<AddressState> {
       state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return false;
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
@@ -143,10 +153,14 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
   // Delete address
   Future<bool> deleteAddress(String addressId) async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       await _service.deleteAddress(addressId);
+      if (!_isCurrent(owner, generation)) return false;
       final updatedList =
           state.addresses.where((a) => a.id != addressId).toList();
       final clearSelected = state.selectedAddress?.id == addressId;
@@ -157,6 +171,7 @@ class AddressNotifier extends StateNotifier<AddressState> {
       );
       return true;
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return false;
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
@@ -164,10 +179,14 @@ class AddressNotifier extends StateNotifier<AddressState> {
 
   // Set default address
   Future<bool> setDefaultAddress(String addressId) async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final updatedAddress = await _service.setDefaultAddress(addressId);
+      if (!_isCurrent(owner, generation)) return false;
       final updatedList =
           state.addresses.map((a) {
             if (a.id == addressId) {
@@ -180,6 +199,7 @@ class AddressNotifier extends StateNotifier<AddressState> {
       state = state.copyWith(addresses: updatedList, isLoading: false);
       return true;
     } catch (e) {
+      if (!_isCurrent(owner, generation)) return false;
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
