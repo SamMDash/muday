@@ -55,7 +55,7 @@ export async function updateSellerProduct(formData: FormData) {
 
   const { data: ownedProduct, error: lookupError } = await supabase
     .from('products')
-    .select('id, images')
+    .select('id, images, status')
     .eq('id', productId)
     .eq('seller_id', user.id)
     .maybeSingle();
@@ -85,6 +85,9 @@ export async function updateSellerProduct(formData: FormData) {
       count_in_stock: stock,
       images,
       thumbnail_url: images[0],
+      ...(ownedProduct.status === 'approved' || ownedProduct.status === 'rejected'
+        ? { status: 'pending' }
+        : {}),
     })
     .eq('id', productId)
     .eq('seller_id', user.id);
