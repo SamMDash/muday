@@ -40,6 +40,18 @@ Files:
 - `apps/web/app/account/addresses/actions.ts`
 - `apps/web/app/checkout/actions.ts`
 
+### Catalogue filter correctness
+
+- Search results now apply the same minimum/maximum ETB price filters as the all-products and category listings; the filter state is retained when paging through search results.
+- Shared price-query parsing rejects `NaN` and infinite values before they reach PostgREST filters.
+- Pagination preserves an explicit zero minimum/maximum instead of silently dropping it.
+
+Files:
+- `apps/web/lib/catalogue.ts`
+- `apps/web/app/search/page.tsx`
+- `apps/web/app/products/page.tsx`
+- `apps/web/app/products/[category]/page.tsx`
+
 ## Acceptance checklist
 
 - [ ] OAuth Google/Apple, email confirmation, password reset and callback flows pass against configured staging provider settings.
@@ -66,6 +78,7 @@ Phase 4's Flutter analyzer/tests/native builds and Android/iOS accessibility/dev
 - [x] Record Phase 5 scope and safety guardrails.
 - [x] Route Next.js address create/update/default selection through atomic Supabase RPCs.
 - [x] Route checkout address persistence through the atomic RPC and avoid duplicate-order retry ambiguity.
+- [x] Apply ETB price filters consistently on search results and validate numeric query parameters.
 - [ ] Continue full Next.js route/action/component audit and remediation.
 - [ ] Add/extend focused regression tests for the web workflows.
 - [ ] Run permitted automated verification and authenticated browser/device-independent acceptance checks.
