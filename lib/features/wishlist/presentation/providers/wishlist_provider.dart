@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import '../../../cart/data/models/cart_item.dart';
 import '../../../auth/services/auth_service.dart';
 import '../../utils/wishlist_storage.dart';
