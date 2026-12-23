@@ -1,0 +1,108 @@
+# Phase 7 — Platform quality, integration testing and production release
+
+**Working branch:** `feat/ethiopian-luxe`
+**Native app:** Flutter Android/iOS (`com.mudayshop.app`)
+**Browser commerce:** Next.js (`apps/web`, intended `app.mudayshop.com`)
+**Marketing website:** Astro (`SamMDash/muday-website`, intended `mudayshop.com`)
+**Backend:** existing Supabase project; no project reset or production migration is authorized by this phase record.
+
+## Purpose
+
+Phase 7 consolidates the release-safety work across the native app, Next.js storefront, Astro marketing site and Supabase integration. It prepares repeatable acceptance checks, aligns public legal/store disclosures with actual product behavior, and records the owner-controlled steps required before deployment or store submission.
+
+The user has requested implementation first and will arrange verification later. This record therefore distinguishes implementation from tests, external provider setup and release approval; no test/build/device check is claimed as passed unless separately recorded with evidence.
+
+## Non-negotiable release guardrails
+
+- Preserve the approved Muday black-and-gold Ethiopian-luxe identity and Ethiopian pattern/Tibeb artwork.
+- Keep Flutter as the native Android/iOS app, Next.js as browser commerce and Astro as the public marketing site.
+- Retain the existing Supabase project, data and identity configuration.
+- Keep physical-product card/Stripe/Telebirr payment processing disabled. Seller-direct settlement remains the current product-order model.
+- Keep Apple StoreKit / Google Play Billing membership purchases separate from physical-goods order settlement.
+- Do not change production domains, DNS, Vercel project assignments, production secrets, Supabase production settings, release signing credentials, or store listings without explicit owner approval.
+- Never represent an unsigned iOS artifact or debug-signed Android APK as a production release.
+- Do not create a production deployment, publish a store release, or apply a production migration as part of implementation-only work.
+
+## Implemented in this phase
+
+### Public policy and store-disclosure alignment
+
+- Updated the packaged Flutter privacy and terms documents and the Next.js app's source Markdown so they no longer claim that physical marketplace orders are processed through Stripe/card gateways.
+- Clarified that physical product orders currently use the seller-direct arrangement and that Stripe/Telebirr product-card processing remains disabled.
+- Removed the hard-coded annual membership price from the terms. The applicable membership price, period and benefits must be shown in the relevant Apple/Google purchase flow before confirmation.
+- Clarified that membership purchases are distinct from physical product payments and are handled through Apple/Google store billing.
+- Reworded account-deletion retention statements so they do not promise that every transaction, audit or chat record is immediately erased; legitimate legal, security, dispute and transaction-integrity retention may apply.
+- Rebuilt the store-submission checklist around current package IDs, public policy URLs, accurate data-safety disclosures, membership sandbox testing, account deletion and separate product-payment rails.
+
+### Public account-deletion instructions
+
+- Added a public Astro page at `/account-deletion/` describing the in-app deletion path and support-assisted request path for users who cannot sign in.
+- Added the page to the marketing-site footer, sitemap and privacy-policy cross-link.
+- The page instructs users not to email passwords, one-time codes or payment credentials and explains that certain records may be retained where legally or operationally required.
+- The corresponding public URL is intended for the Play Console account-deletion declaration once the page is deployed and confirmed publicly accessible.
+
+### Existing release-safety controls retained
+
+- Android release builds fail closed without `android/key.properties`, all four signing values and the referenced keystore file.
+- The release workflow validates the keystore password and alias and does not fall back to debug signing.
+- Release tags are required to use semantic versioning.
+- The current iOS workflow artifact is unsigned verification output only; signed TestFlight/App Store distribution requires Apple team, certificate, provisioning profile and APNs capability configuration.
+- The normal repository verification workflow remains manual-dispatch only; routine pushes do not trigger it.
+
+## Cross-platform acceptance plan
+
+### Backend and data integrity
+- Verify Supabase migration history and schema state against the intended release commit.
+- Run RLS and privileged RPC authorization checks with buyer, seller and administrator identities.
+- Exercise Edge Function authentication, validation, replay protection and webhook idempotency.
+- Test concurrent stock reservation, checkout retry, cancellation, fulfillment transitions and account isolation against a disposable/staging database.
+- Verify backup retention, restore procedure, operational monitoring and incident contacts.
+
+### Flutter Android/iOS
+- Run Flutter analysis, unit/widget/integration tests and platform builds.
+- Verify sign-in, account deletion, membership purchase/restore, push notifications, deep links, offline cart sync and cross-account isolation on physical devices.
+- Complete Android release signing and validate the AAB, package ID, permissions and signing fingerprints.
+- Complete iOS signing, entitlements, APNs setup and TestFlight review.
+
+### Next.js browser commerce
+- Run checkout/security tests, TypeScript typecheck and production build.
+- Exercise authenticated buyer and seller workflows in a real browser against staging/preview.
+- Check responsive layouts, keyboard navigation, screen-reader semantics, contrast, image delivery and error/empty/loading states.
+- Verify order/address ownership, seller moderation, fulfillment, returns and idempotent checkout.
+
+### Astro marketing website
+- Run Astro check/build and crawl the public site.
+- Verify the account-deletion, privacy, terms and contact URLs in a private browser session.
+- Review mobile/desktop layouts, keyboard navigation, page metadata, sitemap and canonical URLs.
+- Confirm the public support/legal mailboxes are monitored before listing them in store metadata.
+
+## Owner-controlled release gates
+
+- [ ] Confirm Google Play Console ownership, package registration and Play App Signing.
+- [ ] Confirm Apple Developer Program membership, App Store Connect record and signing team.
+- [ ] Configure and securely back up Android signing credentials.
+- [ ] Configure Apple distribution signing, provisioning profiles and APNs.
+- [ ] Verify Google/Apple OAuth and store membership products for the final package/bundle identifiers.
+- [ ] Confirm public policy and account-deletion URLs are deployed and reachable.
+- [ ] Complete store Data safety / App Privacy disclosures against actual SDK behavior.
+- [ ] Review legal policy and terms with qualified counsel for launch jurisdictions.
+- [ ] Complete sandbox membership purchase/restore and server notification checks.
+- [ ] Obtain explicit approval before any production deployment, production migration, product-payment activation or store submission.
+
+## Verification status
+
+Implementation has been recorded, but the user has deferred verification until a later pass. Flutter analysis/tests, Android/iOS builds, Next.js tests/typecheck/build, Astro checks/build, database integration tests, browser/device checks, signing validation and store-console checks remain unclaimed.
+
+GitHub Actions usage and Vercel deployment quotas have previously constrained verification/deployment. These infrastructure limits must not be misreported as source-code test failures or successful builds.
+
+## Progress
+
+- [x] Align Flutter-packaged, Next.js and Astro public legal copy with the current payment model.
+- [x] Remove stale fixed membership pricing from the published terms.
+- [x] Reconcile account-deletion retention language with legitimate record-retention obligations.
+- [x] Modernize the store-submission checklist.
+- [x] Publish public account-deletion instructions in the Astro site source and add footer/sitemap/privacy links.
+- [x] Preserve Android fail-closed release signing and unsigned-iOS-artifact guardrails.
+- [ ] Complete remaining cross-platform code/security audit and remediation.
+- [ ] Run the deferred automated, integration, browser and device verification pass.
+- [ ] Complete owner-controlled provider, signing, store and deployment gates.
