@@ -27,6 +27,7 @@ class WishlistStorage {
       final key = _keyForUser(userId);
       if (key == null || !_isActiveUser(userId)) return [];
       final wishlistJson = prefs.getString(key);
+      if (!_isActiveUser(userId)) return [];
 
       if (wishlistJson == null) {
         return [];
@@ -51,6 +52,7 @@ class WishlistStorage {
         items.map((item) => item.toJson()).toList(),
       );
       await prefs.setString(key, wishlistJson);
+      if (!_isActiveUser(userId)) await prefs.remove(key);
     } catch (e) {
       // Handle error silently or log to proper logging service
     }
@@ -91,7 +93,7 @@ class WishlistStorage {
       final key = _keyForUser(userId);
       if (key == null) {
         await prefs.remove(_wishlistKey);
-      } else {
+      } else if (_isActiveUser(userId)) {
         await prefs.remove(key);
       }
     } catch (e) {
