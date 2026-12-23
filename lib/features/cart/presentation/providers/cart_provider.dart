@@ -204,9 +204,10 @@ class CartNotifier extends StateNotifier<CartState> {
                     // Map Supabase fields to CartItem
                     return CartItem.fromJson({
                       ...json,
-                      'id': json['id'] ?? _uuid.v4(),
-                      'productId': json['product_id'],
-                      'quantity': json['qty'],
+                      '_id': json['_id'] ?? json['id'] ?? _uuid.v4(),
+                      'product': json['product'] ??
+                          json['product_id'] ?? json['productId'],
+                      'qty': json['qty'] ?? json['quantity'],
                     });
                   } catch (e) {
                     return null;
