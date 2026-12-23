@@ -38,14 +38,12 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   Timer? _realtimeRefreshDebounce;
 
   late final ChatService _chatService;
-  late final AuthService _authService;
 
   @override
   void initState() {
     super.initState();
     _chatService = ref.read(chatServiceProvider);
-    _authService = ref.read(authServiceProvider);
-    _activeUserId = _authService.user?.id;
+    _activeUserId = ref.read(authServiceProvider).user?.id;
     if (_activeUserId != null) _subscribeToInbox(_activeUserId!);
     _loadConversations(initial: true);
   }
