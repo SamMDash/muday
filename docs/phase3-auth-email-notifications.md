@@ -31,7 +31,7 @@ Status: implementation in progress. Work is on `feat/ethiopian-luxe`; `main` rem
 - Password-reset responses are intentionally generic to prevent account enumeration.
 - Added a two-step email-change flow in both the Next.js account settings and Flutter profile editor: send a reauthentication code to the current email, then submit the code with the new address; Supabase sends the confirmation links and the callback returns to account settings.
 - Signup confirmation can be resent from the Next.js registration screen without putting the email address in the URL. Web and native signup, resend, password-reset and login responses are now generic to avoid account enumeration; native auth logs no longer print email addresses, full Supabase user/session responses or raw signup errors.
-- Added a Node security test suite for the web authentication paths, including callback-origin and nested-form regression checks, plus Flutter static regression coverage for native account-enumeration protections.
+- Added a Node security test suite for the web authentication paths, including callback-origin and nested-form regression checks, plus Flutter regression coverage for native account-enumeration protections and executable unit tests for notification category preferences.
 
 ### Notifications and app links
 
