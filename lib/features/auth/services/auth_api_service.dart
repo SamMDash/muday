@@ -82,11 +82,7 @@ class AuthApiService {
           if (businessCategory != null) 'businessCategory': businessCategory,
         },
       );
-      _logger.i('=== _client.auth.signUp response ===');
-      _logger.i('response.user: ${response.user}');
-      _logger.i('response.user?.email: ${response.user?.email}');
-      _logger.i('response.user?.id: ${response.user?.id}');
-      _logger.i('response.session: ${response.session}');
+      _logger.i('Buyer signup request completed; confirmationRequired=${response.session == null}');
 
       if (response.user == null) {
         _logger.e('Registration failed: response.user is null');
@@ -102,9 +98,8 @@ class AuthApiService {
 
       return (true, needsEmailConfirmation);
     } catch (e) {
-      _logger.e('=== _client.auth.signUp threw error ===');
-      _logger.e('Error type: ${e.runtimeType}');
-      _logger.e('Error message: $e');
+      final code = e is supabase.AuthException ? (e.statusCode ?? 'auth_error') : 'unexpected_error';
+      _logger.e('Buyer signup failed ($code)');
       rethrow;
     }
   }
@@ -142,12 +137,10 @@ class AuthApiService {
           'seller_profile': normalizedSellerProfile,
         },
       );
-      _logger.i('=== _client.auth.signUp (seller) response ===');
-      _logger.i('response.user: ${response.user}');
-      _logger.i('response.session: ${response.session}');
+      _logger.i('Seller signup request completed; confirmationRequired=${response.session == null}');
 
       if (response.user == null) {
-        _logger.e('Seller registration failed: response.user is null');
+        _logger.e('Seller registration failed: no user returned');
         throw supabase.AuthException(
           'Seller registration failed',
           statusCode: '400',
@@ -165,7 +158,8 @@ class AuthApiService {
     } catch (e) {
       _logger.e('=== _client.auth.signUp (seller) threw error ===');
       _logger.e('Error type: ${e.runtimeType}');
-      _logger.e('Error message: $e');
+      final code = e is supabase.AuthException ? (e.statusCode ?? 'auth_error') : 'unexpected_error';
+      _logger.e('Seller signup failed ($code)');
       rethrow;
     }
   }
