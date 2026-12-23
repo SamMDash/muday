@@ -1,174 +1,145 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import '../data/models/cart_item.dart';
 
-/// Local storage service for cart items
-/// Stores account-scoped cart snapshots; null user IDs never read or write data
+/// SQLite-backed, account-scoped cart snapshots.
 class CartStorage {
-  static const String _cartKey = 'local_cart_items';
+  static const String _legacyKey = 'local_cart_items';
+  static const String _entityType = 'cart_item';
 
-  static bool _isActiveUser(String? userId) {
-    if (userId == null || userId.isEmpty) return false;
-    try {
-      return Supabase.instance.client.auth.currentUser?.id == userId;
-    } catch (_) {
-      return false;
-    }
-  }
+  static LocalEntityStore get _store => LocalEntityStore();
 
-  static String? _keyForUser(String? userId) =>
-      userId == null || userId.isEmpty ? null : '${_cartKey}_${userId}';
+  static bool _isActiveUser(String? userId) =>
+      userId != null &&
+      userId.isNotEmpty &&
+      Supabase.instance.client.auth.currentSession != null &&
+      Supabase.instance.client.auth.currentUser?.id == userId;
 
-  /// Get cart items from local storage
   static Future<List<CartItem>> getLocalCart({String? userId}) async {
+    if (!_isActiveUser(userId)) return [];
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _keyForUser(userId);
-      if (key == null || !_isActiveUser(userId)) return [];
-      final cartJson = prefs.getString(key);
+      final store = _store;
+      var rows = await store.getAll(_entityType);
       if (!_isActiveUser(userId)) return [];
 
-      if (cartJson == null) {
-        return [];
+      // One-time migration of this account's previous SharedPreferences cart.
+      if (rows.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        final legacy = prefs.getString('${_legacyKey}_${userId!}');
+        if (_isActiveUser(userId) && legacy != null) {
+          final decoded = jsonDecode(legacy) as List<dynamic>;
+          final migrated = decoded
+              .map((value) => CartItem.fromJson(
+                    Map<String, dynamic>.from(value as Map),
+                  ))
+              .toList();
+          await saveLocalCart(migrated, userId: userId);
+          if (_isActiveUser(userId)) {
+            await prefs.remove('${_legacyKey}_${userId}');
+          }
+          rows = await store.getAll(_entityType);
+        }
       }
-
-      final List<dynamic> cartData = json.decode(cartJson);
-      final items = cartData.map((json) => CartItem.fromJson(json)).toList();
-      return items;
-    } catch (e) {
+      if (!_isActiveUser(userId)) return [];
+      return rows
+          .map((row) => CartItem.fromJson(row.payload))
+          .toList(growable: false);
+    } catch (_) {
       return [];
     }
   }
 
-  /// Save cart items to local storage
-  static Future<void> saveLocalCart(List<CartItem> items, {String? userId}) async {
+  static Future<void> saveLocalCart(
+    List<CartItem> items, {
+    String? userId,
+  }) async {
+    if (!_isActiveUser(userId)) return;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _keyForUser(userId);
-      if (key == null || !_isActiveUser(userId)) return;
-      final cartJson = json.encode(items.map((item) => item.toJson()).toList());
-      await prefs.setString(key, cartJson);
-      if (!_isActiveUser(userId)) await prefs.remove(key);
-    } catch (e) {
-      // Handle error silently
+      final records = <String, Map<String, dynamic>>{};
+      for (final item in items) {
+        records[item.productId] = item.toJson();
+      }
+      await _store.replaceSnapshot(entityType: _entityType, records: records);
+    } catch (_) {
+      // A stale account must never be allowed to write into another account.
     }
   }
 
-  /// Add item to local cart
-  static Future<void> addToLocalCart(CartItem item, {String? userId}) async {
-    final currentItems = await getLocalCart(userId: userId);
-
-    // Check if item already exists
-    final existingIndex = currentItems.indexWhere(
-      (existing) => existing.productId == item.productId,
-    );
-
-    if (existingIndex != -1) {
-      // Update quantity if item exists
-      currentItems[existingIndex] = currentItems[existingIndex].copyWith(
-        quantity: currentItems[existingIndex].quantity + item.quantity,
+  static Future<void> addToLocalCart(
+    CartItem item, {
+    String? userId,
+  }) async {
+    final items = await getLocalCart(userId: userId);
+    final index = items.indexWhere((entry) => entry.productId == item.productId);
+    if (index >= 0) {
+      items[index] = items[index].copyWith(
+        quantity: items[index].quantity + item.quantity,
       );
     } else {
-      // Add new item
-      currentItems.add(item);
+      items.add(item);
     }
-
-    await saveLocalCart(currentItems, userId: userId);
+    await saveLocalCart(items, userId: userId);
   }
 
-  /// Remove item from local cart
-  static Future<void> removeFromLocalCart(String productId, {String? userId}) async {
-    final currentItems = await getLocalCart(userId: userId);
-    currentItems.removeWhere(
+  static Future<void> removeFromLocalCart(
+    String productId, {
+    String? userId,
+  }) async {
+    final items = await getLocalCart(userId: userId);
+    items.removeWhere(
       (item) => item.productId == productId || item.id == productId,
     );
-    await saveLocalCart(currentItems, userId: userId);
+    await saveLocalCart(items, userId: userId);
   }
 
-  /// Update item quantity in local cart
   static Future<void> updateLocalCartQuantity(
     String productId,
     int quantity, {
     String? userId,
   }) async {
-    final currentItems = await getLocalCart(userId: userId);
-    final itemIndex = currentItems.indexWhere(
+    final items = await getLocalCart(userId: userId);
+    final index = items.indexWhere(
       (item) => item.productId == productId || item.id == productId,
     );
-
-    if (itemIndex != -1) {
-      if (quantity <= 0) {
-        // Remove item if quantity is 0 or less
-        currentItems.removeAt(itemIndex);
-      } else {
-        // Update quantity
-        currentItems[itemIndex] = currentItems[itemIndex].copyWith(
-          quantity: quantity,
-        );
-      }
-      await saveLocalCart(currentItems, userId: userId);
+    if (index < 0) return;
+    if (quantity <= 0) {
+      items.removeAt(index);
+    } else {
+      items[index] = items[index].copyWith(quantity: quantity);
     }
+    await saveLocalCart(items, userId: userId);
   }
 
-  /// Check if item is in local cart
-  static Future<bool> isInLocalCart(String productId, {String? userId}) async {
+  static Future<bool> isInLocalCart(
+    String productId, {
+    String? userId,
+  }) async {
     final items = await getLocalCart(userId: userId);
     return items.any((item) => item.productId == productId);
   }
 
-  /// Clear local cart (used when syncing with server)
   static Future<void> clearLocalCart({String? userId}) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _keyForUser(userId);
-      if (key == null) {
-        await prefs.remove(_cartKey);
-      } else if (_isActiveUser(userId)) {
-        await prefs.remove(key);
-      }
-    } catch (e) {
-      // Handle error silently
-    }
+    if (!_isActiveUser(userId)) return;
+    await _store.replaceSnapshot(
+      entityType: _entityType,
+      records: const {},
+    );
   }
 
-  /// Sync local cart with server cart
-  /// This merges local items with server items, preferring server data but validating it
   static Future<List<CartItem>> mergeWithServerCart(
     List<CartItem> serverItems, {
     String? userId,
   }) async {
     final localItems = await getLocalCart(userId: userId);
-    final mergedItems = <CartItem>[];
-    final serverProductIds = <String, CartItem>{};
-
-    // Create a map of server items by productId for easy lookup
-    for (final serverItem in serverItems) {
-      serverProductIds[serverItem.productId] = serverItem;
+    final merged = <String, CartItem>{
+      for (final item in serverItems) item.productId: item,
+    };
+    for (final item in localItems) {
+      merged.putIfAbsent(item.productId, () => item);
     }
-
-    // Process server items - but validate them first
-    for (final serverItem in serverItems) {
-      // Skip obviously corrupted items (quantity > 99 or empty productId)
-      if (serverItem.quantity > 99 ||
-          serverItem.productId.isEmpty ||
-          serverItem.name.isEmpty) {
-        continue; // Skip this corrupted item
-      }
-
-      // Use server quantity as the authoritative source, but cap it at reasonable values
-      final finalQuantity = serverItem.quantity > 10 ? 1 : serverItem.quantity;
-
-      mergedItems.add(serverItem.copyWith(quantity: finalQuantity));
-    }
-
-    // Add local items that don't exist on server
-    for (final localItem in localItems) {
-      if (!serverProductIds.containsKey(localItem.productId)) {
-        mergedItems.add(localItem);
-      }
-    }
-
-    return mergedItems;
+    return merged.values.toList(growable: false);
   }
 }
