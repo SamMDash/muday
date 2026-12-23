@@ -70,7 +70,6 @@ class LocalStorageService {
 
   /// Persist the profile under its account ID to prevent account crossover.
   Future<void> persistUser(model.User user) async {
-    final prefs = await SharedPreferences.getInstance();
     await _secureStorage.write(
       key: _userDataKey(user.id),
       value: json.encode(user.toJson()),
