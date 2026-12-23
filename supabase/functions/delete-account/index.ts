@@ -71,9 +71,11 @@ serve(async (req) => {
       .from("orders")
       .update({ user_id: null })
       .eq("user_id", targetUserId);
-    if (orderAnonError && !orderAnonError.message.toLowerCase().includes("does not exist")) {
-      console.error("Failed to anonymize orders for user:", orderAnonError);
-      throw new Error(`Critical failure anonymizing user orders: ${orderAnonError.message}`);
+    if (orderAnonError) {
+      console.error("Failed to anonymize orders for account deletion", {
+        code: orderAnonError.code,
+      });
+      throw new Error("Account deletion could not be completed.");
     }
 
     // Clean up personal and shopping data before auth deletion
@@ -91,28 +93,35 @@ serve(async (req) => {
 
     for (const [table, column] of cleanupTables) {
       const { error } = await serviceClient.from(table).delete().eq(column, targetUserId);
-      if (error && !error.message.toLowerCase().includes("does not exist")) {
-        console.error(`Cleanup failed for ${table}:`, error);
-        // Fail-closed for core profile tables
-        if (table === "profiles" || table === "buyer_profiles" || table === "seller_profiles") {
-          throw new Error(`Failed to remove user record from ${table}: ${error.message}`);
-        }
+      if (error) {
+        console.error("Account data cleanup failed", {
+          table,
+          code: error.code,
+        });
+        // Never report successful deletion while a configured personal-data
+        // cleanup step has failed. The request can be retried after remediation.
+        throw new Error("Account deletion could not be completed.");
       }
     }
 
     const { error: deleteAuthError } =
       await serviceClient.auth.admin.deleteUser(targetUserId);
     if (deleteAuthError) {
-      console.error("Failed to delete auth user:", deleteAuthError);
-      throw new Error(`Failed to delete user authentication record: ${deleteAuthError.message}`);
+      console.error("Failed to delete auth user during account deletion", {
+        code: deleteAuthError.code,
+      });
+      throw new Error("Account deletion could not be completed.");
     }
 
     return json({ success: true, userId: targetUserId });
   } catch (error) {
-    console.error("Account deletion failed", error);
+    console.error(
+      "Account deletion failed",
+      error instanceof Error ? error.name : "UnknownError",
+    );
     return json({
       success: false,
-      error: error instanceof Error ? error.message : "Account deletion failed",
+      error: "Account deletion could not be completed. Please contact support@muday.com.",
     }, 500);
   }
 });
