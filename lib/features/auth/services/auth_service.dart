@@ -172,7 +172,7 @@ class AuthService extends StateNotifier<AuthState> {
       final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
         profile.id,
       );
-      final pendingFee = cachedProfile != null &&
+      final pendingFee =
           _requiresRegistrationFee(profile) &&
           !profile.registrationFeePaid &&
           !skippedFee;
@@ -210,6 +210,9 @@ class AuthService extends StateNotifier<AuthState> {
         'display_name': metadata['full_name'] ?? metadata['name'] ?? session.user.email ?? '',
         'role': metadata['role'] ?? 'buyer',
       });
+      final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
+        profile.id,
+      );
       state = AuthState(
         isAuthenticated: true,
         user: profile,
@@ -217,6 +220,9 @@ class AuthService extends StateNotifier<AuthState> {
         tokenExpiry: session.expiresAt == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(session.expiresAt! * 1000),
+        pendingRegistrationFee: _requiresRegistrationFee(profile) &&
+            !profile.registrationFeePaid &&
+            !skippedFee,
         isPasswordRecovery: passwordRecovery || state.isPasswordRecovery,
       );
     }
