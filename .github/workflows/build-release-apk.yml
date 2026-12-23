@@ -12,7 +12,7 @@ on:
                 required: true
                 default: "v1.0.0"
             build_android:
-                description: "Build Android APK"
+                description: "Build signed Android App Bundle and ABI-specific APKs"
                 type: boolean
                 required: true
                 default: true
@@ -327,10 +327,6 @@ jobs:
                   name: ios-ipa
                   path: build/ios/ipa-release/muday-*.ipa
                   retention-days: 1
-
-            - name: Remove temporary iOS environment files
-              if: always()
-              run: rm -f .env
 
     verify-nextjs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_web == true }}
