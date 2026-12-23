@@ -106,3 +106,21 @@ test('editing an approved or rejected seller listing resubmits it for moderation
   assert.match(productActions, /ownedProduct\.status === 'approved' \|\| ownedProduct\.status === 'rejected'/);
   assert.match(productActions, /status: 'pending'/);
 });
+
+test('seller application uses the canonical callback and does not expose email or auth errors', () => {
+  const sellerApply = read('apps/web/app/seller/apply/actions.ts');
+  assert.match(sellerApply, /getSiteOrigin\(\)/);
+  assert.doesNotMatch(sellerApply, /headers\(\)/);
+  assert.match(sellerApply, /seller application signup failed/);
+  assert.doesNotMatch(sellerApply, /fail\(error\.message\)/);
+  assert.match(sellerApply, /redirect\('\/seller\/application-submitted'\)/);
+  assert.doesNotMatch(sellerApply, /application-submitted\?email=/);
+});
+
+test('review submission validates product UUID and returns generic database errors', () => {
+  const reviewAction = read('apps/web/app/product/[id]/review-actions.ts');
+  assert.match(reviewAction, /uuid\.test\(productId\)/);
+  assert.match(reviewAction, /requestedSlug/);
+  assert.match(reviewAction, /product review submission failed/);
+  assert.doesNotMatch(reviewAction, /back\(error\.message\)/);
+});
