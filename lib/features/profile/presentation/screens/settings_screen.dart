@@ -31,7 +31,158 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
 
-  /// Format bytes to human readable
+  Future<void> _loadPrivacyPreference() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+
+    setState(() {
+      _privacyChoicesEnabled = prefs.getBool('analytics_enabled') ?? true;
+    });
+  }
+
+  Future<void> _updatePrivacyPreference(bool enabled) async {
+    final previousValue = _privacyChoicesEnabled;
+    setState(() {
+      _privacyChoicesEnabled = enabled;
+      _isSavingPrivacyPreference = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('analytics_enabled', enabled);
+      await prefs.setBool('crash_reporting_enabled', enabled);
+
+      final analyticsService = await AnalyticsService.getInstance();
+      await analyticsService.setUserPreferences(
+        analyticsEnabled: enabled,
+        crashReportingEnabled: enabled,
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _privacyChoicesEnabled = previousValue;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to update privacy preferences. Try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSavingPrivacyPreference = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleDeleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Account?'),
+        content: const Text(
+          'This action is permanent and cannot be undone. All your personal data, saved addresses, orders, cart items, and chat history will be permanently deleted from our servers.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppDesignSystem.error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete My Account'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isProcessing = true);
+    try {
+      final success = await ref.read(authServiceProvider.notifier).deleteAccount();
+      if (!mounted) return;
+
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Your account has been deleted successfully.'),
+            backgroundColor: AppDesignSystem.success,
+          ),
+        );
+        context.go('/');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to delete account. Please try again later.'),
+            backgroundColor: AppDesignSystem.error,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error deleting account: $e'),
+          backgroundColor: AppDesignSystem.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  Future<void> _handleSignOutEverywhere() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sign out everywhere?'),
+        content: const Text(
+          'This will revoke your active refresh-token sessions on all devices and browsers. Any access token already issued may remain valid until it expires. You will need to sign in again.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Sign out everywhere'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isProcessing = true);
+    try {
+      final success = await ref
+          .read(authServiceProvider.notifier)
+          .logoutEverywhere();
+      if (!mounted) return;
+
+      if (success) {
+        context.go('/login');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not revoke all sessions. Please try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
@@ -216,6 +367,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+
+  Widget _buildAppBar(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Colors.transparent,
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
+              onPressed: () => context.pop(),
+            ),
+            centerTitle: true,
+            title: Text(
+              'SETTINGS',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.heading,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2.0,
+              ),
+            ),
+            actions: const [
+              SizedBox(width: 48), // Balancing the leading icon
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   String _selectedLanguageLabel(BuildContext context, Locale? locale) {
     if (locale == null) {
