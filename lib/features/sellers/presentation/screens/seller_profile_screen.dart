@@ -1175,12 +1175,18 @@ class _CircleActionButton extends StatelessWidget {
 final sellerProfileProvider = StreamProvider.family<SellerProfile?, String>((
   ref,
   sellerId,
-) {
+) async* {
   final store = ref.watch(localEntityStoreProvider);
-  // Populate or refresh the account-scoped SQLite snapshot. The screen observes
-  // only the local stream, so a slow network never blocks cached profile data.
-  unawaited(SellerService.getSellerProfile(sellerId));
-  return store.watch('seller_profile').map((records) {
+  var cached = await store.getById('seller_profile', sellerId);
+  if (cached != null) yield SellerProfile.fromJson(cached.payload);
+
+  // Cold-cache users see the normal loading state until the first fetch ends;
+  // returning users see the local profile immediately while it reconciles.
+  await SellerService.getSellerProfile(sellerId);
+  cached = await store.getById('seller_profile', sellerId);
+  yield cached == null ? null : SellerProfile.fromJson(cached.payload);
+
+  yield* store.watch('seller_profile').map((records) {
     for (final record in records) {
       if (record.entityId == sellerId) {
         return SellerProfile.fromJson(record.payload);
