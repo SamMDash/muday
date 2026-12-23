@@ -146,32 +146,26 @@ class AuthService extends StateNotifier<AuthState> {
   }) async {
     final isNewUser = _pendingNewUser;
     _pendingNewUser = false;
+
     try {
-      model.User profile;
-      if (forceRefresh) {
-        await Future.delayed(const Duration(milliseconds: 500));
-      }
-
-      // Attempt to fetch existing profile
-      try {
-        profile = await _authApiService.fetchProfile(
-          session.user.id,
-          forceRefresh,
-        );
-      } catch (e) {
-        // If profile doesn't exist, create it from auth metadata
-        _logger.i(
-          'Profile not found, creating new one for user: ${session.user.id}',
-        );
-        profile = await _authApiService.createProfileFromAuth(session.user);
-      }
-
-      await _localStorageService.persistUser(profile);
+      // The Supabase SDK restores its persisted session locally. Once that
+      // authenticated session is available, hydrate the UI from the matching
+      // local profile before attempting any profile API request.
+      final cachedProfile = await _localStorageService.loadUser(session.user.id);
+      final metadata = session.user.userMetadata ?? const <String, dynamic>{};
+      final profile = cachedProfile ?? model.User.fromJson({
+        'id': session.user.id,
+        'email': session.user.email ?? '',
+        'name': metadata['full_name'] ?? metadata['name'] ?? '',
+        'display_name': metadata['full_name'] ?? metadata['name'] ?? session.user.email ?? '',
+        'role': metadata['role'] ?? 'buyer',
+        'photo_url': metadata['avatar_url'] ?? metadata['picture'],
+      });
 
       final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
         profile.id,
       );
-      final pendingFee =
+      final pendingFee = cachedProfile != null &&
           _requiresRegistrationFee(profile) &&
           !profile.registrationFeePaid &&
           !skippedFee;
@@ -181,24 +175,90 @@ class AuthService extends StateNotifier<AuthState> {
         isAuthenticated: true,
         user: profile,
         token: session.accessToken,
-        tokenExpiry: DateTime.fromMillisecondsSinceEpoch(
-          session.expiresAt! * 1000,
-        ),
+        tokenExpiry: session.expiresAt == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(session.expiresAt! * 1000),
         pendingRegistrationFee: pendingFee,
         isNewUser: isNewUser,
         isPasswordRecovery: passwordRecovery || state.isPasswordRecovery,
       );
+
+      // Refresh the profile in the background. A timeout, airplane mode, or
+      // transient API failure must never turn a valid persisted session into
+      // a signed-out state or block the first authenticated frame.
+      unawaited(_refreshProfile(
+        session,
+        fallback: profile,
+        createIfMissing: isNewUser,
+      ));
     } catch (e) {
       if (!mounted) return;
-      _logger.e('User profile synchronization failed (${e.runtimeType})');
-      state = AuthState.error('We could not finish signing you in. Please try again.');
+      _logger.e('Local session restoration failed (${e.runtimeType})');
+      // A valid Supabase session still represents an authenticated user.
+      // Keep a minimal identity instead of incorrectly showing the login UI.
+      final metadata = session.user.userMetadata ?? const <String, dynamic>{};
+      final profile = model.User.fromJson({
+        'id': session.user.id,
+        'email': session.user.email ?? '',
+        'name': metadata['full_name'] ?? metadata['name'] ?? '',
+        'display_name': metadata['full_name'] ?? metadata['name'] ?? session.user.email ?? '',
+        'role': metadata['role'] ?? 'buyer',
+      });
+      state = AuthState(
+        isAuthenticated: true,
+        user: profile,
+        token: session.accessToken,
+        tokenExpiry: session.expiresAt == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(session.expiresAt! * 1000),
+        isPasswordRecovery: passwordRecovery || state.isPasswordRecovery,
+      );
+    }
+  }
+
+  Future<void> _refreshProfile(
+    Session session, {
+    required model.User fallback,
+    bool createIfMissing = false,
+  }) async {
+    try {
+      model.User profile;
+      try {
+        profile = await _authApiService.fetchProfile(session.user.id, true);
+      } catch (_) {
+        if (!createIfMissing) rethrow;
+        profile = await _authApiService.createProfileFromAuth(session.user);
+      }
+
+      await _localStorageService.persistUser(profile);
+      final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
+        profile.id,
+      );
+      final pendingFee = _requiresRegistrationFee(profile) &&
+          !profile.registrationFeePaid &&
+          !skippedFee;
+
+      if (!mounted || state.user?.id != session.user.id) return;
+      state = AuthState(
+        isAuthenticated: true,
+        user: profile,
+        token: session.accessToken,
+        tokenExpiry: session.expiresAt == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(session.expiresAt! * 1000),
+        pendingRegistrationFee: pendingFee,
+        isNewUser: state.isNewUser,
+        isPasswordRecovery: state.isPasswordRecovery,
+      );
+    } catch (e) {
+      _logger.w('Background profile refresh deferred; keeping local profile (${e.runtimeType})');
     }
   }
 
   Future<void> _handleSignOut() async {
+    // Lock protected UI synchronously before any disk cleanup begins.
+    if (mounted) state = AuthState.initial;
     await _localStorageService.clearLocalData();
-    if (!mounted) return;
-    state = AuthState.initial;
   }
 
   @override
