@@ -12,6 +12,7 @@ const signup = read('apps/web/app/register/actions.ts');
 const reset = read('apps/web/app/forgot-password/actions.ts');
 const callback = read('apps/web/app/auth/callback/route.ts');
 const siteOrigin = read('apps/web/lib/site-origin.ts');
+const supabaseConfig = read('supabase/config.toml');
 const safeRedirect = read('apps/web/lib/safe-redirect.ts');
 const settingsActions = read('apps/web/app/account/settings/actions.ts');
 const settingsPage = read('apps/web/app/account/settings/page.tsx');
@@ -51,6 +52,12 @@ test('auth callback redirects only to the configured site origin', () => {
   assert.doesNotMatch(callback, /new URL\(next, origin\).*request\.url/s);
   assert.doesNotMatch(callback, /const \{ searchParams, origin \}/);
   assert.match(callback, /status: 503/);
+});
+
+test('Supabase redirect allowlist covers only this Vercel project preview host pattern', () => {
+  assert.match(supabaseConfig, /https:\/\/muday-\*-muday\.vercel\.app\/\*\*/);
+  assert.match(supabaseConfig, /https:\/\/app\.mudayshop\.com\/auth\/callback/);
+  assert.match(supabaseConfig, /muday:\/\/auth/);
 });
 
 test('OAuth callback exchanges PKCE code and restricts the return path', () => {
