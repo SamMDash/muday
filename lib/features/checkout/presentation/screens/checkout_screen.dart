@@ -378,6 +378,8 @@ class CheckoutScreen extends ConsumerWidget {
                                   children: [
                                     Text(
                                       item.name,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                       ),
