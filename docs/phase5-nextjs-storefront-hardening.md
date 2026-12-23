@@ -7,7 +7,9 @@
 
 ## Roadmap reconciliation
 
-This phase follows the focused Phase 1–4 remediation sequence and consolidates the unfinished web-facing work from the original Stage 5, Stage 7, Stage 8, Stage 9 and Stage 10 plans. It does not duplicate Flutter native work (Stage 6) or claim the overall release-readiness work (Stage 10) is complete.
+This is **Phase 5 of the authoritative Muday roadmap** (Phase 0 baseline plus Phases 1–7). It covers Next.js web commerce modernization across buyer, seller and administrator routes. Repository documents named Stage 5–10 are implementation/workstream records, not replacements for the master phase sequence. Do not renumber the roadmap around those files.
+
+Phase 6 is the separate Astro marketing website improvement. Phase 7 is cross-platform quality, integration testing and production release. Neither belongs to Phase 5. Flutter native modernization remains Phase 4; Phase 5 must maintain visual and workflow consistency with that native app without expanding Flutter Web.
 
 ## Guardrails
 
@@ -24,8 +26,9 @@ This phase follows the focused Phase 1–4 remediation sequence and consolidates
 2. Discovery: search suggestions, filters, sorting, pagination, product galleries and loading/empty/error/out-of-stock states.
 3. Buyer commerce: cart persistence, address ownership/default invariants, idempotent checkout, stock concurrency, order history/tracking/cancellation/returns.
 4. Seller/admin handoffs: seller application and approval, product submission/moderation, fulfillment and report workflows.
-5. Web quality: responsive browser checks, keyboard/screen-reader semantics, focus, contrast, image delivery and Core Web Vitals.
-6. Verification: run existing web security/checkout tests, typecheck and production build when a permitted environment/Actions allowance is available; perform authenticated staging/browser workflows.
+5. Web quality: responsive browser checks, keyboard/screen-reader semantics, focus, contrast, image delivery and SEO foundations.
+6. Preserve consistency with the Phase 4 Flutter app and shared Supabase rules; do not rework Flutter screens here.
+7. Verification: run existing web security/checkout tests, typecheck and production build when a permitted environment/Actions allowance is available; perform authenticated staging/browser workflows.
 
 ## Implemented in this phase
 
@@ -66,6 +69,11 @@ Files:
 - [ ] Node checkout/security tests, Next.js typecheck and production build pass.
 - [ ] No product-payment flag is enabled; no production domain/provider/release configuration is changed.
 
+## Phase boundaries
+
+- **Phase 6 (not part of this phase):** Astro marketing website brand/editorial content, homepage/category/seller conversion, legal/support content, SEO, accessibility and performance.
+- **Phase 7 (not part of this phase):** full cross-platform automated/browser/security verification, physical-device/TestFlight/release builds, deployment, monitoring, backups and final release readiness.
+
 ## Verification boundary
 
 The address RPCs were inspected in source and the Next.js actions were updated to call their atomic interfaces. This remote GitHub-only workflow has not run Node tests, TypeScript checks, a Next.js production build, browser automation or staging buyer/seller flows. Do not describe Phase 5 as complete until those checks pass.
@@ -79,6 +87,7 @@ Phase 4's Flutter analyzer/tests/native builds and Android/iOS accessibility/dev
 - [x] Route Next.js address create/update/default selection through atomic Supabase RPCs.
 - [x] Route checkout address persistence through the atomic RPC and avoid duplicate-order retry ambiguity.
 - [x] Apply ETB price filters consistently on search results and validate numeric query parameters.
+- [x] Align the Phase 5 record with the authoritative seven-phase roadmap and keep Astro marketing work (Phase 6) and release gates (Phase 7) separate.
 - [ ] Continue full Next.js route/action/component audit and remediation.
 - [ ] Add/extend focused regression tests for the web workflows.
 - [ ] Run permitted automated verification and authenticated browser/device-independent acceptance checks.
