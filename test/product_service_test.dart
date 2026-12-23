@@ -69,6 +69,18 @@ void main() {
         throwsA(isA<StateError>()),
       );
       await expectLater(
+        guestService.getMainCategories(),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        guestService.getSubCategories(brand: 'HABESHA DRESS'),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        guestService.getSearchSuggestions('dress'),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
         guestService.getBrandCategoryMap(),
         throwsA(isA<StateError>()),
       );
