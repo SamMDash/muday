@@ -620,72 +620,83 @@ class _AddEditAddressSheetState extends ConsumerState<AddEditAddressSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _cityController,
-                        decoration: const InputDecoration(
-                          labelText: 'City',
-                          prefixIcon: Icon(Icons.location_city),
-                        ),
-                        validator:
-                            (value) =>
-                                value?.isEmpty ?? true
-                                    ? 'Please enter city'
-                                    : null,
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final city = TextFormField(
+                      controller: _cityController,
+                      decoration: const InputDecoration(
+                        labelText: 'City',
+                        prefixIcon: Icon(Icons.location_city),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _stateController,
-                        decoration: const InputDecoration(
-                          labelText: 'State/Region',
-                          prefixIcon: Icon(Icons.map_outlined),
-                        ),
-                        validator:
-                            (value) =>
-                                value?.isEmpty ?? true
-                                    ? 'Please enter state'
-                                    : null,
+                      validator: (value) =>
+                          value?.isEmpty ?? true ? 'Please enter city' : null,
+                    );
+                    final region = TextFormField(
+                      controller: _stateController,
+                      decoration: const InputDecoration(
+                        labelText: 'State/Region',
+                        prefixIcon: Icon(Icons.map_outlined),
                       ),
-                    ),
-                  ],
+                      validator: (value) =>
+                          value?.isEmpty ?? true ? 'Please enter state' : null,
+                    );
+                    if (constraints.maxWidth < 420) {
+                      return Column(
+                        children: [
+                          city,
+                          const SizedBox(height: 16),
+                          region,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: city),
+                        const SizedBox(width: 16),
+                        Expanded(child: region),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _postalCodeController,
-                        decoration: const InputDecoration(
-                          labelText: 'Postal Code',
-                          prefixIcon: Icon(Icons.markunread_mailbox_outlined),
-                        ),
-                        validator:
-                            (value) =>
-                                value?.isEmpty ?? true
-                                    ? 'Please enter postal code'
-                                    : null,
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final postalCode = TextFormField(
+                      controller: _postalCodeController,
+                      decoration: const InputDecoration(
+                        labelText: 'Postal Code',
+                        prefixIcon: Icon(Icons.markunread_mailbox_outlined),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _countryController,
-                        decoration: const InputDecoration(
-                          labelText: 'Country',
-                          prefixIcon: Icon(Icons.flag_outlined),
-                        ),
-                        validator:
-                            (value) =>
-                                value?.isEmpty ?? true
-                                    ? 'Please enter country'
-                                    : null,
+                      validator: (value) => value?.isEmpty ?? true
+                          ? 'Please enter postal code'
+                          : null,
+                    );
+                    final country = TextFormField(
+                      controller: _countryController,
+                      decoration: const InputDecoration(
+                        labelText: 'Country',
+                        prefixIcon: Icon(Icons.flag_outlined),
                       ),
-                    ),
-                  ],
+                      validator: (value) =>
+                          value?.isEmpty ?? true ? 'Please enter country' : null,
+                    );
+                    if (constraints.maxWidth < 420) {
+                      return Column(
+                        children: [
+                          postalCode,
+                          const SizedBox(height: 16),
+                          country,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: postalCode),
+                        const SizedBox(width: 16),
+                        Expanded(child: country),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
                 CheckboxListTile(
