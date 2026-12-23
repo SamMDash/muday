@@ -7,14 +7,16 @@ import '../data/models/cart_item.dart';
 class CartStorage {
   static const String _cartKey = 'local_cart_items';
 
-  static String _keyForUser(String? userId) =>
-      userId == null ? _cartKey : '${_cartKey}_${userId}';
+  static String? _keyForUser(String? userId) =>
+      userId == null || userId.isEmpty ? null : '${_cartKey}_${userId}';
 
   /// Get cart items from local storage
   static Future<List<CartItem>> getLocalCart({String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final cartJson = prefs.getString(_keyForUser(userId));
+      final key = _keyForUser(userId);
+      if (key == null) return [];
+      final cartJson = prefs.getString(key);
 
       if (cartJson == null) {
         return [];
@@ -32,8 +34,10 @@ class CartStorage {
   static Future<void> saveLocalCart(List<CartItem> items, {String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final key = _keyForUser(userId);
+      if (key == null) return;
       final cartJson = json.encode(items.map((item) => item.toJson()).toList());
-      await prefs.setString(_keyForUser(userId), cartJson);
+      await prefs.setString(key, cartJson);
     } catch (e) {
       // Handle error silently
     }
@@ -105,7 +109,12 @@ class CartStorage {
   static Future<void> clearLocalCart({String? userId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_keyForUser(userId));
+      final key = _keyForUser(userId);
+      if (key == null) {
+        await prefs.remove(_cartKey);
+      } else {
+        await prefs.remove(key);
+      }
     } catch (e) {
       // Handle error silently
     }
