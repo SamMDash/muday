@@ -338,20 +338,34 @@ class AuthService extends StateNotifier<AuthState> {
   }
 
   Future<bool> logout({bool localOnly = false}) async {
+    // Lock the app immediately. Network availability must never determine
+    // whether the current device can sign out.
+    if (mounted) state = AuthState.initial;
     try {
       if (!localOnly) {
-        // Remove this device while its authenticated Supabase session is still valid.
-        await FcmPushService.instance.unregisterCurrentDevice();
-        await _client.auth.signOut();
-      } else {
-        // Even a local-only sign-out should detach this device from the old
-        // account before clearing the session, when the network is available.
-        await FcmPushService.instance.unregisterCurrentDevice();
-        await _handleSignOut();
+        try {
+          await FcmPushService.instance
+              .unregisterCurrentDevice()
+              .timeout(const Duration(seconds: 2));
+        } catch (e) {
+          _logger.w('Push-token unregister deferred during logout (${e.runtimeType})');
+        }
       }
+
+      // Supabase owns the persisted session. Use local scope so offline logout
+      // does not depend on a successful server revocation request.
+      try {
+        await _client.auth
+            .signOut(scope: SignOutScope.local)
+            .timeout(const Duration(seconds: 5));
+      } catch (e) {
+        _logger.w('Supabase local sign-out returned an error (${e.runtimeType})');
+      }
+
+      await _localStorageService.clearLocalData();
       return true;
     } catch (e) {
-      _logger.e('Logout failed (${e.runtimeType})');
+      _logger.e('Local logout cleanup failed (${e.runtimeType})');
       return false;
     }
   }
