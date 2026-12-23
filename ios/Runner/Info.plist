@@ -8,6 +8,8 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>MUDAY</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Allow MUDAY to use your device advertising identifier only if you authorize tracking, so we can measure advertising effectiveness.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -72,8 +74,6 @@
 	<string>MUDAY requires photo library access to allow you to select and upload photos of products, profile pictures, and verification documents.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MUDAY requires permission to save photos and receipts to your photo library.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>MUDAY requires microphone access for recording audio when capturing videos for product listings or customer support.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
