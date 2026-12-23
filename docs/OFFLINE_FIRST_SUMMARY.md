@@ -20,6 +20,7 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 - Logout locks the UI before cleanup and clears the Supabase local session, private databases, cache envelopes, and preloaded catalogue data.
 - Account switching purges the previous account's local data.
 - Guest cart/wishlist reads and writes are disabled; legacy guest keys are cleared on logout.
+- Cart and wishlist mutations now use the account-scoped persistent sync queue when remote writes fail.
 - Outbox records are account-scoped; anonymous legacy queue rows are discarded during database migration.
 
 ## Not yet complete
