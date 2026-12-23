@@ -64,7 +64,9 @@ export async function applyAsSeller(formData: FormData) {
   if (website && !/^https?:\/\//i.test(website)) fail('Enter a website URL beginning with http:// or https://.');
 
   const callbackOrigin = getSiteOrigin();
-  if (!callbackOrigin) fail('The seller application confirmation URL is not configured.');
+  if (callbackOrigin === null) {
+    fail('The seller application confirmation URL is not configured.');
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -93,7 +95,7 @@ export async function applyAsSeller(formData: FormData) {
           socialMedia: { instagram, facebook, telegram },
         },
       },
-      emailRedirectTo: new URL('/auth/callback?next=/seller/application-submitted', callbackOrigin).toString(),
+      emailRedirectTo: new URL('/auth/callback?next=/seller/application-submitted', callbackOrigin!).toString(),
     },
   });
 
