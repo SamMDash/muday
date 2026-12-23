@@ -597,6 +597,7 @@ const Set<String> publicRoutes = {
   '/onboarding',
   '/login',
   '/register',
+  '/forgot-password',
   '/email-confirmation',
   '/seller-registration',
 };
