@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../cart/data/models/cart_item.dart';
 
 /// Local storage service for wishlist items
-/// This allows users to save wishlist items locally even when not signed in
+/// Stores account-scoped wishlist snapshots; null user IDs never read or write data
 class WishlistStorage {
   static const String _wishlistKey = 'local_wishlist_items';
 
