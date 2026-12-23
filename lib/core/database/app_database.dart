@@ -39,13 +39,16 @@ class AppDatabase {
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     // Handle schema migrations
     if (oldVersion < 2) {
+      // Freshly create the current schema; it already includes account scope.
       await _createTablesV2(db);
-    }
-    if (oldVersion < 3) {
+    } else if (oldVersion < 3) {
       // Existing anonymous queue entries cannot be safely attributed to an
       // account, so discard them rather than risk cross-account replay.
       await db.execute('ALTER TABLE sync_queue ADD COLUMN userId TEXT');
       await db.delete('sync_queue');
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sync_queue_user_priority ON sync_queue(userId, priority DESC, createdAt ASC)',
+      );
     }
   }
 
