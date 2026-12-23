@@ -107,9 +107,9 @@ The client requests changes_after=last_sequence, applies a page in one SQLite tr
 ## Background behavior
 
 - On app start: restore local session/profile, render, then reconcile.
-- On connectivity restoration: drain the active account's existing feature outbox; a durable server delta feed is still pending.
-- On app resume: silently trigger the same authenticated outbox drain without blocking the resumed frame.
-- On app resume: perform the same lightweight reconciliation.
+- On connectivity restoration: drain the active account's existing feature-specific outbox; a durable server delta feed is still pending.
+- On app resume: silently trigger the same authenticated legacy outbox drain without blocking the resumed frame.
+- The new `LocalEntityStore.sync_outbox` is durable locally but is not yet connected to a remote mutation processor; app-resume does not drain it.
 - Background execution is best-effort on mobile OSes; correctness must not depend on a timer running while the OS has suspended the app.
 - No connectivity check or sync spinner blocks the dashboard.
 
@@ -153,7 +153,9 @@ Completed foundation:
 - migrated the product catalogue repository to account-scoped SQLite upserts, preserving paginated records and requiring an active session for product-cache and catalogue reads;
 - migrated main/subcategory taxonomy snapshots into account-scoped SQLite;
 - migrated buyer order-history snapshots from SharedPreferences to SQLite, including one-time legacy import and account-change invalidation;
-- added account-scoped SQLite caching for chat inbox summaries and conversation message pages, with cached reads as the network-failure fallback.
+- added account-scoped SQLite caching for chat inbox summaries and conversation message pages, with cached reads as the network-failure fallback;
+- cached the complete chat unread count separately from paginated inbox summaries, so the offline badge does not undercount conversations outside the visible inbox page;
+- refreshes the cached inbox snapshot on page one, removing conversations that are no longer present instead of retaining stale rows.
 - sync scheduler refuses to process an outbox without an active Supabase session;
 - removed offline banner, cache-management screen/route, offline settings section, and unused offline providers;
 - removed legacy TTL persistence manager from runtime initialization;
@@ -161,10 +163,10 @@ Completed foundation:
 - removed the artificial two-second splash delay.
 
 Remaining implementation work (required before calling the system complete):
-1. Migrate products, categories, sellers, cart, wishlist, orders, chat, and profile feature repositories/providers to use the new SQLite store; existing feature providers still need conversion.
-2. Complete domain-specific mapping, indexing, pagination, and tests; order creation and chat sending still require network access, and cached reads are not yet driven by a unified delta feed.
+1. Migrate seller/profile repositories and remaining feature providers to the SQLite store; confirm every private feature hydrates from local state before remote refresh.
+2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
 3. Add the Supabase monotonic change feed / delta-sync RPC and backend migration with RLS; the client-side cursor/page transaction is ready but no remote feed is deployed.
-4. Connect the typed UUID outbox to a server mutation endpoint and domain conflict handling; the new outbox is not yet wired to a remote mutation processor.
-5. Add app-resume and OS background scheduling, then test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
+4. Connect the typed UUID outbox to a server mutation endpoint and domain conflict handling; the new outbox is not yet wired to a remote mutation processor. Cart/wishlist currently retain their existing feature-specific remote retry path.
+5. Add best-effort OS background scheduling and test airplane-mode, account-switch, logout, token-expiry, and remote-revocation scenarios.
 
-This is an incremental migration. The current foundation closes the unauthenticated-cache exposure and establishes secure session/outbox boundaries; it does not yet make every feature a SQLite single source of truth.
+This is an incremental migration. The current foundation closes the unauthenticated-cache exposure and establishes secure session/outbox boundaries; it does not yet make every feature a SQLite single source of truth or provide complete Telegram-like offline writes.
