@@ -38,7 +38,7 @@ class CustomSearchBar extends StatelessWidget {
     return FractionallySizedBox(
       widthFactor: widthFactor,
       child: SizedBox(
-        height: height ?? 46,
+        height: height ?? 52,
         child: Material(
           color: isDark ? AppDesignSystem.darkSurfaceContainer : AppDesignSystem.surfaceContainerHigh,
           shape: RoundedRectangleBorder(
@@ -52,7 +52,7 @@ class CustomSearchBar extends StatelessWidget {
           child: InkWell(
             onTap: () => _openSearch(context),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
               child: Row(
                 children: [
                   Icon(Icons.search_rounded, size: 20, color: onSurfaceColor),
@@ -80,7 +80,7 @@ class CustomSearchBar extends StatelessWidget {
                       tooltip: 'Notifications',
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
                       icon: const Icon(Icons.notifications_none_rounded, size: 20),
                       color: onSurfaceColor,
                       onPressed: onNotificationTap,
