@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
-import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/services/data_preloader.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
 import 'package:zemen/core/services/database/database_service.dart';
@@ -91,7 +90,6 @@ class LocalStorageService {
     await AppDatabase.instance.clearAllUserData();
     await DatabaseService.instance.clearAllData();
     await CacheService.clearAll();
-    await LocalPersistenceManager.instance.clearAllCache();
     await ImageCacheManager.instance.clearCache();
     await DataPreloader.clearPreloadedData();
   }
