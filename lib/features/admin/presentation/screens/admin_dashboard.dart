@@ -891,7 +891,7 @@ void _showInventoryAdjustmentDialog(
               (context, setState) => AlertDialog(
                 title: Text('Adjust Inventory - ${product.name}'),
                 content: SizedBox(
-                  width: 400,
+                  width: (MediaQuery.sizeOf(context).width - 80).clamp(180.0, 400.0).toDouble(),
                   child: Form(
                     key: formKey,
                     child: Column(
@@ -1386,7 +1386,7 @@ void _showProductApprovalDialog(BuildContext context, _SampleProduct product) {
             ],
           ),
           content: SizedBox(
-            width: 400,
+            width: (MediaQuery.sizeOf(context).width - 80).clamp(180.0, 400.0).toDouble(),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1514,7 +1514,7 @@ void _showProductRejectionDialog(BuildContext context, _SampleProduct product) {
                   ],
                 ),
                 content: SizedBox(
-                  width: 450,
+                  width: (MediaQuery.sizeOf(context).width - 80).clamp(180.0, 450.0).toDouble(),
                   child: Form(
                     key: formKey,
                     child: Column(
