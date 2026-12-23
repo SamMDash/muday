@@ -64,7 +64,8 @@ Required GitHub Actions secrets:
 
 - [ ] Back up the keystore securely outside GitHub.
 - [ ] Verify package ID, version name/code, release certificate SHA-1/SHA-256 and OAuth client registration.
-- [ ] Build a signed AAB and inspect its manifest, permissions, signing certificate and Play upload compatibility.
+- [ ] Build a signed, obfuscated AAB and inspect its manifest, permissions, signing certificate and Play upload compatibility.
+- [ ] Retain the matching Android obfuscation symbol maps securely and confirm crash reports can be deobfuscated.
 - [ ] Install and upgrade the release build on physical Android devices.
 
 Never commit the keystore, `android/key.properties`, signing passwords, service-role keys, provider private keys or real environment files.
