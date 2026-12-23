@@ -12,7 +12,7 @@ class AppDatabase {
 
   Database? _database;
   static const String _dbName = 'zemen.db';
-  static const int _dbVersion = 3; // Account-scoped outbox
+  static const int _dbVersion = 4; // Account-scoped entity store and typed outbox
 
   AppDatabase._internal();
 
@@ -74,10 +74,58 @@ class AppDatabase {
         'CREATE INDEX IF NOT EXISTS idx_sync_queue_retries ON sync_queue(retries)',
       );
     }
+    if (oldVersion < 4) {
+      await _createLocalFirstTables(db);
+    }
   }
 
   Future<void> _createAllTables(Database db) async {
-    await _createTablesV2(db);
+    await _createTablesV2(db);\n    await _createLocalFirstTables(db);\n  }\n\n  Future<void> _createLocalFirstTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS local_entities(
+        owner_user_id TEXT NOT NULL,
+        entity_type TEXT NOT NULL,
+        entity_id TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        server_version INTEGER,
+        updated_at INTEGER NOT NULL,
+        sync_state TEXT NOT NULL DEFAULT 'synced',
+        deleted_at INTEGER,
+        PRIMARY KEY(owner_user_id, entity_type, entity_id)
+      )
+    ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_local_entities_owner_type_updated
+      ON local_entities(owner_user_id, entity_type, updated_at DESC)
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS sync_cursors(
+        owner_user_id TEXT NOT NULL,
+        entity_type TEXT NOT NULL,
+        last_sequence INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY(owner_user_id, entity_type)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS sync_outbox(
+        mutation_id TEXT PRIMARY KEY,
+        owner_user_id TEXT NOT NULL,
+        entity_type TEXT NOT NULL,
+        entity_id TEXT NOT NULL,
+        mutation_type TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        retry_after INTEGER,
+        status TEXT NOT NULL DEFAULT 'pending',
+        last_error TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_sync_outbox_owner_ready
+      ON sync_outbox(owner_user_id, status, retry_after, created_at)
+    ''');
   }
 
   Future<void> _createTablesV2(Database db) async {
@@ -334,7 +382,7 @@ class AppDatabase {
       await txn.delete('search_history');
       await txn.delete('user_profile');
       await txn.delete('product_details');
-      await txn.delete('sync_queue');
+      await txn.delete('sync_queue');\n      await txn.delete('local_entities');\n      await txn.delete('sync_cursors');\n      await txn.delete('sync_outbox');
       await txn.delete('cache_metadata');
       await txn.delete('image_cache');
     });
@@ -361,7 +409,7 @@ class AppDatabase {
     // Count records in each table
     final tables = [
       'user_profile', 'products', 'cart', 'wishlist', 
-      'orders', 'sync_queue', 'cache_metadata', 'image_cache'
+      'orders', 'sync_queue', 'cache_metadata', 'image_cache',\n      'local_entities', 'sync_cursors', 'sync_outbox'
     ];
     
     for (final table in tables) {
