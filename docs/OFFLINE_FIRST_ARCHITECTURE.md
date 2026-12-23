@@ -151,6 +151,7 @@ Completed foundation:
 - added SQLite schema v4 with account-scoped `local_entities`, monotonic per-entity `sync_cursors`, and a UUID-keyed `sync_outbox`;
 - added `LocalEntityStore` with authenticated reads, optimistic entity + outbox transactions, delete tombstones, retry metadata, atomic delta-page/cursor commits, and account-switch guards;
 - added Riverpod `localEntitiesProvider` streams that emit an empty view on sign-out/account changes and then hydrate from the newly active account;
+- seller category lists, featured sellers, and seller detail snapshots now use account-scoped SQLite read-through caches with authenticated offline fallback;
 - migrated cart and wishlist snapshots from SharedPreferences to account-scoped SQLite records, including one-time migration of each matching account's legacy snapshot;
 - migrated the product catalogue repository to account-scoped SQLite upserts, preserving paginated records and requiring an active session for product-cache and catalogue reads;
 - migrated main/subcategory taxonomy snapshots into account-scoped SQLite;
