@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/profile/data/models/payment_method_model.dart';
 import 'package:zemen/features/profile/services/payment_method_service.dart';
