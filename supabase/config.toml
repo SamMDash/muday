@@ -18,6 +18,7 @@ additional_redirect_urls = [
 	"https://app.mudayshop.com",
 	"https://app.mudayshop.com/reset-password",
 	"https://app.mudayshop.com/auth/callback",
+	"https://muday-*-muday.vercel.app/**",
 	"muday://auth",
 ]
 enable_signup = true
