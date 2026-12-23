@@ -29,6 +29,8 @@
 - Mobile checkout line-item names are now capped at two lines with ellipsis, preventing long product titles from squeezing the quantity and price columns on narrow devices.
 - Cart item cards now reduce the product-image footprint on very narrow phones and wrap quantity/action groups instead of forcing them into one horizontal row. Quantity controls meet a 40×40 logical-pixel target and expose explicit decrease/increase labels to assistive technology.
 - Seller dashboard quick-stat cards now expose one concise screen-reader announcement combining each metric label and value; decorative iconography is hidden from assistive technology to avoid redundant or misleading announcements.
+- The seller profile editor stacks its City/Region fields on compact widths and stacks the specialty input/action below 360 logical pixels; desktop layouts retain their side-by-side form controls.
+- Order tracking now keeps long carrier and tracking identifiers inside a two-line selectable region rather than allowing the tracking ledger row to expand horizontally.
 - Order tracking now constrains long carrier/tracking identifiers to a two-line selectable region, preventing a long tracking code from pushing the package ledger beyond the phone viewport.
 - Seller profile editing now stacks City/Region fields below 420 logical pixels and moves the specialty Add action below its input on compact phones, preventing cramped side-by-side form controls.
 - Administrator audit-trail and crash-report detail dialogs now constrain their widths to the available viewport while preserving their desktop maximums, so long diagnostic metadata can be inspected on phones without horizontal overflow.
@@ -51,6 +53,9 @@
 Phase 3 implementation is complete on this branch and its Vercel preview for the documentation commit reached READY. Phase 3 still has external release gates (hosted Supabase email/OAuth settings, Firebase/APNs credentials, Android domain association and real-device authentication/push tests); these do not block starting this native UI/UX phase.
 
 Flutter analyzer/tests and physical-device checks are not claimed as passed by the remote GitHub-only workflow. The user's GitHub Actions allowance was previously exhausted, so verification must be reported honestly and run when the allowance is available. The latest available web Preview, built from commit `e4057bb`, reached `READY`; the homepage plus `/products`, `/search`, `/login`, `/register`, `/cart`, `/wishlist` and `/seller` returned HTTP 200. `/account`, `/orders` and `/checkout` correctly resolved to the login route while unauthenticated. These are Next.js web checks only; they do not execute the native Flutter UI. A further deployment request was refused by Vercel's 100-deployments-per-day API limit, so no new deployment was created for the later native-only changes.
+
+
+The repository's `Verify MUDAY` workflow is manual-dispatch only; it does not run on pushes. It covers Flutter analysis/tests and a Next.js production build, but no run has been dispatched for this phase. The latest reported commit status is a Vercel build-rate-limit failure (`build-rate-limit`), not a Flutter test result. Do not mark analyzer/tests/native builds or the full viewport matrix complete until they are actually run.
 
 ## Progress
 
