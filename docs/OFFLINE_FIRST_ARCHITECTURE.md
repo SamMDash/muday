@@ -174,7 +174,7 @@ Completed foundation:
 - removed the artificial two-second splash delay.
 
 Remaining implementation work (required before calling the system complete):
-1. Migrate seller/profile repositories and remaining feature providers to the SQLite store; address-book reads are now cached, but profile identity and seller profile data still need a durable local repository.
+1. Finish migrating remaining feature providers and the signed-in user's profile editing flow to local-first reactive state. Seller discovery and seller detail screens now observe SQLite; the authenticated account profile remains securely persisted and hydrated locally, but its edit/read path still needs a dedicated repository contract and reactive provider.
 2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
 3. Expand the deployed monotonic change feed beyond cart and wishlist; the current feed and client delta pull cover these two snapshot domains only.
 4. Expand the typed outbox handler registry beyond cart and wishlist snapshots, add server-side idempotency receipts for mutation UUIDs, and define domain conflict handling. The new generic processor must not write arbitrary tables; each additional handler must use its domain's verified RLS/RPC contract.
