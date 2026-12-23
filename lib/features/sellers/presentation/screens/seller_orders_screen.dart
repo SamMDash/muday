@@ -675,45 +675,37 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
             // Status selection
             Text('Fulfillment Status', style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                if (widget.fulfillment.canProcess) ...[
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('Start Processing')),
-                      selected: _selectedStatus == 'processing',
-                      selectedColor: AppDesignSystem.warmGold,
-                      onSelected: (_) => setState(() => _selectedStatus = 'processing'),
-                    ),
+                if (widget.fulfillment.canProcess)
+                  ChoiceChip(
+                    label: const Text('Start Processing'),
+                    selected: _selectedStatus == 'processing',
+                    selectedColor: AppDesignSystem.warmGold,
+                    onSelected: (_) => setState(() => _selectedStatus = 'processing'),
+                  )
+                else if (widget.fulfillment.canShip) ...[
+                  ChoiceChip(
+                    label: const Text('Mark as Shipped'),
+                    selected: _selectedStatus == 'shipped',
+                    selectedColor: AppDesignSystem.warmGold,
+                    onSelected: (_) => setState(() => _selectedStatus = 'shipped'),
                   ),
-                ] else if (widget.fulfillment.canShip) ...[
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('Mark as Shipped')),
-                      selected: _selectedStatus == 'shipped',
-                      selectedColor: AppDesignSystem.warmGold,
-                      onSelected: (_) => setState(() => _selectedStatus = 'shipped'),
-                    ),
+                  ChoiceChip(
+                    label: const Text('Cancel Item'),
+                    selected: _selectedStatus == 'cancelled',
+                    selectedColor: AppDesignSystem.error.withValues(alpha: 0.3),
+                    onSelected: (_) => setState(() => _selectedStatus = 'cancelled'),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('Cancel Item')),
-                      selected: _selectedStatus == 'cancelled',
-                      selectedColor: AppDesignSystem.error.withValues(alpha: 0.3),
-                      onSelected: (_) => setState(() => _selectedStatus = 'cancelled'),
-                    ),
+                ] else if (widget.fulfillment.canDeliver)
+                  ChoiceChip(
+                    label: const Text('Mark as Delivered'),
+                    selected: _selectedStatus == 'delivered',
+                    selectedColor: AppDesignSystem.success.withValues(alpha: 0.3),
+                    onSelected: (_) => setState(() => _selectedStatus = 'delivered'),
                   ),
-                ] else if (widget.fulfillment.canDeliver) ...[
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('Mark as Delivered')),
-                      selected: _selectedStatus == 'delivered',
-                      selectedColor: AppDesignSystem.success.withValues(alpha: 0.3),
-                      onSelected: (_) => setState(() => _selectedStatus = 'delivered'),
-                    ),
-                  ),
-                ],
               ],
             ),
             const SizedBox(height: 16),
