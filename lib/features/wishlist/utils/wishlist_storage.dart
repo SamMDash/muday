@@ -1,126 +1,119 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import '../../cart/data/models/cart_item.dart';
 
-/// Local storage service for wishlist items
-/// Stores account-scoped wishlist snapshots; null user IDs never read or write data
+/// SQLite-backed, account-scoped wishlist snapshots.
 class WishlistStorage {
-  static const String _wishlistKey = 'local_wishlist_items';
+  static const String _legacyKey = 'local_wishlist_items';
+  static const String _entityType = 'wishlist_item';
 
-  static bool _isActiveUser(String? userId) {
-    if (userId == null || userId.isEmpty) return false;
-    try {
-      return Supabase.instance.client.auth.currentUser?.id == userId;
-    } catch (_) {
-      return false;
-    }
-  }
+  static LocalEntityStore get _store => LocalEntityStore();
 
-  static String? _keyForUser(String? userId) =>
-      userId == null || userId.isEmpty ? null : '${_wishlistKey}_${userId}';
+  static bool _isActiveUser(String? userId) =>
+      userId != null &&
+      userId.isNotEmpty &&
+      Supabase.instance.client.auth.currentSession != null &&
+      Supabase.instance.client.auth.currentUser?.id == userId;
 
-  /// Get wishlist items from local storage
   static Future<List<CartItem>> getLocalWishlist({String? userId}) async {
+    if (!_isActiveUser(userId)) return [];
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _keyForUser(userId);
-      if (key == null || !_isActiveUser(userId)) return [];
-      final wishlistJson = prefs.getString(key);
+      final store = _store;
+      var rows = await store.getAll(_entityType);
       if (!_isActiveUser(userId)) return [];
 
-      if (wishlistJson == null) {
-        return [];
+      // Preserve an existing account's wishlist during the SQLite migration.
+      if (rows.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        final legacy = prefs.getString('${_legacyKey}_${userId!}');
+        if (_isActiveUser(userId) && legacy != null) {
+          final decoded = jsonDecode(legacy) as List<dynamic>;
+          final migrated = decoded
+              .map((value) => CartItem.fromJson(
+                    Map<String, dynamic>.from(value as Map),
+                  ))
+              .toList();
+          await saveLocalWishlist(migrated, userId: userId);
+          if (_isActiveUser(userId)) {
+            await prefs.remove('${_legacyKey}_${userId}');
+          }
+          rows = await store.getAll(_entityType);
+        }
       }
-
-      final List<dynamic> wishlistData = json.decode(wishlistJson);
-      final items =
-          wishlistData.map((json) => CartItem.fromJson(json)).toList();
-      return items;
-    } catch (e) {
+      if (!_isActiveUser(userId)) return [];
+      return rows
+          .map((row) => CartItem.fromJson(row.payload))
+          .toList(growable: false);
+    } catch (_) {
       return [];
     }
   }
 
-  /// Save wishlist items to local storage
-  static Future<void> saveLocalWishlist(List<CartItem> items, {String? userId}) async {
+  static Future<void> saveLocalWishlist(
+    List<CartItem> items, {
+    String? userId,
+  }) async {
+    if (!_isActiveUser(userId)) return;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _keyForUser(userId);
-      if (key == null || !_isActiveUser(userId)) return;
-      final wishlistJson = json.encode(
-        items.map((item) => item.toJson()).toList(),
-      );
-      await prefs.setString(key, wishlistJson);
-      if (!_isActiveUser(userId)) await prefs.remove(key);
-    } catch (e) {
-      // Handle error silently or log to proper logging service
+      final records = <String, Map<String, dynamic>>{};
+      for (final item in items) {
+        records[item.productId] = item.toJson();
+      }
+      await _store.replaceSnapshot(entityType: _entityType, records: records);
+    } catch (_) {
+      // Ignore stale-account writes; never fall back to unscoped storage.
     }
   }
 
-  /// Add item to local wishlist
-  static Future<void> addToLocalWishlist(CartItem item, {String? userId}) async {
-    final currentItems = await getLocalWishlist(userId: userId);
-
-    // Check if item already exists
-    final existingIndex = currentItems.indexWhere(
-      (existing) => existing.productId == item.productId,
-    );
-
-    if (existingIndex == -1) {
-      currentItems.add(item);
-      await saveLocalWishlist(currentItems, userId: userId);
-    }
+  static Future<void> addToLocalWishlist(
+    CartItem item, {
+    String? userId,
+  }) async {
+    final items = await getLocalWishlist(userId: userId);
+    if (items.any((entry) => entry.productId == item.productId)) return;
+    items.add(item);
+    await saveLocalWishlist(items, userId: userId);
   }
 
-  /// Remove item from local wishlist
-  static Future<void> removeFromLocalWishlist(String productId, {String? userId}) async {
-    final currentItems = await getLocalWishlist(userId: userId);
-    currentItems.removeWhere((item) => item.productId == productId);
-    await saveLocalWishlist(currentItems, userId: userId);
+  static Future<void> removeFromLocalWishlist(
+    String productId, {
+    String? userId,
+  }) async {
+    final items = await getLocalWishlist(userId: userId);
+    items.removeWhere((item) => item.productId == productId);
+    await saveLocalWishlist(items, userId: userId);
   }
 
-  /// Check if item is in local wishlist
-  static Future<bool> isInLocalWishlist(String productId, {String? userId}) async {
+  static Future<bool> isInLocalWishlist(
+    String productId, {
+    String? userId,
+  }) async {
     final items = await getLocalWishlist(userId: userId);
     return items.any((item) => item.productId == productId);
   }
 
-  /// Clear local wishlist (used when syncing with server)
   static Future<void> clearLocalWishlist({String? userId}) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _keyForUser(userId);
-      if (key == null) {
-        await prefs.remove(_wishlistKey);
-      } else if (_isActiveUser(userId)) {
-        await prefs.remove(key);
-      }
-    } catch (e) {
-      // Handle error silently
-    }
+    if (!_isActiveUser(userId)) return;
+    await _store.replaceSnapshot(
+      entityType: _entityType,
+      records: const {},
+    );
   }
 
-  /// Sync local wishlist with server wishlist
-  /// This merges local items with server items, preferring server data
   static Future<List<CartItem>> mergeWithServerWishlist(
     List<CartItem> serverItems, {
     String? userId,
   }) async {
     final localItems = await getLocalWishlist(userId: userId);
-    final mergedItems = <CartItem>[];
-    final serverProductIds = serverItems.map((item) => item.productId).toSet();
-
-    // Add all server items first
-    mergedItems.addAll(serverItems);
-
-    // Add local items that don't exist on server
-    for (final localItem in localItems) {
-      if (!serverProductIds.contains(localItem.productId)) {
-        mergedItems.add(localItem);
-      }
+    final merged = <String, CartItem>{
+      for (final item in serverItems) item.productId: item,
+    };
+    for (final item in localItems) {
+      merged.putIfAbsent(item.productId, () => item);
     }
-
-    return mergedItems;
+    return merged.values.toList(growable: false);
   }
 }
