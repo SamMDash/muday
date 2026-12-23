@@ -405,6 +405,21 @@ class LocalEntityStore {
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+      // A complete snapshot supersedes older unsent snapshots for the
+      // same entity. Coalescing prevents unbounded queue growth while keeping
+      // the newest desired state durable in this same transaction.
+      await txn.delete(
+        'sync_outbox',
+        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
+            'AND mutation_type = ? AND status = ?',
+        whereArgs: [
+          owner,
+          mutationEntityType,
+          mutationEntityId,
+          mutationType,
+          'pending',
+        ],
+      );
       await txn.insert(
         'sync_outbox',
         {
