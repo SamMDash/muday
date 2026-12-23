@@ -98,7 +98,7 @@ class ProductService {
       final products = data.map((json) => Product.fromJson(json)).toList();
 
       // Cache to account-scoped offline SQLite database
-      if (requestUserId != null) {
+      {
         _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) {
           logger.e('Failed to sync to offline db: $e');
         });
@@ -190,7 +190,7 @@ class ProductService {
       int total = response.count ?? products.length;
 
       // Sync with local repository
-      if (requestUserId != null) {
+      {
         _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) => logger.e(e));
       }
 
@@ -240,7 +240,7 @@ class ProductService {
           .toSet()
           .toList();
       if (brands.isEmpty) {
-        if (requestUserId != null) {
+        {
           final cached = await _repository.getCachedCategoryNames(
             'catalog_category',
             expectedUserId: requestUserId,
@@ -250,7 +250,7 @@ class ProductService {
         return CatalogTaxonomy.primaryCategories;
       }
       if (!brands.contains('OTHERS')) brands.add('OTHERS');
-      if (requestUserId != null) {
+      {
         await _repository.syncCategoryNames(
           'catalog_category',
           brands,
@@ -261,7 +261,7 @@ class ProductService {
     } catch (e) {
       logger.e('Error fetching main categories, using local catalogue: $e');
       if (_currentUserId != requestUserId) return [];
-      if (requestUserId != null) {
+      {
         final cached = await _repository.getCachedCategoryNames(
           'catalog_category',
           expectedUserId: requestUserId,
