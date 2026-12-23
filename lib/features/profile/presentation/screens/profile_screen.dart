@@ -1198,11 +1198,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       (icon: Icons.notifications_none_rounded, title: 'Updates',
         hint: 'Notifications', onTap: () => context.push('/notifications')),
     ];
-    return GridView.count(
-      crossAxisCount: 2, shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 2.35,
-      children: shortcuts.map((shortcut) => Material(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Keep the two-column account dashboard on roomy phones/tablets,
+        // but give each shortcut a full row on narrow phones and split-screen.
+        final useTwoColumns = constraints.maxWidth >= 520;
+        return GridView.count(
+          crossAxisCount: useTwoColumns ? 2 : 1,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: useTwoColumns ? 2.35 : 4.4,
+          children: shortcuts.map((shortcut) => Material(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(17),
         child: InkWell(
@@ -1236,7 +1244,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ]),
           ),
         ),
-      )).toList(),
+          )).toList(),
+        );
+      },
     );
   }
 
