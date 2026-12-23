@@ -391,7 +391,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = AuthState.initial;
       return false;
     } catch (e) {
-      state = AuthState.error(e.toString());
+      state = AuthState.error('Apple sign-in could not be completed. Please try again.');
       return false;
     }
   }
