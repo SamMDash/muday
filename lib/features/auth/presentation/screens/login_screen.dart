@@ -98,7 +98,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
                   : "An unexpected error occurred. Please try again.";
         }
       });
-      logger.e('Login error: $e');
+      logger.e('Login request failed (${e.runtimeType})');
     } finally {
       if (mounted) {
         setState(() {
@@ -129,7 +129,7 @@ class LoginScreenState extends ConsumerState<LoginScreen> {
         _errorMessage =
             'An unexpected error occurred during sign-in. Please try again.';
       });
-      logger.e('Social login error: $e');
+      logger.e('Social login failed (${e.runtimeType})');
     } finally {
       if (mounted) {
         setState(() {
