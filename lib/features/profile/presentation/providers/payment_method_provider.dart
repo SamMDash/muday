@@ -117,20 +117,20 @@ class PaymentMethodNotifier extends StateNotifier<PaymentMethodState> {
 
   // Update payment method
   Future<bool> updatePaymentMethod(
-    final owner = _activeOwner;
-    final generation = _generation;
-    if (owner == null) return false;
     String methodId,
     PaymentMethodModel method,
   ) async {
+    final owner = _activeOwner;
+    final generation = _generation;
+    if (owner == null) return false;
     state = state.copyWith(isLoading: true, error: null);
 
     try {
       final updatedMethod = await _service.updatePaymentMethod(
-      if (!_isCurrent(owner, generation)) return false;
         methodId,
         method,
       );
+      if (!_isCurrent(owner, generation)) return false;
       final updatedList =
           state.paymentMethods
               .map((m) => m.id == methodId ? updatedMethod : m)
