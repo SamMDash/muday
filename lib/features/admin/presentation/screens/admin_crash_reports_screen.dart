@@ -250,7 +250,7 @@ class _AdminCrashReportsScreenState
           ],
         ),
         content: SizedBox(
-          width: (MediaQuery.sizeOf(dialogContext).width - 80).clamp(180.0, 620.0),
+          width: (MediaQuery.sizeOf(dialogContext).width - 80).clamp(180.0, 620.0).toDouble(),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
