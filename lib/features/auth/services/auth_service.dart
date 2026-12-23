@@ -109,9 +109,11 @@ class AuthService extends StateNotifier<AuthState> {
             await _handleSignOut();
           } else if (event == AuthChangeEvent.initialSession) {
             if (session != null) {
-              await _handleSignIn(session, forceRefresh: true);
+              await _handleSignIn(session);
             } else {
-              state = AuthState.initial;
+              // A local profile or cached catalogue is never a substitute for
+              // a Supabase session. Purge remnants before showing login.
+              await _handleSignOut();
             }
           }
         },
