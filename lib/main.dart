@@ -65,7 +65,6 @@ import 'features/sellers/presentation/screens/seller_analytics_screen.dart';
 import 'features/orders/presentation/screens/order_details_screen.dart';
 import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:zemen/app/config/config.dart';
-import 'package:zemen/core/persistence/local_persistence_manager.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
 import 'package:zemen/core/services/database/database_service.dart';
@@ -429,11 +428,6 @@ Future<void> _initializeOfflineFirst() async {
 
     await OfflineFirstInitializer.initialize(
       httpClient: syncDio,
-      cacheConfig: const CacheConfig(
-        productTtl: Duration(hours: 24),
-        profileTtl: Duration(hours: 1),
-        searchTtl: Duration(minutes: 30),
-      ),
       syncConfig: const SyncSchedulerConfig(
         syncInterval: Duration(minutes: 5),
         syncOnConnect: true,
@@ -471,7 +465,6 @@ Future<void> _migrateLegacyProductCaches() async {
     await Future.wait([
       DatabaseService.instance.clearAllData(),
       AppDatabase.instance.clearAllUserData(),
-      LocalPersistenceManager.instance.clearAllCache(),
       ImageCacheManager.instance.clearCache(),
       DataPreloader.clearPreloadedData(),
       CacheService.clearWithPrefix('preloaded_'),
