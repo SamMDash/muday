@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/sync/connectivity_handler.dart';
 import 'package:zemen/core/sync/sync_manager.dart';
 import 'package:zemen/core/sync/local_outbox_processor.dart';
+import 'package:zemen/core/sync/delta_sync_processor.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
 /// Configuration for sync scheduler
@@ -167,6 +168,14 @@ class SyncScheduler {
           await LocalOutboxProcessor.instance.processPending();
       if (localOutboxCount > 0) {
         _logger.i('Successfully synced $localOutboxCount local mutations');
+      }
+
+      // Push local intent before pulling server snapshots. If a local snapshot
+      // is still pending, the delta transaction refuses to overwrite it.
+      final deltaCount =
+          await DeltaSyncProcessor.instance.pullPendingChanges();
+      if (deltaCount > 0) {
+        _logger.i('Applied $deltaCount server changes to local storage');
       }
 
       if (successCount > 0) {
