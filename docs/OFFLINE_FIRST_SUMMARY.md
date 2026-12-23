@@ -25,9 +25,11 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 - SQLite schema v4 adds owner-scoped entity snapshots, per-entity sequence cursors, and a UUID-keyed typed mutation outbox.
 - `LocalEntityStore` provides account-guarded reads, optimistic writes with atomic outbox insertion, deletion tombstones, delta-page/cursor transactions, retry metadata, and reactive streams invalidated on auth changes.
 - `localEntitiesProvider` exposes the generic local entity streams through Riverpod.
+- Cart and wishlist local snapshots now read/write SQLite, with a one-time import of matching account-scoped legacy SharedPreferences data.
+- ProductRepository now stores paginated catalogue records in the same account-scoped SQLite entity store; product-cache/catalogue reads are session-gated.
 
 ## Not yet complete
 
-This branch is not yet a full SQLite single-source-of-truth implementation. Feature repositories for products, categories, sellers, cart, wishlist, orders, chat, and profile still need to adopt the generic SQLite store. The client cursor and typed outbox primitives exist, but the Supabase delta feed, remote mutation processor, domain conflict resolution, and OS background scheduling are not yet implemented.
+This branch is not yet a full SQLite single-source-of-truth implementation. Remaining feature migrations: categories, sellers, orders, chat, and profile. Product, cart, and wishlist local repositories now use the generic SQLite store, but their remote reconciliation and mutation handling still use existing feature-specific paths. The client cursor and typed outbox primitives exist, but the Supabase delta feed, remote mutation processor, domain conflict resolution, and OS background scheduling are not yet implemented.
 
 Do not describe the app as fully offline-first until those remaining items and airplane-mode/account-isolation tests pass.
