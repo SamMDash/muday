@@ -7,7 +7,18 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final chatProvider = StateNotifierProvider<ChatNotifier, ChatState>((ref) {
   final service = ref.watch(chatServiceProvider);
-  return ChatNotifier(service, ref);
+  final notifier = ChatNotifier(service, ref);
+  ref.listen<AuthState>(authServiceProvider, (previous, next) {
+    if (!next.isAuthenticated || previous?.user?.id != next.user?.id) {
+      notifier.reset();
+      if (next.isAuthenticated) {
+        notifier.fetchUnreadCount();
+        notifier._startRealtimeSubscription();
+        notifier._startPolling();
+      }
+    }
+  });
+  return notifier;
 });
 
 class ChatState {
@@ -79,17 +90,25 @@ class ChatNotifier extends StateNotifier<ChatState> {
 
   Future<void> fetchUnreadCount() async {
     final authState = _ref.read(authServiceProvider);
-    if (!authState.isAuthenticated) {
-      state = const ChatState();
+    final ownerId = authState.user?.id;
+    if (!authState.isAuthenticated || ownerId == null ||
+        Supabase.instance.client.auth.currentUser?.id != ownerId ||
+        Supabase.instance.client.auth.currentSession == null) {
+      reset();
       return;
     }
 
-    // Ignore stale responses when realtime events and screen navigation
-    // trigger overlapping refreshes.
+    // Ignore stale responses when auth changes or requests overlap.
     final generation = ++_fetchGeneration;
+    bool isCurrentRequest() =>
+        mounted &&
+        generation == _fetchGeneration &&
+        _ref.read(authServiceProvider).isAuthenticated &&
+        _ref.read(authServiceProvider).user?.id == ownerId &&
+        Supabase.instance.client.auth.currentUser?.id == ownerId;
     try {
       final totalUnread = await _service.getUnreadCount();
-      if (generation != _fetchGeneration) return;
+      if (!isCurrentRequest()) return;
 
       state = state.copyWith(
         unreadCount: totalUnread,
@@ -97,7 +116,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
         error: null,
       );
     } catch (e) {
-      if (generation != _fetchGeneration) return;
+      if (!isCurrentRequest()) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
