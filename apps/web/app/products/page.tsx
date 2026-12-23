@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CATEGORIES } from '@/lib/catalogue';
+import { CATEGORIES, parsePriceFilter } from '@/lib/catalogue';
 import { getProducts } from '@/lib/data/products';
 import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
@@ -43,8 +43,8 @@ export default async function AllProductsPage({
     sortParam === 'price-asc' || sortParam === 'price-desc' || sortParam === 'rating'
       ? sortParam
       : 'newest';
-  const minPrice = Number(minParam) > 0 ? Number(minParam) : null;
-  const maxPrice = Number(maxParam) > 0 ? Number(maxParam) : null;
+  const minPrice = parsePriceFilter(minParam);
+  const maxPrice = parsePriceFilter(maxParam);
 
   const supabase = await createClient();
   const {
