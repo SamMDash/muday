@@ -472,12 +472,6 @@ class LocalEntityStore {
         where: 'mutation_id = ? AND owner_user_id = ?',
         whereArgs: [mutationId, owner],
       );
-      await txn.delete(
-        'local_entities',
-        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
-            'AND deleted_at IS NOT NULL',
-        whereArgs: [owner, entityType, entityId],
-      );
       final remaining = await txn.query(
         'sync_outbox',
         columns: ['mutation_id'],
@@ -486,6 +480,12 @@ class LocalEntityStore {
         limit: 1,
       );
       if (remaining.isEmpty) {
+        await txn.delete(
+          'local_entities',
+          where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
+              'AND deleted_at IS NOT NULL',
+          whereArgs: [owner, entityType, entityId],
+        );
         await txn.update(
           'local_entities',
           {'sync_state': 'synced'},
