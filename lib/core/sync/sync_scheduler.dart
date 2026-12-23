@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/core/sync/connectivity_handler.dart';
 import 'package:zemen/core/sync/sync_manager.dart';
+import 'package:zemen/core/sync/local_outbox_processor.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
 /// Configuration for sync scheduler
@@ -162,6 +163,11 @@ class SyncScheduler {
       _logger.d('Starting sync of pending operations');
       final successCount =
           await _syncManager.processPendingOperations(_httpClient);
+      final localOutboxCount =
+          await LocalOutboxProcessor.instance.processPending();
+      if (localOutboxCount > 0) {
+        _logger.i('Successfully synced $localOutboxCount local mutations');
+      }
 
       if (successCount > 0) {
         _logger.i('Successfully synced $successCount operations');
