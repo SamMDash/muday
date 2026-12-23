@@ -118,7 +118,7 @@ class AuthService extends StateNotifier<AuthState> {
         },
         onError: (e) {
           if (!mounted) return;
-          _logger.e('Supabase auth listener error: $e');
+          _logger.e('Supabase auth listener failed (${e.runtimeType})');
           state = AuthState.initial;
         },
       );
@@ -132,7 +132,7 @@ class AuthService extends StateNotifier<AuthState> {
         }
       });
     } catch (e) {
-      _logger.e('Failed to initialize Supabase listener: $e');
+      _logger.e('Failed to initialize Supabase listener (${e.runtimeType})');
       state = AuthState.initial;
     }
   }
@@ -190,9 +190,8 @@ class AuthService extends StateNotifier<AuthState> {
       );
     } catch (e) {
       if (!mounted) return;
-      _logger.e('Error syncing user profile: $e');
-      // Propagate critical sync errors to the UI instead of falling back to a silent buyer object
-      state = AuthState.error('Authentication sync failed: $e');
+      _logger.e('User profile synchronization failed (${e.runtimeType})');
+      state = AuthState.error('We could not finish signing you in. Please try again.');
     }
   }
 
@@ -289,7 +288,7 @@ class AuthService extends StateNotifier<AuthState> {
       }
       return true;
     } catch (e) {
-      _logger.e('Logout error: $e');
+      _logger.e('Logout failed (${e.runtimeType})');
       return false;
     }
   }
@@ -303,7 +302,7 @@ class AuthService extends StateNotifier<AuthState> {
       await _client.auth.signOut(scope: SignOutScope.global);
       return true;
     } catch (e) {
-      _logger.e('Global session revocation failed: $e');
+      _logger.e('Global session revocation failed (${e.runtimeType})');
       return false;
     }
   }
@@ -460,7 +459,7 @@ class AuthService extends StateNotifier<AuthState> {
       }
       return true;
     } catch (e) {
-      _logger.e('Update profile error: $e');
+      _logger.e('Profile update failed (${e.runtimeType})');
       return false;
     }
   }
@@ -485,7 +484,7 @@ class AuthService extends StateNotifier<AuthState> {
       );
       return true;
     } catch (e) {
-      _logger.e('Update password error: $e');
+      _logger.e('Password update failed (${e.runtimeType})');
       return false;
     }
   }
@@ -498,7 +497,7 @@ class AuthService extends StateNotifier<AuthState> {
       await _client.auth.reauthenticate();
       return true;
     } catch (e) {
-      _logger.e('Reauthentication request failed: $e');
+      _logger.e('Reauthentication request failed (${e.runtimeType})');
       return false;
     }
   }
@@ -519,7 +518,7 @@ class AuthService extends StateNotifier<AuthState> {
       );
       return response.user != null;
     } catch (e) {
-      _logger.e('Email change request failed: $e');
+      _logger.e('Email change request failed (${e.runtimeType})');
       return false;
     }
   }
@@ -545,7 +544,7 @@ class AuthService extends StateNotifier<AuthState> {
       }
       return url;
     } catch (e) {
-      _logger.e('Upload profile picture error: $e');
+      _logger.e('Profile picture upload failed (${e.runtimeType})');
       rethrow;
     }
   }
@@ -630,7 +629,7 @@ class AuthService extends StateNotifier<AuthState> {
       }
       return updatedUser;
     } catch (e) {
-      _logger.e('Failed to refresh user profile: $e');
+      _logger.e('User profile refresh failed (${e.runtimeType})');
       return null;
     }
   }
@@ -698,7 +697,7 @@ class AuthService extends StateNotifier<AuthState> {
       return (success, needsEmailConfirmation);
     } catch (e) {
       _logger.e(
-        'Auth service register seller error: $e',
+        'Seller registration failed (${e.runtimeType})',
         stackTrace: StackTrace.current,
       );
       _pendingNewUser = false;
@@ -716,7 +715,7 @@ class AuthService extends StateNotifier<AuthState> {
       final response = await _client.auth.refreshSession();
       return response.session != null;
     } catch (e) {
-      _logger.e('Token refresh error: $e');
+      _logger.e('Token refresh failed (${e.runtimeType})');
       return false;
     }
   }
