@@ -52,10 +52,13 @@ class ProductRepository {
     }
   }
 
-  Future<List<String>> getCachedCategoryNames(String entityType) async {
+  Future<List<String>> getCachedCategoryNames(
+    String entityType, {
+    String? expectedUserId,
+  }) async {
     if (kIsWeb) return [];
     try {
-      final rows = await _store.getAll(entityType);
+      final rows = await _store.getAll(entityType, expectedUserId: expectedUserId);
       return rows
           .map((row) => row.payload['name']?.toString() ?? row.entityId)
           .where((name) => name.isNotEmpty)
