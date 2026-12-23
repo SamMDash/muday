@@ -80,7 +80,9 @@ class LocalStorageService {
     await TokenStorage.deleteTokens();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_legacyUserDataKey);
-    for (final key in prefs.getKeys().where((key) => key.startsWith('user_data_'))) {
+    for (final key in prefs.getKeys().where((key) =>
+        key.startsWith('user_data_') ||
+        key.startsWith(_registrationFeeSkippedPrefix))) {
       await prefs.remove(key);
     }
     final secureValues = await _secureStorage.readAll();
