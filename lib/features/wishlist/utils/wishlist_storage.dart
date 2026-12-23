@@ -10,7 +10,7 @@ class WishlistStorage {
   static const String _legacyKey = 'local_wishlist_items';
   static const String _entityType = 'wishlist_item';
 
-  static LocalEntityStore get _store => LocalEntityStore();
+  static final LocalEntityStore _store = LocalEntityStore();
 
   static bool _isActiveUser(String? userId) =>
       userId != null &&
