@@ -72,6 +72,7 @@ class AuthService extends StateNotifier<AuthState> {
   final _client = Supabase.instance.client;
   StreamSubscription<dynamic>? _authSubscription;
   Timer? _initialSessionTimeout;
+  Future<void> _authEventQueue = Future<void>.value();
 
   // Invalidates asynchronous work started by an older auth event. Auth stream
   // callbacks can overlap while secure storage and profile requests are pending.
@@ -92,39 +93,44 @@ class AuthService extends StateNotifier<AuthState> {
   void _initSupabaseListener() {
     try {
       _authSubscription = _client.auth.onAuthStateChange.listen(
-        (data) async {
-          _initialSessionTimeout?.cancel();
-          final event = data.event;
-          final session = data.session;
+        (data) {
+          // Auth callbacks can overlap because Stream.listen does not await an
+          // async listener. Serialize them so an old sign-out purge cannot run
+          // after a newer account has started restoring its local data.
+          _authEventQueue = _authEventQueue.then((_) async {
+            _initialSessionTimeout?.cancel();
+            final event = data.event;
+            final session = data.session;
 
-          if (event == AuthChangeEvent.passwordRecovery && session != null) {
-            state = state.update(
-              const AuthStateUpdate(
-                isLoading: true,
-                isPasswordRecovery: true,
-              ),
-            );
-            await _handleSignIn(
-              session,
-              passwordRecovery: true,
-            );
-          } else if (event == AuthChangeEvent.signedIn ||
-              event == AuthChangeEvent.tokenRefreshed ||
-              event == AuthChangeEvent.userUpdated) {
-            if (session != null) {
-              await _handleSignIn(session);
-            }
-          } else if (event == AuthChangeEvent.signedOut) {
-            await _handleSignOut();
-          } else if (event == AuthChangeEvent.initialSession) {
-            if (session != null) {
-              await _handleSignIn(session);
-            } else {
-              // A local profile or cached catalogue is never a substitute for
-              // a Supabase session. Purge remnants before showing login.
+            if (event == AuthChangeEvent.passwordRecovery && session != null) {
+              state = state.update(
+                const AuthStateUpdate(
+                  isLoading: true,
+                  isPasswordRecovery: true,
+                ),
+              );
+              await _handleSignIn(session, passwordRecovery: true);
+            } else if (event == AuthChangeEvent.signedIn ||
+                event == AuthChangeEvent.tokenRefreshed ||
+                event == AuthChangeEvent.userUpdated) {
+              if (session != null) await _handleSignIn(session);
+            } else if (event == AuthChangeEvent.signedOut) {
               await _handleSignOut();
+            } else if (event == AuthChangeEvent.initialSession) {
+              if (session != null) {
+                await _handleSignIn(session);
+              } else {
+                // A local profile or cached catalogue is never a substitute
+                // for a Supabase session.
+                await _handleSignOut();
+              }
             }
-          }
+          }).catchError((Object e) {
+            if (!mounted) return;
+            _logger.e('Supabase auth event handling failed (${e.runtimeType})');
+            _sessionGeneration++;
+            state = AuthState.initial;
+          });
         },
         onError: (e) {
           if (!mounted) return;
