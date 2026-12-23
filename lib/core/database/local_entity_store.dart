@@ -1,0 +1,381 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:sqflite/sqflite.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
+import 'package:zemen/core/database/app_database.dart';
+
+class LocalEntity {
+  const LocalEntity({
+    required this.ownerUserId,
+    required this.entityType,
+    required this.entityId,
+    required this.payload,
+    required this.updatedAt,
+    required this.syncState,
+    this.serverVersion,
+    this.deletedAt,
+  });
+
+  final String ownerUserId;
+  final String entityType;
+  final String entityId;
+  final Map<String, dynamic> payload;
+  final int updatedAt;
+  final String syncState;
+  final int? serverVersion;
+  final int? deletedAt;
+
+  factory LocalEntity.fromMap(Map<String, Object?> row) => LocalEntity(
+        ownerUserId: row['owner_user_id']! as String,
+        entityType: row['entity_type']! as String,
+        entityId: row['entity_id']! as String,
+        payload: Map<String, dynamic>.from(
+          jsonDecode(row['payload']! as String) as Map,
+        ),
+        updatedAt: row['updated_at']! as int,
+        syncState: row['sync_state']! as String,
+        serverVersion: row['server_version'] as int?,
+        deletedAt: row['deleted_at'] as int?,
+      );
+}
+
+/// SQLite read/write boundary for private, account-scoped application data.
+/// A local record is never treated as proof of authentication.
+class LocalEntityStore {
+  LocalEntityStore({
+    AppDatabase? database,
+    SupabaseClient? supabase,
+  })  : _database = database ?? AppDatabase.instance,
+        _supabase = supabase ?? Supabase.instance.client;
+
+  final AppDatabase _database;
+  final SupabaseClient _supabase;
+  final Uuid _uuid = const Uuid();
+  final StreamController<String> _changes =
+      StreamController<String>.broadcast();
+
+  String get _activeUserId {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null || userId.isEmpty ||
+        _supabase.auth.currentSession == null) {
+      throw StateError('A valid authenticated session is required.');
+    }
+    return userId;
+  }
+
+  Future<List<LocalEntity>> getAll(String entityType) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    if (_activeUserId != owner) return const [];
+    final rows = await db.query(
+      'local_entities',
+      where: 'owner_user_id = ? AND entity_type = ? AND deleted_at IS NULL',
+      whereArgs: [owner, entityType],
+      orderBy: 'updated_at DESC',
+    );
+    if (_activeUserId != owner) return const [];
+    return rows.map(LocalEntity.fromMap).toList(growable: false);
+  }
+
+  Future<LocalEntity?> getById(String entityType, String entityId) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    final rows = await db.query(
+      'local_entities',
+      where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
+          'AND deleted_at IS NULL',
+      whereArgs: [owner, entityType, entityId],
+      limit: 1,
+    );
+    if (_activeUserId != owner || rows.isEmpty) return null;
+    return LocalEntity.fromMap(rows.first);
+  }
+
+  Stream<List<LocalEntity>> watch(String entityType) {
+    late final StreamController<List<LocalEntity>> controller;
+    StreamSubscription<String>? subscription;
+    controller = StreamController<List<LocalEntity>>(
+      onListen: () async {
+        final owner = _activeUserId;
+        subscription = _changes.stream
+            .where((key) => key == '$owner:$entityType')
+            .listen((_) async {
+          try {
+            controller.add(await getAll(entityType));
+          } catch (_) {
+            controller.add(const []);
+          }
+        });
+        try {
+          controller.add(await getAll(entityType));
+        } catch (_) {
+          controller.add(const []);
+        }
+      },
+      onCancel: () => subscription?.cancel(),
+    );
+    return controller.stream;
+  }
+
+  /// Optimistic entity write + durable outbox insertion in one transaction.
+  /// A caller may pass a stable mutationId to make its own retry idempotent.
+  Future<String> save({
+    required String entityType,
+    required String entityId,
+    required Map<String, dynamic> payload,
+    required String mutationType,
+    String? mutationId,
+  }) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final idempotencyKey = mutationId ?? _uuid.v4();
+    await db.transaction((txn) async {
+      if (_activeUserId != owner) {
+        throw StateError('Account changed before local write committed.');
+      }
+      await txn.insert(
+        'local_entities',
+        {
+          'owner_user_id': owner,
+          'entity_type': entityType,
+          'entity_id': entityId,
+          'payload': jsonEncode(payload),
+          'updated_at': now,
+          'sync_state': 'pending',
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'sync_outbox',
+        {
+          'mutation_id': idempotencyKey,
+          'owner_user_id': owner,
+          'entity_type': entityType,
+          'entity_id': entityId,
+          'mutation_type': mutationType,
+          'payload': jsonEncode(payload),
+          'created_at': now,
+          'status': 'pending',
+        },
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    });
+    if (_activeUserId == owner) _changes.add('$owner:$entityType');
+    return idempotencyKey;
+  }
+
+  /// Offline deletion is represented by a tombstone until server acknowledgement.
+  Future<String> delete({
+    required String entityType,
+    required String entityId,
+    String? mutationId,
+  }) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final idempotencyKey = mutationId ?? _uuid.v4();
+    await db.transaction((txn) async {
+      if (_activeUserId != owner) {
+        throw StateError('Account changed before local delete committed.');
+      }
+      final rows = await txn.query(
+        'local_entities',
+        columns: ['payload'],
+        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+        whereArgs: [owner, entityType, entityId],
+        limit: 1,
+      );
+      final payload = rows.isEmpty
+          ? <String, dynamic>{}
+          : Map<String, dynamic>.from(
+              jsonDecode(rows.first['payload']! as String) as Map,
+            );
+      await txn.update(
+        'local_entities',
+        {
+          'deleted_at': now,
+          'updated_at': now,
+          'sync_state': 'pending',
+        },
+        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+        whereArgs: [owner, entityType, entityId],
+      );
+      await txn.insert(
+        'sync_outbox',
+        {
+          'mutation_id': idempotencyKey,
+          'owner_user_id': owner,
+          'entity_type': entityType,
+          'entity_id': entityId,
+          'mutation_type': 'delete',
+          'payload': jsonEncode(payload),
+          'created_at': now,
+          'status': 'pending',
+        },
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    });
+    if (_activeUserId == owner) _changes.add('$owner:$entityType');
+    return idempotencyKey;
+  }
+
+  Future<int> getCursor(String entityType) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    final rows = await db.query(
+      'sync_cursors',
+      columns: ['last_sequence'],
+      where: 'owner_user_id = ? AND entity_type = ?',
+      whereArgs: [owner, entityType],
+      limit: 1,
+    );
+    if (_activeUserId != owner || rows.isEmpty) return 0;
+    return rows.first['last_sequence']! as int;
+  }
+
+  /// Apply a bounded server delta page and advance its sequence cursor atomically.
+  Future<void> applyServerPage({
+    required String entityType,
+    required List<Map<String, dynamic>> changes,
+    required int nextSequence,
+  }) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction((txn) async {
+      if (_activeUserId != owner) {
+        throw StateError('Account changed during delta synchronization.');
+      }
+      for (final change in changes) {
+        final entityId = change['entity_id'] as String;
+        final sequence = change['sequence'] as int;
+        if (sequence > nextSequence) {
+          throw FormatException('Delta page exceeds its cursor boundary.');
+        }
+        final payload = Map<String, dynamic>.from(
+          (change['payload'] as Map?)?.cast<String, dynamic>() ??
+              const <String, dynamic>{},
+        );
+        await txn.insert(
+          'local_entities',
+          {
+            'owner_user_id': owner,
+            'entity_type': entityType,
+            'entity_id': entityId,
+            'payload': jsonEncode(payload),
+            'server_version': sequence,
+            'updated_at': now,
+            'sync_state': 'synced',
+            'deleted_at': change['deleted_at'] as int?,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+      await txn.insert(
+        'sync_cursors',
+        {
+          'owner_user_id': owner,
+          'entity_type': entityType,
+          'last_sequence': nextSequence,
+          'updated_at': now,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
+    if (_activeUserId == owner) _changes.add('$owner:$entityType');
+  }
+
+  Future<List<Map<String, Object?>>> getPendingMutations({
+    int limit = 100,
+  }) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    return db.query(
+      'sync_outbox',
+      where: "owner_user_id = ? AND status = 'pending' "
+          'AND (retry_after IS NULL OR retry_after <= ?)',
+      whereArgs: [owner, DateTime.now().millisecondsSinceEpoch],
+      orderBy: 'created_at ASC',
+      limit: limit,
+    );
+  }
+
+  Future<void> acknowledgeMutation(String mutationId) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    String? entityType;
+    String? entityId;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'sync_outbox',
+        columns: ['entity_type', 'entity_id'],
+        where: 'mutation_id = ? AND owner_user_id = ?',
+        whereArgs: [mutationId, owner],
+        limit: 1,
+      );
+      if (rows.isEmpty) return;
+      entityType = rows.first['entity_type']! as String;
+      entityId = rows.first['entity_id']! as String;
+      await txn.delete(
+        'sync_outbox',
+        where: 'mutation_id = ? AND owner_user_id = ?',
+        whereArgs: [mutationId, owner],
+      );
+      await txn.delete(
+        'local_entities',
+        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
+            'AND deleted_at IS NOT NULL',
+        whereArgs: [owner, entityType, entityId],
+      );
+      await txn.update(
+        'local_entities',
+        {'sync_state': 'synced'},
+        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
+            'AND deleted_at IS NULL',
+        whereArgs: [owner, entityType, entityId],
+      );
+    });
+    if (_activeUserId == owner && entityType != null) {
+      _changes.add('$owner:$entityType');
+    }
+  }
+
+  Future<void> recordMutationFailure({
+    required String mutationId,
+    required int attempts,
+    required String error,
+    required Duration delay,
+  }) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    await db.update(
+      'sync_outbox',
+      {
+        'attempts': attempts,
+        'retry_after': DateTime.now().add(delay).millisecondsSinceEpoch,
+        'last_error': error,
+        'status': 'pending',
+      },
+      where: 'mutation_id = ? AND owner_user_id = ?',
+      whereArgs: [mutationId, owner],
+    );
+  }
+
+  Future<void> clearAccount(String userId) async {
+    final db = await _database.database;
+    await db.transaction((txn) async {
+      await txn.delete('local_entities',
+          where: 'owner_user_id = ?', whereArgs: [userId]);
+      await txn.delete('sync_cursors',
+          where: 'owner_user_id = ?', whereArgs: [userId]);
+      await txn.delete('sync_outbox',
+          where: 'owner_user_id = ?', whereArgs: [userId]);
+    });
+    _changes.add('$userId:*');
+  }
+
+  Future<void> dispose() => _changes.close();
+}
