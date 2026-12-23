@@ -218,7 +218,7 @@ class AuthService extends StateNotifier<AuthState> {
       return true;
     } catch (e) {
       final failure = AuthFailure.fromSupabase(e);
-      state = AuthState.error(failure.message);
+      state = AuthState.error('Email or password is incorrect. Please try again.');
       _logEvent('login', {
         'method': 'email',
         'success': 'false',
@@ -233,7 +233,7 @@ class AuthService extends StateNotifier<AuthState> {
       await _authApiService.resendSignupConfirmation(email);
       return true;
     } catch (e) {
-      _logger.e('Resend signup confirmation error: $e');
+      _logger.e('Resend signup confirmation failed (${AuthFailure.fromSupabase(e).code})');
       return false;
     }
   }
@@ -265,16 +265,12 @@ class AuthService extends StateNotifier<AuthState> {
       }
       return (success, needsEmailConfirmation);
     } catch (e) {
-      _logger.e(
-        'Auth service register error: $e',
-        stackTrace: StackTrace.current,
-      );
       _pendingNewUser = false;
       final failure = AuthFailure.fromSupabase(e);
-      _logger.e(
-        'Auth failure code: ${failure.code}, message: ${failure.message}',
+      _logger.e('Auth service registration failed (${failure.code})');
+      state = AuthState.error(
+        'We could not create the account with those details. If you already have an account, sign in or reset your password.',
       );
-      state = AuthState.error(failure.message);
       return (false, false);
     }
   }
@@ -380,7 +376,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = AuthState.initial;
       return false;
     } catch (e) {
-      state = AuthState.error(e.toString());
+      state = AuthState.error('Google sign-in could not be completed. Please try again.');
       return false;
     }
   }
