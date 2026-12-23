@@ -143,10 +143,17 @@ class AddressService {
               : item,
       address,
     ];
-    await _cacheAddresses(userId, updated);
+    if (_client.auth.currentUser?.id != userId) return;
+    await _localStore.upsertRecords(
+      entityType: 'profile_address',
+      records: {
+        for (final item in updated) item.id: _localJson(item),
+      },
+      expectedUserId: userId,
+    );
   }
 
-  Future<AddressModel> _parseAddressResponse(dynamic response) async {
+  AddressModel _parseAddressResponse(dynamic response) {
     if (response is! Map) {
       throw ApiException('Invalid address response');
     }
@@ -163,7 +170,7 @@ class AddressService {
       if (_client.auth.currentUser?.id != userId) {
         throw ApiException('Account changed');
       }
-      final saved = await _parseAddressResponse(response);
+      final saved = _parseAddressResponse(response);
       await _upsertCachedAddress(userId, saved);
       return saved;
     } catch (e) {
