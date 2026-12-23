@@ -20,7 +20,7 @@
 5. Improve phone/tablet layouts, dynamic text scaling, screen-reader semantics, focus order, touch targets and reduced-motion behavior.
 6. Reduce unnecessary rebuilds, layout work and image-loading jank without changing data contracts.
 
-## Initial implementation
+## Implemented refinements to date
 
 - Seller approval summary metrics now adapt to available width: three columns on wide layouts, two columns on typical phone/tablet widths, and one column on very narrow viewports. This avoids compressing three metric cards into unreadable phone-width tiles.
 - Each approval metric exposes a concise combined screen-reader announcement (for example, “Pending: 4”) instead of forcing assistive-technology users to navigate the decorative icon and duplicated visual text separately.
