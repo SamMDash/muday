@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../cart/data/models/cart_item.dart';
@@ -27,6 +28,11 @@ final wishlistProvider = StateNotifierProvider<WishlistNotifier, WishlistState>(
 
 class WishlistNotifier extends StateNotifier<WishlistState> {
   WishlistNotifier(this._ref) : super(WishlistState()) {
+    _ref.listen<AuthState>(authServiceProvider, (previous, next) {
+      if (previous?.user?.id != next.user?.id) {
+        unawaited(_handleAccountChange(next.user?.id));
+      }
+    });
     _loadInitialWishlist();
   }
 
@@ -40,12 +46,25 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
 
   /// Load wishlist on initialization - starts with local storage
   Future<void> _loadInitialWishlist() async {
-    final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
-    if (localItems.isNotEmpty) {
-      state = WishlistState(items: localItems);
+    final userId = _currentUserId;
+    if (userId == null) {
+      state = WishlistState();
+      return;
     }
+    final localItems = await WishlistStorage.getLocalWishlist(userId: userId);
+    if (_currentUserId != userId) return;
+    state = WishlistState(items: localItems);
+    await fetchWishlist();
+  }
 
-    // Then try to fetch from server to sync
+  Future<void> _handleAccountChange(String? userId) async {
+    if (userId == null) {
+      state = WishlistState();
+      return;
+    }
+    final localItems = await WishlistStorage.getLocalWishlist(userId: userId);
+    if (_currentUserId != userId) return;
+    state = WishlistState(items: localItems);
     await fetchWishlist();
   }
 
@@ -58,8 +77,7 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
       final user = _client.auth.currentUser;
 
       if (user == null) {
-        final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
-        state = WishlistState(items: localItems, isLoading: false);
+        state = WishlistState();
         return;
       }
 
@@ -159,13 +177,15 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
   }
 
   Future<void> removeFromWishlist(String productId) async {
+    final user = _client.auth.currentUser;
+    if (user == null || !_ref.read(authServiceProvider).isAuthenticated) {
+      state = WishlistState();
+      return;
+    }
     try {
       await WishlistStorage.removeFromLocalWishlist(productId, userId: _currentUserId);
       final localItems = await WishlistStorage.getLocalWishlist(userId: _currentUserId);
       state = WishlistState(items: localItems);
-
-      final user = _client.auth.currentUser;
-      if (user == null) return;
 
       final currentWishlist = await _client
           .from('wishlists')
@@ -200,18 +220,20 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
   }
 
   Future<void> clearWishlist() async {
+    final user = _client.auth.currentUser;
+    if (user == null || !_ref.read(authServiceProvider).isAuthenticated) {
+      state = WishlistState();
+      return;
+    }
     final existingItems = List<CartItem>.from(state.items);
     state = WishlistState(items: const [], isLoading: false);
 
     try {
       await WishlistStorage.clearLocalWishlist(userId: _currentUserId);
-      final user = _client.auth.currentUser;
-      if (user != null) {
-        await _client.from('wishlists').update({
+      await _client.from('wishlists').update({
           'wishlist_items': [],
           'updated_at': DateTime.now().toIso8601String(),
-        }).eq('user_id', user.id);
-      }
+      }).eq('user_id', user.id);
     } catch (e) {
       state = WishlistState(items: existingItems, error: 'Failed to clear wishlist');
     }
