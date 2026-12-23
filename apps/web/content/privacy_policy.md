@@ -86,7 +86,7 @@ You have complete control over your personal data. Depending on your jurisdictio
 
 ## 7. Data Retention
 
-We retain your personal data only as long as your account remains active or as needed to provide you with services, resolve disputes, and comply with applicable legal obligations. Upon account deletion, all personal profile records, addresses, and chat history are permanently deleted or anonymized.
+We retain your personal data only as long as your account remains active or as needed to provide you with services, resolve disputes, and comply with applicable legal obligations. When an account is deleted, we delete or anonymize personal account information where technically and legally appropriate. Certain order, seller-fulfillment, audit, security or financial records may be retained where required for legitimate legal, fraud-prevention, dispute-resolution or transaction-integrity purposes.
 
 ---
 
