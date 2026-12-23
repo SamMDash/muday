@@ -1239,11 +1239,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 ],
               ),
             ),
-          // Action buttons row
-          Row(
-            children: [
-              // View Drafts Button
-              IconButton(
+          // Action buttons adapt to the width available inside the form card.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final draftsButton = IconButton(
                 onPressed: _navigateToDrafts,
                 icon: const Icon(Icons.drafts_outlined),
                 tooltip: 'View Drafts',
@@ -1254,56 +1253,76 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     side: BorderSide(color: AppDesignSystem.outline),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _saveAsDraft,
-                  icon: const Icon(Icons.save_outlined, size: 18),
-                  label: const Text('Save Draft'),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+              );
+              final saveButton = OutlinedButton.icon(
+                onPressed: _saveAsDraft,
+                icon: const Icon(Icons.save_outlined, size: 18),
+                label: const Text('Save Draft'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: ElevatedButton.icon(
-                  onPressed:
-                      (_isProductValid() && !_isPublishing)
-                          ? _submitProduct
-                          : null,
-                  icon:
-                      _isPublishing
-                          ? SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppDesignSystem.onPrimary,
-                            ),
-                          )
-                          : const Icon(Icons.publish, size: 18),
-                  label: Text(
-                    _isPublishing ? 'Publishing...' : 'Publish Product',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppDesignSystem.primary,
-                    foregroundColor: AppDesignSystem.onPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+              );
+              final publishButton = ElevatedButton.icon(
+                onPressed: (_isProductValid() && !_isPublishing)
+                    ? _submitProduct
+                    : null,
+                icon: _isPublishing
+                    ? SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppDesignSystem.onPrimary,
+                        ),
+                      )
+                    : const Icon(Icons.publish, size: 18),
+                label: Text(
+                  _isPublishing ? 'Publishing...' : 'Publish Product',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  backgroundColor: AppDesignSystem.primary,
+                  foregroundColor: AppDesignSystem.onPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-              ),
-            ],
-          ),
+              );
+
+              if (constraints.maxWidth < 420) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        draftsButton,
+                        const SizedBox(width: 8),
+                        Expanded(child: saveButton),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(width: double.infinity, child: publishButton),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  draftsButton,
+                  const SizedBox(width: 12),
+                  Expanded(child: saveButton),
+                  const SizedBox(width: 12),
+                  Expanded(flex: 2, child: publishButton),
+                ],
+              );
+            },
+          )
           // Auto-save indicator
           if (_isAutoSaving)
             Padding(
