@@ -15,16 +15,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-type Search = Promise<{ q?: string; sort?: string; inStock?: string; page?: string }>;
+type Search = Promise<{ q?: string; sort?: string; inStock?: string; page?: string; minPrice?: string; maxPrice?: string }>;
 
 export default async function SearchPage({ searchParams }: { searchParams: Search }) {
-  const { q, sort: sortParam, inStock, page: pageParam } = await searchParams;
+  const { q, sort: sortParam, inStock, page: pageParam, minPrice: minParam, maxPrice: maxParam } = await searchParams;
   const term = (q ?? '').trim();
   const page = Math.max(1, Number(pageParam) || 1);
   const sort =
     sortParam === 'price-asc' || sortParam === 'price-desc' || sortParam === 'rating'
       ? sortParam
       : 'newest';
+  const minPrice = Number(minParam) > 0 ? Number(minParam) : null;
+  const maxPrice = Number(maxParam) > 0 ? Number(maxParam) : null;
 
   const supabase = await createClient();
   const {
@@ -32,7 +34,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   } = await supabase.auth.getUser();
 
   const { items, total } = term
-    ? await getProducts({ query: term, page, sort, inStock: inStock === '1' })
+    ? await getProducts({ query: term, page, sort, inStock: inStock === '1', minPrice, maxPrice })
     : { items: [], total: 0 };
 
   return (
@@ -119,6 +121,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                     const params = new URLSearchParams({ q: term, page: String(number) });
                     if (sort !== 'newest') params.set('sort', sort);
                     if (inStock === '1') params.set('inStock', '1');
+                    if (minPrice) params.set('minPrice', String(minPrice));
+                    if (maxPrice) params.set('maxPrice', String(maxPrice));
                     return (
                       <Link
                         key={number}
