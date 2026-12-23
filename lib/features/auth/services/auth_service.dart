@@ -73,6 +73,15 @@ class AuthService extends StateNotifier<AuthState> {
   StreamSubscription<dynamic>? _authSubscription;
   Timer? _initialSessionTimeout;
 
+  // Invalidates asynchronous work started by an older auth event. Auth stream
+  // callbacks can overlap while secure storage and profile requests are pending.
+  int _sessionGeneration = 0;
+
+  bool _isCurrentSession(Session session, int generation) =>
+      mounted &&
+      generation == _sessionGeneration &&
+      _client.auth.currentUser?.id == session.user.id;
+
   /// Set to true when a registration flow is in progress so that
   /// [_handleSignIn] can include [isNewUser: true] in the resulting state.
   bool _pendingNewUser = false;
@@ -119,6 +128,7 @@ class AuthService extends StateNotifier<AuthState> {
         },
         onError: (e) {
           if (!mounted) return;
+          _sessionGeneration++;
           _logger.e('Supabase auth listener failed (${e.runtimeType})');
           state = AuthState.initial;
         },
@@ -144,6 +154,7 @@ class AuthService extends StateNotifier<AuthState> {
     Session session, {
     bool passwordRecovery = false,
   }) async {
+    final generation = ++_sessionGeneration;
     final isNewUser = _pendingNewUser;
     _pendingNewUser = false;
 
@@ -153,13 +164,14 @@ class AuthService extends StateNotifier<AuthState> {
       if (state.isAuthenticated && state.user?.id != session.user.id) {
         state = AuthState.loading;
         await _localStorageService.clearLocalData();
+        if (!_isCurrentSession(session, generation)) return;
       }
 
       // The Supabase SDK restores its persisted session locally. Once that
       // authenticated session is available, hydrate the UI from the matching
       // local profile before attempting any profile API request.
       final cachedProfile = await _localStorageService.loadUser(session.user.id);
-      if (_client.auth.currentUser?.id != session.user.id) return;
+      if (!_isCurrentSession(session, generation)) return;
       final metadata = session.user.userMetadata ?? const <String, dynamic>{};
       final profile = cachedProfile ?? model.User.fromJson({
         'id': session.user.id,
@@ -173,12 +185,13 @@ class AuthService extends StateNotifier<AuthState> {
       final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
         profile.id,
       );
+      if (!_isCurrentSession(session, generation)) return;
       final pendingFee =
           _requiresRegistrationFee(profile) &&
           !profile.registrationFeePaid &&
           !skippedFee;
 
-      if (!mounted) return;
+      if (!_isCurrentSession(session, generation)) return;
       state = AuthState(
         isAuthenticated: true,
         user: profile,
@@ -196,10 +209,11 @@ class AuthService extends StateNotifier<AuthState> {
       // a signed-out state or block the first authenticated frame.
       unawaited(_refreshProfile(
         session,
+        generation: generation,
         createIfMissing: isNewUser,
       ));
     } catch (e) {
-      if (!mounted || _client.auth.currentUser?.id != session.user.id) return;
+      if (!_isCurrentSession(session, generation)) return;
       _logger.e('Local session restoration failed (${e.runtimeType})');
       // A valid Supabase session still represents an authenticated user.
       // Keep a minimal identity instead of incorrectly showing the login UI.
@@ -214,6 +228,7 @@ class AuthService extends StateNotifier<AuthState> {
       final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
         profile.id,
       );
+      if (!_isCurrentSession(session, generation)) return;
       state = AuthState(
         isAuthenticated: true,
         user: profile,
@@ -231,6 +246,7 @@ class AuthService extends StateNotifier<AuthState> {
 
   Future<void> _refreshProfile(
     Session session, {
+    required int generation,
     bool createIfMissing = false,
   }) async {
     try {
@@ -242,17 +258,18 @@ class AuthService extends StateNotifier<AuthState> {
         profile = await _authApiService.createProfileFromAuth(session.user);
       }
 
-      if (!mounted || _client.auth.currentUser?.id != session.user.id) return;
+      if (!_isCurrentSession(session, generation)) return;
       await _localStorageService.persistUser(profile);
+      if (!_isCurrentSession(session, generation)) return;
       final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
         profile.id,
       );
+      if (!_isCurrentSession(session, generation)) return;
       final pendingFee = _requiresRegistrationFee(profile) &&
           !profile.registrationFeePaid &&
           !skippedFee;
 
-      if (!mounted ||
-          _client.auth.currentUser?.id != session.user.id ||
+      if (!_isCurrentSession(session, generation) ||
           state.user?.id != session.user.id) return;
       state = AuthState(
         isAuthenticated: true,
@@ -271,6 +288,8 @@ class AuthService extends StateNotifier<AuthState> {
   }
 
   Future<void> _handleSignOut() async {
+    // Invalidate every pending sign-in/profile continuation before cleanup.
+    _sessionGeneration++;
     // Lock protected UI synchronously before any disk cleanup begins.
     if (mounted) state = AuthState.initial;
     await _localStorageService.clearLocalData();
@@ -278,6 +297,7 @@ class AuthService extends StateNotifier<AuthState> {
 
   @override
   void dispose() {
+    _sessionGeneration++;
     _initialSessionTimeout?.cancel();
     _authSubscription?.cancel();
     super.dispose();
@@ -350,8 +370,8 @@ class AuthService extends StateNotifier<AuthState> {
   }
 
   Future<bool> logout({bool localOnly = false}) async {
-    // Lock the app immediately. Network availability must never determine
-    // whether the current device can sign out.
+    // Invalidate pending profile/session work and lock the app immediately.
+    _sessionGeneration++;
     if (mounted) state = AuthState.initial;
     try {
       if (!localOnly) {
