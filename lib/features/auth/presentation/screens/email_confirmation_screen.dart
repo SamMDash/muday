@@ -50,7 +50,7 @@ class _EmailConfirmationScreenState
       await ref
           .read(authServiceProvider.notifier)
           .resendSignupConfirmation(widget.email);
-    } catch (error, stackTrace) {
+    } catch (error) {
       logger.w('Signup confirmation resend failed (${error.runtimeType})');
     } finally {
       if (mounted) {
