@@ -85,6 +85,7 @@ class ProductService {
       return products;
     } catch (e) {
       logger.e('Exception in getProducts: $e, falling back to offline cache');
+      if (requestUserId == null || _client.auth.currentUser?.id != requestUserId) return [];
       try {
         final cached = await _repository.getCachedProducts();
         if (cached.isNotEmpty) return cached;
