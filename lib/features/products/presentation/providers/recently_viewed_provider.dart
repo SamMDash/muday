@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import 'package:zemen/features/products/data/models/product.dart';
-import 'dart:developer' as developer;
 
-/// State class to hold recently viewed products
+/// State class to hold recently viewed products for the active account.
 class RecentlyViewedState {
   final List<Product> products;
   final bool isLoading;
@@ -19,91 +21,160 @@ class RecentlyViewedState {
   }
 }
 
-/// Notifier for managing recently viewed products
+/// Account-scoped, SQLite-backed recently viewed products.
 class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
-  static const String _storageKey = 'recently_viewed_products';
-  static const int _maxItems = 10; // Maximum number of items to store
+  static const String _entityType = 'recently_viewed_product';
+  static const String _legacyStorageKey = 'recently_viewed_products';
+  static const int _maxItems = 10;
 
-  RecentlyViewedNotifier() : super(RecentlyViewedState()) {
-    loadRecentlyViewed();
+  final LocalEntityStore _store = LocalEntityStore();
+  final SupabaseClient _client = Supabase.instance.client;
+  StreamSubscription<AuthState>? _authSubscription;
+  StreamSubscription<List<LocalEntity>>? _localSubscription;
+  int _generation = 0;
+
+  String? get _activeOwner {
+    final auth = _client.auth;
+    final userId = auth.currentUser?.id;
+    return userId != null && userId.isNotEmpty && auth.currentSession != null
+        ? userId
+        : null;
   }
 
-  /// Load recently viewed products from SharedPreferences
+  RecentlyViewedNotifier() : super(RecentlyViewedState()) {
+    _authSubscription = _client.auth.onAuthStateChange.listen((_) {
+      _generation++;
+      _localSubscription?.cancel();
+      _localSubscription = null;
+      state = RecentlyViewedState();
+      unawaited(loadRecentlyViewed());
+    });
+    unawaited(loadRecentlyViewed());
+  }
+
+  @override
+  void dispose() {
+    _generation++;
+    _authSubscription?.cancel();
+    _localSubscription?.cancel();
+    super.dispose();
+  }
+
+  List<Product> _productsFromRows(List<LocalEntity> rows) {
+    final sorted = [...rows]
+      ..sort((a, b) {
+        final aViewed = int.tryParse('${a.payload['viewed_at'] ?? ''}') ?? a.updatedAt;
+        final bViewed = int.tryParse('${b.payload['viewed_at'] ?? ''}') ?? b.updatedAt;
+        return bViewed.compareTo(aViewed);
+      });
+    return sorted
+        .take(_maxItems)
+        .map((row) => Product.fromJson(row.payload))
+        .toList(growable: false);
+  }
+
   Future<void> loadRecentlyViewed() async {
+    final owner = _activeOwner;
+    final generation = ++_generation;
+    if (owner == null) {
+      state = RecentlyViewedState();
+      return;
+    }
+
+    state = state.copyWith(isLoading: true);
     try {
-      state = state.copyWith(isLoading: true);
+      await _localSubscription?.cancel();
+      if (_activeOwner != owner || generation != _generation) return;
 
-      final prefs = await SharedPreferences.getInstance();
-      final String? storedData = prefs.getString(_storageKey);
+      _localSubscription = _store.watch(_entityType).listen((rows) {
+        if (!mounted ||
+            generation != _generation ||
+            _activeOwner != owner) {
+          return;
+        }
+        state = RecentlyViewedState(
+          products: _productsFromRows(rows),
+          isLoading: false,
+        );
+      });
 
-      if (storedData != null) {
-        final List<dynamic> jsonData = jsonDecode(storedData);
-        final products =
-            jsonData.map((item) => Product.fromJson(item)).toList();
-
-        state = state.copyWith(products: products, isLoading: false);
-      } else {
-        state = state.copyWith(isLoading: false);
-      }
-    } catch (e) {
-      developer.log(
-        'Error loading recently viewed products: $e',
-        name: 'RecentlyViewedNotifier',
+      final rows = await _store.getAll(
+        _entityType,
+        expectedUserId: owner,
       );
+      if (!mounted || generation != _generation || _activeOwner != owner) return;
+      state = RecentlyViewedState(
+        products: _productsFromRows(rows),
+        isLoading: false,
+      );
+
+      // The previous global key had no owner UID and could leak one account's
+      // browsing history into another account. Discard it rather than guessing
+      // which account owns that legacy data.
+      final prefs = await SharedPreferences.getInstance();
+      if (_activeOwner == owner && generation == _generation) {
+        await prefs.remove(_legacyStorageKey);
+      }
+    } catch (_) {
+      if (!mounted || generation != _generation || _activeOwner != owner) return;
       state = state.copyWith(isLoading: false);
     }
   }
 
-  /// Add a product to recently viewed list
   Future<void> addProduct(Product product) async {
+    final owner = _activeOwner;
+    if (owner == null) return;
+    final generation = _generation;
     try {
-      // Get current list
-      final currentList = List<Product>.from(state.products);
-
-      // Remove the product if it already exists to avoid duplicates
-      currentList.removeWhere((item) => item.id == product.id);
-
-      // Add the new product at the beginning of the list
-      currentList.insert(0, product);
-
-      // Keep only the latest _maxItems
-      final updatedList =
-          currentList.length > _maxItems
-              ? currentList.sublist(0, _maxItems)
-              : currentList;
-
-      // Update state
-      state = state.copyWith(products: updatedList);
-
-      // Save to persistent storage
-      final jsonData = updatedList.map((item) => item.toJson()).toList();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_storageKey, jsonEncode(jsonData));
-    } catch (e) {
-      developer.log(
-        'Error adding product to recently viewed: $e',
-        name: 'RecentlyViewedNotifier',
+      final current = List<Product>.from(state.products)
+        ..removeWhere((item) => item.id == product.id)
+        ..insert(0, product);
+      final updated = current.take(_maxItems).toList(growable: false);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final records = <String, Map<String, dynamic>>{};
+      for (var index = 0; index < updated.length; index++) {
+        final item = updated[index];
+        if (item.id.isEmpty) continue;
+        records[item.id] = {
+          ...item.toJson(),
+          'viewed_at': now - index,
+        };
+      }
+      await _store.replaceSnapshot(
+        entityType: _entityType,
+        records: records,
+        expectedUserId: owner,
       );
+      if (!mounted || generation != _generation || _activeOwner != owner) return;
+      state = state.copyWith(products: updated, isLoading: false);
+    } catch (_) {
+      // Recently viewed is best-effort; never write to an unscoped fallback.
     }
   }
 
-  /// Clear recently viewed products
   Future<void> clearRecentlyViewed() async {
+    final owner = _activeOwner;
+    if (owner == null) {
+      state = RecentlyViewedState();
+      return;
+    }
+    final generation = _generation;
     try {
-      state = state.copyWith(products: []);
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_storageKey);
-    } catch (e) {
-      developer.log(
-        'Error clearing recently viewed products: $e',
-        name: 'RecentlyViewedNotifier',
+      await _store.replaceSnapshot(
+        entityType: _entityType,
+        records: const {},
+        expectedUserId: owner,
       );
+      if (!mounted || generation != _generation || _activeOwner != owner) return;
+      state = RecentlyViewedState();
+    } catch (_) {
+      // Preserve the existing view if local deletion did not commit.
     }
   }
 }
 
-/// Provider for recently viewed products
+/// Provider for account-scoped recently viewed products.
 final recentlyViewedProvider =
     StateNotifierProvider<RecentlyViewedNotifier, RecentlyViewedState>((ref) {
-      return RecentlyViewedNotifier();
-    });
+  return RecentlyViewedNotifier();
+});
