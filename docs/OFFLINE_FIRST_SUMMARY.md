@@ -37,6 +37,9 @@ The Flutter application is migrating from disconnected cache utilities to an aut
 - Main and subcategory taxonomy reads use cached snapshots first and refresh them in the background.
 - Product detail returns a matching account-scoped cached product immediately and refreshes it in the background; a cold-cache request can still fall back to SQLite after a remote failure.
 - Saved-address screens hydrate the active account's SQLite snapshot before remote reconciliation.
+- Recently viewed products are persisted in the authenticated account's SQLite namespace; the legacy global key is discarded because its owner cannot be safely determined.
+- Recent search history is keyed by the active Supabase user ID and cleared with private preferences on logout.
+- Restock-alert/notify-me requests use account-scoped SQLite snapshots, require a valid session, and reset on account changes.
 - Wishlist persistence failures now propagate to the feature caller instead of being swallowed, preventing false success when the durable SQLite write/outbox transaction fails.
 - Cart and wishlist screens load local state first and reconcile with Supabase without discarding pending local intent.
 - Chat inbox and conversation screens observe cached inbox/message streams.
