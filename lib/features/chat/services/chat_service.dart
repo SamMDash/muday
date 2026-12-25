@@ -117,6 +117,42 @@ class ChatService {
     }
   }
 
+  /// Returns the last committed inbox snapshot without waiting for the network.
+  /// The store is keyed by the authenticated owner, so cached conversations
+  /// from another account can never be displayed.
+  Future<List<ChatConversationSummary>> getCachedConversations({
+    int limit = 20,
+    int page = 1,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null || _client.auth.currentSession == null) {
+      return const [];
+    }
+    try {
+      final rows = await _localStore.getAll(
+        'chat_conversation',
+        expectedUserId: user.id,
+      );
+      if (_client.auth.currentUser?.id != user.id ||
+          _client.auth.currentSession == null) {
+        return const [];
+      }
+      final cached = rows
+          .map((row) => ChatConversationSummary.fromJson(row.payload))
+          .toList()
+        ..sort(
+          (a, b) => (b.lastMessageCreatedAt ?? DateTime(0)).compareTo(
+            a.lastMessageCreatedAt ?? DateTime(0),
+          ),
+        );
+      final start = (page - 1) * limit;
+      if (start >= cached.length) return const [];
+      return cached.skip(start).take(limit).toList(growable: false);
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Future<List<ChatConversationSummary>> getConversations({
     int limit = 20,
     int page = 1,
