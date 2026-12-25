@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -74,6 +75,10 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
   }
 
   Future<void> loadRecentlyViewed() async {
+    if (kIsWeb) {
+      state = RecentlyViewedState();
+      return;
+    }
     final owner = _activeOwner;
     final generation = ++_generation;
     if (owner == null) {
@@ -122,6 +127,7 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
   }
 
   Future<void> addProduct(Product product) async {
+    if (kIsWeb) return;
     final owner = _activeOwner;
     if (owner == null) return;
     final generation = _generation;
@@ -153,6 +159,10 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
   }
 
   Future<void> clearRecentlyViewed() async {
+    if (kIsWeb) {
+      state = RecentlyViewedState();
+      return;
+    }
     final owner = _activeOwner;
     if (owner == null) {
       state = RecentlyViewedState();
