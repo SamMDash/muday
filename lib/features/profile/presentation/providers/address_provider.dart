@@ -20,8 +20,14 @@ final addressProvider = StateNotifierProvider<AddressNotifier, AddressState>((
     final nextId = next.user?.id;
     if (!next.isAuthenticated || previousId != nextId) {
       notifier.clearForAccountChange();
+      if (next.isAuthenticated) {
+        notifier.fetchAddresses();
+      }
     }
   });
+  if (ref.read(authServiceProvider).isAuthenticated) {
+    notifier.fetchAddresses();
+  }
   return notifier;
 });
 
