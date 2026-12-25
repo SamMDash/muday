@@ -44,9 +44,9 @@ class LocalOutboxProcessor {
 
         final mutationId = row['mutation_id'] as String?;
         if (mutationId == null) continue;
+        final mutationType = row['mutation_type'];
         try {
           if (row['owner_user_id'] != owner) continue;
-          final mutationType = row['mutation_type'];
           final entityType = row['entity_type'];
           final entityId = row['entity_id'];
           if (mutationType == 'chat_message_send' &&
