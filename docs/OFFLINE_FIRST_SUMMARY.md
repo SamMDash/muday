@@ -46,10 +46,10 @@ The previous offline-cache implementation is being retired in favor of the Teleg
 The Flutter app now has a secure authenticated local-first foundation, but it is not accurate to claim every feature works offline like Telegram yet:
 
 - Durable offline mutation replay currently covers cart and wishlist snapshots. The monotonic server change feed and client delta pull cover participant-scoped chat message inserts, read-state updates, and deletions, complete per-conversation inbox snapshots (latest message, unread count, and deletion tombstones), the aggregate unread-message badge, and safe buyer order-history projections; chat sends themselves remain online-only.
-- Seller discovery and seller detail reads are now SQLite-first/reactive. The authenticated user's own profile is restored from secure storage, but profile editing still needs a dedicated repository/reactive local-state contract.
+- Seller discovery and seller detail reads are now SQLite-first/reactive. The authenticated user's own profile is restored from secure storage; profile edits update `AuthState` and secure storage optimistically, with a per-account secure retry patch drained on reconnect. Email identity changes and photo uploads remain online-only.
 - Product/category, buyer order history, chat inbox/message pages, seller discovery/profile, and address-book data have authenticated account-scoped local snapshots for offline reads.
 - Chat message sending, order creation/checkout, address mutations, payment-method operations, and other server-authoritative actions remain online-only by design. Payments, orders, seller approval, account roles, and registration-fee status must never be finalized from optimistic local state.
-- Profile changes, seller records, and address records are not yet delta-driven. Each addition requires verified RLS/RPC contracts and deletion/conflict rules. The generic outbox must not write arbitrary tables.
+- Profile changes made on another device, seller records, and address records are not yet delta-driven. Each addition requires verified RLS/RPC contracts and deletion/conflict rules. The generic outbox must not write arbitrary tables; profile edit retries stay in secure storage because they contain personal information.
 - Background sync is best-effort on mobile OSes; startup, app resume, and connectivity restoration remain the reliable sync triggers.
 - Airplane-mode, expired/revoked-session, cross-account, account-switch-during-request, logout, outbox retry, and cross-device delta tests still need to pass.
 
