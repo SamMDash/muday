@@ -96,7 +96,23 @@ Profile, seller-profile, and saved-address records now have dedicated owner-scop
 - **Phase 8 (final Flutter phase):** Added the release contract suite and physical-device acceptance matrix; fixed legacy outbox exhaustion so failed operations remain durable and explicitly retryable; scoped failed-operation metrics to the active account; added privacy-safe typed-outbox health counts; and documented backend migration gates, online-only boundaries, and release build checks. Automated/device verification is still pending. The Flutter mobile architecture has no additional implementation phase after this gate; the Next.js browser storefront remains a separate architecture, not a hidden dependency of Flutter completion.
 - **Phase 9:** Build a separate Next.js browser local-first implementation using authenticated account-scoped IndexedDB, browser outbox/delta synchronization, and service-worker asset caching. Flutter SQLite does not cover the browser storefront.
 
-## Phase 7 implementation files\n\n- `lib/core/sync/background_sync_service.dart`\n- `lib/core/sync/sync_execution_lock.dart`\n- `test/security/phase7_background_sync_contract_test.dart`\n- `ios/Runner/AppDelegate.swift` and `ios/Runner/Info.plist`\n\n## Verification note
+## Phase 7 implementation files
+
+- `lib/core/sync/background_sync_service.dart`
+- `lib/core/sync/sync_execution_lock.dart`
+- `test/security/phase7_background_sync_contract_test.dart`
+- `ios/Runner/AppDelegate.swift` and `ios/Runner/Info.plist`
+
+## Verification note
 
 Phase 4 was confirmed passing by the user. Phase 5 source changes and the notify-me schema migration are committed to `feat/ethiopian-luxe`, but Flutter analysis, targeted tests, the full test suite, and airplane-mode/device behavior remain unverified. The new `notify_me_items` migration has not been applied to the connected production database. Phase 6 source and contract tests are committed; its Supabase migration is also pending application, and the Flutter suite has not yet run. The Verify MUDAY workflow is manual-dispatch only, and its Flutter, Next.js, and backend jobs can be selected independently to avoid spending Actions minutes on unrelated jobs.
-\n## Phase 8 finalization files\n\n- `test/offline_first/phase8_release_contract_test.dart`\n- `docs/OFFLINE_FIRST_RELEASE_CHECKLIST.md`\n- `lib/core/database/local_entity_store.dart` — privacy-safe typed outbox health and explicit retry\n- `lib/core/sync/sync_manager.dart` — retain exhausted legacy mutations and account-scoped failed counts\n- `lib/core/sync/sync_scheduler.dart` — unified account-scoped sync health\n\nPhase 8 source changes are committed. The final release checklist is intentionally a gate, not a claim that physical-device or production database verification has already passed.\n
+
+## Phase 8 finalization files
+
+- `test/offline_first/phase8_release_contract_test.dart`
+- `docs/OFFLINE_FIRST_RELEASE_CHECKLIST.md`
+- `lib/core/database/local_entity_store.dart` — privacy-safe typed outbox health and explicit retry
+- `lib/core/sync/sync_manager.dart` — retain exhausted legacy mutations and account-scoped failed counts
+- `lib/core/sync/sync_scheduler.dart` — unified account-scoped sync health
+
+Phase 8 source changes are committed. The final release checklist is intentionally a gate, not a claim that physical-device or production database verification has already passed.
