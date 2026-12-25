@@ -15,7 +15,7 @@ import 'package:zemen/features/auth/services/secure_supabase_local_storage.dart'
 import 'package:zemen/core/utils/app_logger.dart';
 
 const String mudayBackgroundSyncTask = 'com.mudayshop.app.sync';
-const String _periodicTaskName = 'muday-background-sync-periodic';
+const String _periodicTaskName = mudayBackgroundSyncTask;
 const String _oneOffTaskName = 'muday-background-sync-once';
 
 /// Must remain a top-level VM entry point for Android/iOS background engines.
