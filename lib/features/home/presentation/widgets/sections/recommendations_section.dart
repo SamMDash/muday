@@ -65,6 +65,7 @@ class _RecommendationsSectionState
             products: _recommendedProducts,
             isLoading: _isLoading,
             heroTagPrefix: 'recommended_home',
+            horizontalPadding: 0,
             maxItems: _recommendedProducts.length,
             emptyMessage: 'No popular products available',
           ),
