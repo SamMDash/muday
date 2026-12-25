@@ -234,7 +234,10 @@ class AuthService extends StateNotifier<AuthState> {
     if (pendingSeller is Map) {
       mergedSeller.addAll(Map<String, dynamic>.from(pendingSeller));
     }
-    final updated = current.copyWith(sellerProfile: mergedSeller);
+    final updated = model.User.fromJson({
+      ...current.toJson(),
+      'seller_profile': mergedSeller,
+    });
     await _localStorageService.persistUser(updated);
     if (!_isCurrentSession(session, generation) ||
         state.user?.id != session.user.id) {
