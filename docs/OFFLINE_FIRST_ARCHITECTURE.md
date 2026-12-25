@@ -166,6 +166,7 @@ Completed foundation:
 - source-table triggers capture inserts, updates, and deletes in the same database transaction as the cart/wishlist/chat write, preserving delete tombstones; chat message changes produce one feed row per participant, protected by the feed's `user_id = auth.uid()` RLS policy;
 - feed sequence allocation is serialized per user with a transaction-scoped advisory lock, preventing a later committed change from making an earlier same-user sequence invisible to a client cursor;
 - added bounded delta pulls (100 rows per page, at most five pages per entity type per run) that resume from per-account/per-entity SQLite cursors;
+- extended the chat feed with complete per-participant conversation snapshots: each message insert/update/delete recomputes the conversation's latest message and unread count server-side, then emits an upsert or tombstone under a participant-owned conversation key; the Flutter delta processor applies these snapshots into the local inbox cache;
 - delta pages update cart/wishlist snapshots or participant-owned chat-message records and their cursor in one SQLite transaction; a pending local snapshot blocks the remote page rather than overwriting unsynced user intent;
 - chat-message delta rows are merged into the exact conversation's offline message view when its network read fails, so messages missed during realtime downtime can still appear from the durable feed;
 - sync scheduler now drains local cart/wishlist writes before pulling remote deltas, and silently retries any blocked page on a later sync trigger;
@@ -177,7 +178,7 @@ Completed foundation:
 Remaining implementation work (required before calling the system complete):
 1. Finish migrating remaining feature providers and the signed-in user's profile editing flow to local-first reactive state. Seller discovery and seller detail screens now observe SQLite; the authenticated account profile remains securely persisted and hydrated locally, but its edit/read path still needs a dedicated repository contract and reactive provider.
 2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
-3. Continue expanding the deployed monotonic change feed beyond cart, wishlist, and participant-scoped chat messages. Chat inbox summary/unread-count materialization and other entity domains still need dedicated feed contracts and tests.
+3. Continue expanding the deployed monotonic change feed beyond cart, wishlist, participant-scoped chat messages, and conversation summaries. The aggregate all-conversation unread badge, buyer order history, profile changes, seller records, and address records still need dedicated feed contracts and tests.
 4. Expand the typed outbox handler registry beyond cart and wishlist snapshots, add server-side idempotency receipts for mutation UUIDs, and define domain conflict handling. The new generic processor must not write arbitrary tables; each additional handler must use its domain's verified RLS/RPC contract.
 5. Add best-effort OS background scheduling and automated airplane-mode, account-switch, logout, token-expiry, remote-revocation, and cross-device delta tests. The OS may suspend background work, so correctness still relies on startup, connectivity, and resume triggers.
 
