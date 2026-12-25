@@ -130,23 +130,16 @@ class LocalOutboxProcessor {
             final payload = Map<String, dynamic>.from(
               jsonDecode(row['payload'] as String) as Map,
             );
-            final messageId = payload['id']?.toString();
-            final receiverId = payload['receiver_id']?.toString();
-            final productId = payload['product_id']?.toString();
-            final message = payload['message']?.toString() ?? '';
-            final uuidPattern = RegExp(
-              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-              entityType == 'cart_sync' && entityId == owner) {
-            final payload = Map<String, dynamic>.from(
-              jsonDecode(row['payload'] as String) as Map,
-            );
             final items = payload['items'];
-            if (items is! List || items.any((item) =>
-                item is! Map ||
-                (item['product_id'] ?? '').toString().isEmpty ||
-                int.tryParse((item['qty'] ?? '').toString()) == null ||
-                int.parse((item['qty'] ?? '0').toString()) < 1 ||
-                int.parse((item['qty'] ?? '0').toString()) > 99)) {
+            if (items is! List ||
+                items.any(
+                  (item) =>
+                      item is! Map ||
+                      (item['product_id'] ?? '').toString().isEmpty ||
+                      int.tryParse((item['qty'] ?? '').toString()) == null ||
+                      int.parse((item['qty'] ?? '0').toString()) < 1 ||
+                      int.parse((item['qty'] ?? '0').toString()) > 99,
+                )) {
               throw const FormatException('Cart outbox snapshot is invalid.');
             }
             if (client.auth.currentUser?.id != owner) break;
