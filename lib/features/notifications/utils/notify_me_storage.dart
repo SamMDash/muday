@@ -61,20 +61,16 @@ class NotifyMeStorage {
     required String userId,
   }) async {
     if (!_isActiveUser(userId)) return const [];
-    try {
-      final rows = await _store.getAll(
-        _entityType,
-        expectedUserId: userId,
-      );
-      if (!_isActiveUser(userId)) return const [];
-      final items = rows
-          .map((row) => NotifyMeItem.fromJson(row.payload))
-          .toList()
-        ..sort((a, b) => b.requestedAt.compareTo(a.requestedAt));
-      return items;
-    } catch (_) {
-      return const [];
-    }
+    final rows = await _store.getAll(
+      _entityType,
+      expectedUserId: userId,
+    );
+    if (!_isActiveUser(userId)) return const [];
+    final items = rows
+        .map((row) => NotifyMeItem.fromJson(row.payload))
+        .toList()
+      ..sort((a, b) => b.requestedAt.compareTo(a.requestedAt));
+    return items;
   }
 
   static Future<void> saveLocalNotifyMeList(
