@@ -73,7 +73,10 @@ class AddressService {
   Future<List<AddressModel>> getCachedAddresses() async {
     final userId = _requireUserId();
     final addresses = await _readLocalAddresses(userId);
-    return _client.auth.currentUser?.id == userId ? addresses : const [];
+    return _client.auth.currentUser?.id == userId &&
+            _client.auth.currentSession != null
+        ? addresses
+        : const [];
   }
 
   Future<List<AddressModel>> getAddresses() async {
