@@ -990,33 +990,48 @@ class ChatService {
       );
     }
 
-    var query = _client.from('chat_messages').update({
-      'is_read': true,
-      'read_at': DateTime.now().toUtc().toIso8601String(),
-    });
-    query =
-        productId == null
-            ? query.isFilter('product_id', null)
-            : query.eq('product_id', productId);
+    try {
+      var query = _client.from('chat_messages').update({
+        'is_read': true,
+        'read_at': DateTime.now().toUtc().toIso8601String(),
+      });
+      query =
+          productId == null
+              ? query.isFilter('product_id', null)
+              : query.eq('product_id', productId);
 
-    // Include legacy NULL read states as unread. The database policy permits
-    // the recipient to update only the read-receipt fields.
-    final updated = await query
-        .eq('sender_id', otherUserId)
-        .eq('receiver_id', user.id)
-        .or('is_read.eq.false,is_read.is.null')
-        .select('id');
-    if (_client.auth.currentUser?.id != user.id ||
-        _client.auth.currentSession == null) {
-      return const [];
+      // Include legacy NULL read states as unread. The database policy permits
+      // the recipient to update only the read-receipt fields.
+      final updated = await query
+          .eq('sender_id', otherUserId)
+          .eq('receiver_id', user.id)
+          .or('is_read.eq.false,is_read.is.null')
+          .select('id');
+      if (_client.auth.currentUser?.id != user.id ||
+          _client.auth.currentSession == null) {
+        return const [];
+      }
+      final messageIds =
+          updated.map<String>((row) => row['id'].toString()).toList();
+      await _updateCachedReadReceipts(
+        ownerId: user.id,
+        messageIds: messageIds,
+      );
+      return messageIds;
+    } catch (error) {
+      if (_client.auth.currentUser?.id != user.id ||
+          _client.auth.currentSession == null) {
+        return const [];
+      }
+      if (_isTransientChatSendError(error)) {
+        return _queueCachedReadReceipts(
+          ownerId: user.id,
+          otherUserId: otherUserId,
+          productId: productId,
+        );
+      }
+      rethrow;
     }
-    final messageIds =
-        updated.map<String>((row) => row['id'].toString()).toList();
-    await _updateCachedReadReceipts(
-      ownerId: user.id,
-      messageIds: messageIds,
-    );
-    return messageIds;
   }
 
   Future<ChatConversationSummary?> getConversationSummary({
