@@ -61,7 +61,11 @@ class ProductNotifier extends StateNotifier<ProductState> {
 
   // Track internal page for pagination
   int _currentPage = 1;
-  int _fetchGeneration = 0;\n  StreamSubscription<List<Product>>? _localCatalogueSubscription;\n  String? _watchedOwnerId;\n  ProductFilter _activeFilter = ProductFilter();\n  int _activeLimit = 20;
+  int _fetchGeneration = 0;
+  StreamSubscription<List<Product>>? _localCatalogueSubscription;
+  String? _watchedOwnerId;
+  ProductFilter _activeFilter = ProductFilter();
+  int _activeLimit = 20;
 
   ProductNotifier(this._productService, this._ref) : super(ProductState());
 
