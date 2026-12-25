@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -21,12 +23,12 @@ final addressProvider = StateNotifierProvider<AddressNotifier, AddressState>((
     if (!next.isAuthenticated || previousId != nextId) {
       notifier.clearForAccountChange();
       if (next.isAuthenticated) {
-        notifier.fetchAddresses();
+        unawaited(notifier.fetchAddresses());
       }
     }
   });
   if (ref.read(authServiceProvider).isAuthenticated) {
-    notifier.fetchAddresses();
+    unawaited(notifier.fetchAddresses());
   }
   return notifier;
 });
