@@ -212,6 +212,9 @@ class AddressService {
     AddressModel address,
   ) async {
     final userId = _requireUserId();
+    if (ConnectivityHandler.instance.isOffline) {
+      return _queueAddressUpdate(userId, addressId, address);
+    }
     try {
       final response = await _client.rpc(
         'save_user_address',
@@ -228,6 +231,11 @@ class AddressService {
       return saved;
     } catch (e) {
       logger.e('Error updating address in Supabase: $e');
+      if (_client.auth.currentUser?.id == userId &&
+          _client.auth.currentSession != null &&
+          _isTransientAddressError(e)) {
+        return _queueAddressUpdate(userId, addressId, address);
+      }
       if (e is ApiException) rethrow;
       throw ApiException('Failed to update address');
     }
@@ -235,6 +243,10 @@ class AddressService {
 
   Future<void> deleteAddress(String addressId) async {
     final userId = _requireUserId();
+    if (ConnectivityHandler.instance.isOffline) {
+      await _queueAddressDelete(userId, addressId);
+      return;
+    }
     try {
       await _client
           .from('addresses')
@@ -248,6 +260,12 @@ class AddressService {
       await _cacheAddresses(userId, remaining);
     } catch (e) {
       logger.e('Error deleting address from Supabase: $e');
+      if (_client.auth.currentUser?.id == userId &&
+          _client.auth.currentSession != null &&
+          _isTransientAddressError(e)) {
+        await _queueAddressDelete(userId, addressId);
+        return;
+      }
       if (e is ApiException) rethrow;
       throw ApiException('Failed to delete address');
     }
@@ -255,6 +273,9 @@ class AddressService {
 
   Future<AddressModel> setDefaultAddress(String addressId) async {
     final userId = _requireUserId();
+    if (ConnectivityHandler.instance.isOffline) {
+      return _queueDefaultAddress(userId, addressId);
+    }
     try {
       final response = await _client.rpc(
         'set_user_default_address',
@@ -268,6 +289,11 @@ class AddressService {
       return saved;
     } catch (e) {
       logger.e('Error setting default address in Supabase: $e');
+      if (_client.auth.currentUser?.id == userId &&
+          _client.auth.currentSession != null &&
+          _isTransientAddressError(e)) {
+        return _queueDefaultAddress(userId, addressId);
+      }
       if (e is ApiException) rethrow;
       throw ApiException('Failed to set default address');
     }
@@ -304,25 +330,20 @@ class AddressService {
               : item,
       optimistic,
     ];
-    await _localStore.save(
-      entityType: 'profile_address',
-      entityId: addressId,
-      payload: _localJson(optimistic),
-      mutationType: 'address_update',
-      mutationId: 'address-update-' + addressId + '-' + now.microsecondsSinceEpoch.toString(),
-      expectedUserId: userId,
-    );
     final otherRecords = <String, Map<String, dynamic>>{
       for (final item in updated)
         if (item.id != addressId) item.id: _localJson(item),
     };
-    if (otherRecords.isNotEmpty) {
-      await _localStore.upsertRecords(
-        entityType: 'profile_address',
-        records: otherRecords,
-        expectedUserId: userId,
-      );
-    }
+    await _localStore.replaceSnapshotAndEnqueueMutation(
+      entityType: 'profile_address',
+      records: otherRecords,
+      mutationEntityType: 'profile_address',
+      mutationEntityId: addressId,
+      mutationPayload: _localJson(optimistic),
+      mutationType: 'address_update',
+      mutationId: 'address-update-' + addressId + '-' + now.microsecondsSinceEpoch.toString(),
+      expectedUserId: userId,
+    );
     return optimistic;
   }
 
