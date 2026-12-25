@@ -570,23 +570,26 @@ class AuthService extends StateNotifier<AuthState> {
       if (photoUrl != null) updates['photoUrl'] = photoUrl;
 
       if (user.isSeller) {
-        final sellerProfile = <String, dynamic>{
-          ...?user.sellerProfile,
-        };
-        if (businessName != null) sellerProfile['businessName'] = businessName;
+        // Queue only fields explicitly edited in this form. Sending the full
+        // cached seller profile could overwrite newer values from another
+        // device when this account reconnects later.
+        final sellerUpdates = <String, dynamic>{};
+        if (businessName != null) sellerUpdates['businessName'] = businessName;
         if (businessCategory != null) {
-          sellerProfile['businessCategory'] = businessCategory;
+          sellerUpdates['businessCategory'] = businessCategory;
         }
         if (businessDescription != null) {
-          sellerProfile['businessDescription'] = businessDescription;
+          sellerUpdates['businessDescription'] = businessDescription;
         }
-        if (website != null) sellerProfile['website'] = website;
+        if (website != null) sellerUpdates['website'] = website;
         if (businessAddress != null) {
-          sellerProfile['businessAddress'] = businessAddress;
+          sellerUpdates['businessAddress'] = businessAddress;
         }
-        if (socialMedia != null) sellerProfile['socialMedia'] = socialMedia;
-        if (specialties != null) sellerProfile['specialties'] = specialties;
-        updates['seller_profile'] = sellerProfile;
+        if (socialMedia != null) sellerUpdates['socialMedia'] = socialMedia;
+        if (specialties != null) sellerUpdates['specialties'] = specialties;
+        if (sellerUpdates.isNotEmpty) {
+          updates['seller_profile'] = sellerUpdates;
+        }
       }
 
       if (updates.isEmpty) return true;
