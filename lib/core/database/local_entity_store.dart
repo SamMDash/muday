@@ -205,8 +205,12 @@ class LocalEntityStore {
     required String entityType,
     required String entityId,
     String? mutationId,
+    String? expectedUserId,
   }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) {
+      throw StateError('Local delete owner does not match the active account.');
+    }
     final db = await _database.database;
     final now = DateTime.now().millisecondsSinceEpoch;
     final idempotencyKey = mutationId ?? _uuid.v4();
