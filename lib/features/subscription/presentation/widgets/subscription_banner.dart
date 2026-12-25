@@ -1,17 +1,15 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/home/presentation/widgets/banners/banner_base.dart'
     show fetchDailySelection;
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
-import 'package:zemen/shared/widgets/auth_action_buttons.dart';
 import 'package:zemen/shared/widgets/error_boundary_image.dart';
 
 /// A fashion-forward featured product carousel for the Home screen.
@@ -39,6 +37,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   List<Product> _featuredProducts = [];
   bool _isLoading = true;
   int _activeIndex = 0;
+  Timer? _autoAdvanceTimer;
 
   @override
   void initState() {
@@ -48,6 +47,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
 
   @override
   void dispose() {
+    _autoAdvanceTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
@@ -71,17 +71,26 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
         _isLoading = false;
         _activeIndex = 0;
       });
+      _startAutoAdvance();
     } catch (_) {
       if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
 
+  void _startAutoAdvance() {
+    _autoAdvanceTimer?.cancel();
+    if (_featuredProducts.length < 2) return;
+    _autoAdvanceTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || !_pageController.hasClients) return;
+      final nextIndex = (_activeIndex + 1) % _featuredProducts.length;
+      _pageController.animateToPage(nextIndex,
+        duration: const Duration(milliseconds: 650), curve: Curves.easeInOutCubic);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authServiceProvider);
-    final isSubscribed =
-        authState.user != null && !authState.pendingRegistrationFee;
     final isMobile = AppDesignSystem.isMobile(context);
     final isTablet = AppDesignSystem.isTablet(context);
 
@@ -101,8 +110,6 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
       return _buildMobileHero(
         context,
         height: height,
-        isSubscribed: isSubscribed,
-        isPendingRegistrationFee: authState.pendingRegistrationFee,
       );
     }
 
@@ -141,9 +148,9 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
                 child:
                     _isLoading
                         ? const Center(child: CircularProgressIndicator())
-                        : isSubscribed && _featuredProducts.isNotEmpty
+                        : _featuredProducts.isNotEmpty
                             ? _buildCarouselLayout()
-                            : _buildSubscriptionPromptLayout(),
+                            : _buildEmptySelectionLayout(),
               ),
               _buildDecorativeBorder(),
             ],
@@ -156,8 +163,6 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   Widget _buildMobileHero(
     BuildContext context, {
     required double height,
-    required bool isSubscribed,
-    required bool isPendingRegistrationFee,
   }) {
     return Container(
       margin: EdgeInsets.symmetric(
@@ -181,10 +186,10 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
           children: [
             if (_isLoading)
               _buildMobileLoadingLayout()
-            else if (isSubscribed && _featuredProducts.isNotEmpty)
+            else if (_featuredProducts.isNotEmpty)
               _buildMobileCarouselLayout()
             else
-              _buildMobileMembershipLayout(isSubscribed, isPendingRegistrationFee),
+              _buildMobileEmptySelectionLayout(),
           ],
         ),
       ),
@@ -239,163 +244,26 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     );
   }
 
-  Widget _buildMobileMembershipLayout(
-    bool isSubscribed,
-    bool isPendingRegistrationFee,
-  ) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          'assets/images/onboarding_1.jpg',
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-        ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x33211C18), Color(0x55211C18), Color(0xF2211C18)],
-              stops: [0.0, 0.34, 1.0],
-            ),
-          ),
-        ),
-        Positioned(
-          top: AppDesignSystem.spaceLG,
-          left: AppDesignSystem.spaceLG,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xB3211C18),
-              borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.75)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.warmGold,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'MUDAY  /  ETHIOPIAN LUXE',
-                  style: AppDesignSystem.labelSmall.copyWith(
-                    color: Colors.white,
-                    letterSpacing: 1.25,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Positioned(
-          left: AppDesignSystem.spaceLG,
-          right: AppDesignSystem.spaceLG,
-          bottom: AppDesignSystem.spaceLG,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'THE ETHIOPIAN EDIT',
-                style: AppDesignSystem.labelSmall.copyWith(
-                  color: AppDesignSystem.warmGold,
-                  letterSpacing: 2.0,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: AppDesignSystem.spaceSM),
-              Text(
-                widget.title ?? 'Heritage, reimagined.',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppDesignSystem.headlineMedium.copyWith(
-                  color: Colors.white,
-                  fontSize: 30,
-                  height: 1.08,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.6,
-                ),
-              ),
-              const SizedBox(height: AppDesignSystem.spaceSM),
-              Text(
-                widget.message ??
-                    'Discover Ethiopian fashion and contemporary essentials, thoughtfully curated for you.',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppDesignSystem.bodyMedium.copyWith(
-                  color: Colors.white.withValues(alpha: 0.84),
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: AppDesignSystem.spaceLG),
-              if (isSubscribed)
-                const SizedBox.shrink()
-              else if (isPendingRegistrationFee)
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => context.push('/registration-fee'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppDesignSystem.warmGold,
-                      foregroundColor: const Color(0xFF211C18),
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-                      ),
-                    ),
-                    child: const Text(
-                      'BECOME A MEMBER  ·  $10/YEAR',
-                      style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.35),
-                    ),
-                  ),
-                )
-              else
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => context.push('/login'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: BorderSide(color: Colors.white.withValues(alpha: 0.8)),
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-                          ),
-                        ),
-                        child: const Text('LOG IN', style: TextStyle(fontWeight: FontWeight.w800)),
-                      ),
-                    ),
-                    const SizedBox(width: AppDesignSystem.spaceSM),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () => context.push('/register'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppDesignSystem.warmGold,
-                          foregroundColor: const Color(0xFF211C18),
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-                          ),
-                        ),
-                        child: const Text('JOIN MUDAY', style: TextStyle(fontWeight: FontWeight.w800)),
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
+  Widget _buildMobileEmptySelectionLayout() {
+    return Stack(fit: StackFit.expand, children: [
+      Image.asset('assets/images/onboarding_1.jpg', fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _buildFallbackImage()),
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0x44211C18), Color(0xEE211C18)]))),
+      Positioned(left: AppDesignSystem.spaceLG, right: AppDesignSystem.spaceLG,
+        bottom: AppDesignSystem.spaceLG, child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('MUDAY CURATED', style: AppDesignSystem.labelSmall.copyWith(
+              color: AppDesignSystem.warmGold, letterSpacing: 2, fontWeight: FontWeight.w800)),
+            const SizedBox(height: AppDesignSystem.spaceSM),
+            Text('A considered edit of Ethiopian style.',
+              style: AppDesignSystem.headlineMedium.copyWith(
+                color: Colors.white, fontWeight: FontWeight.w800, height: 1.1)),
+          ],
+        )),
+    ]);
   }
 
   Widget _buildMobileCarouselLayout() {
@@ -494,79 +362,26 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     );
   }
 
-  Widget _buildSubscriptionPromptLayout() {
-    return Row(
-      children: [
-        Expanded(
-          flex: 3,
-          child: Padding(
-            padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  widget.title ?? 'Explore Authentic\nEthiopian Products',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: AppDesignSystem.warmBrown,
-                    height: 1.3,
-                  ),
-                ),
-                SizedBox(height: AppDesignSystem.spaceSM),
-                Text(
-                  widget.message ??
-                      'Discover the culture of Ethiopia, buy authentic goods',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppDesignSystem.onSurfaceVariant,
-                    height: 1.5,
-                  ),
-                ),
-                SizedBox(height: AppDesignSystem.spaceLG),
-                const AuthActionButtons(),
-              ],
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 2,
-          child: ClipRRect(
-            borderRadius: const BorderRadius.only(
-              topRight: Radius.circular(24),
-              bottomRight: Radius.circular(24),
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  'assets/images/onboarding_1.jpg',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return _buildFallbackImage();
-                  },
-                ),
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        AppDesignSystem.warmCream.withValues(alpha: 0.7),
-                        AppDesignSystem.warmCream.withValues(alpha: 0.3),
-                        Colors.transparent,
-                      ],
-                      stops: const [0.0, 0.5, 1.0],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
+  Widget _buildEmptySelectionLayout() {
+    return Stack(fit: StackFit.expand, children: [
+      Image.asset('assets/images/onboarding_1.jpg', fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _buildFallbackImage()),
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.centerLeft, end: Alignment.centerRight,
+        colors: [Color(0xEE211C18), Color(0x55211C18)]))),
+      Padding(padding: EdgeInsets.all(AppDesignSystem.spaceXL),
+        child: Align(alignment: Alignment.centerLeft, child: Column(
+          mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('MUDAY CURATED', style: AppDesignSystem.labelSmall.copyWith(
+              color: AppDesignSystem.warmGold, letterSpacing: 2, fontWeight: FontWeight.w800)),
+            const SizedBox(height: AppDesignSystem.spaceSM),
+            Text('A considered edit of Ethiopian style.',
+              style: AppDesignSystem.headlineMedium.copyWith(
+                color: Colors.white, fontWeight: FontWeight.w800)),
+          ],
+        ))),
+    ]);
   }
 
   Widget _buildFallbackImage() {
