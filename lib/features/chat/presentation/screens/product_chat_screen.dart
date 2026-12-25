@@ -45,6 +45,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   final _focusNode = FocusNode();
   Timer? _fallbackRefreshTimer;
   RealtimeChannel? _conversationChannel;
+  StreamSubscription<List<ChatMessage>>? _cachedMessagesSubscription;
   bool _isLoadingMessages = false;
   bool _refreshQueued = false;
   List<ChatMessage> _messages = const [];
