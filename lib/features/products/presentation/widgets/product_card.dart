@@ -522,10 +522,16 @@ class ProductCardState extends ConsumerState<ProductCard>
   }
 
   Widget _buildImageShimmer() {
-    return Shimmer.fromColors(
-      baseColor: AppDesignSystem.surfaceVariant,
-      highlightColor: AppDesignSystem.surface,
-      child: Container(color: AppDesignSystem.surfaceVariant),
+    // A static placeholder is less distracting during offline browsing.
+    // Cached images bypass this builder and paint directly from disk.
+    return Container(
+      color: AppDesignSystem.surfaceVariant,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.image_outlined,
+        color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.65),
+        size: AppDesignSystem.iconSizeXL,
+      ),
     );
   }
 
