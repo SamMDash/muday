@@ -85,7 +85,7 @@ Profile changes made on another device, seller records, and address records are 
 - Notify-me additions/removals atomically replace the account-scoped local collection and enqueue a coalesced server snapshot. Server hydration does not restore an item removed by an unacknowledged local mutation. Cache read errors now propagate rather than being mistaken for an empty list.
 - Added a migration to persist `wishlists.notify_me_items` as an owner-protected JSON array. The connected production database was inspected and does not yet have this column; apply the committed migration before enabling this replay path against that database.
 - Superseded failed snapshot mutations are coalesced with pending mutations to avoid stale retry rows.
-- Added focused chat model tests for queued product-reference messages and optimistic read receipts.
+- Added focused chat model tests for queued product-reference messages and optimistic read receipts, plus notify-me snapshot serialization tests.
 - New address creation remains online-only until a backend idempotency contract can safely preserve the same client-generated address ID across retries.
 
 ## Remaining phases
