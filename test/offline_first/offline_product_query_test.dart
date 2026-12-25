@@ -9,7 +9,11 @@ Product _product({
   required String name,
   required double price,
   String category = 'Dresses',
+  String section = '',
   String brand = 'Muday',
+  String? sellerId,
+  bool isOnSale = false,
+  double? discount,
   String status = 'approved',
   int stock = 5,
   double rating = 4,
@@ -22,7 +26,11 @@ Product _product({
     description: 'Ethiopian handmade fashion',
     price: price,
     category: category,
+    section: section,
     brand: brand,
+    sellerId: sellerId,
+    isOnSale: isOnSale,
+    discount: discount,
     images: const [],
     countInStock: stock,
     rating: rating,
@@ -133,6 +141,48 @@ void main() {
 
       expect(filter.brandIds, ['Muday']);
       expect(filter.status, 'approved');
+    });
+
+    test('applies exact brand, category and section filters offline', () {
+      final result = ProductService.filterAndPageCachedProducts(
+        [
+          _product(id: 'a', name: 'A', price: 10, brand: 'Muday',
+              category: 'Clothing', section: 'Habesha'),
+          _product(id: 'b', name: 'B', price: 20, brand: 'Other',
+              category: 'Clothing', section: 'Habesha'),
+          _product(id: 'c', name: 'C', price: 30, brand: 'Muday',
+              category: 'Shoes', section: 'Leather'),
+        ],
+        exactBrand: 'muday',
+        exactCategory: 'clothing',
+        exactSection: 'habesha',
+        page: 1,
+        limit: 20,
+      );
+
+      expect(result.map((product) => product.id), ['a']);
+    });
+
+    test('applies seller, tags and sale filters offline', () {
+      final result = ProductService.filterAndPageCachedProducts(
+        [
+          _product(id: 'a', name: 'A', price: 10, sellerId: 'seller-1',
+              tags: const ['handmade'], isOnSale: true),
+          _product(id: 'b', name: 'B', price: 20, sellerId: 'seller-2',
+              tags: const ['handmade'], isOnSale: true),
+          _product(id: 'c', name: 'C', price: 30, sellerId: 'seller-1',
+              tags: const ['machine-made']),
+        ],
+        filter: ProductFilter(
+          sellerId: 'seller-1',
+          tags: const ['HANDMADE'],
+          onSaleOnly: true,
+        ),
+        page: 1,
+        limit: 20,
+      );
+
+      expect(result.map((product) => product.id), ['a']);
     });
 
     test('returns an empty page rather than throwing past the cache end', () {
