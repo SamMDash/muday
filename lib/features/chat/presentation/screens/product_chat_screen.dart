@@ -251,23 +251,29 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
       );
 
       if (hasUnreadFromOther) {
-        final updatedIds = await _chatService.markMessagesRead(
-          productId: widget.productId,
-          sellerId: _resolvedSellerId,
-          buyerId: _resolvedBuyerId,
-        );
-        if (mounted && updatedIds.isNotEmpty) {
-          final updatedAt = DateTime.now().toUtc();
-          final updatedIdSet = updatedIds.toSet();
-          setState(() {
-            _messages = _messages
-                .map(
-                  (message) => updatedIdSet.contains(message.id)
-                      ? message.copyWith(isRead: true, readAt: updatedAt)
-                      : message,
-                )
-                .toList();
-          });
+        try {
+          final updatedIds = await _chatService.markMessagesRead(
+            productId: widget.productId,
+            sellerId: _resolvedSellerId,
+            buyerId: _resolvedBuyerId,
+          );
+          if (mounted && updatedIds.isNotEmpty) {
+            final updatedAt = DateTime.now().toUtc();
+            final updatedIdSet = updatedIds.toSet();
+            setState(() {
+              _messages = _messages
+                  .map(
+                    (message) => updatedIdSet.contains(message.id)
+                        ? message.copyWith(isRead: true, readAt: updatedAt)
+                        : message,
+                  )
+                  .toList();
+            });
+          }
+        } catch (_) {
+          // Read receipts are server-authoritative. A failed/offline receipt
+          // must not turn a successfully hydrated local conversation into an
+          // error screen; the next connected refresh will retry the update.
         }
         await ref.read(chatProvider.notifier).fetchUnreadCount();
       }
