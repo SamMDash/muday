@@ -768,6 +768,7 @@ class LocalEntityStore {
         'sync_outbox',
         {
           'status': 'pending',
+          'attempts': 0,
           'retry_after': null,
           'last_error': null,
         },
