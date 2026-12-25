@@ -88,7 +88,7 @@ class DeltaSyncProcessor {
               if (entityType == 'profile' &&
                   (id != owner || payload['id']?.toString() != owner ||
                       !payload.keys.toSet().difference({
-                        'id', 'name', 'display_name', 'phone_number',
+                        'id', 'name', 'display_name', 'role', 'phone_number',
                         'photo_url', 'notification_preferences',
                         'created_at', 'updated_at',
                       }).isEmpty)) {
@@ -100,12 +100,13 @@ class DeltaSyncProcessor {
                     payload['id']?.toString() != owner ||
                     seller is! Map ||
                     !payload.keys.toSet().difference({
-                      'id', 'name', 'display_name', 'photo_url',
+                      'id', 'name', 'display_name', 'role', 'photo_url',
                       'created_at', 'seller_profile',
                     }).isEmpty ||
                     !Map<String, dynamic>.from(seller).keys.toSet().difference({
                       'id', 'shop_name', 'business_name', 'logo_url',
                       'business_category', 'business_images', 'specialties',
+                      'approval_status', 'is_verified', 'registration_type',
                       'business_description', 'business_type',
                       'business_address', 'website', 'social_media',
                       'established_year', 'rating', 'total_sales',
