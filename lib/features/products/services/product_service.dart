@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -45,18 +47,104 @@ class ProductService {
   ProductService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
 
-  /// Returns locally cached products for instant first paint.
-  Future<List<Product>> getCachedProducts() async {
+  /// Returns locally cached products for instant first paint. Filtering and
+  /// pagination are applied locally so an offline request never accidentally
+  /// returns the entire catalogue for a filtered or paginated screen.
+  Future<List<Product>> getCachedProducts({
+    ProductFilter? filter,
+    String? exactBrand,
+    String? exactCategory,
+    String? exactSection,
+    int page = 1,
+    int limit = 20,
+  }) async {
     final requestUserId = _currentUserId;
     if (requestUserId == null) return [];
     try {
       final products = await _repository.getCachedProducts(
         expectedUserId: requestUserId,
       );
-      return _currentUserId == requestUserId ? products : [];
+      if (_currentUserId != requestUserId) return [];
+      return _filterAndPageCachedProducts(
+        products,
+        filter: filter,
+        exactBrand: exactBrand,
+        exactCategory: exactCategory,
+        exactSection: exactSection,
+        page: page,
+        limit: limit,
+      );
     } catch (_) {
       return [];
     }
+  }
+
+  List<Product> _filterAndPageCachedProducts(
+    List<Product> products, {
+    ProductFilter? filter,
+    String? exactBrand,
+    String? exactCategory,
+    String? exactSection,
+    required int page,
+    required int limit,
+  }) {
+    var result = products.where((product) {
+      if (exactBrand != null && exactBrand.isNotEmpty &&
+          product.brand.toLowerCase() != exactBrand.toLowerCase()) return false;
+      if (exactCategory != null && exactCategory.isNotEmpty &&
+          product.category.toLowerCase() != exactCategory.toLowerCase()) return false;
+      if (exactSection != null && exactSection.isNotEmpty &&
+          product.section.toLowerCase() != exactSection.toLowerCase()) return false;
+      if (filter == null) return true;
+      if (filter.searchQuery != null && filter.searchQuery!.trim().isNotEmpty) {
+        final query = filter.searchQuery!.trim().toLowerCase();
+        final searchable = [
+          product.name, product.description, product.brand,
+          product.category, product.section, ...product.tags,
+        ].join(' ').toLowerCase();
+        if (!searchable.contains(query)) return false;
+      }
+      if (filter.categoryIds?.isNotEmpty == true &&
+          !filter.categoryIds!.any((value) =>
+              product.category.toLowerCase() == value.toLowerCase() ||
+              product.section.toLowerCase() == value.toLowerCase())) return false;
+      if (filter.brandIds?.isNotEmpty == true &&
+          !filter.brandIds!.any((value) => product.brand.toLowerCase() == value.toLowerCase())) return false;
+      if (filter.tags?.isNotEmpty == true &&
+          !filter.tags!.any((value) => product.tags.any((tag) => tag.toLowerCase() == value.toLowerCase()))) return false;
+      if (filter.sellerId != null && filter.sellerId!.isNotEmpty &&
+          product.sellerId != filter.sellerId) return false;
+      if (filter.priceRange != null &&
+          (product.price < filter.priceRange!.start || product.price > filter.priceRange!.end)) return false;
+      if (filter.minRating != null && product.rating < filter.minRating!) return false;
+      if (filter.inStockOnly == true && product.countInStock <= 0) return false;
+      if (filter.onSaleOnly == true && !product.isOnSale && (product.discount ?? 0) <= 0) return false;
+      if (filter.status != null && filter.status!.isNotEmpty &&
+          product.status.toLowerCase() != filter.status!.toLowerCase()) return false;
+      return true;
+    }).toList();
+
+    switch (filter?.sortBy) {
+      case 'price_asc':
+        result.sort((a, b) => a.price.compareTo(b.price));
+        break;
+      case 'price_desc':
+        result.sort((a, b) => b.price.compareTo(a.price));
+        break;
+      case 'popular':
+        result.sort((a, b) => b.trendingScore.compareTo(a.trendingScore));
+        break;
+      case 'newest':
+      default:
+        result.sort((a, b) =>
+            (b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0))
+                .compareTo(a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0)));
+    }
+    final safePage = page < 1 ? 1 : page;
+    final safeLimit = limit < 1 ? 20 : limit;
+    final start = (safePage - 1) * safeLimit;
+    if (start >= result.length) return const [];
+    return result.skip(start).take(safeLimit).toList(growable: false);
   }
 
   /// Fetches the approved catalogue for the authenticated user, excluding products that have
@@ -205,7 +293,7 @@ class ProductService {
 
       // Sync with local repository
       {
-        _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) => logger.e(e));
+        await _repository.syncProducts(products, expectedUserId: requestUserId);
       }
 
       return {
@@ -221,16 +309,34 @@ class ProductService {
       if (_currentUserId != requestUserId) {
         throw StateError('The authenticated account changed while loading products.');
       }
-      final cached = await _repository.getCachedProducts();
+      final cached = await _repository.getCachedProducts(expectedUserId: requestUserId);
       if (_currentUserId != requestUserId) {
         throw StateError('The authenticated account changed while loading cached products.');
       }
-      if (cached.isNotEmpty) {
+      final filtered = _filterAndPageCachedProducts(
+        cached,
+        filter: filter,
+        exactBrand: exactBrand,
+        exactCategory: exactCategory,
+        exactSection: exactSection,
+        page: page,
+        limit: limit,
+      );
+      final total = _filterAndPageCachedProducts(
+        cached,
+        filter: filter,
+        exactBrand: exactBrand,
+        exactCategory: exactCategory,
+        exactSection: exactSection,
+        page: 1,
+        limit: 1 << 30,
+      ).length;
+      if (filtered.isNotEmpty || total == 0) {
         return {
-          'products': cached,
-          'page': 1,
-          'pages': 1,
-          'total': cached.length,
+          'products': filtered,
+          'page': page,
+          'pages': total == 0 ? 0 : (total / limit).ceil(),
+          'total': total,
         };
       }
       rethrow;
@@ -413,35 +519,49 @@ class ProductService {
     );
   }
 
-  /// Fetch a single product by ID
+  /// Returns a cached product immediately when available, then reconciles
+  /// it in the background. A cold cache still uses the authenticated server.
   Future<Product> fetchProductById(String id, {bool useCache = true}) async {
     final requestUserId = _requireAuthenticatedUserId();
-    try {
-      final response =
-          await _client.from('products').select('*').eq('id', id).single();
-
+    if (useCache) {
+      final cached = await _repository.getCachedProductById(
+        id,
+        expectedUserId: requestUserId,
+      );
       if (_currentUserId != requestUserId) {
         throw StateError('The authenticated account changed while loading the product.');
       }
-      Map<String, dynamic> productJson = response;
+      if (cached != null) {
+        unawaited(_refreshCachedProductById(id, requestUserId));
+        return cached;
+      }
+    }
+    return _fetchProductByIdRemote(id, requestUserId);
+  }
 
-      // Fetch seller profile (profiles and seller_profiles) if seller_id exists
+  Future<void> _refreshCachedProductById(String id, String ownerId) async {
+    try {
+      await _fetchProductByIdRemote(id, ownerId);
+    } catch (error) {
+      logger.w('Keeping cached product after background refresh failed: $error');
+    }
+  }
+
+  Future<Product> _fetchProductByIdRemote(String id, String requestUserId) async {
+    try {
+      final response =
+          await _client.from('products').select('*').eq('id', id).single();
+      if (_currentUserId != requestUserId) {
+        throw StateError('The authenticated account changed while loading the product.');
+      }
+      Map<String, dynamic> productJson = Map<String, dynamic>.from(response);
       final sellerId = response['seller_id'] as String?;
       if (sellerId != null && sellerId.isNotEmpty) {
         try {
-          final profiles =
-              await _client
-                  .from('public_profiles')
-                  .select('*')
-                  .eq('id', sellerId)
-                  .maybeSingle();
-          final sellerProfiles =
-              await _client
-                  .from('seller_profiles')
-                  .select('*')
-                  .eq('id', sellerId)
-                  .maybeSingle();
-
+          final profiles = await _client
+              .from('public_profiles').select('*').eq('id', sellerId).maybeSingle();
+          final sellerProfiles = await _client
+              .from('seller_profiles').select('*').eq('id', sellerId).maybeSingle();
           if (profiles != null && profiles['role'] == 'seller') {
             productJson = {...productJson, 'seller': profiles};
           }
@@ -449,18 +569,25 @@ class ProductService {
             productJson = {...productJson, 'sellerProfile': sellerProfiles};
           }
         } catch (sellerFetchError) {
-          logger.w(
-            'Failed to fetch seller profile for product $id: $sellerFetchError',
-          );
+          logger.w('Failed to fetch seller profile for product $id: $sellerFetchError');
         }
       }
-
       if (_currentUserId != requestUserId) {
         throw StateError('The authenticated account changed while loading the product.');
       }
-      return Product.fromJson(productJson);
+      final product = Product.fromJson(productJson);
+      await _repository.syncProducts([product], expectedUserId: requestUserId);
+      return product;
     } catch (e) {
       logger.e('Error fetching product from Supabase: $e');
+      if (_currentUserId != requestUserId) {
+        throw StateError('The authenticated account changed while loading the product.');
+      }
+      final cached = await _repository.getCachedProductById(
+        id,
+        expectedUserId: requestUserId,
+      );
+      if (_currentUserId == requestUserId && cached != null) return cached;
       rethrow;
     }
   }
