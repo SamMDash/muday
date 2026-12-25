@@ -662,17 +662,24 @@ class AuthService extends StateNotifier<AuthState> {
   bool _isTransientProfileSyncError(Object error) {
     if (error is SocketException ||
         error is TimeoutException ||
-        error is HttpException) {
+        error is HttpException ||
+        error is HandshakeException) {
       return true;
     }
-    if (error is PostgrestException) return false;
     final message = error.toString().toLowerCase();
-    return message.contains('socket') ||
+    final isNetworkFailure = message.contains('socket') ||
         message.contains('network') ||
         message.contains('connection') ||
         message.contains('timeout') ||
         message.contains('handshake') ||
-        message.contains('host lookup');
+        message.contains('host lookup') ||
+        message.contains('failed to fetch') ||
+        message.contains('connection refused') ||
+        message.contains('connection reset') ||
+        message.contains('no address associated');
+    if (isNetworkFailure) return true;
+    if (error is PostgrestException) return false;
+    return false;
   }
 
   Future<bool> _syncPendingProfileUpdates(
