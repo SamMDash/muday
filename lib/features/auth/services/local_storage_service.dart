@@ -14,6 +14,8 @@ import 'package:zemen/features/profile/data/models/user.dart' as model;
 class LocalStorageService {
   static const String _legacyUserDataKey = 'user_data';
   static String _userDataKey(String userId) => 'muday_profile_$userId';
+  static String _pendingProfileUpdatesKey(String userId) =>
+      'muday_pending_profile_updates_$userId';
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
   static const String _registrationFeeSkippedPrefix = 'registration_fee_skipped_';
 
@@ -80,6 +82,56 @@ class LocalStorageService {
     );
   }
 
+  /// Merge pending profile edits into a secure, account-keyed retry record.
+  /// This queue intentionally lives in secure storage rather than the generic
+  /// SQLite outbox because profile fields contain personal information.
+  Future<void> mergePendingProfileUpdates(
+    String userId,
+    Map<String, dynamic> updates,
+  ) async {
+    if (userId.isEmpty || updates.isEmpty) return;
+    final key = _pendingProfileUpdatesKey(userId);
+    final stored = await _secureStorage.read(key: key);
+    final pending = stored == null
+        ? <String, dynamic>{}
+        : Map<String, dynamic>.from(json.decode(stored) as Map);
+    for (final entry in updates.entries) {
+      if (entry.key == 'seller_profile' && entry.value is Map) {
+        final existingSeller = pending['seller_profile'] is Map
+            ? Map<String, dynamic>.from(pending['seller_profile'] as Map)
+            : <String, dynamic>{};
+        existingSeller.addAll(
+          Map<String, dynamic>.from(entry.value as Map),
+        );
+        pending['seller_profile'] = existingSeller;
+      } else {
+        pending[entry.key] = entry.value;
+      }
+    }
+    await _secureStorage.write(key: key, value: json.encode(pending));
+  }
+
+  Future<Map<String, dynamic>> loadPendingProfileUpdates(
+    String userId,
+  ) async {
+    if (userId.isEmpty) return <String, dynamic>{};
+    final stored = await _secureStorage.read(
+      key: _pendingProfileUpdatesKey(userId),
+    );
+    if (stored == null || stored.isEmpty) return <String, dynamic>{};
+    try {
+      return Map<String, dynamic>.from(json.decode(stored) as Map);
+    } catch (_) {
+      await _secureStorage.delete(key: _pendingProfileUpdatesKey(userId));
+      return <String, dynamic>{};
+    }
+  }
+
+  Future<void> clearPendingProfileUpdates(String userId) async {
+    if (userId.isEmpty) return;
+    await _secureStorage.delete(key: _pendingProfileUpdatesKey(userId));
+  }
+
   /// Clean all local caches, SQLite databases, tokens, and settings during sign-out.
   Future<void> clearLocalData() async {
     await TokenStorage.deleteTokens();
@@ -93,7 +145,9 @@ class LocalStorageService {
       await prefs.remove(key);
     }
     final secureValues = await _secureStorage.readAll();
-    for (final key in secureValues.keys.where((key) => key.startsWith('muday_profile_'))) {
+    for (final key in secureValues.keys.where((key) =>
+        key.startsWith('muday_profile_') ||
+        key.startsWith('muday_pending_profile_updates_'))) {
       await _secureStorage.delete(key: key);
     }
     await AppDatabase.instance.clearAllUserData();
