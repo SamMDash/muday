@@ -87,7 +87,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
     try {
       // Hydrate the signed-in account's local catalogue before waiting for
       // Supabase. The service rejects reads without a valid session.
-      cached = await _productService.getCachedProducts();
+      cached = await _productService.getCachedProducts(limit: 5000);
       if (!_isCurrent(generation)) return;
       if (cached.isNotEmpty) {
         _setProducts(cached, isLoading: true);
