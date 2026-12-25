@@ -107,6 +107,27 @@ class AddressService {
     return _readLocalAddresses(userId);
   }
 
+  /// Reactive account-scoped address view. Durable feed changes and local
+  /// optimistic mutations both update this stream through SQLite.
+  Stream<List<AddressModel>> watchAddresses() {
+    return _localStore.watch('profile_address').map((rows) {
+      final userId = _client.auth.currentUser?.id;
+      if (userId == null || _client.auth.currentSession == null) {
+        return const <AddressModel>[];
+      }
+      final addresses = rows
+          .where((row) => row.ownerUserId == userId &&
+              row.payload['user_id']?.toString() == userId)
+          .map((row) => AddressModel.fromJson(row.payload))
+          .toList();
+      addresses.sort((a, b) {
+        if (a.isDefault != b.isDefault) return a.isDefault ? -1 : 1;
+        return b.updatedAt.compareTo(a.updatedAt);
+      });
+      return addresses;
+    });
+  }
+
   Future<List<AddressModel>> getAddresses() async {
     final userId = _requireUserId();
     try {
