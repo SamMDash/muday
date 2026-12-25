@@ -20,8 +20,9 @@ import 'package:zemen/shared/widgets/error_boundary_image.dart';
 class SubscriptionBanner extends ConsumerStatefulWidget {
   final String? title;
   final String? message;
+  final double heightScale;
 
-  const SubscriptionBanner({super.key, this.title, this.message});
+  const SubscriptionBanner({super.key, this.title, this.message, this.heightScale = 1.0});
 
   @override
   ConsumerState<SubscriptionBanner> createState() => _SubscriptionBannerState();
@@ -88,6 +89,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     } else {
       height = 470;
     }
+    height *= widget.heightScale;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
@@ -96,7 +98,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
         child: Container(
           margin: EdgeInsets.symmetric(
             horizontal: isMobile
-                ? 2
+                ? 3
                 : isTablet
                     ? 8
                     : AppDesignSystem.spaceMD,
