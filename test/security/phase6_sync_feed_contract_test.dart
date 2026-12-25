@@ -90,7 +90,7 @@ void main() {
       // snapshot replacement, while failed entity state is also recognized.
       expect(localEntityStore, contains("status IN ('pending', 'failed')"));
       expect(localEntityStore, contains("existing.first['sync_state'] == 'pending'"));
-      expect(localEntityStore, contains("existing.first['sync_state'] == 'failed'"));
+      expect(localEntityStore, contains("localRows.first['sync_state'] == 'failed'"));
       expect(localEntityStore, contains("'sync_state': 'failed'"));
       expect(localEntityStore, contains('Unresolved local mutation blocks delta'));
       expect(localEntityStore, contains('Pending local default-address mutation blocks the address delta page'));
