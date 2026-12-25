@@ -73,7 +73,7 @@ class FeaturedProductCurator {
     // Give the hero a balanced mix instead of allowing sale products to
     // monopolize every position.
     add(choose((p) => p.isNewArrival));
-    add(choose((p) => p.isBestseller || p.trendingScore >= 55));
+    add(choose((p) => p.isBestseller || (p.rating >= 4.3 && p.numReviews >= 5)));
     add(choose((p) => p.isOnSale || (p.discount ?? 0) > 0));
     add(choose((p) => p.rating >= 4.0 && p.numReviews >= 2));
     add(choose((_) => true));
