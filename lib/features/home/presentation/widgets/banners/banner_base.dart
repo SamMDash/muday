@@ -55,16 +55,10 @@ class BannerBase extends StatelessWidget {
 
     // isMobile handled inside _BannerContent where needed
     return Container(
-      margin:
-          isMobile
-              ? EdgeInsets.symmetric(
-                horizontal: 3.0,
-                vertical: AppDesignSystem.spaceMD,
-              )
-              : AppDesignSystem.getResponsivePadding(context).copyWith(
-                top: AppDesignSystem.spaceMD,
-                bottom: AppDesignSystem.spaceMD,
-              ),
+      margin: EdgeInsets.symmetric(
+        horizontal: AppDesignSystem.getHomeContentInset(context),
+        vertical: AppDesignSystem.spaceMD,
+      ),
       height: bannerHeight, // Fixed height for proper rendering
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(
