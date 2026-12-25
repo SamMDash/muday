@@ -62,6 +62,7 @@ The following remain online-only or require a later phase:
 - Product-reference chat messages and media uploads.
 - Durable offline read-receipt writes (failed receipts retry on a later connected thread refresh).
 - Address creation, editing, deletion, and default-address changes.
+- Restock-alert/notify-me additions and removals are stored in the account-scoped local snapshot, but they do not yet have durable outbox replay; reconnect reconciliation belongs to Phase 5.
 - Payment-method operations.
 - Order creation, checkout, payment authorization, and payment confirmation.
 - Email identity changes and profile-photo uploads.
