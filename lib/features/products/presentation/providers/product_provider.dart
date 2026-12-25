@@ -155,14 +155,20 @@ class ProductNotifier extends StateNotifier<ProductState> {
       );
       if (!isCurrentRequest()) return;
       if (cachedProducts.isNotEmpty) {
+        // Cached content is already ready for the UI. A remote refresh may
+        // continue in the background, but it must never replace visible
+        // catalogue content with a loading skeleton.
         state = state.copyWith(
-          isLoading: true,
+          isLoading: false,
           products: cachedProducts,
+          error: null,
         );
       } else {
+        // Only show a first-load placeholder when there is no usable content
+        // already on screen. A filter refresh must not blank the current view.
         state = state.copyWith(
-          isLoading: true,
-          products: const [],
+          isLoading: state.products.isEmpty,
+          products: state.products,
         );
       }
     } else {
