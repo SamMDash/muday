@@ -87,10 +87,20 @@ class ProductNotifier extends StateNotifier<ProductState> {
 
     // If appending, use next page by default
     final fetchPage = append ? (_currentPage + 1) : page;
+    final authState = _ref.read(authServiceProvider);
+    final user = authState.user;
+    ProductFilter effectiveFilter = filter ?? ProductFilter();
+    if (user == null || !user.isAdmin) {
+      effectiveFilter = effectiveFilter.copyWith(status: 'approved');
+    }
 
-    // Local-first: show cached products immediately on initial page load (if useCache is true).
+    // Local-first: show this page's filtered account cache immediately.
     if (!append && fetchPage == 1 && useCache) {
-      final cachedProducts = await _productService.getCachedProducts();
+      final cachedProducts = await _productService.getCachedProducts(
+        filter: effectiveFilter,
+        page: fetchPage,
+        limit: limit,
+      );
       if (!isCurrentRequest()) return;
       if (cachedProducts.isNotEmpty) {
         state = state.copyWith(
@@ -112,18 +122,6 @@ class ProductNotifier extends StateNotifier<ProductState> {
     }
 
     try {
-      // Get the current user to determine what products to show
-      final authState = _ref.read(authServiceProvider);
-      final user = authState.user;
-
-      // Create filter for approved products only (unless user is admin)
-      ProductFilter effectiveFilter = filter ?? ProductFilter();
-
-      // If user is not an admin, only show approved products
-      if (user == null || !user.isAdmin) {
-        effectiveFilter = effectiveFilter.copyWith(status: 'approved');
-      }
-
       final result = await _productService.fetchProducts(
         filter: effectiveFilter,
         page: fetchPage,
