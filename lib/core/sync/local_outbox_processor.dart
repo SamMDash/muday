@@ -189,7 +189,10 @@ class LocalOutboxProcessor {
               lowerMessage.contains('timeout') ||
               lowerMessage.contains('handshake') ||
               lowerMessage.contains('host lookup') ||
-              lowerMessage.contains('failed to fetch');
+              lowerMessage.contains('failed to fetch') ||
+              lowerMessage.contains('xmlhttprequest') ||
+              lowerMessage.contains('networkerror') ||
+              lowerMessage.contains('network request failed');
           final terminal = mutationType == 'chat_message_send' &&
               !networkFailure;
           try {
