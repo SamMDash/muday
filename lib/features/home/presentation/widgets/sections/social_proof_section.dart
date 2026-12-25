@@ -23,12 +23,7 @@ class SocialProofSection extends ConsumerWidget {
 
     return Container(
       margin: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.getResponsiveValue(
-          context,
-          mobile: 3.0,
-          tablet: 9.0,
-          desktop: 18.0,
-        ),
+        horizontal: AppDesignSystem.getHomeContentInset(context),
         vertical: AppDesignSystem.spaceMD,
       ),
       child: Column(
