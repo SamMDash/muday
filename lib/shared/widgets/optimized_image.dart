@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 
