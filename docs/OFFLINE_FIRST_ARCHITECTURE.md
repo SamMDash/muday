@@ -109,8 +109,8 @@ The client requests changes_after=last_sequence, applies a page in one SQLite tr
 ## Background behavior
 
 - On app start: restore local session/profile, render, then reconcile.
-- On connectivity restoration: drain the active account's existing feature-specific outbox; a durable server delta feed is still pending.
-- On app resume: silently trigger the same authenticated legacy outbox drain without blocking the resumed frame.
+- On connectivity restoration: drain the authenticated typed outbox, then pull bounded durable server deltas for the active account.
+- On app resume: silently trigger the same authenticated outbox drain and delta pull without blocking the resumed frame.
 - The typed SQLite outbox has authenticated processors for cart/wishlist snapshot upserts and plain-text chat sends. Chat messages use a client-generated UUID as an idempotency key and `ON CONFLICT DO NOTHING` replay; local messages render immediately, show a sending state, become delivered after acknowledgement, and expose tap-to-retry after permanent rejection. New snapshots/messages and their outbox records commit atomically. The scheduler drains the typed outbox on connectivity, periodic sync, and app resume.
 - Background execution is best-effort on mobile OSes; correctness must not depend on a timer running while the OS has suspended the app.
 - No connectivity check or sync spinner blocks the dashboard.
