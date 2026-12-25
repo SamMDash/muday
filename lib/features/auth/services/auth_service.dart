@@ -679,7 +679,10 @@ class AuthService extends StateNotifier<AuthState> {
         message.contains('failed to fetch') ||
         message.contains('connection refused') ||
         message.contains('connection reset') ||
-        message.contains('no address associated');
+        message.contains('no address associated') ||
+        message.contains('xmlhttprequest') ||
+        message.contains('networkerror') ||
+        message.contains('network request failed');
     if (isNetworkFailure) return true;
     if (error is PostgrestException) return false;
     return false;
