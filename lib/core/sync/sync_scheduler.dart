@@ -56,6 +56,7 @@ class SyncScheduler {
   final ModuleLogger _logger = AppLogger.getModuleLogger('SyncScheduler');
   final SyncManager _syncManager = SyncManager.instance;
   final ConnectivityHandler _connectivity = ConnectivityHandler.instance;
+  final SupabaseClient _supabase = Supabase.instance.client;
 
   late SyncSchedulerConfig _config;
   late Dio _httpClient;
@@ -65,6 +66,9 @@ class SyncScheduler {
   bool _isInitialized = false;
   bool _isSyncing = false;
   _ResumeSyncObserver? _lifecycleObserver;
+  StreamSubscription<AuthState>? _authStateSubscription;
+  RealtimeChannel? _changeFeedChannel;
+  String? _changeFeedOwner;
 
   SyncScheduler._internal();
 
@@ -80,6 +84,11 @@ class SyncScheduler {
     _config = config;
 
     _logger.d('Initializing SyncScheduler');
+
+    _authStateSubscription = _supabase.auth.onAuthStateChange.listen((_) {
+      unawaited(_refreshChangeFeedSubscription());
+    });
+    await _refreshChangeFeedSubscription();
 
     // Resume is another silent synchronization trigger. It never blocks
     // the resumed frame or displays an offline/sync status banner.
@@ -116,6 +125,58 @@ class SyncScheduler {
     _logger.d(
       'Started periodic sync every ${_config.syncInterval.inMinutes} minutes',
     );
+  }
+
+  Future<void> _refreshChangeFeedSubscription() async {
+    final owner = _supabase.auth.currentUser?.id;
+    final hasSession = _supabase.auth.currentSession != null;
+    if (!hasSession || owner == null || owner.isEmpty) {
+      final previous = _changeFeedChannel;
+      _changeFeedChannel = null;
+      _changeFeedOwner = null;
+      if (previous != null) await _supabase.removeChannel(previous);
+      return;
+    }
+    if (_changeFeedOwner == owner && _changeFeedChannel != null) return;
+
+    final previous = _changeFeedChannel;
+    _changeFeedChannel = null;
+    _changeFeedOwner = null;
+    if (previous != null) await _supabase.removeChannel(previous);
+    if (_supabase.auth.currentUser?.id != owner ||
+        _supabase.auth.currentSession == null) {
+      return;
+    }
+
+    final channel = _supabase
+        .channel('user-sync-changes-$owner')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'user_sync_changes',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'user_id',
+            value: owner,
+          ),
+          callback: (_) {
+            if (_supabase.auth.currentUser?.id == owner &&
+                _supabase.auth.currentSession != null &&
+                _connectivity.isOnline) {
+              // Realtime is only a wake-up signal. Cursor pulls recover events
+              // missed during suspension or a disconnected WebSocket.
+              unawaited(_performSync());
+            }
+          },
+        )
+        .subscribe();
+    if (_supabase.auth.currentUser?.id == owner &&
+        _supabase.auth.currentSession != null) {
+      _changeFeedChannel = channel;
+      _changeFeedOwner = owner;
+    } else {
+      await _supabase.removeChannel(channel);
+    }
   }
 
   /// Start cleanup timer
@@ -227,6 +288,12 @@ class SyncScheduler {
     _syncTimer?.cancel();
     _cleanupTimer?.cancel();
     _connectivity.removeOnlineCallback(_handleOnline);
+    _authStateSubscription?.cancel();
+    _authStateSubscription = null;
+    final channel = _changeFeedChannel;
+    _changeFeedChannel = null;
+    _changeFeedOwner = null;
+    if (channel != null) unawaited(_supabase.removeChannel(channel));
     final observer = _lifecycleObserver;
     if (observer != null) WidgetsBinding.instance.removeObserver(observer);
     _lifecycleObserver = null;
