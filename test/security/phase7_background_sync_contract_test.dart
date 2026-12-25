@@ -44,7 +44,7 @@ void main() {
     });
 
     test('foreground and OS workers share an expiring SQLite lease', () {
-      expect(executionLock, contains('CREATE TABLE IF NOT EXISTS sync_execution_lock'));
+      expect(executionLock, contains("_table = 'sync_execution_lock'"));
       expect(executionLock, contains('lease_until'));
       expect(executionLock, contains('lock_token'));
       expect(scheduler, contains('SyncExecutionLock.instance.acquire'));
