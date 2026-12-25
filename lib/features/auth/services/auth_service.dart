@@ -702,10 +702,25 @@ class AuthService extends StateNotifier<AuthState> {
       await _localStorageService.clearPendingProfileUpdates(session.user.id);
       return _isCurrentSession(session, generation);
     } catch (error) {
+      if (_isTransientProfileSyncError(error)) {
+        _logger.w(
+          'Pending profile edits remain securely queued (${error.runtimeType})',
+        );
+        return false;
+      }
+      // A permanent server-side validation/authorization failure should not
+      // block all future profile hydration. Drop the invalid patch and let the
+      // authoritative profile read reconcile the local snapshot.
       _logger.w(
-        'Pending profile edits remain securely queued (${error.runtimeType})',
+        'Discarding a profile patch rejected by the server (${error.runtimeType})',
       );
-      return false;
+      try {
+        await _localStorageService.clearPendingProfileUpdates(session.user.id);
+      } catch (_) {
+        // A later secure-storage cleanup can retry this without unlocking
+        // another account's data.
+      }
+      return _isCurrentSession(session, generation);
     }
   }
 
