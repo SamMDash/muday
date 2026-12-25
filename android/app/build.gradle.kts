@@ -65,7 +65,8 @@ android {
     defaultConfig {
         // Base Application ID
         applicationId = "com.mudayshop.app"
-        minSdk = flutter.minSdkVersion
+        // Workmanager's current Android implementation requires API 23+.
+        minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode ?: 1
         versionName = flutter.versionName ?: "1.0.0"
