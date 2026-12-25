@@ -87,6 +87,17 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     super.dispose();
   }
 
+  Future<void> _retryMessage(String messageId) async {
+    try {
+      await _chatService.retryMessage(messageId);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not retry this message yet.')),
+      );
+    }
+  }
+
   void _handleCachedMessages(List<ChatMessage> cached) {
     if (!mounted || cached.isEmpty) return;
     setState(() {
@@ -536,15 +547,22 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                               ),
                               if (isMe) ...[
                                 const SizedBox(width: 8),
-                                Text(
-                                  message.isPending
-                                      ? 'Sending…'
-                                      : message.isRead || message.readAt != null
-                                          ? 'Seen'
-                                          : 'Delivered',
-                                  style: AppDesignSystem.bodySmall.copyWith(
-                                    color: AppDesignSystem.onPrimary.withValues(
-                                      alpha: 0.82,
+                                GestureDetector(
+                                  onTap: message.isFailed
+                                      ? () => _retryMessage(message.id)
+                                      : null,
+                                  child: Text(
+                                    message.isPending
+                                        ? 'Sending…'
+                                        : message.isFailed
+                                            ? 'Tap to retry'
+                                            : message.isRead || message.readAt != null
+                                                ? 'Seen'
+                                                : 'Delivered',
+                                    style: AppDesignSystem.bodySmall.copyWith(
+                                      color: AppDesignSystem.onPrimary.withValues(
+                                        alpha: 0.82,
+                                      ),
                                     ),
                                   ),
                                 ),
