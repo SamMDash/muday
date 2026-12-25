@@ -79,6 +79,7 @@ class AuthService extends StateNotifier<AuthState> {
   final LocalEntityStore _localEntityStore = LocalEntityStore();
   StreamSubscription<dynamic>? _authSubscription;
   StreamSubscription<List<LocalEntity>>? _profileChangesSubscription;
+  StreamSubscription<List<LocalEntity>>? _sellerProfileChangesSubscription;
   Timer? _initialSessionTimeout;
   Future<void> _authEventQueue = Future<void>.value();
 
@@ -126,7 +127,42 @@ class AuthService extends StateNotifier<AuthState> {
         _logger.w('Profile change stream deferred: ' + error.runtimeType.toString());
       },
     );
+
+    _sellerProfileChangesSubscription =
+        _localEntityStore.watch('seller_profile').listen(
+      (rows) {
+        final session = _client.auth.currentSession;
+        final current = state.user;
+        if (!mounted || session == null || current == null ||
+            session.user.id != current.id || !current.isSeller) {
+          return;
+        }
+        for (final row in rows) {
+          if (row.ownerUserId != current.id ||
+              row.entityId != current.id ||
+              row.syncState != 'synced' ||
+              row.deletedAt != null) {
+            continue;
+          }
+          final seller = row.payload['seller'];
+          if (seller is Map) {
+            unawaited(_applySyncedSellerProfileChange(
+              session,
+              Map<String, dynamic>.from(seller),
+              generation: _sessionGeneration,
+            ));
+          }
+          break;
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        _logger.w('Seller profile change stream deferred: ' + error.runtimeType.toString());
+      },
+    );
   }
+
+  Future<Map<String, dynamic>> _pendingProfilePatch(String ownerId) =>
+      _localStorageService.loadPendingProfileUpdates(ownerId);
 
   Future<void> _applySyncedProfileChange(
     Session session,
@@ -140,13 +176,65 @@ class AuthService extends StateNotifier<AuthState> {
         payload['id']?.toString() != current.id) {
       return;
     }
-    final updated = model.User.fromJson({
+    final pending = await _pendingProfilePatch(current.id);
+    if (!_isCurrentSession(session, generation) || state.user?.id != current.id) {
+      return;
+    }
+    final merged = <String, dynamic>{
       ...current.toJson(),
       ...payload,
       if (payload.containsKey('photo_url')) 'photoUrl': payload['photo_url'],
       if (payload.containsKey('phone_number'))
         'phoneNumber': payload['phone_number'],
-    });
+    };
+    if (pending.containsKey('name')) {
+      merged['name'] = pending['name'];
+      merged['display_name'] = pending['display_name'] ?? pending['name'];
+    }
+    if (pending.containsKey('phoneNumber')) {
+      merged['phone_number'] = pending['phoneNumber'];
+      merged['phoneNumber'] = pending['phoneNumber'];
+    }
+    if (pending.containsKey('photoUrl')) {
+      merged['photo_url'] = pending['photoUrl'];
+      merged['photoUrl'] = pending['photoUrl'];
+    }
+    final updated = model.User.fromJson(merged);
+    await _localStorageService.persistUser(updated);
+    if (!_isCurrentSession(session, generation) ||
+        state.user?.id != session.user.id) {
+      return;
+    }
+    state = state.update(AuthStateUpdate(user: updated));
+  }
+
+  Future<void> _applySyncedSellerProfileChange(
+    Session session,
+    Map<String, dynamic> sellerPayload, {
+    required int generation,
+  }) async {
+    final current = state.user;
+    if (!_isCurrentSession(session, generation) ||
+        current == null ||
+        current.id != session.user.id ||
+        sellerPayload['id']?.toString() != current.id) {
+      return;
+    }
+    final pending = await _pendingProfilePatch(current.id);
+    if (!_isCurrentSession(session, generation) || state.user?.id != current.id) {
+      return;
+    }
+    final serverSeller = sellerPayload['seller_profile'];
+    if (serverSeller is! Map) return;
+    final mergedSeller = <String, dynamic>{
+      ...?current.sellerProfile,
+      ...Map<String, dynamic>.from(serverSeller),
+    };
+    final pendingSeller = pending['seller_profile'];
+    if (pendingSeller is Map) {
+      mergedSeller.addAll(Map<String, dynamic>.from(pendingSeller));
+    }
+    final updated = current.copyWith(sellerProfile: mergedSeller);
     await _localStorageService.persistUser(updated);
     if (!_isCurrentSession(session, generation) ||
         state.user?.id != session.user.id) {
@@ -402,6 +490,7 @@ class AuthService extends StateNotifier<AuthState> {
     _initialSessionTimeout?.cancel();
     _authSubscription?.cancel();
     _profileChangesSubscription?.cancel();
+    _sellerProfileChangesSubscription?.cancel();
     ConnectivityHandler.instance.removeOnlineCallback(
       _handleConnectivityRestored,
     );
