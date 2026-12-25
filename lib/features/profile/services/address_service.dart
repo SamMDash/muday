@@ -68,6 +68,14 @@ class AddressService {
       });
   }
 
+  /// Reads the active account's address snapshot without making a network
+  /// request. Used to hydrate the UI before remote reconciliation begins.
+  Future<List<AddressModel>> getCachedAddresses() async {
+    final userId = _requireUserId();
+    final addresses = await _readLocalAddresses(userId);
+    return _client.auth.currentUser?.id == userId ? addresses : const [];
+  }
+
   Future<List<AddressModel>> getAddresses() async {
     final userId = _requireUserId();
     try {
