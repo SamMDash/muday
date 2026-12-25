@@ -49,12 +49,7 @@ class _RecommendationsSectionState
       return const SizedBox.shrink();
     }
 
-    final horizontalMargin = AppDesignSystem.getResponsiveValue(
-      context,
-      mobile: 3.0,
-      tablet: 9.0,
-      desktop: 18.0,
-    );
+    final horizontalMargin = AppDesignSystem.getHomeContentInset(context);
 
     return Container(
       margin: EdgeInsets.symmetric(
