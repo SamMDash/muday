@@ -1,5 +1,5 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 
 class NotifyMeItem {
   final String id;
@@ -45,70 +45,119 @@ class NotifyMeItem {
   }
 }
 
+/// Account-scoped SQLite persistence for restock notification requests.
 class NotifyMeStorage {
-  static const String _notifyMeKey = 'local_notify_me_items';
+  static const String _entityType = 'notify_me_item';
+  static final LocalEntityStore _store = LocalEntityStore();
 
-  static Future<List<NotifyMeItem>> getLocalNotifyMeList() async {
+  static bool _isActiveUser(String userId) {
+    final auth = Supabase.instance.client.auth;
+    return userId.isNotEmpty &&
+        auth.currentSession != null &&
+        auth.currentUser?.id == userId;
+  }
+
+  static Future<List<NotifyMeItem>> getLocalNotifyMeList({
+    required String userId,
+  }) async {
+    if (!_isActiveUser(userId)) return const [];
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final notifyMeJson = prefs.getString(_notifyMeKey);
-      if (notifyMeJson == null) return [];
-      final List<dynamic> data = json.decode(notifyMeJson);
-      return data.map((json) => NotifyMeItem.fromJson(Map<String, dynamic>.from(json))).toList();
-    } catch (e) {
-      return [];
+      final rows = await _store.getAll(
+        _entityType,
+        expectedUserId: userId,
+      );
+      if (!_isActiveUser(userId)) return const [];
+      final items = rows
+          .map((row) => NotifyMeItem.fromJson(row.payload))
+          .toList()
+        ..sort((a, b) => b.requestedAt.compareTo(a.requestedAt));
+      return items;
+    } catch (_) {
+      return const [];
     }
   }
 
-  static Future<void> saveLocalNotifyMeList(List<NotifyMeItem> items) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_notifyMeKey, json.encode(items.map((e) => e.toJson()).toList()));
-    } catch (_) {}
+  static Future<void> saveLocalNotifyMeList(
+    List<NotifyMeItem> items, {
+    required String userId,
+  }) async {
+    if (!_isActiveUser(userId)) {
+      throw StateError('The active account changed before saving restock alerts.');
+    }
+    final records = <String, Map<String, dynamic>>{
+      for (final item in items)
+        if (item.id.isNotEmpty) item.id: item.toJson(),
+    };
+    await _store.replaceSnapshot(
+      entityType: _entityType,
+      records: records,
+      expectedUserId: userId,
+    );
   }
 
-  static Future<void> addToLocalNotifyMeList(NotifyMeItem item) async {
-    final currentItems = await getLocalNotifyMeList();
+  static Future<void> addToLocalNotifyMeList(
+    NotifyMeItem item, {
+    required String userId,
+  }) async {
+    final currentItems = await getLocalNotifyMeList(userId: userId);
+    if (!_isActiveUser(userId)) {
+      throw StateError('The active account changed before saving restock alerts.');
+    }
     final index = currentItems.indexWhere(
       (existing) => existing.productId == item.productId && existing.size == item.size,
     );
     if (index == -1) {
       currentItems.add(item);
-      await saveLocalNotifyMeList(currentItems);
+    } else {
+      currentItems[index] = item;
     }
+    await saveLocalNotifyMeList(currentItems, userId: userId);
   }
 
-  static Future<void> removeFromLocalNotifyMeList(String productId, [String? size]) async {
-    final currentItems = await getLocalNotifyMeList();
-    currentItems.removeWhere((item) => item.productId == productId && item.size == size);
-    await saveLocalNotifyMeList(currentItems);
+  static Future<void> removeFromLocalNotifyMeList(
+    String productId, {
+    String? size,
+    required String userId,
+  }) async {
+    final currentItems = await getLocalNotifyMeList(userId: userId);
+    if (!_isActiveUser(userId)) return;
+    currentItems.removeWhere(
+      (item) => item.productId == productId && item.size == size,
+    );
+    await saveLocalNotifyMeList(currentItems, userId: userId);
   }
 
-  static Future<bool> isInLocalNotifyMeList(String productId, [String? size]) async {
-    final items = await getLocalNotifyMeList();
+  static Future<bool> isInLocalNotifyMeList(
+    String productId, {
+    String? size,
+    required String userId,
+  }) async {
+    final items = await getLocalNotifyMeList(userId: userId);
     return items.any((item) => item.productId == productId && item.size == size);
   }
 
-  static Future<void> clearLocalNotifyMeList() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_notifyMeKey);
-    } catch (_) {}
+  static Future<void> clearLocalNotifyMeList({
+    required String userId,
+  }) async {
+    if (!_isActiveUser(userId)) return;
+    await _store.replaceSnapshot(
+      entityType: _entityType,
+      records: const {},
+      expectedUserId: userId,
+    );
   }
 
-  static Future<List<NotifyMeItem>> mergeWithServerNotifyMeList(List<NotifyMeItem> serverItems) async {
-    final localItems = await getLocalNotifyMeList();
+  static Future<List<NotifyMeItem>> mergeWithServerNotifyMeList(
+    List<NotifyMeItem> serverItems, {
+    required String userId,
+  }) async {
+    final localItems = await getLocalNotifyMeList(userId: userId);
     final mergedItems = <NotifyMeItem>[];
-    final serverProductSizePairs = serverItems.map((item) => '${item.productId}-${item.size ?? ''}').toSet();
-
-    mergedItems.addAll(serverItems);
-    for (final localItem in localItems) {
-      if (!serverProductSizePairs.contains('${localItem.productId}-${localItem.size ?? ''}')) {
-        mergedItems.add(localItem);
-      }
+    final seen = <String>{};
+    for (final item in [...serverItems, ...localItems]) {
+      final key = '${item.productId}:${item.size ?? ''}';
+      if (seen.add(key)) mergedItems.add(item);
     }
-
     return mergedItems;
   }
 }
-
