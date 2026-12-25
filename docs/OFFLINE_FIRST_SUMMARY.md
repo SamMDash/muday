@@ -29,14 +29,14 @@ The Flutter application is migrating from disconnected cache utilities to an aut
 
 ## Completed read-path behavior (Phase 4)
 
-- Product listing providers hydrate filtered catalogue pages from SQLite before remote reconciliation and subscribe to the local catalogue stream.
-- Remote product pages are committed to SQLite before being returned to feature providers.
+- Product listing providers hydrate filtered catalogue pages from SQLite before remote reconciliation, initialize automatically for restored sessions, and subscribe to the local catalogue stream.
+- Remote product pages are committed to SQLite before being returned to feature providers; SQLite write failures are surfaced instead of silently pretending the cache commit succeeded.
 - Offline product filtering supports status, category, brand, seller, tags, text search, price, rating, stock, sale, sorting, and pagination.
 - Product search hydrates the full cached approved catalogue first, observes local catalogue changes, and retains local results when the remote refresh fails.
 - Search suggestions fall back to cached approved products.
 - Main and subcategory taxonomy reads use cached snapshots first and refresh them in the background.
 - Product detail returns a matching account-scoped cached product immediately and refreshes it in the background; a cold-cache request can still fall back to SQLite after a remote failure.
-- Saved-address screens hydrate the active account's SQLite snapshot before remote reconciliation.
+- Saved-address screens automatically hydrate the active account's SQLite snapshot on restored/new authentication before remote reconciliation, and recheck that the session remains live after the asynchronous local read.
 - Recently viewed products are persisted in the authenticated account's SQLite namespace; the legacy global key is discarded because its owner cannot be safely determined.
 - Recent search history is keyed by the active Supabase user ID and cleared with private preferences on logout.
 - Restock-alert/notify-me requests use account-scoped SQLite snapshots, require a valid session, and reset on account changes.
@@ -80,4 +80,4 @@ Profile changes made on another device, seller records, and address records are 
 
 ## Phase 4 verification note
 
-Phase 4 source changes and focused offline product-query tests have been committed to `feat/ethiopian-luxe`. Flutter analysis, the full Flutter test suite, and release APK installation must still be run in a Flutter-capable environment before treating the milestone as release-verified.
+Phase 4 source changes and focused offline product-query tests have been committed to `feat/ethiopian-luxe`. The repository's Verify MUDAY workflow is manual-dispatch only. Flutter analysis, the full Flutter test suite, and release APK installation have not yet been executed for these latest Phase 4 commits; run the workflow from GitHub Actions before treating the milestone as release-verified.
