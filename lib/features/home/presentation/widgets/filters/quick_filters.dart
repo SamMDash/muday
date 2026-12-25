@@ -159,12 +159,7 @@ class _QuickFiltersState extends State<QuickFilters>
           desktop: 60.0,
         );
 
-    final horizontalPadding = AppDesignSystem.getResponsiveValue(
-      context,
-      mobile: AppDesignSystem.getHomeContentInset(context),
-      tablet: AppDesignSystem.getHomeContentInset(context),
-      desktop: AppDesignSystem.getHomeContentInset(context),
-    );
+    final horizontalPadding = AppDesignSystem.getHomeContentInset(context);
 
     return Container(
       width: double.infinity,
