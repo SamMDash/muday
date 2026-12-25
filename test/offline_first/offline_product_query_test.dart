@@ -126,6 +126,15 @@ void main() {
       expect(result.single.id, 'dress-2');
     });
 
+    test('preserves brand filters when adding the approved-status guard', () {
+      final filter = ProductFilter(
+        brandIds: const ['Muday'],
+      ).copyWith(status: 'approved');
+
+      expect(filter.brandIds, ['Muday']);
+      expect(filter.status, 'approved');
+    });
+
     test('returns an empty page rather than throwing past the cache end', () {
       final result = ProductService.filterAndPageCachedProducts(
         products,
