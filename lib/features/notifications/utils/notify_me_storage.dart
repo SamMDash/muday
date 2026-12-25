@@ -145,7 +145,11 @@ class NotifyMeStorage {
     currentItems.removeWhere(
       (item) => item.productId == productId && item.size == size,
     );
-    await saveLocalNotifyMeList(currentItems, userId: userId);
+    await saveLocalNotifyMeList(
+      currentItems,
+      userId: userId,
+      enqueueSync: true,
+    );
   }
 
   static Future<bool> isInLocalNotifyMeList(
