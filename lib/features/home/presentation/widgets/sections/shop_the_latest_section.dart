@@ -66,7 +66,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
   ) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 3.0 : AppDesignSystem.spaceXL,
+        horizontal: AppDesignSystem.getHomeContentInset(context),
         vertical: isMobile ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
       ),
       child: Row(
@@ -146,6 +146,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
               RepaintBoundary(
                 child: ProductGrid(
                   products: displayProducts,
+                  padding: AppDesignSystem.getHomeContentPadding(context),
                   isLoading:
                       false, // Don't show loading state since we have cached data
                   createCartItemCallback: ProductGrid.createDefaultCartItem,
