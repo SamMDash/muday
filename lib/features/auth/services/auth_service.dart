@@ -205,7 +205,19 @@ class AuthService extends StateNotifier<AuthState> {
         state.user?.id != session.user.id) {
       return;
     }
-    state = state.update(AuthStateUpdate(user: updated));
+    final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
+      updated.id,
+    );
+    if (!_isCurrentSession(session, generation) ||
+        state.user?.id != session.user.id) {
+      return;
+    }
+    state = state.update(AuthStateUpdate(
+      user: updated,
+      pendingRegistrationFee: _requiresRegistrationFee(updated) &&
+          !updated.registrationFeePaid &&
+          !skippedFee,
+    ));
   }
 
   Future<void> _applySyncedSellerProfileChange(
@@ -259,6 +271,7 @@ class AuthService extends StateNotifier<AuthState> {
           'id': profile.id,
           'name': profile.name,
           'display_name': profile.displayName,
+          'role': profile.role,
           'phone_number': profile.phoneNumber,
           'photo_url': profile.photoUrl,
         },
