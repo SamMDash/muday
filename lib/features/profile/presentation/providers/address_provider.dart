@@ -88,6 +88,19 @@ class AddressNotifier extends StateNotifier<AddressState> {
     }
     state = state.copyWith(isLoading: true, error: null);
 
+    // Hydrate the saved-address screen from SQLite first. The subsequent
+    // remote read reconciles the snapshot without making the first paint
+    // depend on network latency.
+    try {
+      final cachedAddresses = await _service.getCachedAddresses();
+      if (!_isCurrent(owner, generation)) return;
+      if (cachedAddresses.isNotEmpty) {
+        state = state.copyWith(addresses: cachedAddresses, isLoading: true);
+      }
+    } catch (_) {
+      // A first-use account may not have an address snapshot yet.
+    }
+
     try {
       final addresses = await _service.getAddresses();
       if (!_isCurrent(owner, generation)) return;
