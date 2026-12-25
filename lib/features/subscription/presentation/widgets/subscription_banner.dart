@@ -22,7 +22,12 @@ class SubscriptionBanner extends ConsumerStatefulWidget {
   final String? message;
   final double heightScale;
 
-  const SubscriptionBanner({super.key, this.title, this.message, this.heightScale = 1.0});
+  const SubscriptionBanner({
+    super.key,
+    this.title,
+    this.message,
+    this.heightScale = 1.0,
+  });
 
   @override
   ConsumerState<SubscriptionBanner> createState() => _SubscriptionBannerState();
