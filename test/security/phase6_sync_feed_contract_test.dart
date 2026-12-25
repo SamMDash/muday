@@ -67,7 +67,7 @@ void main() {
       final body = migration.substring(start, end);
       expect(body, contains("v_owner := new.user_id"));
       expect(body, contains("'user_id', new.user_id"));
-      expect(body, contains("v_deleted_at := (pg_catalog.extract"));
+      expect(body, contains("v_deleted_at := (extract"));
       expect(body, contains("values (v_owner, 'profile_address'"));
     });
 
