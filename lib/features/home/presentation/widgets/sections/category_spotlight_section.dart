@@ -73,9 +73,9 @@ class CategorySpotlightSection extends ConsumerWidget {
           margin: EdgeInsets.symmetric(
             horizontal: AppDesignSystem.getResponsiveValue(
               context,
-              mobile: 2.0,
-              tablet: 6.0,
-              desktop: 12.0,
+              mobile: 3.0,
+              tablet: 9.0,
+              desktop: 18.0,
             ),
           ),
           padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceXL),
