@@ -15,6 +15,7 @@ class ChatMessage {
   final DateTime createdAt;
   final DateTime? readAt;
   final bool isPending;
+  final bool isFailed;
 
   const ChatMessage({
     required this.id,
@@ -33,9 +34,15 @@ class ChatMessage {
     required this.createdAt,
     this.readAt,
     this.isPending = false,
+    this.isFailed = false,
   });
 
-  ChatMessage copyWith({bool? isRead, DateTime? readAt, bool? isPending}) {
+  ChatMessage copyWith({
+    bool? isRead,
+    DateTime? readAt,
+    bool? isPending,
+    bool? isFailed,
+  }) {
     return ChatMessage(
       id: id,
       productId: productId,
@@ -53,6 +60,7 @@ class ChatMessage {
       createdAt: createdAt,
       readAt: readAt ?? this.readAt,
       isPending: isPending ?? this.isPending,
+      isFailed: isFailed ?? this.isFailed,
     );
   }
 
@@ -89,6 +97,8 @@ class ChatMessage {
       ),
       isPending: json['is_pending'] == true ||
           json['sync_state']?.toString() == 'pending',
+      isFailed: json['is_failed'] == true ||
+          json['sync_state']?.toString() == 'failed',
     );
   }
 }
