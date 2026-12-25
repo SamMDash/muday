@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zemen/core/sync/connectivity_handler.dart';
+import 'package:zemen/core/sync/local_outbox_processor.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 import 'package:zemen/core/database/local_entity_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -488,7 +489,7 @@ class ChatService {
           for (final message in messages) message.id: message,
         };
         for (final row in pendingRows) {
-          if (row.syncState != 'pending' ||
+          if ((row.syncState != 'pending' && row.syncState != 'failed') ||
               byId.containsKey(row.entityId) ||
               !belongsToConversation(row.payload)) {
             continue;
@@ -728,6 +729,21 @@ class ChatService {
         return queueForReconnect();
       }
       rethrow;
+    }
+  }
+
+  Future<void> retryMessage(String messageId) async {
+    final user = _client.auth.currentUser;
+    if (user == null || _client.auth.currentSession == null) {
+      throw StateError('Not authenticated');
+    }
+    await _localStore.retryMutation(messageId);
+    if (_client.auth.currentUser?.id != user.id ||
+        _client.auth.currentSession == null) {
+      return;
+    }
+    if (ConnectivityHandler.instance.isOnline) {
+      await LocalOutboxProcessor.instance.processPending();
     }
   }
 
