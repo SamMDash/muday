@@ -90,6 +90,7 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
   static const String _entityType = 'order';
   final SupabaseClient _client = Supabase.instance.client;
   StreamSubscription<AuthState>? _authSubscription;
+  StreamSubscription<List<LocalEntity>>? _localOrdersSubscription;
   String? _cacheUserId;
   int _requestGeneration = 0;
 
@@ -104,16 +105,40 @@ class OrderHistoryNotifier extends StateNotifier<OrderHistoryState> {
       _requestGeneration++;
       _cacheUserId = nextUserId;
       state = OrderHistoryState();
-      if (nextUserId != null) unawaited(fetchOrderHistory());
+      _localOrdersSubscription?.cancel();
+      _localOrdersSubscription = null;
+      if (nextUserId != null) {
+        _startLocalOrderWatch(nextUserId);
+        unawaited(fetchOrderHistory());
+      }
     });
-    if (_cacheUserId != null) unawaited(fetchOrderHistory());
+    if (_cacheUserId != null) {
+      _startLocalOrderWatch(_cacheUserId!);
+      unawaited(fetchOrderHistory());
+    }
   }
 
   @override
   void dispose() {
     _requestGeneration++;
     _authSubscription?.cancel();
+    _localOrdersSubscription?.cancel();
     super.dispose();
+  }
+
+  void _startLocalOrderWatch(String userId) {
+    _localOrdersSubscription?.cancel();
+    _localOrdersSubscription = _store.watch(_entityType).listen((rows) {
+      if (!mounted ||
+          _currentUserId != userId ||
+          _cacheUserId != userId) {
+        return;
+      }
+      final orders = rows
+          .map((row) => Order.fromJson(row.payload))
+          .toList(growable: false);
+      state = state.copyWith(orders: orders, error: null);
+    });
   }
 
   bool _isCurrentRequest(String userId, int generation) =>
