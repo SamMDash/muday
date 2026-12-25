@@ -68,7 +68,35 @@ class AddressState {
 class AddressNotifier extends StateNotifier<AddressState> {
   final AddressService _service;
 
-  AddressNotifier(this._service) : super(AddressState());
+  AddressNotifier(this._service) : super(AddressState()) {
+    _addressSubscription = _service.watchAddresses().listen(
+      _applyLocalAddressSnapshot,
+      onError: (Object error, StackTrace stackTrace) {
+        // A failed local stream must not clear the last visible address list.
+      },
+    );
+  }
+
+  StreamSubscription<List<AddressModel>>? _addressSubscription;
+
+  void _applyLocalAddressSnapshot(List<AddressModel> addresses) {
+    final owner = _activeOwner;
+    if (owner == null) return;
+    final owned = addresses.where((address) => address.userId == owner).toList();
+    final selectedId = state.selectedAddress?.id;
+    AddressModel? selected;
+    for (final address in owned) {
+      if (address.id == selectedId) {
+        selected = address;
+        break;
+      }
+    }
+    state = state.copyWith(
+      addresses: owned,
+      selectedAddress: selected,
+      clearSelectedAddress: selectedId != null && selected == null,
+    );
+  }
 
   int _generation = 0;
 
@@ -234,6 +262,12 @@ class AddressNotifier extends StateNotifier<AddressState> {
   // Clear selection
   void clearSelection() {
     state = state.copyWith(clearSelectedAddress: true);
+  }
+
+  @override
+  void dispose() {
+    _addressSubscription?.cancel();
+    super.dispose();
   }
 
   // Get default address
