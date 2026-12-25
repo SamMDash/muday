@@ -731,7 +731,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SubscriptionBanner(heightScale: 1.25),
+                            SubscriptionBanner(),
                             _buildTeaserSection(
                               title: 'Trending',
                               isLimitedAccess: isLimitedAccess,
