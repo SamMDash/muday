@@ -47,6 +47,12 @@ class ProductService {
   ProductService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
 
+  /// Reactive account-scoped catalogue stream. Remote reconciliation writes
+  /// through ProductRepository, so subscribers observe committed SQLite state.
+  Future<Stream<List<Product>>> watchCachedProducts() {
+    return _repository.watchProducts();
+  }
+
   /// Returns locally cached products for instant first paint. Filtering and
   /// pagination are applied locally so an offline request never accidentally
   /// returns the entire catalogue for a filtered or paginated screen.
@@ -215,7 +221,7 @@ class ProductService {
           page: page,
           limit: limit,
         );
-        if (pageItems.isNotEmpty || cached.isEmpty) return pageItems;
+        return pageItems;
       } catch (dbError) {
         logger.e('Offline cache failed: $dbError');
       }
