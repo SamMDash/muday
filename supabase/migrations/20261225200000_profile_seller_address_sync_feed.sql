@@ -52,6 +52,7 @@ begin
       'id', new.id,
       'name', new.name,
       'display_name', new.display_name,
+      'role', new.role,
       'phone_number', new.phone_number,
       'photo_url', new.photo_url,
       'notification_preferences', coalesce(new.notification_preferences, '{}'::jsonb),
@@ -83,6 +84,7 @@ begin
           'id', v_owner,
           'name', new.name,
           'display_name', coalesce(new.display_name, new.name),
+          'role', new.role,
           'photo_url', new.photo_url,
           'created_at', new.created_at,
           'seller_profile', pg_catalog.jsonb_build_object(
@@ -93,6 +95,9 @@ begin
             'business_category', v_seller.business_category,
             'business_images', coalesce(v_seller.business_images, array[]::text[]),
             'specialties', coalesce(v_seller.specialties, array[]::text[]),
+            'approval_status', v_seller.approval_status,
+            'is_verified', v_seller.is_verified,
+            'registration_type', v_seller.registration_type,
             'business_description', v_seller.business_description,
             'business_type', v_seller.business_type,
             'business_address', coalesce(v_seller.business_address, '{}'::jsonb),
@@ -138,6 +143,7 @@ declare
   v_deleted_at bigint;
   v_profile_name text;
   v_display_name text;
+  v_profile_role text;
   v_photo_url text;
   v_profile_created_at timestamptz;
 begin
@@ -150,8 +156,8 @@ begin
     v_deleted_at := (extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
   else
     v_owner := new.id;
-    select p.name, p.display_name, p.photo_url, p.created_at
-      into v_profile_name, v_display_name, v_photo_url, v_profile_created_at
+    select p.name, p.display_name, p.role, p.photo_url, p.created_at
+      into v_profile_name, v_display_name, v_profile_role, v_photo_url, v_profile_created_at
       from public.profiles p
       where p.id = v_owner;
 
@@ -161,6 +167,7 @@ begin
       'id', new.id,
       'name', coalesce(v_profile_name, 'Seller'),
       'display_name', coalesce(v_display_name, v_profile_name, 'Seller'),
+      'role', coalesce(v_profile_role, 'seller'),
       'photo_url', v_photo_url,
       'created_at', coalesce(v_profile_created_at, new.created_at),
       'seller_profile', pg_catalog.jsonb_build_object(
@@ -171,6 +178,9 @@ begin
         'business_category', new.business_category,
         'business_images', coalesce(new.business_images, array[]::text[]),
         'specialties', coalesce(new.specialties, array[]::text[]),
+        'approval_status', new.approval_status,
+        'is_verified', new.is_verified,
+        'registration_type', new.registration_type,
         'business_description', new.business_description,
         'business_type', new.business_type,
         'business_address', coalesce(new.business_address, '{}'::jsonb),
