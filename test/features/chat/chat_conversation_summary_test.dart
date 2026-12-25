@@ -21,6 +21,16 @@ void main() {
 
       expect(pending.isPending, isTrue);
       expect(pending.copyWith(isPending: false).isPending, isFalse);
+
+      final failed = ChatMessage.fromJson({
+        'id': 'message-2',
+        'sender_id': 'buyer-1',
+        'receiver_id': 'seller-1',
+        'message': 'Please retry',
+        'created_at': '2026-12-25T04:30:00.000Z',
+        'sync_state': 'failed',
+      });
+      expect(failed.isFailed, isTrue);
     });
   });
 
