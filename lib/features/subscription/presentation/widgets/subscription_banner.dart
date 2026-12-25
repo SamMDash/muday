@@ -527,7 +527,7 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
   /// information lives on a solid, theme-aware surface for reliable contrast.
   Widget _buildEditorialCard(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final hasDiscount = (widget.product.discountPercentage ?? 0) > 0;
+    final hasDiscount = widget.product.discountPercentage > 0;
     return Material(
       color: colors.surface,
       clipBehavior: Clip.antiAlias,
@@ -596,7 +596,7 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
                           ),
                         ),
                         child: Text(
-                          '-${widget.product.discountPercentage!.toStringAsFixed(0)}%',
+                          '-${widget.product.discountPercentage.toStringAsFixed(0)}%',
                           style: AppDesignSystem.labelSmall.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
