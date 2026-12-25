@@ -20,6 +20,7 @@ class BannerBase extends StatelessWidget {
   final Color? backgroundColor;
   final bool isDark;
   final String? badgeText;
+  final double heightScale;
   // Use a non-const constructor so adding/removing fields won't break hot reload
   const BannerBase({
     super.key,
@@ -31,6 +32,7 @@ class BannerBase extends StatelessWidget {
     this.backgroundColor,
     this.isDark = false,
     this.badgeText,
+    this.heightScale = 1.0,
   });
 
   @override
@@ -49,12 +51,14 @@ class BannerBase extends StatelessWidget {
       bannerHeight = (screenWidth * 0.22).clamp(280.0, 340.0);
     }
 
+    bannerHeight *= widget.heightScale;
+
     // isMobile handled inside _BannerContent where needed
     return Container(
       margin:
           isMobile
               ? EdgeInsets.symmetric(
-                horizontal: 2.0,
+                horizontal: 3.0,
                 vertical: AppDesignSystem.spaceMD,
               )
               : AppDesignSystem.getResponsivePadding(context).copyWith(
