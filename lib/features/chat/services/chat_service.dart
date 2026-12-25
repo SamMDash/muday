@@ -478,7 +478,7 @@ class ChatService {
       }
 
       // A message can have reached the server even if its response was lost.
-      // Merge only still-pending local sends that are absent from this page;
+      // Merge pending or permanently failed local sends that are absent from this page;
       // the server row wins when both copies share the same id.
       if (page == 1) {
         final pendingRows = await _localStore.getAll(
@@ -672,8 +672,15 @@ class ChatService {
         buyerId != user.id) {
       throw StateError('The signed-in account is not a conversation participant.');
     }
-    final rId = receiverId ??
-        (sellerId == user.id ? buyerId : buyerId == user.id ? sellerId : sellerId ?? buyerId);
+    final String? inferredReceiver;
+    if (sellerId == user.id) {
+      inferredReceiver = buyerId;
+    } else if (buyerId == user.id) {
+      inferredReceiver = sellerId;
+    } else {
+      inferredReceiver = sellerId ?? buyerId;
+    }
+    final rId = receiverId ?? inferredReceiver;
     final uuidPattern = RegExp(
       r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
       caseSensitive: false,
