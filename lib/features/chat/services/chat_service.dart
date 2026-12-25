@@ -120,6 +120,31 @@ class ChatService {
   /// Returns the last committed inbox snapshot without waiting for the network.
   /// The store is keyed by the authenticated owner, so cached conversations
   /// from another account can never be displayed.
+  /// Emits inbox snapshots whenever a remote fetch or durable delta page
+  /// commits conversation rows to the authenticated account's SQLite store.
+  Stream<List<ChatConversationSummary>> watchCachedConversations() {
+    return _localStore.watch('chat_conversation').map((rows) {
+      final conversations = rows
+          .map((row) => ChatConversationSummary.fromJson(row.payload))
+          .toList()
+        ..sort(
+          (a, b) => (b.lastMessageCreatedAt ?? DateTime(0)).compareTo(
+            a.lastMessageCreatedAt ?? DateTime(0),
+          ),
+        );
+      return conversations;
+    });
+  }
+
+  /// Watches the separately materialized total unread count. Delta updates
+  /// therefore refresh the badge even when Realtime is unavailable.
+  Stream<int> watchCachedUnreadCount() {
+    return _localStore.watch('chat_unread_count').map((rows) {
+      if (rows.isEmpty) return 0;
+      return int.tryParse('${rows.first.payload['count'] ?? 0}') ?? 0;
+    });
+  }
+
   Future<List<ChatConversationSummary>> getCachedConversations({
     int limit = 20,
     int page = 1,
