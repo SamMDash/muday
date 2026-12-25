@@ -143,8 +143,8 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
             SizedBox(
               height: 42,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppDesignSystem.getHomeContentInset(context),
                   vertical: 2.0,
                 ),
                 child: AnimatedSearchBarWithHistory(
@@ -278,7 +278,7 @@ class CustomSliverAppBar extends StatelessWidget {
       title: Align(
         alignment: Alignment.centerLeft,
         child: Padding(
-          padding: const EdgeInsets.only(left: 18),
+          padding: EdgeInsets.only(left: AppDesignSystem.getHomeContentInset(context)),
           child: Column(
           mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,7 +340,7 @@ class CustomSliverAppBar extends StatelessWidget {
               ),
             ),
           ),
-        const SizedBox(width: 16),
+        SizedBox(width: AppDesignSystem.getHomeContentInset(context)),
       ],
       flexibleSpace: LayoutBuilder(
         builder: (context, constraints) {
@@ -479,8 +479,8 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
       child: ColoredBox(
         color: theme.scaffoldBackgroundColor,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppDesignSystem.getHomeContentInset(context),
             vertical: _verticalPadding,
           ),
           child: AnimatedSearchBarWithHistory(
