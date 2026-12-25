@@ -125,10 +125,7 @@ class AddressService {
               ))
           .toList();
       await _cacheAddresses(userId, addresses);
-      return _client.auth.currentUser?.id == userId &&
-              _client.auth.currentSession != null
-          ? addresses
-          : const [];
+      return _readLocalAddresses(userId);
     } catch (error) {
       logger.w('Using cached addresses after remote fetch failed: $error');
       if (_client.auth.currentUser?.id != userId ||
@@ -159,7 +156,8 @@ class AddressService {
           if (item.id != address.id) item,
         address,
       ]);
-      return address;
+      final reconciled = await _readLocalAddresses(userId);
+      return reconciled.firstWhere((item) => item.id == addressId);
     } catch (error) {
       if (_client.auth.currentUser?.id != userId ||
           _client.auth.currentSession == null) {
