@@ -219,29 +219,27 @@ class AddressService {
       userId: userId,
       updatedAt: now,
     );
-    await _localStore.save(
+    final updated = <String, Map<String, dynamic>>{
+      for (final item in current)
+        if (item.id != addressId)
+          item.id: _localJson(
+            optimistic.isDefault && item.isDefault
+                ? item.copyWith(isDefault: false, updatedAt: now)
+                : item,
+          ),
+      addressId: _localJson(optimistic),
+    };
+    await _localStore.replaceSnapshotAndEnqueueMutation(
       entityType: 'profile_address',
-      entityId: addressId,
-      payload: _localJson(optimistic),
+      records: updated,
+      mutationEntityType: 'profile_address',
+      mutationEntityId: addressId,
+      mutationPayload: _localJson(optimistic),
       mutationType: 'address_update',
       mutationId: 'address-update-' + addressId + '-' +
           now.microsecondsSinceEpoch.toString(),
       expectedUserId: userId,
     );
-    if (optimistic.isDefault) {
-      final otherRecords = <String, Map<String, dynamic>>{
-        for (final item in current)
-          if (item.id != addressId)
-            item.id: _localJson(item.copyWith(isDefault: false)),
-      };
-      if (otherRecords.isNotEmpty) {
-        await _localStore.upsertRecords(
-          entityType: 'profile_address',
-          records: otherRecords,
-          expectedUserId: userId,
-        );
-      }
-    }
     return optimistic;
   }
 
