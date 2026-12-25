@@ -263,7 +263,7 @@ final searchProvider = StateNotifierProvider<SearchNotifier, SearchState>((
       notifier.resetForAccountChange();
     }
     if (next.isAuthenticated &&
-        (!previous!.isAuthenticated || previous.user?.id != next.user?.id)) {
+        (previous?.isAuthenticated != true || previous?.user?.id != next.user?.id)) {
       notifier.refreshProducts();
     }
   });
