@@ -50,6 +50,9 @@ final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((
   ref.listen<AuthState>(authServiceProvider, (previous, next) {
     if (!next.isAuthenticated || previous?.user?.id != next.user?.id) {
       notifier.reset();
+      if (next.isAuthenticated) {
+        unawaited(notifier.fetchProducts());
+      }
     }
   });
   return notifier;
