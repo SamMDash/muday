@@ -51,7 +51,10 @@ The Flutter application is migrating from disconnected cache utilities to an aut
 Durable offline mutation replay currently covers:
 - Cart snapshot changes.
 - Wishlist snapshot changes.
-- Plain-text chat sends with client-generated UUID idempotency keys.
+- Text and product-reference chat messages with client-generated UUID idempotency keys and validated product snapshots.
+- Recipient-authorized chat read receipts with durable local optimistic state and outbox replay.
+- Restock-alert/notify-me snapshots with atomic SQLite snapshot plus coalesced outbox mutation.
+- Account-owned address updates, deletes, and default-address changes; updates/defaults replay through existing owner-checked atomic RPCs, and deletes replay through an owner-filtered idempotent delete.
 - Own-profile patches through a separate per-account secure retry mechanism.
 
 The typed SQLite outbox has explicit handlers for approved mutation types only. It must never become an arbitrary-table write mechanism.
@@ -59,10 +62,12 @@ The typed SQLite outbox has explicit handlers for approved mutation types only. 
 The durable RLS-protected server change feed currently covers cart/wishlist snapshots, participant-scoped chat messages and conversation/unread projections, and safe buyer order-history projections. Delta pages are bounded and applied atomically with their cursors.
 
 The following remain online-only or require a later phase:
-- Product-reference chat messages and media uploads.
-- Durable offline read-receipt writes (failed receipts retry on a later connected thread refresh).
-- Address creation, editing, deletion, and default-address changes.
-- Restock-alert/notify-me additions and removals are stored in the account-scoped local snapshot, but they do not yet have durable outbox replay; reconnect reconciliation belongs to Phase 5.
+- New address creation: the existing server RPC generates the address ID, so an offline retry could create duplicates without a server-supported client idempotency key. Existing address updates, deletes, and default changes are queued safely.
+- Chat media and attachments: the current database contract accepts text and product-reference messages only, and there is no persistent local-file upload contract yet.
+- Profile-photo uploads and email identity changes.
+- Payment-method operations.
+- Order creation, checkout, payment authorization, and payment confirmation.
+- Seller approval, account roles, and registration-fee status.
 - Payment-method operations.
 - Order creation, checkout, payment authorization, and payment confirmation.
 - Email identity changes and profile-photo uploads.
@@ -70,14 +75,25 @@ The following remain online-only or require a later phase:
 
 Profile changes made on another device, seller records, and address records are not yet covered by dedicated durable delta-feed contracts. Payments, orders, seller approval, account roles, and registration-fee status must never be finalized from optimistic local state.
 
+## Phase 5 implementation
+
+- Added explicit, owner-checked outbox handlers for chat read receipts, address updates, address deletion, default-address RPC replay, and notify-me snapshot writes.
+- Product-reference chat sends now support offline queueing with a client-generated UUID and validated product snapshot; media/attachments remain unsupported by the current backend contract.
+- Address mutations use the existing atomic save_user_address and set_user_default_address RPCs; no optimistic client-side bypass of the server's one-default-per-user invariant was introduced.
+- The local entity store now protects pending/failed writes and tombstones from remote snapshot/page overwrites. Collection-level default-address changes retain the entire optimistic address snapshot until the RPC is acknowledged.
+- Notify-me additions/removals atomically replace the account-scoped local collection and enqueue a coalesced server snapshot. Server hydration does not restore an item removed by an unacknowledged local mutation.
+- Superseded failed snapshot mutations are coalesced with pending mutations to avoid stale retry rows.
+- Added focused chat model tests for queued product-reference messages and optimistic read receipts.
+- New address creation remains online-only until a backend idempotency contract can safely preserve the same client-generated address ID across retries.
+
 ## Remaining phases
 
-- **Phase 5:** Expand safe offline mutations with explicit domain handlers, idempotency, validation, and verified RLS/RPC contracts.
+- **Phase 5:** Flutter source implementation is committed; Flutter analysis, targeted tests, full test suite, and offline device validation still need to pass before this phase is considered verified.
 - **Phase 6:** Add profile, seller, and address change-feed contracts with conflict and deletion rules.
 - **Phase 7:** Add best-effort native background scheduling and process-death recovery. Correctness must still rely on startup, connectivity restoration, and app resume.
 - **Phase 8:** Complete automated airplane-mode, session-expiry/revocation, account-switch, logout, outbox retry, chat recovery, cursor pagination, cross-device, and real-device release validation.
 - **Phase 9:** Build a separate Next.js browser local-first implementation using authenticated account-scoped IndexedDB, browser outbox/delta synchronization, and service-worker asset caching. Flutter SQLite does not cover the browser storefront.
 
-## Phase 4 verification note
+## Verification note
 
-Phase 4 source changes and focused offline product-query tests have been committed to `feat/ethiopian-luxe`. The repository's Verify MUDAY workflow is manual-dispatch only. Its Flutter, Next.js, and backend verification jobs can now be selected independently; the Flutter-only run avoids spending Actions minutes on unrelated web/backend jobs. Flutter analysis, the full Flutter test suite, and release APK installation have not yet been executed for these latest Phase 4 commits; run Flutter verification from GitHub Actions before treating the milestone as release-verified.
+Phase 4 was confirmed passing by the user. Phase 5 source changes and focused tests are committed to `feat/ethiopian-luxe`; its Flutter analysis, targeted tests, full test suite, and airplane-mode/device behavior have not yet been executed. The Verify MUDAY workflow is manual-dispatch only, and its Flutter, Next.js, and backend jobs can be selected independently to avoid spending Actions minutes on unrelated jobs.
