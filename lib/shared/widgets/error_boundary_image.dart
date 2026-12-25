@@ -96,13 +96,10 @@ class _ErrorBoundaryImageState extends State<ErrorBoundaryImage> {
         borderRadius: widget.borderRadius,
       ),
       child: Center(
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(AppDesignSystem.warmGold),
-          ),
+        child: Icon(
+          Icons.image_outlined,
+          size: 28,
+          color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.65),
         ),
       ),
     );
