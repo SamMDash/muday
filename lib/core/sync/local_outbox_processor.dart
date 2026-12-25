@@ -174,13 +174,15 @@ class LocalOutboxProcessor {
                 )) {
               throw const FormatException('Cart outbox snapshot is invalid.');
             }
-            if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
             await client.from('carts').upsert({
               'user_id': owner,
               'cart_items': items,
               'updated_at': DateTime.now().toIso8601String(),
             }, onConflict: 'user_id');
-            if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
             await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
             completed++;
             continue;
@@ -198,18 +200,21 @@ class LocalOutboxProcessor {
             throw const FormatException('Wishlist outbox payload is invalid.');
           }
 
-          if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
           await client.from('wishlists').upsert({
             'user_id': owner,
             'wishlist_items': items,
             'updated_at': DateTime.now().toIso8601String(),
           }, onConflict: 'user_id');
-          if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
 
           await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
           completed++;
         } catch (error, stackTrace) {
-          if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
           final attempts = ((row['attempts'] as int?) ?? 0) + 1;
           final exponent = (attempts - 1).clamp(0, 10).toInt();
           final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
@@ -344,13 +349,15 @@ class LocalOutboxProcessor {
                 )) {
               throw const FormatException('Cart outbox snapshot is invalid.');
             }
-            if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
             await client.from('carts').upsert({
               'user_id': owner,
               'cart_items': items,
               'updated_at': DateTime.now().toIso8601String(),
             }, onConflict: 'user_id');
-            if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
             await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
             completed++;
             continue;
@@ -368,18 +375,21 @@ class LocalOutboxProcessor {
             throw const FormatException('Wishlist outbox payload is invalid.');
           }
 
-          if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
           await client.from('wishlists').upsert({
             'user_id': owner,
             'wishlist_items': items,
             'updated_at': DateTime.now().toIso8601String(),
           }, onConflict: 'user_id');
-          if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
 
           await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
           completed++;
         } catch (error, stackTrace) {
-          if (client.auth.currentUser?.id != owner ||\n                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
           final attempts = ((row['attempts'] as int?) ?? 0) + 1;
           final exponent = (attempts - 1).clamp(0, 10).toInt();
           final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
