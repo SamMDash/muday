@@ -83,6 +83,7 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
     } else {
       height = (screenWidth * 0.22).clamp(280.0, 340.0);
     }
+    height *= 1.55;
 
     if (_isLoading) {
       return SizedBox(
@@ -128,6 +129,7 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
       backgroundColor: AppDesignSystem.surface,
       isDark: widget.isDark,
       badgeText: badgeText,
+      heightScale: 1.55,
     );
   }
 
