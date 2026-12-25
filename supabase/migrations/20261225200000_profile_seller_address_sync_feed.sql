@@ -40,7 +40,7 @@ begin
   if tg_op = 'DELETE' then
     v_owner := old.id;
     v_payload := '{}'::jsonb;
-    v_deleted_at := (pg_catalog.extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
+    v_deleted_at := (extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
   else
     v_owner := new.id;
     v_payload := pg_catalog.jsonb_build_object(
@@ -139,7 +139,7 @@ begin
   if tg_op = 'DELETE' then
     v_owner := old.id;
     v_payload := '{}'::jsonb;
-    v_deleted_at := (pg_catalog.extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
+    v_deleted_at := (extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
   else
     v_owner := new.id;
     select p.name, p.display_name, p.photo_url, p.created_at
@@ -214,7 +214,7 @@ begin
     v_owner := old.user_id;
     v_address_id := old.id;
     v_payload := '{}'::jsonb;
-    v_deleted_at := (pg_catalog.extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
+    v_deleted_at := (extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
   else
     v_owner := new.user_id;
     v_address_id := new.id;
