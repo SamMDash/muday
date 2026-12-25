@@ -86,7 +86,12 @@ void main() {
     });
 
     test('delta application never overwrites pending or failed local intent', () {
-      expect(localEntityStore, contains("'sync_state', 'failed'"));
+      // Outbox rows in either unresolved state protect the local entity from
+      // snapshot replacement, while failed entity state is also recognized.
+      expect(localEntityStore, contains("status IN ('pending', 'failed')"));
+      expect(localEntityStore, contains("existing.first['sync_state'] == 'pending'"));
+      expect(localEntityStore, contains("existing.first['sync_state'] == 'failed'"));
+      expect(localEntityStore, contains("'sync_state': 'failed'"));
       expect(localEntityStore, contains('Unresolved local mutation blocks delta'));
       expect(localEntityStore, contains('Pending local default-address mutation blocks the address delta page'));
       expect(localEntityStore, contains("'seller': payload"));
@@ -98,7 +103,11 @@ void main() {
       expect(authService, contains("_localEntityStore.watch('profile')"));
       expect(authService, contains("_localEntityStore.watch('seller_profile')"));
       expect(authService, contains('loadPendingProfileUpdates'));
-      expect(authService, contains('payload[\'id\']?.toString() != current.id'));
+      // The handler validates the feed row against the initially authenticated
+      // identity, then rechecks session generation after asynchronous work.
+      expect(authService, contains("payload['id']?.toString() != initial.id"));
+      expect(authService, contains('_isCurrentSession(session, generation)'));
+      expect(authService, contains('_applySyncedSellerProfileChange'));
     });
 
     test('address provider observes local and cross-device SQLite changes', () {
