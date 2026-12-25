@@ -145,7 +145,11 @@ class LocalStorageService {
         key == 'local_notify_me_items' ||
         key == 'recently_viewed_products' ||
         key == 'recent_searches' ||
-        key.startsWith('recent_searches_'))) {
+        key.startsWith('recent_searches_') ||
+        key.startsWith('product_drafts_') ||
+        key.startsWith('last_product_draft_') ||
+        key.startsWith('user_blocked_ids_') ||
+        key.startsWith('pending_order_idempotency_'))) {
       await prefs.remove(key);
     }
     final secureValues = await _secureStorage.readAll();
