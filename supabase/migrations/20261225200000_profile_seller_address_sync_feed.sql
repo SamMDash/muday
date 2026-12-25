@@ -35,6 +35,7 @@ declare
   v_owner uuid;
   v_payload jsonb;
   v_deleted_at bigint;
+  v_seller public.seller_profiles%rowtype;
 begin
   if tg_op = 'DELETE' then
     v_owner := old.id;
@@ -60,6 +61,49 @@ begin
   );
   insert into public.user_sync_changes(user_id, entity_type, entity_id, payload, deleted_at)
   values (v_owner, 'profile', v_owner::text, v_payload, v_deleted_at);
+
+  -- A seller's public-facing identity is cached inside the seller projection.
+  -- Emit a matching seller-profile version when profile identity fields change.
+  if tg_op <> 'DELETE' then
+    select sp.* into v_seller
+      from public.seller_profiles sp
+      where sp.id = v_owner;
+    if found then
+      insert into public.user_sync_changes(user_id, entity_type, entity_id, payload, deleted_at)
+      values (
+        v_owner,
+        'seller_profile',
+        v_owner::text,
+        pg_catalog.jsonb_build_object(
+          'id', v_owner,
+          'name', new.name,
+          'display_name', coalesce(new.display_name, new.name),
+          'photo_url', new.photo_url,
+          'created_at', new.created_at,
+          'seller_profile', pg_catalog.jsonb_build_object(
+            'id', v_seller.id,
+            'shop_name', v_seller.shop_name,
+            'business_name', v_seller.business_name,
+            'logo_url', v_seller.logo_url,
+            'business_category', v_seller.business_category,
+            'business_images', coalesce(v_seller.business_images, array[]::text[]),
+            'specialties', coalesce(v_seller.specialties, array[]::text[]),
+            'business_description', v_seller.business_description,
+            'business_type', v_seller.business_type,
+            'business_address', coalesce(v_seller.business_address, '{}'::jsonb),
+            'website', v_seller.website,
+            'social_media', coalesce(v_seller.social_media, '{}'::jsonb),
+            'established_year', v_seller.established_year,
+            'rating', v_seller.rating,
+            'total_sales', v_seller.total_sales,
+            'followers_count', v_seller.followers_count,
+            'updated_at', v_seller.updated_at
+          )
+        ),
+        null
+      );
+    end if;
+  end if;
 
   if tg_op = 'DELETE' then return old; else return new; end if;
 end;
