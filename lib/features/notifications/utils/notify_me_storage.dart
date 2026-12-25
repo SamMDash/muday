@@ -128,7 +128,11 @@ class NotifyMeStorage {
     } else {
       currentItems[index] = item;
     }
-    await saveLocalNotifyMeList(\n      currentItems,\n      userId: userId,\n      enqueueSync: true,\n    );
+    await saveLocalNotifyMeList(
+      currentItems,
+      userId: userId,
+      enqueueSync: true,
+    );
   }
 
   static Future<void> removeFromLocalNotifyMeList(
