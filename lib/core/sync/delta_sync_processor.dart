@@ -31,6 +31,7 @@ class DeltaSyncProcessor {
         'cart_snapshot',
         'wishlist_snapshot',
         'chat_message',
+        'chat_conversation',
       ]) {
         for (var page = 0; page < _maxPagesPerEntity; page++) {
           if (client.auth.currentUser?.id != owner ||
