@@ -55,6 +55,9 @@ final productProvider = StateNotifierProvider<ProductNotifier, ProductState>((
       }
     }
   });
+  if (ref.read(authServiceProvider).isAuthenticated) {
+    unawaited(notifier.fetchProducts());
+  }
   return notifier;
 });
 
@@ -225,7 +228,7 @@ class ProductNotifier extends StateNotifier<ProductState> {
     _fetchGeneration++;
     _currentPage = 1;
     _watchedOwnerId = null;
-    _localCatalogueSubscription?.cancel();
+    unawaited(_localCatalogueSubscription?.cancel() ?? Future<void>.value());
     _localCatalogueSubscription = null;
     state = ProductState();
   }
@@ -233,7 +236,7 @@ class ProductNotifier extends StateNotifier<ProductState> {
   @override
   void dispose() {
     _fetchGeneration++;
-    _localCatalogueSubscription?.cancel();
+    unawaited(_localCatalogueSubscription?.cancel() ?? Future<void>.value());
     super.dispose();
   }
 }
