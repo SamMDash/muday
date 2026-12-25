@@ -85,7 +85,7 @@ class ProductService {
     }
   }
 
-  List<Product> _filterAndPageCachedProducts(
+  static List<Product> filterAndPageCachedProducts(
     List<Product> products, {
     ProductFilter? filter,
     String? exactBrand,
@@ -216,7 +216,7 @@ class ProductService {
         if (_currentUserId != requestUserId) {
           throw StateError('The authenticated account changed while loading cached products.');
         }
-        final pageItems = _filterAndPageCachedProducts(
+        final pageItems = filterAndPageCachedProducts(
           cached,
           page: page,
           limit: limit,
@@ -320,7 +320,7 @@ class ProductService {
       if (_currentUserId != requestUserId) {
         throw StateError('The authenticated account changed while loading cached products.');
       }
-      final filtered = _filterAndPageCachedProducts(
+      final filtered = filterAndPageCachedProducts(
         cached,
         filter: filter,
         exactBrand: exactBrand,
@@ -329,7 +329,7 @@ class ProductService {
         page: page,
         limit: limit,
       );
-      final total = _filterAndPageCachedProducts(
+      final total = filterAndPageCachedProducts(
         cached,
         filter: filter,
         exactBrand: exactBrand,
