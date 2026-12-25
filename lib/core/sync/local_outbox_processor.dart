@@ -491,13 +491,8 @@ class LocalOutboxProcessor {
                 saved['user_id']?.toString() != owner) {
               throw StateError('Address update could not be confirmed.');
             }
-            await _store.upsertRecords(
-              entityType: 'profile_address',
-              records: {
-                addressId: Map<String, dynamic>.from(saved),
-              },
-              expectedUserId: owner,
-            );
+            // Keep the newest optimistic local payload intact. A later
+            // address edit may already be queued for this same entity.
             await _store.acknowledgeMutation(
               mutationId,
               expectedUserId: owner,
@@ -655,22 +650,9 @@ class LocalOutboxProcessor {
                 saved['is_default'] != true) {
               throw StateError('Default-address change could not be confirmed.');
             }
-            final current = await _store.getAll(
-              'profile_address',
-              expectedUserId: owner,
-            );
-            final records = <String, Map<String, dynamic>>{};
-            for (final item in current) {
-              final next = Map<String, dynamic>.from(item.payload);
-              next['is_default'] = item.entityId == addressId;
-              records[item.entityId] = next;
-            }
-            records[addressId] = Map<String, dynamic>.from(saved);
-            await _store.upsertRecords(
-              entityType: 'profile_address',
-              records: records,
-              expectedUserId: owner,
-            );
+            // The optimistic local snapshot already contains this default
+            // choice. Do not replace it with an older server response while
+            // subsequent local mutations may be waiting behind this one.
             await _store.acknowledgeMutation(
               mutationId,
               expectedUserId: owner,
