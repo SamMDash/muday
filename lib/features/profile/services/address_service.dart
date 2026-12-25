@@ -357,6 +357,7 @@ class AddressService {
       entityType: 'profile_address',
       entityId: addressId,
       mutationId: 'address-delete-' + addressId,
+      expectedUserId: userId,
     );
   }
 
