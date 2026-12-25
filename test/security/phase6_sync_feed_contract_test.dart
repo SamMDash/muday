@@ -10,6 +10,7 @@ void main() {
   late String addressService;
   late String addressProvider;
   late String scheduler;
+  late String navigationProviders;
 
   setUpAll(() {
     migration = File(
@@ -21,6 +22,7 @@ void main() {
     addressService = File('lib/features/profile/services/address_service.dart').readAsStringSync();
     addressProvider = File('lib/features/profile/presentation/providers/address_provider.dart').readAsStringSync();
     scheduler = File('lib/core/sync/sync_scheduler.dart').readAsStringSync();
+    navigationProviders = File('lib/shared/providers/navigation_providers.dart').readAsStringSync();
   });
 
   group('Phase 6 durable change-feed contract', () {
@@ -84,6 +86,7 @@ void main() {
     test('delta application never overwrites pending or failed local intent', () {
       expect(localEntityStore, contains("'sync_state', 'failed'"));
       expect(localEntityStore, contains('Unresolved local mutation blocks delta'));
+      expect(localEntityStore, contains('Pending local default-address mutation blocks the address delta page'));
       expect(localEntityStore, contains("'seller': payload"));
       expect(localEntityStore, contains("'products': existingPayload['products']"));
     });
@@ -99,6 +102,7 @@ void main() {
       expect(addressService, contains("watch('profile_address')"));
       expect(addressProvider, contains('_service.watchAddresses()'));
       expect(addressProvider, contains('_applyLocalAddressSnapshot'));
+      expect(navigationProviders, contains("ref.watch(localEntitiesProvider('seller_profile'))"));
     });
 
     test('realtime only wakes the durable cursor pull for the active owner', () {
