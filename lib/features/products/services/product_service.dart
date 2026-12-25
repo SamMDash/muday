@@ -196,13 +196,9 @@ class ProductService {
       final List<dynamic> data = response;
       final products = data.map((json) => Product.fromJson(json)).toList();
 
-      // Cache to account-scoped offline SQLite database
-      {
-        _repository.syncProducts(products, expectedUserId: requestUserId).catchError((e) {
-          logger.e('Failed to sync to offline db: $e');
-        });
-      }
-
+      // Commit the remote page to SQLite before exposing it to consumers.
+      await _repository.syncProducts(products, expectedUserId: requestUserId);
+      if (_currentUserId != requestUserId) return [];
       return products;
     } catch (e) {
       logger.e('Exception in getProducts: $e, falling back to offline cache');
@@ -214,7 +210,12 @@ class ProductService {
         if (_currentUserId != requestUserId) {
           throw StateError('The authenticated account changed while loading cached products.');
         }
-        if (cached.isNotEmpty) return cached;
+        final pageItems = _filterAndPageCachedProducts(
+          cached,
+          page: page,
+          limit: limit,
+        );
+        if (pageItems.isNotEmpty || cached.isEmpty) return pageItems;
       } catch (dbError) {
         logger.e('Offline cache failed: $dbError');
       }
@@ -331,15 +332,14 @@ class ProductService {
         page: 1,
         limit: 1 << 30,
       ).length;
-      if (filtered.isNotEmpty || total == 0) {
-        return {
-          'products': filtered,
-          'page': page,
-          'pages': total == 0 ? 0 : (total / limit).ceil(),
-          'total': total,
-        };
-      }
-      rethrow;
+      // An empty page is a valid local result when the cached filtered
+      // catalogue has fewer pages than requested.
+      return {
+        'products': filtered,
+        'page': page,
+        'pages': total == 0 ? 0 : (total / (limit < 1 ? 20 : limit)).ceil(),
+        'total': total,
+      };
     }
   }
 
@@ -468,15 +468,25 @@ class ProductService {
 
   Future<List<String>> getSearchSuggestions(String query) async {
     final requestUserId = _requireAuthenticatedUserId();
-    final response = await _client
-        .from('products')
-        .select('name')
-        .ilike('name', '%$query%')
-        .eq('status', 'approved')
-        .limit(5);
-    if (_currentUserId != requestUserId) return [];
-    final List<dynamic> data = response;
-    return data.map((item) => item['name'] as String).toList();
+    try {
+      final response = await _client
+          .from('products')
+          .select('name')
+          .ilike('name', '%$query%')
+          .eq('status', 'approved')
+          .limit(5);
+      if (_currentUserId != requestUserId) return [];
+      final List<dynamic> data = response;
+      return data.map((item) => item['name'] as String).toList();
+    } catch (_) {
+      if (_currentUserId != requestUserId) return [];
+      final cached = await getCachedProducts(
+        filter: ProductFilter(searchQuery: query, status: 'approved'),
+        page: 1,
+        limit: 5,
+      );
+      return cached.map((product) => product.name).toList(growable: false);
+    }
   }
 
   Future<Map<String, List<String>>> getBrandCategoryMap({
@@ -496,8 +506,23 @@ class ProductService {
       }
       return map;
     } catch (e) {
-      logger.e('Error fetching brand category map, using fallback: $e');
+      logger.e('Error fetching brand category map, using cached catalogue: $e');
       if (_currentUserId != requestUserId) return {};
+      try {
+        final cached = await _repository.getCachedProducts(expectedUserId: requestUserId);
+        if (_currentUserId != requestUserId) return {};
+        final map = <String, List<String>>{};
+        for (final product in cached) {
+          final category = product.category.trim();
+          final brand = product.brand.trim();
+          if (category.isEmpty || brand.isEmpty) continue;
+          map.putIfAbsent(category, () => <String>[]);
+          if (!map[category]!.contains(brand)) map[category]!.add(brand);
+        }
+        if (map.isNotEmpty) return map;
+      } catch (_) {
+        // Fall through to the bundled taxonomy when no catalogue was cached.
+      }
       return Map<String, List<String>>.from(CatalogTaxonomy.subcategories);
     }
   }
