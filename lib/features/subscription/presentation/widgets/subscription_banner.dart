@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/features/home/presentation/widgets/banners/banner_base.dart'
-    show fetchDailySelection;
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/subscription/utils/featured_product_curator.dart';
