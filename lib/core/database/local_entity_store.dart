@@ -278,7 +278,7 @@ class LocalEntityStore {
       for (final entry in records.entries) {
         final existing = await txn.query(
           'local_entities',
-          columns: ['sync_state', 'deleted_at'],
+          columns: ['sync_state', 'deleted_at', 'payload'],
           where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
           whereArgs: [owner, entityType, entry.key],
           limit: 1,
@@ -674,13 +674,35 @@ class LocalEntityStore {
           (change['payload'] as Map?)?.cast<String, dynamic>() ??
               const <String, dynamic>{},
         );
+        var resolvedPayload = payload;
+        if (entityType == 'seller_profile' && change['deleted_at'] == null) {
+          // SellerService stores the public seller projection together with
+          // its approved product snapshot. A profile delta must refresh the
+          // seller projection without erasing products cached independently.
+          Map<String, dynamic> existingPayload = const {};
+          if (localRows.isNotEmpty) {
+            try {
+              existingPayload = Map<String, dynamic>.from(
+                jsonDecode(localRows.first['payload']! as String) as Map,
+              );
+            } catch (_) {
+              existingPayload = const {};
+            }
+          }
+          resolvedPayload = {
+            'seller': payload,
+            'products': existingPayload['products'] is List
+                ? existingPayload['products']
+                : const <dynamic>[],
+          };
+        }
         await txn.insert(
           'local_entities',
           {
             'owner_user_id': owner,
             'entity_type': entityType,
             'entity_id': entityId,
-            'payload': jsonEncode(payload),
+            'payload': jsonEncode(resolvedPayload),
             'server_version': sequence,
             'updated_at': now,
             'sync_state': 'synced',
