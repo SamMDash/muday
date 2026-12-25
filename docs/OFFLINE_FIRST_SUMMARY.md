@@ -77,11 +77,13 @@ Profile changes made on another device, seller records, and address records are 
 
 ## Phase 5 implementation
 
+- Rebuilt the outbox processor into one valid, non-duplicated processing loop and restored strict UUID, authenticated-session, and owner checks across chat, address, cart, wishlist, and notify-me handlers.
 - Added explicit, owner-checked outbox handlers for chat read receipts, address updates, address deletion, default-address RPC replay, and notify-me snapshot writes.
 - Product-reference chat sends now support offline queueing with a client-generated UUID and validated product snapshot; media/attachments remain unsupported by the current backend contract.
 - Address mutations use the existing atomic save_user_address and set_user_default_address RPCs; no optimistic client-side bypass of the server's one-default-per-user invariant was introduced.
 - The local entity store now protects pending/failed writes and tombstones from remote snapshot/page overwrites. Collection-level default-address changes retain the entire optimistic address snapshot until the RPC is acknowledged.
-- Notify-me additions/removals atomically replace the account-scoped local collection and enqueue a coalesced server snapshot. Server hydration does not restore an item removed by an unacknowledged local mutation.
+- Notify-me additions/removals atomically replace the account-scoped local collection and enqueue a coalesced server snapshot. Server hydration does not restore an item removed by an unacknowledged local mutation. Cache read errors now propagate rather than being mistaken for an empty list.
+- Added a migration to persist `wishlists.notify_me_items` as an owner-protected JSON array. The connected production database was inspected and does not yet have this column; apply the committed migration before enabling this replay path against that database.
 - Superseded failed snapshot mutations are coalesced with pending mutations to avoid stale retry rows.
 - Added focused chat model tests for queued product-reference messages and optimistic read receipts.
 - New address creation remains online-only until a backend idempotency contract can safely preserve the same client-generated address ID across retries.
@@ -96,4 +98,4 @@ Profile changes made on another device, seller records, and address records are 
 
 ## Verification note
 
-Phase 4 was confirmed passing by the user. Phase 5 source changes and focused tests are committed to `feat/ethiopian-luxe`; its Flutter analysis, targeted tests, full test suite, and airplane-mode/device behavior have not yet been executed. The Verify MUDAY workflow is manual-dispatch only, and its Flutter, Next.js, and backend jobs can be selected independently to avoid spending Actions minutes on unrelated jobs.
+Phase 4 was confirmed passing by the user. Phase 5 source changes and the notify-me schema migration are committed to `feat/ethiopian-luxe`. Static repository checks were performed after repairing the outbox processor, but Flutter analysis, targeted tests, the full test suite, and airplane-mode/device behavior have not yet been executed. The new `notify_me_items` migration has not been applied to the connected production database. The Verify MUDAY workflow is manual-dispatch only, and its Flutter, Next.js, and backend jobs can be selected independently to avoid spending Actions minutes on unrelated jobs.
