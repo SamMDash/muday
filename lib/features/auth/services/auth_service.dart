@@ -82,6 +82,7 @@ class AuthService extends StateNotifier<AuthState> {
   StreamSubscription<List<LocalEntity>>? _sellerProfileChangesSubscription;
   Timer? _initialSessionTimeout;
   Future<void> _authEventQueue = Future<void>.value();
+  Future<void> _profileReconciliationQueue = Future<void>.value();
 
   // Invalidates asynchronous work started by an older auth event. Auth stream
   // callbacks can overlap while secure storage and profile requests are pending.
@@ -115,11 +116,11 @@ class AuthService extends StateNotifier<AuthState> {
               row.deletedAt != null) {
             continue;
           }
-          unawaited(_applySyncedProfileChange(
-            session,
-            row.payload,
-            generation: _sessionGeneration,
-          ));
+          _enqueueProfileReconciliation(() => _applySyncedProfileChange(
+                session,
+                row.payload,
+                generation: _sessionGeneration,
+              ));
           break;
         }
       },
@@ -146,11 +147,12 @@ class AuthService extends StateNotifier<AuthState> {
           }
           final seller = row.payload['seller'];
           if (seller is Map) {
-            unawaited(_applySyncedSellerProfileChange(
-              session,
-              Map<String, dynamic>.from(seller),
-              generation: _sessionGeneration,
-            ));
+            _enqueueProfileReconciliation(() =>
+                _applySyncedSellerProfileChange(
+                  session,
+                  Map<String, dynamic>.from(seller),
+                  generation: _sessionGeneration,
+                ));
           }
           break;
         }
@@ -164,20 +166,35 @@ class AuthService extends StateNotifier<AuthState> {
   Future<Map<String, dynamic>> _pendingProfilePatch(String ownerId) =>
       _localStorageService.loadPendingProfileUpdates(ownerId);
 
+  void _enqueueProfileReconciliation(Future<void> Function() operation) {
+    _profileReconciliationQueue =
+        _profileReconciliationQueue.then((_) => operation()).catchError(
+      (Object error, StackTrace stackTrace) {
+        _logger.w(
+          'Profile delta reconciliation deferred: ' +
+              error.runtimeType.toString(),
+        );
+      },
+    );
+  }
+
   Future<void> _applySyncedProfileChange(
     Session session,
     Map<String, dynamic> payload, {
     required int generation,
   }) async {
+    final initial = state.user;
+    if (!_isCurrentSession(session, generation) ||
+        initial == null ||
+        initial.id != session.user.id ||
+        payload['id']?.toString() != initial.id) {
+      return;
+    }
+    final pending = await _pendingProfilePatch(initial.id);
     final current = state.user;
     if (!_isCurrentSession(session, generation) ||
         current == null ||
-        current.id != session.user.id ||
-        payload['id']?.toString() != current.id) {
-      return;
-    }
-    final pending = await _pendingProfilePatch(current.id);
-    if (!_isCurrentSession(session, generation) || state.user?.id != current.id) {
+        current.id != session.user.id) {
       return;
     }
     final merged = <String, dynamic>{
@@ -225,15 +242,18 @@ class AuthService extends StateNotifier<AuthState> {
     Map<String, dynamic> sellerPayload, {
     required int generation,
   }) async {
+    final initial = state.user;
+    if (!_isCurrentSession(session, generation) ||
+        initial == null ||
+        initial.id != session.user.id ||
+        sellerPayload['id']?.toString() != initial.id) {
+      return;
+    }
+    final pending = await _pendingProfilePatch(initial.id);
     final current = state.user;
     if (!_isCurrentSession(session, generation) ||
         current == null ||
-        current.id != session.user.id ||
-        sellerPayload['id']?.toString() != current.id) {
-      return;
-    }
-    final pending = await _pendingProfilePatch(current.id);
-    if (!_isCurrentSession(session, generation) || state.user?.id != current.id) {
+        current.id != session.user.id) {
       return;
     }
     final serverSeller = sellerPayload['seller_profile'];
