@@ -32,7 +32,7 @@ class SubscriptionBanner extends ConsumerStatefulWidget {
 
 class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   final ProductService _productService = ProductService();
-  final PageController _pageController = PageController(viewportFraction: 0.96);
+  final PageController _pageController = PageController(viewportFraction: 0.90);
   List<Product> _featuredProducts = [];
   bool _isLoading = true;
   int _activeIndex = 0;
@@ -514,284 +514,228 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
 
   @override
   Widget build(BuildContext context) {
-    if (widget.isMobile) return _buildMobileEditorialCard();
-
-    final card = Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        onTap: widget.onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (_isVideoFormat && _controller != null && _controller!.value.isInitialized)
-                Positioned.fill(child: VideoPlayer(_controller!))
-              else if (_mediaUrl.toLowerCase().endsWith('.gif') || _mediaUrl.toLowerCase().contains('gif'))
-                Positioned.fill(
-                  child: CachedNetworkImage(
-                    imageUrl: _mediaUrl,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(color: AppDesignSystem.surfaceVariant),
-                    errorWidget: (context, url, error) => _buildFallbackImage(),
-                  ),
-                )
-              else
-                Positioned.fill(
-                  child: widget.product.imageUrl.isNotEmpty
-                      ? ErrorBoundaryImage(
-                          imageUrl: normalizeImageUrlForDisplay(widget.product.imageUrl),
-                          fit: BoxFit.cover,
-                        )
-                      : _buildFallbackImage(),
-                ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black.withValues(alpha: 0.1),
-                        Colors.black.withValues(alpha: 0.52),
-                        Colors.black.withValues(alpha: 0.82),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: AppDesignSystem.spaceMD,
-                left: AppDesignSystem.spaceMD,
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppDesignSystem.spaceSM,
-                    vertical: AppDesignSystem.spaceXS,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.38),
-                    borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
-                  ),
-                  child: Text(
-                    widget.product.brand.isNotEmpty ? widget.product.brand.toUpperCase() : 'FEATURED',
-                    style: AppDesignSystem.labelSmall.copyWith(
-                      color: Colors.white,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceMD),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.product.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppDesignSystem.titleMedium.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            SizedBox(height: AppDesignSystem.spaceXS),
-                            Text(
-                              widget.product.category,
-                              style: AppDesignSystem.bodyMedium.copyWith(
-                                color: Colors.white.withValues(alpha: 0.8),
-                              ),
-                            ),
-                            SizedBox(height: AppDesignSystem.spaceSM),
-                            Text(
-                              '${widget.product.price.toStringAsFixed(0)} Br',
-                              style: AppDesignSystem.titleSmall.copyWith(
-                                color: AppDesignSystem.warmGold,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppDesignSystem.spaceMD,
-                          vertical: AppDesignSystem.spaceSM,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-                        ),
-                        child: Text(
-                          'Shop now',
-                          style: AppDesignSystem.labelLarge.copyWith(
-                            color: AppDesignSystem.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
+    final card = _buildEditorialCard(context);
     return AnimatedScale(
-      scale: widget.isActive ? 1.0 : 0.98,
-      duration: AppDesignSystem.animationFast,
+      scale: widget.isActive ? 1.0 : 0.985,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
       child: card,
     );
   }
 
-  Widget _buildMobileEditorialCard() {
+  /// Editorial split card: photography stays uncluttered while all product
+  /// information lives on a solid, theme-aware surface for reliable contrast.
+  Widget _buildEditorialCard(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final hasDiscount = (widget.product.discountPercentage ?? 0) > 0;
     return Material(
-      color: Colors.transparent,
+      color: colors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        side: BorderSide(
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.42),
+          width: 1,
+        ),
+      ),
       child: InkWell(
         onTap: widget.onTap,
-        child: Stack(
-          fit: StackFit.expand,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_isVideoFormat && _controller != null && _controller!.value.isInitialized)
-              VideoPlayer(_controller!)
-            else if (_mediaUrl.toLowerCase().contains('gif') && _mediaUrl.isNotEmpty)
-              CachedNetworkImage(
-                imageUrl: _mediaUrl,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => _buildFallbackImage(),
-                errorWidget: (context, url, error) => _buildFallbackImage(),
-              )
-            else if (widget.product.imageUrl.isNotEmpty)
-              ErrorBoundaryImage(
-                imageUrl: normalizeImageUrlForDisplay(widget.product.imageUrl),
-                fit: BoxFit.cover,
-              )
-            else
-              _buildFallbackImage(),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x55211C18), Color(0x10211C18), Color(0xF2211C18)],
-                  stops: [0.0, 0.42, 1.0],
-                ),
-              ),
-            ),
-            Positioned(
-              top: AppDesignSystem.spaceLG,
-              left: AppDesignSystem.spaceLG,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xB3211C18),
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
-                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.75)),
-                ),
-                child: Text(
-                  widget.product.brand.isNotEmpty
-                      ? widget.product.brand.toUpperCase()
-                      : 'MUDAY SELECT',
-                  style: AppDesignSystem.labelSmall.copyWith(
-                    color: Colors.white,
-                    letterSpacing: 1.3,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              left: AppDesignSystem.spaceLG,
-              right: AppDesignSystem.spaceLG,
-              bottom: AppDesignSystem.spaceLG,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+            Expanded(
+              flex: 6,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'THE FEATURED PIECE',
+                  _buildFeaturedMedia(),
+                  Positioned(
+                    top: AppDesignSystem.spaceMD,
+                    left: AppDesignSystem.spaceMD,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xE6211C18),
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusFull,
+                        ),
+                        border: Border.all(
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.8),
+                        ),
+                      ),
+                      child: Text(
+                        widget.product.brand.trim().isNotEmpty
+                            ? widget.product.brand.toUpperCase()
+                            : 'MUDAY SELECT',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignSystem.labelSmall.copyWith(
+                          color: Colors.white,
+                          letterSpacing: 1.15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (hasDiscount)
+                    Positioned(
+                      top: AppDesignSystem.spaceMD,
+                      right: AppDesignSystem.spaceMD,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF8F3028),
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.radiusFull,
+                          ),
+                        ),
+                        child: Text(
+                          '-${widget.product.discountPercentage!.toStringAsFixed(0)}%',
                           style: AppDesignSystem.labelSmall.copyWith(
-                            color: AppDesignSystem.warmGold,
-                            letterSpacing: 1.7,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: AppDesignSystem.spaceSM),
-                        Text(
-                          widget.product.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppDesignSystem.headlineMedium.copyWith(
                             color: Colors.white,
-                            fontSize: 27,
-                            height: 1.08,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: AppDesignSystem.spaceXS),
-                        Text(
-                          widget.product.category,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppDesignSystem.bodyMedium.copyWith(
-                            color: Colors.white.withValues(alpha: 0.78),
-                          ),
-                        ),
-                        const SizedBox(height: AppDesignSystem.spaceSM),
-                        Text(
-                          '${widget.product.price.toStringAsFixed(0)} Br',
-                          style: AppDesignSystem.titleMedium.copyWith(
-                            color: AppDesignSystem.warmGold,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppDesignSystem.spaceSM),
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.warmGold,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.25),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+                  if (_isVideoFormat &&
+                      _controller != null &&
+                      _controller!.value.isInitialized)
+                    Positioned(
+                      right: AppDesignSystem.spaceMD,
+                      bottom: AppDesignSystem.spaceMD,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xB3211C18),
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                      ],
+                        child: const Padding(
+                          padding: EdgeInsets.all(7),
+                          child: Icon(
+                            Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ),
                     ),
-                    child: const Icon(Icons.arrow_outward_rounded, color: Color(0xFF211C18)),
-                  ),
                 ],
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppDesignSystem.spaceLG,
+                  AppDesignSystem.spaceMD,
+                  AppDesignSystem.spaceMD,
+                  AppDesignSystem.spaceMD,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.product.category.trim().isNotEmpty
+                                ? widget.product.category.toUpperCase()
+                                : 'FEATURED PIECE',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppDesignSystem.labelSmall.copyWith(
+                              color: colors.onSurfaceVariant,
+                              letterSpacing: 1.25,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            widget.product.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppDesignSystem.titleLarge.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w800,
+                              height: 1.08,
+                              letterSpacing: -0.35,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            '${widget.product.price.toStringAsFixed(0)} Br',
+                            maxLines: 1,
+                            style: AppDesignSystem.titleMedium.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppDesignSystem.spaceSM),
+                    Semantics(
+                      label: 'View ${widget.product.name}',
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppDesignSystem.warmGold,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.arrow_outward_rounded,
+                          color: Color(0xFF211C18),
+                          size: 21,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildFeaturedMedia() {
+    if (_isVideoFormat &&
+        _controller != null &&
+        _controller!.value.isInitialized) {
+      return VideoPlayer(_controller!);
+    }
+    if (_mediaUrl.toLowerCase().contains('gif') && _mediaUrl.isNotEmpty) {
+      return CachedNetworkImage(
+        imageUrl: _mediaUrl,
+        fit: BoxFit.cover,
+        placeholder: (context, url) => _buildFallbackImage(),
+        errorWidget: (context, url, error) => _buildFallbackImage(),
+      );
+    }
+    if (widget.product.imageUrl.isNotEmpty) {
+      return ErrorBoundaryImage(
+        imageUrl: normalizeImageUrlForDisplay(widget.product.imageUrl),
+        fit: BoxFit.cover,
+      );
+    }
+    return _buildFallbackImage();
   }
 
   Widget _buildFallbackImage() {
