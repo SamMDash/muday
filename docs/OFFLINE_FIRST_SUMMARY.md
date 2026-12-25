@@ -80,4 +80,4 @@ Profile changes made on another device, seller records, and address records are 
 
 ## Phase 4 verification note
 
-Phase 4 source changes and focused offline product-query tests have been committed to `feat/ethiopian-luxe`. The repository's Verify MUDAY workflow is manual-dispatch only. Flutter analysis, the full Flutter test suite, and release APK installation have not yet been executed for these latest Phase 4 commits; run the workflow from GitHub Actions before treating the milestone as release-verified.
+Phase 4 source changes and focused offline product-query tests have been committed to `feat/ethiopian-luxe`. The repository's Verify MUDAY workflow is manual-dispatch only. Its Flutter, Next.js, and backend verification jobs can now be selected independently; the Flutter-only run avoids spending Actions minutes on unrelated web/backend jobs. Flutter analysis, the full Flutter test suite, and release APK installation have not yet been executed for these latest Phase 4 commits; run Flutter verification from GitHub Actions before treating the milestone as release-verified.
