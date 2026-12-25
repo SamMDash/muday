@@ -49,6 +49,162 @@ class LocalOutboxProcessor {
           final mutationType = row['mutation_type'];
           final entityType = row['entity_type'];
           final entityId = row['entity_id'];
+          if (mutationType == 'chat_message_send' &&
+              entityType == 'chat_message' &&
+              entityId is String) {
+            final payload = Map<String, dynamic>.from(
+              jsonDecode(row['payload'] as String) as Map,
+            );
+            final messageId = payload['id']?.toString();
+            final receiverId = payload['receiver_id']?.toString();
+            final productId = payload['product_id']?.toString();
+            final message = payload['message']?.toString() ?? '';
+            final uuidPattern = RegExp(
+              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+              entityType == 'cart_sync' && entityId == owner) {
+            final payload = Map<String, dynamic>.from(
+              jsonDecode(row['payload'] as String) as Map,
+            );
+            final items = payload['items'];
+            if (items is! List || items.any((item) =>
+                item is! Map ||
+                (item['product_id'] ?? '').toString().isEmpty ||
+                int.tryParse((item['qty'] ?? '').toString()) == null ||
+                int.parse((item['qty'] ?? '0').toString()) < 1 ||
+                int.parse((item['qty'] ?? '0').toString()) > 99)) {
+              throw const FormatException('Cart outbox snapshot is invalid.');
+            }
+            if (client.auth.currentUser?.id != owner) break;
+            await client.from('carts').upsert({
+              'user_id': owner,
+              'cart_items': items,
+              'updated_at': DateTime.now().toIso8601String(),
+            }, onConflict: 'user_id');
+            if (client.auth.currentUser?.id != owner) break;
+            await _store.acknowledgeMutation(mutationId);
+            completed++;
+            continue;
+          }
+          if (mutationType != 'wishlist_upsert' ||
+              entityType != 'wishlist_sync' || entityId != owner) {
+            continue;
+          }
+
+          final payload = Map<String, dynamic>.from(
+            jsonDecode(row['payload'] as String) as Map,
+          );
+          final items = payload['items'];
+          if (items is! List) {
+            throw const FormatException('Wishlist outbox payload is invalid.');
+          }
+
+          if (client.auth.currentUser?.id != owner) break;
+          await client.from('wishlists').upsert({
+            'user_id': owner,
+            'wishlist_items': items,
+            'updated_at': DateTime.now().toIso8601String(),
+          }, onConflict: 'user_id');
+          if (client.auth.currentUser?.id != owner) break;
+
+          await _store.acknowledgeMutation(mutationId);
+          completed++;
+        } catch (error, stackTrace) {
+          if (client.auth.currentUser?.id != owner) break;
+          final attempts = ((row['attempts'] as int?) ?? 0) + 1;
+          final exponent = (attempts - 1).clamp(0, 10).toInt();
+          final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
+          final message = error.toString();
+          try {
+            await _store.recordMutationFailure(
+              mutationId: mutationId,
+              attempts: attempts,
+              error: message.substring(
+                0,
+                message.length.clamp(0, 500).toInt(),
+              ),
+              delay: Duration(seconds: delaySeconds),
+            );
+          } catch (recordError, recordStack) {
+            _logger.e(
+              'Could not schedule outbox retry.',
+              error: recordError,
+              stackTrace: recordStack,
+            );
+          }
+          _logger.e(
+            'Outbox mutation failed; retry scheduled.',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+    } catch (error, stackTrace) {
+      _logger.e(
+        'Could not read pending local mutations.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _isProcessing = false;
+    }
+    return completed;
+  }
+}
+,
+              caseSensitive: false,
+            );
+            if (messageId != entityId ||
+                messageId == null ||
+                !uuidPattern.hasMatch(messageId) ||
+                payload['sender_id']?.toString() != owner ||
+                receiverId == null ||
+                receiverId == owner ||
+                !uuidPattern.hasMatch(receiverId) ||
+                (productId != null && !uuidPattern.hasMatch(productId)) ||
+                payload['type'] != 'text' ||
+                message.trim().isEmpty ||
+                message.length > 4000) {
+              throw const FormatException('Chat message outbox payload is invalid.');
+            }
+
+            final productSnapshot = payload['product_snapshot'];
+            if (productSnapshot != null && productSnapshot is! Map) {
+              throw const FormatException('Chat product snapshot is invalid.');
+            }
+            final messageData = <String, dynamic>{
+              'id': messageId,
+              'product_id': productId,
+              'sender_id': owner,
+              'receiver_id': receiverId,
+              'message': message,
+              'type': 'text',
+              if (productSnapshot is Map)
+                'product_snapshot': Map<String, dynamic>.from(productSnapshot),
+            };
+            if (client.auth.currentUser?.id != owner) break;
+            await client.from('chat_messages').upsert(
+              messageData,
+              onConflict: 'id',
+              ignoreDuplicates: true,
+            );
+            if (client.auth.currentUser?.id != owner) break;
+
+            final confirmed = await client
+                .from('chat_messages')
+                .select('id, sender_id, receiver_id')
+                .eq('id', messageId)
+                .maybeSingle();
+            if (client.auth.currentUser?.id != owner) break;
+            if (confirmed == null ||
+                confirmed['sender_id']?.toString() != owner ||
+                confirmed['receiver_id']?.toString() != receiverId) {
+              throw StateError('Chat message insert could not be confirmed.');
+            }
+            await _store.acknowledgeMutation(mutationId);
+            completed++;
+            continue;
+          }
+
           if (mutationType == 'cart_snapshot_upsert' &&
               entityType == 'cart_sync' && entityId == owner) {
             final payload = Map<String, dynamic>.from(
