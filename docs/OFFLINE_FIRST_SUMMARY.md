@@ -1,56 +1,79 @@
 # Muday Local-First Migration Status
 
-The previous offline-cache implementation is being retired in favor of the Telegram-style authenticated local-first architecture documented in OFFLINE_FIRST_ARCHITECTURE.md.
+The Flutter application is migrating from disconnected cache utilities to an authenticated Telegram-style local-first architecture. The detailed product contract and implementation design live in [OFFLINE_FIRST_ARCHITECTURE.md](OFFLINE_FIRST_ARCHITECTURE.md).
 
-## Removed or disabled in the current foundation
+## Security and persistence foundation
 
-- Offline banner and cache-management screen/route
-- Offline/cache status section in Settings
-- Unused offline Riverpod provider module
-- Legacy TTL persistence manager from runtime initialization
-- Catalogue preloading while signed out
-- Guest catalogue/product/category/search access in Flutter services
-- Unauthenticated outbox processing
-
-## Security and startup foundation now implemented
-
-- Supabase mobile session persistence uses platform secure storage, migrating the existing project-scoped preferences session on upgrade.
+- Supabase session persistence uses platform secure storage on mobile, with migration from the prior project-scoped preferences session.
 - User profiles are stored securely and keyed by Supabase user ID.
-- The app restores the matching local profile before remote profile refresh.
-- A missing Supabase session causes local private/cache cleanup; a local profile alone cannot unlock the app.
-- Logout locks the UI before cleanup and clears the Supabase local session, private databases, cache envelopes, and preloaded catalogue data.
-- Account switching purges the previous account's local data.
-- Flutter catalogue service calls require a valid session, recheck ownership after asynchronous reads, and reject guest product/category/search/detail requests.
-- Featured-product, category, and seller preloading is keyed by authenticated user ID to prevent account crossover during account switching.
-- Guest cart/wishlist reads and writes are disabled; legacy guest keys are cleared on logout.
-- Cart and wishlist mutations now use the account-scoped persistent sync queue when remote writes fail.
-- Outbox records are account-scoped; anonymous legacy queue rows are discarded during database migration.
-- SQLite schema v4 adds owner-scoped entity snapshots, per-entity sequence cursors, and a UUID-keyed typed mutation outbox.
-- `LocalEntityStore` provides account-guarded reads, optimistic writes with atomic outbox insertion, deletion tombstones, delta-page/cursor transactions, retry metadata, and reactive streams invalidated on auth changes.
-- `localEntitiesProvider` exposes the generic local entity streams through Riverpod.
-- Cart and wishlist local snapshots now read/write SQLite, with a one-time import of matching account-scoped legacy SharedPreferences data.
-- ProductRepository now stores paginated catalogue records and category taxonomy in the same account-scoped SQLite entity store; product-cache/catalogue reads are session-gated.
-- Buyer order history now hydrates from SQLite first, reconciles from Supabase, imports the matching legacy order-history snapshot once, and reacts to safe order-history delta snapshots for inserts, updates, and deletions.
-- Chat conversation summaries and message pages are cached in SQLite per authenticated account and are used when the network request fails.
-- Seller category lists, featured sellers, and seller detail snapshots use account-scoped SQLite read-through caches with offline fallback only for the matching authenticated user.
-- Seller category, featured-seller, and seller-profile screens now observe SQLite-backed Riverpod streams; cached records render before silent remote reconciliation, while cold-cache screens retain their initial loading state until the first fetch completes.
-- Seller profile snapshots preserve follower/report metrics and approved product lists when reconstructed from SQLite. The signed-in account profile remains user-ID-keyed in secure storage and hydrates before background profile refresh.
-- Seller discovery and seller actions reject unauthenticated callers; the static business-category taxonomy remains available to the registration/onboarding flow.
-- Profile identity is restored from secure storage only when its embedded user ID matches the active Supabase session. Profile refresh and profile mutations are guarded against stale account-switch responses.
-- Address and payment-method provider state is cleared on sign-out/account changes; in-flight reads and mutations cannot repopulate the previous account's view.
-- Product and chat provider state is invalidated on auth changes, and late responses from an earlier account are discarded.
-- SyncScheduler silently drains the authenticated feature outbox on app resume and connectivity restoration.
+- Startup restores only the local profile whose UID matches the active Supabase session.
+- A cached profile or private record never grants authentication.
+- Missing/revoked sessions lock protected UI and trigger private local-data cleanup.
+- Logout locks the UI before cleanup and clears the local Supabase session, private SQLite data, cache envelopes, and preloaded catalogue data.
+- Account switching purges the previous account's local data and invalidates in-flight results.
+- Guest access to catalogue, products, search, cart, wishlist, seller discovery, and private features is disabled.
+- Product, chat, address, order, seller, and payment-method state is guarded against stale account responses.
 
-## Remaining boundaries before APK validation
+## Shared local-first infrastructure
 
-The Flutter app now has a secure authenticated local-first foundation, but it is not accurate to claim every feature works offline like Telegram yet:
+- SQLite schema v4 contains account-scoped `local_entities`, per-entity `sync_cursors`, and UUID-keyed `sync_outbox`.
+- `LocalEntityStore` provides owner-checked reads, optimistic writes with atomic outbox insertion, tombstones, retry metadata, atomic delta-page/cursor commits, and reactive streams invalidated on auth changes.
+- `localEntitiesProvider` exposes generic account-scoped SQLite streams through Riverpod.
+- Cart and wishlist snapshots use SQLite, including one-time migration of matching account-scoped legacy preferences.
+- Product catalogue pages and category taxonomy use account-scoped SQLite.
+- Buyer order history hydrates from SQLite, imports the matching legacy snapshot once, and observes order delta updates.
+- Chat inbox summaries, message pages, conversation unread counts, and aggregate unread badge use account-scoped SQLite streams and durable delta recovery.
+- Seller category lists, featured sellers, and seller detail snapshots use account-scoped SQLite read-through caches.
+- Address-book snapshots use account-scoped SQLite.
+- Payment methods remain server-only by design; card/bank metadata is not copied into the general-purpose local entity cache.
 
-- Durable offline mutation replay covers cart/wishlist snapshots and plain-text chat sends. Offline messages appear immediately with a sending state, use client-generated UUIDs for idempotent replay, and can be manually retried after a permanent rejection. The monotonic server change feed and client delta pull cover participant-scoped chat message inserts, read-state updates, and deletions, complete per-conversation inbox snapshots (latest message, unread count, and deletion tombstones), the aggregate unread-message badge, and safe buyer order-history projections. Product-reference messages and media uploads remain online-only.
-- Seller discovery and seller detail reads are now SQLite-first/reactive. The authenticated user's own profile is restored from secure storage; profile edits update `AuthState` and secure storage optimistically, with a per-account secure retry patch drained on reconnect. Email identity changes and photo uploads remain online-only.
-- Product/category, buyer order history, chat inbox/message pages, seller discovery/profile, and address-book data have authenticated account-scoped local snapshots for offline reads.
-- Product-reference chat messages and media uploads, read-receipt writes while offline, order creation/checkout, address mutations, payment-method operations, and other server-authoritative actions remain online-only by design. A failed offline read receipt is retried on the next connected thread refresh. Plain-text chat messages can be queued locally, but payments, orders, seller approval, account roles, and registration-fee status must never be finalized from optimistic local state.
-- Profile changes made on another device, seller records, and address records are not yet delta-driven. Each addition requires verified RLS/RPC contracts and deletion/conflict rules. The generic outbox must not write arbitrary tables; profile edit retries stay in secure storage because they contain personal information.
-- Background sync is best-effort on mobile OSes; startup, app resume, and connectivity restoration remain the reliable sync triggers.
-- Airplane-mode, expired/revoked-session, cross-account, account-switch-during-request, logout, outbox retry, and cross-device delta tests still need to pass.
+## Completed read-path behavior (Phase 4)
 
-Run the Flutter analysis and test suite, resolve any failures, then build and install a release APK before calling this milestone complete.
+- Product listing providers hydrate filtered catalogue pages from SQLite before remote reconciliation and subscribe to the local catalogue stream.
+- Remote product pages are committed to SQLite before being returned to feature providers.
+- Offline product filtering supports status, category, brand, seller, tags, text search, price, rating, stock, sale, sorting, and pagination.
+- Product search hydrates the full cached approved catalogue first, observes local catalogue changes, and retains local results when the remote refresh fails.
+- Search suggestions fall back to cached approved products.
+- Main and subcategory taxonomy reads use cached snapshots first and refresh them in the background.
+- Product detail returns a matching account-scoped cached product immediately and refreshes it in the background; a cold-cache request can still fall back to SQLite after a remote failure.
+- Saved-address screens hydrate the active account's SQLite snapshot before remote reconciliation.
+- Wishlist persistence failures now propagate to the feature caller instead of being swallowed, preventing false success when the durable SQLite write/outbox transaction fails.
+- Cart and wishlist screens load local state first and reconcile with Supabase without discarding pending local intent.
+- Chat inbox and conversation screens observe cached inbox/message streams.
+- Seller discovery and seller profile screens use cached snapshots and local reactive state.
+- Order history observes SQLite and reconciles with safe server-owned order projections.
+
+## Mutation and synchronization boundaries
+
+Durable offline mutation replay currently covers:
+- Cart snapshot changes.
+- Wishlist snapshot changes.
+- Plain-text chat sends with client-generated UUID idempotency keys.
+- Own-profile patches through a separate per-account secure retry mechanism.
+
+The typed SQLite outbox has explicit handlers for approved mutation types only. It must never become an arbitrary-table write mechanism.
+
+The durable RLS-protected server change feed currently covers cart/wishlist snapshots, participant-scoped chat messages and conversation/unread projections, and safe buyer order-history projections. Delta pages are bounded and applied atomically with their cursors.
+
+The following remain online-only or require a later phase:
+- Product-reference chat messages and media uploads.
+- Durable offline read-receipt writes (failed receipts retry on a later connected thread refresh).
+- Address creation, editing, deletion, and default-address changes.
+- Payment-method operations.
+- Order creation, checkout, payment authorization, and payment confirmation.
+- Email identity changes and profile-photo uploads.
+- Seller approval, account roles, and registration-fee status.
+
+Profile changes made on another device, seller records, and address records are not yet covered by dedicated durable delta-feed contracts. Payments, orders, seller approval, account roles, and registration-fee status must never be finalized from optimistic local state.
+
+## Remaining phases
+
+- **Phase 5:** Expand safe offline mutations with explicit domain handlers, idempotency, validation, and verified RLS/RPC contracts.
+- **Phase 6:** Add profile, seller, and address change-feed contracts with conflict and deletion rules.
+- **Phase 7:** Add best-effort native background scheduling and process-death recovery. Correctness must still rely on startup, connectivity restoration, and app resume.
+- **Phase 8:** Complete automated airplane-mode, session-expiry/revocation, account-switch, logout, outbox retry, chat recovery, cursor pagination, cross-device, and real-device release validation.
+- **Phase 9:** Build a separate Next.js browser local-first implementation using authenticated account-scoped IndexedDB, browser outbox/delta synchronization, and service-worker asset caching. Flutter SQLite does not cover the browser storefront.
+
+## Phase 4 verification note
+
+Phase 4 source changes and focused offline product-query tests have been committed to `feat/ethiopian-luxe`. Flutter analysis, the full Flutter test suite, and release APK installation must still be run in a Flutter-capable environment before treating the milestone as release-verified.
