@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/core/utils/app_logger.dart';
+import 'package:zemen/core/sync/connectivity_handler.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/features/auth/services/auth_api_service.dart';
 import 'package:zemen/features/auth/services/auth_state.dart';
@@ -54,6 +55,9 @@ class AuthService extends StateNotifier<AuthState> {
        _localStorageService = localStorageService ?? LocalStorageService(),
        super(AuthState.loading) {
     _initSupabaseListener();
+    ConnectivityHandler.instance.addOnlineCallback(
+      _handleConnectivityRestored,
+    );
   }
 
   /// Named constructor for use in tests only.
@@ -256,6 +260,14 @@ class AuthService extends StateNotifier<AuthState> {
     bool createIfMissing = false,
   }) async {
     try {
+      // A pending secure profile patch must reach the server before a remote
+      // profile read can replace the optimistic local snapshot.
+      final pendingSynced = await _syncPendingProfileUpdates(
+        session,
+        generation: generation,
+      );
+      if (!pendingSynced || !_isCurrentSession(session, generation)) return;
+
       model.User profile;
       try {
         profile = await _authApiService.fetchProfile(session.user.id, true);
@@ -306,6 +318,9 @@ class AuthService extends StateNotifier<AuthState> {
     _sessionGeneration++;
     _initialSessionTimeout?.cancel();
     _authSubscription?.cancel();
+    ConnectivityHandler.instance.removeOnlineCallback(
+      _handleConnectivityRestored,
+    );
     super.dispose();
   }
 
@@ -530,64 +545,166 @@ class AuthService extends StateNotifier<AuthState> {
     Map<String, dynamic>? socialMedia,
     List<String>? specialties,
   }) async {
-    try {
-      final user = state.user;
-      final ownerId = _client.auth.currentUser?.id;
-      final generation = _sessionGeneration;
-      if (user == null || ownerId != user.id || _client.auth.currentSession == null) return false;
+    final user = state.user;
+    final ownerId = _client.auth.currentUser?.id;
+    final generation = _sessionGeneration;
+    final session = _client.auth.currentSession;
+    if (user == null || ownerId != user.id || session == null) return false;
 
-      final Map<String, dynamic> updates = {};
-      if (name != null) updates['name'] = name;
-      if (email != null && email.trim().toLowerCase() != user.email.toLowerCase()) {
+    try {
+      // Email identity changes remain online-only and continue through
+      // Supabase's verified email-change flow. They are never queued as a
+      // generic profile patch.
+      if (email != null &&
+          email.trim().toLowerCase() != user.email.toLowerCase()) {
         final emailUpdated = await updateEmail(email, nonce: emailChangeNonce);
         if (!emailUpdated) return false;
+      }
+
+      final updates = <String, dynamic>{};
+      if (name != null) {
+        updates['name'] = name;
+        updates['display_name'] = name;
       }
       if (phoneNumber != null) updates['phoneNumber'] = phoneNumber;
       if (photoUrl != null) updates['photoUrl'] = photoUrl;
 
       if (user.isSeller) {
-        final Map<String, dynamic> sellerProfile = Map<String, dynamic>.from(
-          user.sellerProfile ?? {},
-        );
-        if (businessName != null) {
-          sellerProfile['businessName'] = businessName;
-        }
+        final sellerProfile = <String, dynamic>{
+          ...?user.sellerProfile,
+        };
+        if (businessName != null) sellerProfile['businessName'] = businessName;
         if (businessCategory != null) {
           sellerProfile['businessCategory'] = businessCategory;
         }
         if (businessDescription != null) {
           sellerProfile['businessDescription'] = businessDescription;
         }
-        if (website != null) {
-          sellerProfile['website'] = website;
-        }
+        if (website != null) sellerProfile['website'] = website;
         if (businessAddress != null) {
           sellerProfile['businessAddress'] = businessAddress;
         }
-        if (socialMedia != null) {
-          sellerProfile['socialMedia'] = socialMedia;
-        }
-        if (specialties != null) {
-          sellerProfile['specialties'] = specialties;
-        }
+        if (socialMedia != null) sellerProfile['socialMedia'] = socialMedia;
+        if (specialties != null) sellerProfile['specialties'] = specialties;
         updates['seller_profile'] = sellerProfile;
       }
 
-      if (updates.isNotEmpty) {
-        if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId) return false;
-        await _authApiService.updateProfile(updates);
-        if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId) return false;
-        final updatedUser = await _authApiService.fetchProfile(user.id);
-        if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId) return false;
-        await _localStorageService.persistUser(updatedUser);
-        if (_sessionGeneration != generation || _client.auth.currentUser?.id != ownerId || state.user?.id != ownerId) return false;
-        state = state.update(AuthStateUpdate(user: updatedUser));
+      if (updates.isEmpty) return true;
+      if (!_isCurrentSession(session, generation) ||
+          state.user?.id != ownerId) {
+        return false;
       }
-      return true;
+
+      final optimisticSellerProfile = Map<String, dynamic>.from(
+        user.sellerProfile ?? const <String, dynamic>{},
+      );
+      final sellerUpdates = updates['seller_profile'];
+      if (sellerUpdates is Map) {
+        optimisticSellerProfile.addAll(
+          Map<String, dynamic>.from(sellerUpdates),
+        );
+      }
+      final optimisticUser = user.copyWith(
+        name: name ?? user.name,
+        displayName: name ?? user.displayName,
+        phoneNumber: phoneNumber ?? user.phoneNumber,
+        photoUrl: photoUrl ?? user.photoUrl,
+        sellerProfile: optimisticSellerProfile,
+      );
+
+      // Persist the patch and optimistic profile at the secure account
+      // boundary. If the process stops or the network is unavailable, the
+      // same owner can retry the patch after reconnecting.
+      await _localStorageService.mergePendingProfileUpdates(ownerId, updates);
+      if (!_isCurrentSession(session, generation)) return false;
+      await _localStorageService.persistUser(optimisticUser);
+      if (!_isCurrentSession(session, generation)) return false;
+      state = state.update(AuthStateUpdate(user: optimisticUser));
+
+      try {
+        await _authApiService.updateProfile(updates);
+        if (!_isCurrentSession(session, generation)) return false;
+        final updatedUser = await _authApiService.fetchProfile(ownerId);
+        if (!_isCurrentSession(session, generation)) return false;
+        await _localStorageService.persistUser(updatedUser);
+        if (!_isCurrentSession(session, generation) ||
+            state.user?.id != ownerId) {
+          return false;
+        }
+        await _localStorageService.clearPendingProfileUpdates(ownerId);
+        state = state.update(AuthStateUpdate(user: updatedUser));
+        return true;
+      } catch (error) {
+        if (!_isCurrentSession(session, generation)) return false;
+        if (_isTransientProfileSyncError(error)) {
+          _logger.w(
+            'Profile edits saved securely and queued for reconnect (${error.runtimeType})',
+          );
+          return true;
+        }
+
+        // Permanent validation/authorization failures must not be retried
+        // forever or leave a misleading optimistic profile on screen.
+        await _localStorageService.clearPendingProfileUpdates(ownerId);
+        await _localStorageService.persistUser(user);
+        if (_isCurrentSession(session, generation) &&
+            state.user?.id == ownerId) {
+          state = state.update(AuthStateUpdate(user: user));
+        }
+        return false;
+      }
     } catch (e) {
-      _logger.e('Profile update failed (${e.runtimeType})');
+      _logger.e('Profile update could not be saved (${e.runtimeType})');
       return false;
     }
+  }
+
+  bool _isTransientProfileSyncError(Object error) {
+    if (error is SocketException ||
+        error is TimeoutException ||
+        error is HttpException) {
+      return true;
+    }
+    if (error is PostgrestException) return false;
+    final message = error.toString().toLowerCase();
+    return message.contains('socket') ||
+        message.contains('network') ||
+        message.contains('connection') ||
+        message.contains('timeout') ||
+        message.contains('handshake') ||
+        message.contains('host lookup');
+  }
+
+  Future<bool> _syncPendingProfileUpdates(
+    Session session, {
+    required int generation,
+  }) async {
+    try {
+      if (!_isCurrentSession(session, generation)) return false;
+      final pending = await _localStorageService.loadPendingProfileUpdates(
+        session.user.id,
+      );
+      if (pending.isEmpty) return true;
+      if (!_isCurrentSession(session, generation)) return false;
+
+      await _authApiService.updateProfile(pending);
+      if (!_isCurrentSession(session, generation)) return false;
+      await _localStorageService.clearPendingProfileUpdates(session.user.id);
+      return _isCurrentSession(session, generation);
+    } catch (error) {
+      _logger.w(
+        'Pending profile edits remain securely queued (${error.runtimeType})',
+      );
+      return false;
+    }
+  }
+
+  Future<void> _handleConnectivityRestored() async {
+    final session = _client.auth.currentSession;
+    if (session == null || _client.auth.currentUser?.id != session.user.id) {
+      return;
+    }
+    await _refreshProfile(session, generation: _sessionGeneration);
   }
 
   /// Updates the currently authenticated user's password.
