@@ -105,6 +105,6 @@ class FeaturedProductCurator {
     for (final unit in id.codeUnits) {
       hash = ((hash * 31) + unit) & 0x7fffffff;
     }
-    return (hash % 1000) / 100000.0;
+    return (hash % 10000) / 1000.0;
   }
 }
