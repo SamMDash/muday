@@ -45,7 +45,7 @@ void main() {
       expect(migration, contains('pg_advisory_xact_lock'));
     });
 
-    test('profile projection does not replicate auth identity or role state', () {
+    test('profile projection includes server-owned role but excludes auth identity', () {
       final start = migration.indexOf('create or replace function private.capture_profile_sync_change()');
       final end = migration.indexOf('revoke all on function private.capture_profile_sync_change()', start);
       final body = migration.substring(start, end);
@@ -55,7 +55,7 @@ void main() {
       expect(body, isNot(contains("'registration_fee_paid'")));
     });
 
-    test('seller projection excludes approval and verification authority', () {
+    test('seller projection carries server-authoritative approval and verification', () {
       final start = migration.indexOf('create or replace function private.capture_seller_profile_sync_change()');
       final end = migration.indexOf('revoke all on function private.capture_seller_profile_sync_change()', start);
       final body = migration.substring(start, end);
