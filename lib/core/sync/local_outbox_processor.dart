@@ -189,6 +189,16 @@ class LocalOutboxProcessor {
           final exponent = (attempts - 1).clamp(0, 10).toInt();
           final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
           final message = error.toString();
+          final lowerMessage = message.toLowerCase();
+          final networkFailure = lowerMessage.contains('socket') ||
+              lowerMessage.contains('network') ||
+              lowerMessage.contains('connection') ||
+              lowerMessage.contains('timeout') ||
+              lowerMessage.contains('handshake') ||
+              lowerMessage.contains('host lookup') ||
+              lowerMessage.contains('failed to fetch');
+          final terminal = mutationType == 'chat_message_send' &&
+              !networkFailure;
           try {
             await _store.recordMutationFailure(
               mutationId: mutationId,
@@ -198,6 +208,7 @@ class LocalOutboxProcessor {
                 message.length.clamp(0, 500).toInt(),
               ),
               delay: Duration(seconds: delaySeconds),
+              terminal: terminal,
             );
           } catch (recordError, recordStack) {
             _logger.e(
@@ -207,7 +218,9 @@ class LocalOutboxProcessor {
             );
           }
           _logger.e(
-            'Outbox mutation failed; retry scheduled.',
+            terminal
+                ? 'Chat outbox mutation failed permanently; user retry is available.'
+                : 'Outbox mutation failed; retry scheduled.',
             error: error,
             stackTrace: stackTrace,
           );
