@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState, User;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:zemen/core/services/analytics/analytics_service.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/core/sync/connectivity_handler.dart';
 import 'package:zemen/app/config/config.dart';
@@ -55,6 +56,7 @@ class AuthService extends StateNotifier<AuthState> {
        _localStorageService = localStorageService ?? LocalStorageService(),
        super(AuthState.loading) {
     _initSupabaseListener();
+    _watchSyncedProfileChanges();
     ConnectivityHandler.instance.addOnlineCallback(
       _handleConnectivityRestored,
     );
@@ -74,7 +76,9 @@ class AuthService extends StateNotifier<AuthState> {
   final AuthApiService _authApiService;
   final LocalStorageService _localStorageService;
   final _client = Supabase.instance.client;
+  final LocalEntityStore _localEntityStore = LocalEntityStore();
   StreamSubscription<dynamic>? _authSubscription;
+  StreamSubscription<List<LocalEntity>>? _profileChangesSubscription;
   Timer? _initialSessionTimeout;
   Future<void> _authEventQueue = Future<void>.value();
 
@@ -93,6 +97,80 @@ class AuthService extends StateNotifier<AuthState> {
 
   bool _requiresRegistrationFee(model.User user) =>
       user.role.toLowerCase() == 'buyer';
+
+  void _watchSyncedProfileChanges() {
+    _profileChangesSubscription = _localEntityStore.watch('profile').listen(
+      (rows) {
+        final session = _client.auth.currentSession;
+        final current = state.user;
+        if (!mounted || session == null || current == null ||
+            session.user.id != current.id) {
+          return;
+        }
+        for (final row in rows) {
+          if (row.ownerUserId != current.id ||
+              row.entityId != current.id ||
+              row.syncState != 'synced' ||
+              row.deletedAt != null) {
+            continue;
+          }
+          unawaited(_applySyncedProfileChange(
+            session,
+            row.payload,
+            generation: _sessionGeneration,
+          ));
+          break;
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        _logger.w('Profile change stream deferred (error.runtimeType)');
+      },
+    );
+  }
+
+  Future<void> _applySyncedProfileChange(
+    Session session,
+    Map<String, dynamic> payload, {
+    required int generation,
+  }) async {
+    final current = state.user;
+    if (!_isCurrentSession(session, generation) ||
+        current == null ||
+        current.id != session.user.id ||
+        payload['id']?.toString() != current.id) {
+      return;
+    }
+    final updated = model.User.fromJson({
+      ...current.toJson(),
+      ...payload,
+    });
+    await _localStorageService.persistUser(updated);
+    if (!_isCurrentSession(session, generation) ||
+        state.user?.id != session.user.id) {
+      return;
+    }
+    state = state.update(AuthStateUpdate(user: updated));
+  }
+
+  Future<void> _cacheProfileChangeSnapshot(model.User profile) async {
+    if (_client.auth.currentUser?.id != profile.id ||
+        _client.auth.currentSession == null) {
+      return;
+    }
+    await _localEntityStore.replaceSnapshot(
+      entityType: 'profile',
+      expectedUserId: profile.id,
+      records: {
+        profile.id: {
+          'id': profile.id,
+          'name': profile.name,
+          'display_name': profile.displayName,
+          'phone_number': profile.phoneNumber,
+          'photo_url': profile.photoUrl,
+        },
+      },
+    );
+  }
 
   void _initSupabaseListener() {
     try {
@@ -277,6 +355,8 @@ class AuthService extends StateNotifier<AuthState> {
       }
 
       if (!_isCurrentSession(session, generation)) return;
+      await _cacheProfileChangeSnapshot(profile);
+      if (!_isCurrentSession(session, generation)) return;
       await _localStorageService.persistUser(profile);
       if (!_isCurrentSession(session, generation)) return;
       final skippedFee = await _localStorageService.hasSkippedRegistrationFee(
@@ -318,6 +398,7 @@ class AuthService extends StateNotifier<AuthState> {
     _sessionGeneration++;
     _initialSessionTimeout?.cancel();
     _authSubscription?.cancel();
+    _profileChangesSubscription?.cancel();
     ConnectivityHandler.instance.removeOnlineCallback(
       _handleConnectivityRestored,
     );
