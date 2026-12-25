@@ -51,9 +51,9 @@ class _RecommendationsSectionState
 
     final horizontalMargin = AppDesignSystem.getResponsiveValue(
       context,
-      mobile: 2.0,
-      tablet: 6.0,
-      desktop: 12.0,
+      mobile: 3.0,
+      tablet: 9.0,
+      desktop: 18.0,
     );
 
     return Container(
