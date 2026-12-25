@@ -87,6 +87,10 @@ declare
   v_owner uuid;
   v_payload jsonb;
   v_deleted_at bigint;
+  v_profile_name text;
+  v_display_name text;
+  v_photo_url text;
+  v_profile_created_at timestamptz;
 begin
   if tg_op = 'DELETE' then
     v_owner := old.id;
@@ -94,25 +98,38 @@ begin
     v_deleted_at := (pg_catalog.extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
   else
     v_owner := new.id;
+    select p.name, p.display_name, p.photo_url, p.created_at
+      into v_profile_name, v_display_name, v_photo_url, v_profile_created_at
+      from public.profiles p
+      where p.id = v_owner;
+
+    -- Keep the exact public-profile nesting expected by SellerItem while
+    -- omitting email, role, approval, verification, and report moderation data.
     v_payload := pg_catalog.jsonb_build_object(
       'id', new.id,
-      'shop_name', new.shop_name,
-      'business_name', new.business_name,
-      'logo_url', new.logo_url,
-      'business_category', new.business_category,
-      'business_images', coalesce(new.business_images, array[]::text[]),
-      'specialties', coalesce(new.specialties, array[]::text[]),
-      'business_description', new.business_description,
-      'business_type', new.business_type,
-      'business_address', coalesce(new.business_address, '{}'::jsonb),
-      'website', new.website,
-      'social_media', coalesce(new.social_media, '{}'::jsonb),
-      'established_year', new.established_year,
-      'rating', new.rating,
-      'total_sales', new.total_sales,
-      'followers_count', new.followers_count,
-      'created_at', new.created_at,
-      'updated_at', new.updated_at
+      'name', coalesce(v_profile_name, 'Seller'),
+      'display_name', coalesce(v_display_name, v_profile_name, 'Seller'),
+      'photo_url', v_photo_url,
+      'created_at', coalesce(v_profile_created_at, new.created_at),
+      'seller_profile', pg_catalog.jsonb_build_object(
+        'id', new.id,
+        'shop_name', new.shop_name,
+        'business_name', new.business_name,
+        'logo_url', new.logo_url,
+        'business_category', new.business_category,
+        'business_images', coalesce(new.business_images, array[]::text[]),
+        'specialties', coalesce(new.specialties, array[]::text[]),
+        'business_description', new.business_description,
+        'business_type', new.business_type,
+        'business_address', coalesce(new.business_address, '{}'::jsonb),
+        'website', new.website,
+        'social_media', coalesce(new.social_media, '{}'::jsonb),
+        'established_year', new.established_year,
+        'rating', new.rating,
+        'total_sales', new.total_sales,
+        'followers_count', new.followers_count,
+        'updated_at', new.updated_at
+      )
     );
     v_deleted_at := null;
   end if;
