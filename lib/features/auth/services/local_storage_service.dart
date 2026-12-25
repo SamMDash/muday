@@ -142,6 +142,7 @@ class LocalStorageService {
         key.startsWith(_registrationFeeSkippedPrefix) ||
         key.startsWith('local_cart_items') ||
         key.startsWith('local_wishlist_items') ||
+        key == 'local_notify_me_items' ||
         key == 'recently_viewed_products' ||
         key == 'recent_searches' ||
         key.startsWith('recent_searches_'))) {
