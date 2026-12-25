@@ -349,7 +349,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               backgroundColor: AppDesignSystem.background,
               body: Center(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: AppDesignSystem.spaceSM),
+                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getHomeContentInset(context), vertical: AppDesignSystem.spaceSM),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -699,7 +699,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // its centered maximum-width layout, with only a minimal outer gutter.
     final horizontalContentPadding = WebLayout.isDesktopWeb(context)
         ? ((screenWidth - WebLayout.contentMaxWidth) / 2).clamp(8.0, 600.0)
-        : (isMobileShop ? 3.0 : 9.0);
+        : AppDesignSystem.getHomeContentInset(context);
 
     return Stack(
       children: [
