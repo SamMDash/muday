@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
@@ -64,36 +67,71 @@ class SearchNotifier extends StateNotifier<SearchState> {
 
   SearchNotifier({required ProductService productService})
     : _productService = productService,
-      super(SearchState.initial()) {
-    // Initialize data when created
-    _loadProducts();
+      super(SearchState.initial());
+
+  int _loadGeneration = 0;
+
+  bool _isCurrent(int generation) =>
+      mounted && generation == _loadGeneration;
+
+  void resetForAccountChange() {
+    _loadGeneration++;
+    state = SearchState.initial();
   }
 
   Future<void> _loadProducts() async {
+    final generation = ++_loadGeneration;
     state = state.copyWith(isLoading: true, hasError: false);
+
+    List<Product> cached = const [];
+    try {
+      // Hydrate the signed-in account's local catalogue before waiting for
+      // Supabase. The service rejects reads without a valid session.
+      cached = await _productService.getCachedProducts();
+      if (!_isCurrent(generation)) return;
+      if (cached.isNotEmpty) {
+        _setProducts(cached, isLoading: true);
+      }
+    } catch (_) {
+      // Continue to remote reconciliation; a cold local cache is expected.
+    }
 
     try {
       final products = await _productService.getApprovedProducts();
-
-      final availableFilters = {
-        'categories': ProductFilter.getUniqueCategories(products),
-        'brands': ProductFilter.getUniqueBrands(products),
-        'colors': ProductFilter.getUniqueColors(products),
-      };
-
-      state = state.copyWith(
-        allProducts: products,
-        searchResults: products,
-        isLoading: false,
-        availableFilters: availableFilters,
-      );
+      if (!_isCurrent(generation)) return;
+      _setProducts(products, isLoading: false);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        hasError: true,
-        errorMessage: e.toString(),
-      );
+      if (!_isCurrent(generation)) return;
+      if (cached.isNotEmpty) {
+        // Keep usable cached results when refresh fails; don't replace them
+        // with an error/empty screen just because the network is unavailable.
+        state = state.copyWith(isLoading: false, hasError: false);
+      } else {
+        state = state.copyWith(
+          isLoading: false,
+          hasError: true,
+          errorMessage: e.toString(),
+        );
+      }
     }
+  }
+
+  void _setProducts(List<Product> products, {required bool isLoading}) {
+    final availableFilters = {
+      'categories': ProductFilter.getUniqueCategories(products),
+      'brands': ProductFilter.getUniqueBrands(products),
+      'colors': ProductFilter.getUniqueColors(products),
+    };
+    state = SearchState(
+      allProducts: products,
+      searchResults: products,
+      activeFilters: state.activeFilters,
+      query: state.query,
+      isLoading: isLoading,
+      hasError: false,
+      availableFilters: availableFilters,
+    );
+    _applyFilters(state.activeFilters);
   }
 
   void updateQuery(String query) {
@@ -217,5 +255,20 @@ class SearchNotifier extends StateNotifier<SearchState> {
 final searchProvider = StateNotifierProvider<SearchNotifier, SearchState>((
   ref,
 ) {
-  return SearchNotifier(productService: ProductService());
+  final notifier = SearchNotifier(
+    productService: ref.watch(productServiceProvider),
+  );
+  ref.listen<AuthState>(authServiceProvider, (previous, next) {
+    if (!next.isAuthenticated || previous?.user?.id != next.user?.id) {
+      notifier.resetForAccountChange();
+    }
+    if (next.isAuthenticated &&
+        (!previous!.isAuthenticated || previous.user?.id != next.user?.id)) {
+      notifier.refreshProducts();
+    }
+  });
+  if (ref.read(authServiceProvider).isAuthenticated) {
+    notifier.refreshProducts();
+  }
+  return notifier;
 });
