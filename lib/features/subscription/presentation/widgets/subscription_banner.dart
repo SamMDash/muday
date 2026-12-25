@@ -96,6 +96,17 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     }
     height *= widget.heightScale;
 
+    // Keep the mobile storefront hero native to the Muday app design.
+    // The existing wide layout remains unchanged for Flutter web/tablet.
+    if (isMobile) {
+      return _buildMobileHero(
+        context,
+        height: height,
+        isSubscribed: isSubscribed,
+        isPendingRegistrationFee: authState.pendingRegistrationFee,
+      );
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
       child: BackdropFilter(
@@ -140,6 +151,292 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildMobileHero(
+    BuildContext context, {
+    required double height,
+    required bool isSubscribed,
+    required bool isPendingRegistrationFee,
+  }) {
+    return Container(
+      margin: EdgeInsets.symmetric(
+        horizontal: AppDesignSystem.getHomeContentInset(context),
+        vertical: AppDesignSystem.spaceMD,
+      ),
+      height: height,
+      decoration: BoxDecoration(
+        color: const Color(0xFF211C18),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusXL),
+        border: Border.all(
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.48),
+          width: 1,
+        ),
+        boxShadow: AppDesignSystem.shadowMD,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusXL),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_isLoading)
+              _buildMobileLoadingLayout()
+            else if (isSubscribed && _featuredProducts.isNotEmpty)
+              _buildMobileCarouselLayout()
+            else
+              _buildMobileMembershipLayout(isPendingRegistrationFee),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileLoadingLayout() {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/images/onboarding_1.jpg',
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x44211C18), Color(0xEE211C18)],
+            ),
+          ),
+        ),
+        Positioned(
+          left: AppDesignSystem.spaceLG,
+          right: AppDesignSystem.spaceLG,
+          bottom: AppDesignSystem.spaceLG,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation(AppDesignSystem.warmGold),
+                ),
+              ),
+              const SizedBox(width: AppDesignSystem.spaceSM),
+              Text(
+                'CURATING THE LATEST EDIT',
+                style: AppDesignSystem.labelSmall.copyWith(
+                  color: Colors.white,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMobileMembershipLayout(bool isPendingRegistrationFee) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/images/onboarding_1.jpg',
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x33211C18), Color(0x55211C18), Color(0xF2211C18)],
+              stops: [0.0, 0.34, 1.0],
+            ),
+          ),
+        ),
+        Positioned(
+          top: AppDesignSystem.spaceLG,
+          left: AppDesignSystem.spaceLG,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xB3211C18),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.75)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: AppDesignSystem.warmGold,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'MUDAY  /  ETHIOPIAN LUXE',
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: Colors.white,
+                    letterSpacing: 1.25,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          left: AppDesignSystem.spaceLG,
+          right: AppDesignSystem.spaceLG,
+          bottom: AppDesignSystem.spaceLG,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'THE ETHIOPIAN EDIT',
+                style: AppDesignSystem.labelSmall.copyWith(
+                  color: AppDesignSystem.warmGold,
+                  letterSpacing: 2.0,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: AppDesignSystem.spaceSM),
+              Text(
+                widget.title ?? 'Heritage, reimagined.',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppDesignSystem.headlineMedium.copyWith(
+                  color: Colors.white,
+                  fontSize: 30,
+                  height: 1.08,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.6,
+                ),
+              ),
+              const SizedBox(height: AppDesignSystem.spaceSM),
+              Text(
+                widget.message ??
+                    'Discover Ethiopian fashion and contemporary essentials, thoughtfully curated for you.',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppDesignSystem.bodyMedium.copyWith(
+                  color: Colors.white.withValues(alpha: 0.84),
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: AppDesignSystem.spaceLG),
+              if (isPendingRegistrationFee)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => context.push('/registration-fee'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppDesignSystem.warmGold,
+                      foregroundColor: const Color(0xFF211C18),
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                      ),
+                    ),
+                    child: const Text(
+                      'BECOME A MEMBER  ·  $10/YEAR',
+                      style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.35),
+                    ),
+                  ),
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => context.push('/login'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: BorderSide(color: Colors.white.withValues(alpha: 0.8)),
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                          ),
+                        ),
+                        child: const Text('LOG IN', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                    const SizedBox(width: AppDesignSystem.spaceSM),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => context.push('/register'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppDesignSystem.warmGold,
+                          foregroundColor: const Color(0xFF211C18),
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+                          ),
+                        ),
+                        child: const Text('JOIN MUDAY', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMobileCarouselLayout() {
+    return Stack(
+      children: [
+        PageView.builder(
+          controller: _pageController,
+          itemCount: _featuredProducts.length,
+          padEnds: false,
+          pageSnapping: true,
+          onPageChanged: (index) => setState(() => _activeIndex = index),
+          itemBuilder: (context, index) => Padding(
+            padding: EdgeInsets.only(
+              left: index == 0 ? 0 : AppDesignSystem.spaceSM,
+              right: index == _featuredProducts.length - 1 ? 0 : AppDesignSystem.spaceSM,
+            ),
+            child: _FeaturedMotionProductCard(
+              product: _featuredProducts[index],
+              isActive: index == _activeIndex,
+              isMobile: true,
+              onTap: () => context.push('/product/${_featuredProducts[index].id}'),
+            ),
+          ),
+        ),
+        Positioned(
+          top: AppDesignSystem.spaceMD,
+          right: AppDesignSystem.spaceMD,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xB3211C18),
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.7)),
+            ),
+            child: Text(
+              '${_activeIndex + 1} / ${_featuredProducts.length}',
+              style: AppDesignSystem.labelSmall.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -321,11 +618,13 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
 class _FeaturedMotionProductCard extends StatefulWidget {
   final Product product;
   final bool isActive;
+  final bool isMobile;
   final VoidCallback onTap;
 
   const _FeaturedMotionProductCard({
     required this.product,
     required this.isActive,
+    this.isMobile = false,
     required this.onTap,
   });
 
@@ -399,6 +698,8 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
 
   @override
   Widget build(BuildContext context) {
+    if (widget.isMobile) return _buildMobileEditorialCard();
+
     final card = Material(
       color: Colors.transparent,
       child: InkWell(
@@ -539,6 +840,141 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
       scale: widget.isActive ? 1.0 : 0.98,
       duration: AppDesignSystem.animationFast,
       child: card,
+    );
+  }
+
+  Widget _buildMobileEditorialCard() {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: widget.onTap,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_isVideoFormat && _controller != null && _controller!.value.isInitialized)
+              VideoPlayer(_controller!)
+            else if (_mediaUrl.toLowerCase().contains('gif') && _mediaUrl.isNotEmpty)
+              CachedNetworkImage(
+                imageUrl: _mediaUrl,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => _buildFallbackImage(),
+                errorWidget: (context, url, error) => _buildFallbackImage(),
+              )
+            else if (widget.product.imageUrl.isNotEmpty)
+              ErrorBoundaryImage(
+                imageUrl: normalizeImageUrlForDisplay(widget.product.imageUrl),
+                fit: BoxFit.cover,
+              )
+            else
+              _buildFallbackImage(),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x55211C18), Color(0x10211C18), Color(0xF2211C18)],
+                  stops: [0.0, 0.42, 1.0],
+                ),
+              ),
+            ),
+            Positioned(
+              top: AppDesignSystem.spaceLG,
+              left: AppDesignSystem.spaceLG,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xB3211C18),
+                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusFull),
+                  border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.75)),
+                ),
+                child: Text(
+                  widget.product.brand.isNotEmpty
+                      ? widget.product.brand.toUpperCase()
+                      : 'MUDAY SELECT',
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: Colors.white,
+                    letterSpacing: 1.3,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: AppDesignSystem.spaceLG,
+              right: AppDesignSystem.spaceLG,
+              bottom: AppDesignSystem.spaceLG,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'THE FEATURED PIECE',
+                          style: AppDesignSystem.labelSmall.copyWith(
+                            color: AppDesignSystem.warmGold,
+                            letterSpacing: 1.7,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: AppDesignSystem.spaceSM),
+                        Text(
+                          widget.product.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppDesignSystem.headlineMedium.copyWith(
+                            color: Colors.white,
+                            fontSize: 27,
+                            height: 1.08,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: AppDesignSystem.spaceXS),
+                        Text(
+                          widget.product.category,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppDesignSystem.bodyMedium.copyWith(
+                            color: Colors.white.withValues(alpha: 0.78),
+                          ),
+                        ),
+                        const SizedBox(height: AppDesignSystem.spaceSM),
+                        Text(
+                          '${widget.product.price.toStringAsFixed(0)} Br',
+                          style: AppDesignSystem.titleMedium.copyWith(
+                            color: AppDesignSystem.warmGold,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppDesignSystem.spaceSM),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.warmGold,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.25),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.arrow_outward_rounded, color: Color(0xFF211C18)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
