@@ -169,7 +169,9 @@ class SearchService {
         recentSearches.removeRange(_maxRecentSearches, recentSearches.length);
       }
 
-      if (_activeUserId == userId) {\n        await prefs.setStringList(key, recentSearches);\n      }
+      if (_activeUserId == userId) {
+        await prefs.setStringList(key, recentSearches);
+      }
     } catch (e) {
       LoggerService.logError(
         'SearchService: Failed to save recent search',
