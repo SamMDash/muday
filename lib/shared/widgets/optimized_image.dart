@@ -65,23 +65,24 @@ class OptimizedImage extends StatelessWidget {
       memCacheWidth: cacheWidth ?? memCacheWidth,
       memCacheHeight: cacheHeight ?? memCacheHeight,
       httpHeaders: httpHeaders ?? _getDefaultHeaders(),
+      // Keep image loading quiet. Cached files render immediately; images
+      // not yet present on-device use a static placeholder instead of an
+      // internet-style spinner/shimmer on every card.
       progressIndicatorBuilder: (context, url, progress) {
-        if (useShimmerEffect) {
-          return Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
-            child: Container(width: width, height: height, color: Colors.white),
-          );
-        } else {
-          return Center(
-            child: CircularProgressIndicator(
-              value:
-                  progress.totalSize != null
-                      ? progress.downloaded / progress.totalSize!
-                      : null,
-            ),
-          );
-        }
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: borderRadius,
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            Icons.image_outlined,
+            color: Colors.grey.shade500,
+            size: 28,
+          ),
+        );
       },
       errorWidget: (context, url, error) {
         // Do not log signed image URLs or expose transport details to users.
