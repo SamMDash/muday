@@ -168,7 +168,9 @@ Completed foundation:
 - added bounded delta pulls (100 rows per page, at most five pages per entity type per run) that resume from per-account/per-entity SQLite cursors;
 - extended the chat feed with complete per-participant conversation snapshots: each message insert/update/delete recomputes the conversation's latest message and unread count server-side, then emits an upsert or tombstone under a participant-owned conversation key; the Flutter delta processor applies these snapshots into the local inbox cache;
 - each chat message change also emits the participant's aggregate unread-message count, allowing the existing `chat_unread_count` SQLite snapshot and inbox badge to advance through the same durable cursor-based feed;
-- delta pages update cart/wishlist snapshots or participant-owned chat-message records and their cursor in one SQLite transaction; a pending local snapshot blocks the remote page rather than overwriting unsynced user intent;
+- order changes now emit a user-scoped order-history projection containing only order ID, creation date, total, currency, line items, and status; payment results and shipping addresses are deliberately excluded, and deletions emit tombstones;
+- the buyer order-history provider watches its account-scoped SQLite entity stream, so order status and history deltas update visible state without requiring a manual refresh;
+- delta pages update cart/wishlist snapshots, participant-owned chat-message/conversation/unread records, and safe order-history projections with their cursors in one SQLite transaction; a pending local snapshot blocks the remote page rather than overwriting unsynced user intent;
 - chat-message delta rows are merged into the exact conversation's offline message view when its network read fails, so messages missed during realtime downtime can still appear from the durable feed;
 - sync scheduler now drains local cart/wishlist writes before pulling remote deltas, and silently retries any blocked page on a later sync trigger;
 - removed offline banner, cache-management screen/route, offline settings section, and unused offline providers;
@@ -179,7 +181,7 @@ Completed foundation:
 Remaining implementation work (required before calling the system complete):
 1. Finish migrating remaining feature providers and the signed-in user's profile editing flow to local-first reactive state. Seller discovery and seller detail screens now observe SQLite; the authenticated account profile remains securely persisted and hydrated locally, but its edit/read path still needs a dedicated repository contract and reactive provider.
 2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
-3. Continue expanding the deployed monotonic change feed beyond cart, wishlist, participant-scoped chat messages, and conversation summaries. Buyer order history, profile changes, seller records, and address records still need dedicated feed contracts and tests.
+3. Continue expanding the deployed monotonic change feed beyond cart, wishlist, chat, and buyer order history. Profile changes, seller records, and address records still need dedicated feed contracts and tests.
 4. Expand the typed outbox handler registry beyond cart and wishlist snapshots, add server-side idempotency receipts for mutation UUIDs, and define domain conflict handling. The new generic processor must not write arbitrary tables; each additional handler must use its domain's verified RLS/RPC contract.
 5. Add best-effort OS background scheduling and automated airplane-mode, account-switch, logout, token-expiry, remote-revocation, and cross-device delta tests. The OS may suspend background work, so correctness still relies on startup, connectivity, and resume triggers.
 
