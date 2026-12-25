@@ -655,15 +655,19 @@ class LocalEntityStore {
 
         final localRows = await txn.query(
           'local_entities',
-          columns: ['sync_state'],
+          columns: ['sync_state', 'deleted_at'],
           where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
           whereArgs: [owner, entityType, entityId],
           limit: 1,
         );
         if (localRows.isNotEmpty &&
-            localRows.first['sync_state'] == 'pending') {
+            (localRows.first['sync_state'] == 'pending' ||
+                localRows.first['sync_state'] == 'failed')) {
+          // A local optimistic write or terminally failed write is unresolved.
+          // Keep the complete feed page and its cursor uncommitted so the
+          // server cannot silently overwrite the user's pending intent.
           throw StateError(
-            'Pending local mutation blocks delta for $entityType/$entityId.',
+            'Unresolved local mutation blocks delta for $entityType/$entityId.',
           );
         }
         final payload = Map<String, dynamic>.from(
