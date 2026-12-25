@@ -13,7 +13,12 @@ on:
         description: Run Next.js typecheck and production build
         type: boolean
         required: true
-        default: true
+        default: false
+      run_backend_tests:
+        description: Run backend security and PostgreSQL integration tests
+        type: boolean
+        required: true
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -120,6 +125,7 @@ jobs:
         run: npm run build
 
   backend-verification:
+    if: ${{ github.event_name == 'push' || inputs.run_backend_tests }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
