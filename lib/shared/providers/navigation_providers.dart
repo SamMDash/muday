@@ -67,6 +67,9 @@ final sellerProfileProvider = FutureProvider.family<SellerProfile?, String>((
   ref,
   sellerId,
 ) async {
+  // Rebuild the profile screen when its owner-scoped durable feed updates the
+  // SQLite seller snapshot from another device.
+  ref.watch(localEntitiesProvider('seller_profile'));
   return await SellerService.getSellerProfile(sellerId);
 });
 
