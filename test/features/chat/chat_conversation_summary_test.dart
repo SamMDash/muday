@@ -2,6 +2,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zemen/features/chat/data/models/chat_message.dart';
 
 void main() {
+  group('ChatMessage local delivery state', () {
+    test('parses and clears the pending outbox state after acknowledgement', () {
+      final pending = ChatMessage.fromJson({
+        'id': 'message-1',
+        'product_id': 'product-1',
+        'buyer_id': 'buyer-1',
+        'seller_id': 'seller-1',
+        'sender_id': 'buyer-1',
+        'receiver_id': 'seller-1',
+        'message': 'Hello',
+        'type': 'text',
+        'is_read': false,
+        'isMine': true,
+        'created_at': '2026-12-25T04:30:00.000Z',
+        'sync_state': 'pending',
+      });
+
+      expect(pending.isPending, isTrue);
+      expect(pending.copyWith(isPending: false).isPending, isFalse);
+    });
+  });
+
   group('ChatConversationSummary.fromJson', () {
     test('hydrates a participant-scoped inbox delta snapshot', () {
       final summary = ChatConversationSummary.fromJson({
