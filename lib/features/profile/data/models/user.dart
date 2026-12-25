@@ -107,6 +107,29 @@ class User {
     };
   }
 
+  User copyWith({
+    String? name,
+    String? email,
+    String? displayName,
+    String? role,
+    String? photoUrl,
+    String? phoneNumber,
+    Map<String, dynamic>? sellerProfile,
+    bool? registrationFeePaid,
+  }) {
+    return User(
+      id: id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      displayName: displayName ?? this.displayName,
+      role: role ?? this.role,
+      photoUrl: photoUrl ?? this.photoUrl,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      sellerProfile: sellerProfile ?? this.sellerProfile,
+      registrationFeePaid: registrationFeePaid ?? this.registrationFeePaid,
+    );
+  }
+
   bool get isAdmin => role == 'admin';
   bool get isSeller => role == 'seller';
   bool get isBuyer => role == 'buyer';
