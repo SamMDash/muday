@@ -141,7 +141,10 @@ class LocalStorageService {
         key.startsWith('user_data_') ||
         key.startsWith(_registrationFeeSkippedPrefix) ||
         key.startsWith('local_cart_items') ||
-        key.startsWith('local_wishlist_items'))) {
+        key.startsWith('local_wishlist_items') ||
+        key == 'recently_viewed_products' ||
+        key == 'recent_searches' ||
+        key.startsWith('recent_searches_'))) {
       await prefs.remove(key);
     }
     final secureValues = await _secureStorage.readAll();
