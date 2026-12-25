@@ -278,6 +278,21 @@ class SellerService {
       final cached = await _localStore.getById('seller_profile', sellerId);
       if (_authenticatedUserId != requestUserId) return null;
       if (cached != null) {
+        final cachedSeller = Map<String, dynamic>.from(
+          cached.payload['seller'] as Map,
+        );
+        final cachedProfile = _sellerProfileMap(cachedSeller);
+        final cachedRole =
+            (cachedSeller['role'] ?? 'seller').toString().toLowerCase();
+        final cachedApproval =
+            (cachedProfile['approval_status'] ??
+                    cachedProfile['approvalStatus'] ??
+                    'approved')
+                .toString()
+                .toLowerCase();
+        if (cachedRole != 'seller' || cachedApproval != 'approved') {
+          return null;
+        }
         unawaited(_refreshSellerProfile(sellerId, requestUserId));
         return _sellerProfileFromPayload(cached.payload);
       }
