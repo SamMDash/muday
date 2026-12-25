@@ -587,6 +587,53 @@ class ChatService {
         },
       };
 
+  Future<void> _upsertLocalConversationForMessage({
+    required String ownerId,
+    required String? productId,
+    required String buyerId,
+    required String sellerId,
+    required ChatMessage message,
+    ProductSnapshot? productSnapshot,
+  }) async {
+    final otherId = message.receiverId;
+    final conversationId = '${productId ?? 'null'}:$otherId';
+    final existingRow = await _localStore.getById(
+      'chat_conversation',
+      conversationId,
+    );
+    if (_client.auth.currentUser?.id != ownerId ||
+        _client.auth.currentSession == null) {
+      return;
+    }
+    final existing = existingRow == null
+        ? null
+        : ChatConversationSummary.fromJson(existingRow.payload);
+    final summary = ChatConversationSummary(
+      conversationId: conversationId,
+      productId: productId ?? '',
+      productName: productSnapshot?.name ?? existing?.productName ?? 'Product',
+      productThumbnailUrl:
+          productSnapshot?.imageUrl ?? existing?.productThumbnailUrl,
+      buyerId: buyerId,
+      sellerId: sellerId,
+      isCurrentUserSeller: ownerId == sellerId,
+      sellerName: existing?.sellerName,
+      buyerName: existing?.buyerName,
+      unreadCount: existing?.unreadCount ?? 0,
+      lastMessageId: message.id,
+      lastMessageText: message.text,
+      lastMessageSenderId: ownerId,
+      lastMessageSenderName: existing?.lastMessageSenderName,
+      lastMessageCreatedAt: message.createdAt,
+      lastMessageRead: false,
+    );
+    await _localStore.upsertRecords(
+      entityType: 'chat_conversation',
+      records: {conversationId: _conversationToLocalJson(summary)},
+      expectedUserId: ownerId,
+    );
+  }
+
   Map<String, dynamic> _messageToLocalJson(ChatMessage message) => {
         'id': message.id,
         'product_id': message.productId,
@@ -682,7 +729,101 @@ class ChatService {
         mutationType: 'chat_message_send',
         mutationId: messageId,
       );
-      return ChatMessage.fromJson({
+      final queuedMessage = ChatMessage.fromJson({
+        ...localPayload,
+        'sync_state': 'pending',
+      });
+      try {
+        await _upsertLocalConversationForMessage(
+          ownerId: user.id,
+          productId: productId,
+          buyerId: resolvedBuyerId,
+          sellerId: resolvedSellerId,
+          message: queuedMessage,
+          productSnapshot: productSnapshot,
+        );
+      } catch (_) {
+        // The message/outbox record remains durable even if summary hydration
+        // has to wait for the server conversation delta.
+      }
+      return queuedMessage;
+    }
+
+    if (ConnectivityHandler.instance.isOffline) {
+      return queueForReconnect();
+    }
+
+    // The client-generated UUID is also the idempotency key. If the server
+    // commits the insert but the response is lost, the outbox can safely retry
+    // with ON CONFLICT DO NOTHING rather than creating a duplicate message.
+    final data = <String, dynamic>{
+      'id': messageId,
+      'product_id': productId,
+      'sender_id': user.id,
+      'receiver_id': rId,
+      'message': messageText,
+      'type': type,
+      if (productSnapshot != null)
+        'product_snapshot': productSnapshot.toJson(),
+    };
+
+    try {
+      final response =
+          await _client.from('chat_messages').insert(data).select().single();
+      if (_client.auth.currentUser?.id != user.id ||
+          _client.auth.currentSession == null) {
+        throw StateError('Account changed while sending the message.');
+      }
+      final msg = Map<String, dynamic>.from(response);
+      msg['isMine'] = true;
+      final message = ChatMessage.fromJson(msg);
+      try {
+        await _localStore.upsertRecords(
+          entityType: 'chat_message',
+          records: {message.id: _messageToLocalJson(message)},
+          expectedUserId: user.id,
+        );
+        await _upsertLocalConversationForMessage(
+          ownerId: user.id,
+          productId: productId,
+          buyerId: resolvedBuyerId,
+          sellerId: resolvedSellerId,
+          message: message,
+          productSnapshot: productSnapshot,
+        );
+      } catch (_) {
+        // The server feed remains the recovery path if local cache writing
+        // fails after the authoritative insert has committed.
+      }
+      return message;
+    } catch (error) {
+      if (_client.auth.currentUser?.id != user.id ||
+          _client.auth.currentSession == null) {
+        rethrow;
+      }
+      if (_isTransientChatSendError(error) && type == 'text') {
+        return queueForReconnect();
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> retryMessage(String messageId) async {
+    final user = _client.auth.currentUser;
+    if (user == null || _client.auth.currentSession == null) {
+      throw StateError('Not authenticated');
+    }
+    await _localStore.retryMutation(messageId);
+    if (_client.auth.currentUser?.id != user.id ||
+        _client.auth.currentSession == null) {
+      return;
+    }
+    if (ConnectivityHandler.instance.isOnline) {
+      await LocalOutboxProcessor.instance.processPending();
+    }
+  }
+
+  bool _isTransientChatSendError(Object error) {
         ...localPayload,
         'sync_state': 'pending',
       });
