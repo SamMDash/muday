@@ -76,12 +76,38 @@ class SearchNotifier extends StateNotifier<SearchState> {
 
   void resetForAccountChange() {
     _loadGeneration++;
+    _localCatalogueSubscription?.cancel();
+    _localCatalogueSubscription = null;
     state = SearchState.initial();
+  }
+
+  @override
+  void dispose() {
+    _loadGeneration++;
+    _localCatalogueSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadProducts() async {
     final generation = ++_loadGeneration;
     state = state.copyWith(isLoading: true, hasError: false);
+
+    try {
+      final localStream = await _productService.watchCachedProducts();
+      if (!_isCurrent(generation)) return;
+      await _localCatalogueSubscription?.cancel();
+      _localCatalogueSubscription = localStream.listen((products) {
+        if (!_isCurrent(generation) || products.isEmpty) return;
+        final approved = products
+            .where((product) => product.status.toLowerCase() == 'approved')
+            .toList(growable: false);
+        if (approved.isNotEmpty) {
+          _setProducts(approved, isLoading: state.isLoading);
+        }
+      });
+    } catch (_) {
+      // The one-shot cache read below remains the fallback if streams fail.
+    }
 
     List<Product> cached = const [];
     try {
