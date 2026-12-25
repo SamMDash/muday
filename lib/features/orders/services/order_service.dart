@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/features/orders/services/order_idempotency.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
+import 'package:zemen/features/profile/services/address_service.dart';
 import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 import 'package:zemen/core/error/api_exception.dart';
 import 'package:zemen/core/utils/app_logger.dart';
@@ -47,18 +48,51 @@ class OrderService {
     }
   }
 
-  /// Returns all delivery addresses owned by the signed-in buyer.
-  Future<List<Map<String, dynamic>>> getShippingAddresses() async {
+  /// Returns the signed-in buyer's saved addresses. A matching local
+  /// snapshot is returned immediately while Supabase refreshes it silently.
+  /// Order creation explicitly bypasses this cache and validates server state.
+  Future<List<Map<String, dynamic>>> getShippingAddresses({
+    bool useCache = true,
+  }) async {
+    final user = _client.auth.currentUser;
+    if (user == null || _client.auth.currentSession == null) {
+      throw ApiException('Not authenticated');
+    }
+    final userId = user.id;
+    final addressService = AddressService(client: _client);
+
+    Map<String, dynamic> toShippingAddress(AddressModel address) => {
+      'id': address.id,
+      'full_name': address.fullName,
+      'phone_number': address.phoneNumber,
+      'address_line1': address.addressLine1,
+      'address_line2': address.addressLine2,
+      'city': address.city,
+      'state': address.state,
+      'postal_code': address.postalCode,
+      'country': address.country,
+      'is_default': address.isDefault,
+    };
+
     try {
-      final user = _client.auth.currentUser;
-      if (user == null) throw ApiException('Not authenticated');
-      final response = await _client
-          .from('addresses')
-          .select('id, full_name, phone_number, address_line1, address_line2, city, state, postal_code, country, is_default')
-          .eq('user_id', user.id)
-          .order('is_default', ascending: false)
-          .order('created_at', ascending: false);
-      return response.map((row) => Map<String, dynamic>.from(row)).toList();
+      if (useCache) {
+        final cached = await addressService.getCachedAddresses();
+        if (_client.auth.currentUser?.id != userId ||
+            _client.auth.currentSession == null) {
+          return const [];
+        }
+        if (cached.isNotEmpty) {
+          unawaited(addressService.getAddresses().catchError((_) => const <AddressModel>[]));
+          return cached.map(toShippingAddress).toList(growable: false);
+        }
+      }
+
+      final addresses = await addressService.getAddresses();
+      if (_client.auth.currentUser?.id != userId ||
+          _client.auth.currentSession == null) {
+        return const [];
+      }
+      return addresses.map(toShippingAddress).toList(growable: false);
     } catch (e) {
       logger.e('Error fetching delivery addresses: $e');
       if (e is ApiException) rethrow;
@@ -67,8 +101,10 @@ class OrderService {
   }
 
   /// Returns the user's default address (or most recently saved address).
-  Future<Map<String, dynamic>?> getDefaultShippingAddress() async {
-    final addresses = await getShippingAddresses();
+  Future<Map<String, dynamic>?> getDefaultShippingAddress({
+    bool useCache = true,
+  }) async {
+    final addresses = await getShippingAddresses(useCache: useCache);
     if (addresses.isEmpty) return null;
     return addresses.first;
   }
@@ -105,7 +141,7 @@ class OrderService {
       }
 
       final address = shippingAddressId == null
-          ? await getDefaultShippingAddress()
+          ? await getDefaultShippingAddress(useCache: false)
           : await _getOwnedShippingAddress(shippingAddressId, user.id);
       if (address == null) {
         throw ApiException('Choose a saved delivery address before placing your order.');
