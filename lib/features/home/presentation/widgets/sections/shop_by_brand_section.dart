@@ -78,12 +78,7 @@ class ShopByBrandSection extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.getResponsiveValue(
-          context,
-          mobile: 3.0,
-          tablet: 9.0,
-          desktop: 18.0,
-        ),
+        horizontal: AppDesignSystem.getHomeContentInset(context),
         vertical: AppDesignSystem.spaceMD,
       ),
       child: Column(
@@ -135,7 +130,7 @@ class ShopByBrandSection extends ConsumerWidget {
   Widget _buildErrorState(BuildContext context, Object error) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.getResponsivePadding(context).left,
+        horizontal: AppDesignSystem.getHomeContentInset(context),
         vertical: AppDesignSystem.spaceMD,
       ),
       child: Column(
@@ -236,12 +231,7 @@ class ShopByBrandSection extends ConsumerWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.getResponsiveValue(
-          context,
-          mobile: 3.0,
-          tablet: 9.0,
-          desktop: 18.0,
-        ),
+        horizontal: AppDesignSystem.getHomeContentInset(context),
         vertical: AppDesignSystem.spaceLG,
       ),
       child: Column(
