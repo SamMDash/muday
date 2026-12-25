@@ -95,9 +95,9 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     }
     height *= widget.heightScale;
 
-    // Keep the mobile storefront hero native to the Muday app design.
-    // The existing wide layout remains unchanged for Flutter web/tablet.
-    if (isMobile) {
+    // Keep the compact storefront hero native to the Muday app design.
+    // The existing wide layout remains unchanged for desktop Flutter web.
+    if (isMobile || isTablet) {
       return _buildMobileHero(
         context,
         height: height,
