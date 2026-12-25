@@ -76,6 +76,9 @@ class ProductSection extends ConsumerWidget {
   /// Message shown in the empty state. Defaults to `'No products found'`.
   final String? emptyMessage;
 
+  /// Optional horizontal inset for the grid and its section header.
+  final double? horizontalPadding;
+
   const ProductSection({
     super.key,
     this.futureProducts,
@@ -91,6 +94,7 @@ class ProductSection extends ConsumerWidget {
     this.onLoadMore,
     this.isLoadingMore = false,
     this.emptyMessage,
+    this.horizontalPadding,
   }) : assert(
          futureProducts != null || products != null,
          'ProductSection: provide either futureProducts or products.',
@@ -160,6 +164,9 @@ class ProductSection extends ConsumerWidget {
               createCartItemCallback:
                   createCartItemCallback ?? ProductGrid.createDefaultCartItem,
               maxItems: maxItems,
+              padding: horizontalPadding == null
+                  ? null
+                  : EdgeInsets.symmetric(horizontal: horizontalPadding!),
               onRemoveFavorite: onRemoveFavorite,
               onRestrictedTap: onRestrictedTap,
             ),
@@ -191,7 +198,7 @@ class ProductSection extends ConsumerWidget {
   ) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 0.0 : AppDesignSystem.spaceXL,
+        horizontal: horizontalPadding ?? (isMobile ? 0.0 : AppDesignSystem.spaceXL),
         vertical: isMobile ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
       ),
       child: Row(
@@ -244,7 +251,7 @@ class ProductSection extends ConsumerWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           vertical: AppDesignSystem.space2XL,
-          horizontal: AppDesignSystem.getResponsivePadding(context).left,
+          horizontal: horizontalPadding ?? AppDesignSystem.getResponsivePadding(context).left,
         ),
         child: Container(
           padding: const EdgeInsets.all(AppDesignSystem.spaceXL),
