@@ -17,12 +17,12 @@ class LocalOutboxProcessor {
   bool _isProcessing = false;
 
   Future<bool> hasPendingCartSync(String ownerUserId) async {
-    final row = await _store.getById('cart_sync', ownerUserId);
+    final row = await _store.getById('cart_sync', ownerUserId, expectedUserId: ownerUserId);
     return row != null && row.syncState == 'pending';
   }
 
   Future<bool> hasPendingWishlistSync(String ownerUserId) async {
-    final row = await _store.getById('wishlist_sync', ownerUserId);
+    final row = await _store.getById('wishlist_sync', ownerUserId, expectedUserId: ownerUserId);
     return row != null && row.syncState == 'pending';
   }
 
