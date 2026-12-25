@@ -83,8 +83,13 @@ class LocalEntityStore {
     return rows.map(LocalEntity.fromMap).toList(growable: false);
   }
 
-  Future<LocalEntity?> getById(String entityType, String entityId) async {
+  Future<LocalEntity?> getById(
+    String entityType,
+    String entityId, {
+    String? expectedUserId,
+  }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) return null;
     final db = await _database.database;
     final rows = await db.query(
       'local_entities',
@@ -151,8 +156,12 @@ class LocalEntityStore {
     required Map<String, dynamic> payload,
     required String mutationType,
     String? mutationId,
+    String? expectedUserId,
   }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) {
+      throw StateError('Local write owner does not match the active account.');
+    }
     final db = await _database.database;
     final now = DateTime.now().millisecondsSinceEpoch;
     final idempotencyKey = mutationId ?? _uuid.v4();
@@ -636,8 +645,10 @@ class LocalEntityStore {
 
   Future<List<Map<String, Object?>>> getPendingMutations({
     int limit = 100,
+    String? expectedUserId,
   }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) return const [];
     final db = await _database.database;
     final rows = await db.query(
       'sync_outbox',
@@ -651,8 +662,12 @@ class LocalEntityStore {
     return rows;
   }
 
-  Future<void> acknowledgeMutation(String mutationId) async {
+  Future<void> acknowledgeMutation(
+    String mutationId, {
+    String? expectedUserId,
+  }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) return;
     final db = await _database.database;
     String? entityType;
     String? entityId;
@@ -706,8 +721,10 @@ class LocalEntityStore {
     required String error,
     required Duration delay,
     bool terminal = false,
+    String? expectedUserId,
   }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) return;
     final db = await _database.database;
     String? entityType;
     String? entityId;
@@ -748,8 +765,14 @@ class LocalEntityStore {
   }
 
   /// Requeues a terminal mutation after an explicit user retry.
-  Future<void> retryMutation(String mutationId) async {
+  Future<void> retryMutation(
+    String mutationId, {
+    String? expectedUserId,
+  }) async {
     final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) {
+      throw StateError('Cannot retry a mutation for another account.');
+    }
     final db = await _database.database;
     String? entityType;
     String? entityId;
