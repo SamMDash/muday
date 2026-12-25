@@ -39,6 +39,11 @@ declare
 begin
   if tg_op = 'DELETE' then
     v_owner := old.id;
+    -- Account deletion already revokes the session and cascades private local
+    -- data. Do not insert a feed row whose auth.users FK is being deleted.
+    if not exists (select 1 from auth.users u where u.id = v_owner) then
+      return old;
+    end if;
     v_payload := '{}'::jsonb;
     v_deleted_at := (extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
   else
@@ -138,6 +143,9 @@ declare
 begin
   if tg_op = 'DELETE' then
     v_owner := old.id;
+    if not exists (select 1 from auth.users u where u.id = v_owner) then
+      return old;
+    end if;
     v_payload := '{}'::jsonb;
     v_deleted_at := (extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
   else
@@ -212,6 +220,9 @@ declare
 begin
   if tg_op = 'DELETE' then
     v_owner := old.user_id;
+    if not exists (select 1 from auth.users u where u.id = v_owner) then
+      return old;
+    end if;
     v_address_id := old.id;
     v_payload := '{}'::jsonb;
     v_deleted_at := (extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
