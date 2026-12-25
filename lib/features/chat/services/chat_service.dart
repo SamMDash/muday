@@ -619,7 +619,14 @@ class ChatService {
       throw StateError('Not authenticated');
     }
 
-    final rId = receiverId ?? sellerId ?? buyerId;
+    if (sellerId != null &&
+        buyerId != null &&
+        sellerId != user.id &&
+        buyerId != user.id) {
+      throw StateError('The signed-in account is not a conversation participant.');
+    }
+    final rId = receiverId ??
+        (sellerId == user.id ? buyerId : buyerId == user.id ? sellerId : sellerId ?? buyerId);
     final uuidPattern = RegExp(
       r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
       caseSensitive: false,
