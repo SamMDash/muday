@@ -8,6 +8,7 @@ import 'package:zemen/core/sync/local_outbox_processor.dart';
 import 'package:zemen/core/sync/delta_sync_processor.dart';
 import 'package:zemen/core/sync/sync_execution_lock.dart';
 import 'package:zemen/core/sync/background_sync_service.dart';
+import 'package:zemen/core/database/local_entity_store.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
 /// Configuration for sync scheduler
@@ -294,7 +295,28 @@ class SyncScheduler {
 
   /// Get sync statistics
   Future<Map<String, dynamic>> getSyncStats() async {
-    return await _syncManager.getSyncStats();
+    final owner = _supabase.auth.currentUser?.id;
+    if (owner == null || _supabase.auth.currentSession == null) {
+      return const {
+        'authenticated': false,
+        'legacyOutbox': {'totalPending': 0, 'totalFailed': 0},
+        'typedOutbox': {'pending': 0, 'failed': 0, 'total': 0},
+      };
+    }
+    final legacy = await _syncManager.getSyncStats();
+    if (_supabase.auth.currentUser?.id != owner ||
+        _supabase.auth.currentSession == null) {
+      return const {'authenticated': false};
+    }
+    final typed = await LocalEntityStore().getMutationHealth(
+      expectedUserId: owner,
+    );
+    return {
+      'authenticated': true,
+      'legacyOutbox': legacy,
+      'typedOutbox': typed,
+      'isSyncing': _isSyncing,
+    };
   }
 
   /// Dispose resources
