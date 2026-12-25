@@ -35,7 +35,7 @@ class LocalOutboxProcessor {
     _isProcessing = true;
     var completed = 0;
     try {
-      final mutations = await _store.getPendingMutations(limit: limit);
+      final mutations = await _store.getPendingMutations(limit: limit, expectedUserId: owner);
       for (final row in mutations) {
         if (client.auth.currentUser?.id != owner ||
             client.auth.currentSession == null) {
@@ -120,7 +120,7 @@ class LocalOutboxProcessor {
                 confirmed['receiver_id']?.toString() != receiverId) {
               throw StateError('Chat message insert could not be confirmed.');
             }
-            await _store.acknowledgeMutation(mutationId);
+            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
             completed++;
             continue;
           }
@@ -149,7 +149,7 @@ class LocalOutboxProcessor {
               'updated_at': DateTime.now().toIso8601String(),
             }, onConflict: 'user_id');
             if (client.auth.currentUser?.id != owner) break;
-            await _store.acknowledgeMutation(mutationId);
+            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
             completed++;
             continue;
           }
@@ -174,7 +174,7 @@ class LocalOutboxProcessor {
           }, onConflict: 'user_id');
           if (client.auth.currentUser?.id != owner) break;
 
-          await _store.acknowledgeMutation(mutationId);
+          await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
           completed++;
         } catch (error, stackTrace) {
           if (client.auth.currentUser?.id != owner) break;
@@ -202,6 +202,7 @@ class LocalOutboxProcessor {
               ),
               delay: Duration(seconds: delaySeconds),
               terminal: terminal,
+              expectedUserId: owner,
             );
           } catch (recordError, recordStack) {
             _logger.e(
@@ -281,7 +282,7 @@ class LocalOutboxProcessor {
                 confirmed['receiver_id']?.toString() != receiverId) {
               throw StateError('Chat message insert could not be confirmed.');
             }
-            await _store.acknowledgeMutation(mutationId);
+            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
             completed++;
             continue;
           }
@@ -307,7 +308,7 @@ class LocalOutboxProcessor {
               'updated_at': DateTime.now().toIso8601String(),
             }, onConflict: 'user_id');
             if (client.auth.currentUser?.id != owner) break;
-            await _store.acknowledgeMutation(mutationId);
+            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
             completed++;
             continue;
           }
@@ -332,7 +333,7 @@ class LocalOutboxProcessor {
           }, onConflict: 'user_id');
           if (client.auth.currentUser?.id != owner) break;
 
-          await _store.acknowledgeMutation(mutationId);
+          await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
           completed++;
         } catch (error, stackTrace) {
           if (client.auth.currentUser?.id != owner) break;
