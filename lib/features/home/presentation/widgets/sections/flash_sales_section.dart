@@ -74,6 +74,7 @@ class FlashSalesSection extends ConsumerWidget {
             products: discountedProducts,
             isLoading: false,
             heroTagPrefix: 'flash_sales',
+            horizontalPadding: 0,
             maxItems: discountedProducts.length,
           ),
         ],
