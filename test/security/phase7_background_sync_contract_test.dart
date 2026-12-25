@@ -27,7 +27,7 @@ void main() {
     test('uses a retained top-level Workmanager entry point', () {
       expect(backgroundService, contains('@pragma(\'vm:entry-point\')'));
       expect(backgroundService, contains('void mudayBackgroundCallbackDispatcher()'));
-      expect(pubspec, contains('workmanager: ^0.9.0+4'));
+      expect(pubspec, contains('workmanager: ^0.10.11'));
     });
 
     test('background worker restores secure Supabase session and refuses guest work', () {
