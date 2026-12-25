@@ -320,18 +320,36 @@ class LocalEntityStore {
       );
       final queued = await txn.query(
         'sync_outbox',
-        columns: ['entity_id'],
+        columns: ['entity_id', 'mutation_type', 'payload'],
         where: 'owner_user_id = ? AND entity_type = ? '
             "AND status IN ('pending', 'failed')",
         whereArgs: [owner, entityType],
       );
       // A remote snapshot must never overwrite or erase a local intent that
       // has not been acknowledged, including terminally failed user retries.
+      // Default-address RPCs change multiple rows atomically, so preserve the
+      // complete local collection until that collection-level intent commits.
+      final protectsAddressDefaults = entityType == 'profile_address' &&
+          queued.any((row) {
+            if (row['mutation_type'] == 'address_set_default') return true;
+            if (row['mutation_type'] != 'address_update') return false;
+            try {
+              final payload =
+                  jsonDecode(row['payload']! as String) as Map<String, dynamic>;
+              return payload['is_default'] == true;
+            } catch (_) {
+              return false;
+            }
+          });
       final protectedIds = <String>{
-        for (final row in queued) row['entity_id']! as String,
-        for (final row in existing)
-          if (row['sync_state'] == 'pending' || row['deleted_at'] != null)
-            row['entity_id']! as String,
+        if (protectsAddressDefaults)
+          for (final row in existing) row['entity_id']! as String,
+        if (!protectsAddressDefaults)
+          for (final row in queued) row['entity_id']! as String,
+        if (!protectsAddressDefaults)
+          for (final row in existing)
+            if (row['sync_state'] == 'pending' || row['deleted_at'] != null)
+              row['entity_id']! as String,
       };
       final keepIds = {...records.keys, ...protectedIds};
       for (final row in existing) {
@@ -345,7 +363,7 @@ class LocalEntityStore {
         }
       }
       for (final entry in records.entries) {
-        if (protectedIds.contains(entry.key)) continue;
+        if (protectsAddressDefaults || protectedIds.contains(entry.key)) continue;
         await txn.insert(
           'local_entities',
           {
