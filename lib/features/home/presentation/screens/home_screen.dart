@@ -416,7 +416,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         body: SafeArea(
           child: Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: AppDesignSystem.spaceSM),
+              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getHomeContentInset(context), vertical: AppDesignSystem.spaceSM),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: const [
@@ -547,7 +547,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       error:
                           (error, stack) => Center(
                             child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: AppDesignSystem.spaceSM),
+                              padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getHomeContentInset(context), vertical: AppDesignSystem.spaceSM),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
