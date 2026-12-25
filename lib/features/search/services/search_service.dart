@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../products/data/models/product.dart';
 import '../../products/services/product_service.dart';
 import '../../products/utils/product_filter.dart';
@@ -26,10 +27,20 @@ class SearchParams {
 /// Professional search service implementing industry-standard search patterns
 class SearchService {
   final ProductService _productService;
-  static const String _recentSearchesKey = 'recent_searches';
+  static const String _legacyRecentSearchesKey = 'recent_searches';
+  static const String _recentSearchesKeyPrefix = 'recent_searches_';
   static const int _maxRecentSearches = 10;
 
   SearchService(this._productService);
+
+  String? get _activeUserId {
+    final auth = Supabase.instance.client.auth;
+    if (auth.currentSession == null) return null;
+    return auth.currentUser?.id;
+  }
+
+  String _recentSearchesKey(String userId) =>
+      '$_recentSearchesKeyPrefix$userId';
 
   /// Search products with comprehensive filtering and sorting
   Future<SearchResult> searchProducts(SearchParams params) async {
@@ -137,8 +148,15 @@ class SearchService {
   /// Save a search query to recent searches
   Future<void> _saveRecentSearch(String query) async {
     try {
+      final userId = _activeUserId;
+      if (userId == null) return;
       final prefs = await SharedPreferences.getInstance();
-      final recentSearches = prefs.getStringList(_recentSearchesKey) ?? [];
+      // The previous global history had no owner and cannot be safely
+      // attributed during upgrade. Remove it rather than exposing it to the
+      // first account that opens search.
+      await prefs.remove(_legacyRecentSearchesKey);
+      final key = _recentSearchesKey(userId);
+      final recentSearches = prefs.getStringList(key) ?? [];
 
       // Remove if already exists to avoid duplicates
       recentSearches.remove(query);
@@ -151,7 +169,7 @@ class SearchService {
         recentSearches.removeRange(_maxRecentSearches, recentSearches.length);
       }
 
-      await prefs.setStringList(_recentSearchesKey, recentSearches);
+      if (_activeUserId == userId) {\n        await prefs.setStringList(key, recentSearches);\n      }
     } catch (e) {
       LoggerService.logError(
         'SearchService: Failed to save recent search',
@@ -163,8 +181,10 @@ class SearchService {
   /// Clear recent search history
   Future<void> clearRecentSearches() async {
     try {
+      final userId = _activeUserId;
+      if (userId == null) return;
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_recentSearchesKey);
+      await prefs.remove(_recentSearchesKey(userId));
     } catch (e) {
       LoggerService.logError(
         'SearchService: Failed to clear recent searches',
@@ -280,8 +300,11 @@ class SearchService {
 
   Future<List<String>> _getRecentSearches() async {
     try {
+      final userId = _activeUserId;
+      if (userId == null) return [];
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getStringList(_recentSearchesKey) ?? [];
+      await prefs.remove(_legacyRecentSearchesKey);
+      return prefs.getStringList(_recentSearchesKey(userId)) ?? [];
     } catch (e) {
       LoggerService.logError(
         'SearchService: Failed to get recent searches',
