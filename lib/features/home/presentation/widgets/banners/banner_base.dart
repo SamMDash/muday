@@ -41,7 +41,7 @@ class BannerBase extends StatelessWidget {
     final isMobile = AppDesignSystem.isMobile(context);
     final isTablet = AppDesignSystem.isTablet(context);
 
-    // Calculate responsive height to ensure visibility (increased by 30%)
+    // Establish the responsive base height before optional banner-specific scaling.
     double bannerHeight;
     if (isMobile) {
       bannerHeight = (screenWidth * 0.68).clamp(220.0, 280.0);
