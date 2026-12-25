@@ -123,7 +123,7 @@ class AuthService extends StateNotifier<AuthState> {
         }
       },
       onError: (Object error, StackTrace stackTrace) {
-        _logger.w('Profile change stream deferred (error.runtimeType)');
+        _logger.w('Profile change stream deferred: ' + error.runtimeType.toString());
       },
     );
   }
@@ -143,6 +143,9 @@ class AuthService extends StateNotifier<AuthState> {
     final updated = model.User.fromJson({
       ...current.toJson(),
       ...payload,
+      if (payload.containsKey('photo_url')) 'photoUrl': payload['photo_url'],
+      if (payload.containsKey('phone_number'))
+        'phoneNumber': payload['phone_number'],
     });
     await _localStorageService.persistUser(updated);
     if (!_isCurrentSession(session, generation) ||
