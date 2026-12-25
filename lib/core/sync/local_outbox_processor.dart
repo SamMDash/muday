@@ -17,12 +17,20 @@ class LocalOutboxProcessor {
   bool _isProcessing = false;
 
   Future<bool> hasPendingCartSync(String ownerUserId) async {
-    final row = await _store.getById('cart_sync', ownerUserId);
+    final row = await _store.getById(
+      'cart_sync',
+      ownerUserId,
+      expectedUserId: ownerUserId,
+    );
     return row != null && row.syncState == 'pending';
   }
 
   Future<bool> hasPendingWishlistSync(String ownerUserId) async {
-    final row = await _store.getById('wishlist_sync', ownerUserId);
+    final row = await _store.getById(
+      'wishlist_sync',
+      ownerUserId,
+      expectedUserId: ownerUserId,
+    );
     return row != null && row.syncState == 'pending';
   }
 
@@ -500,7 +508,8 @@ class LocalOutboxProcessor {
                 )) {
               throw const FormatException('Cart outbox snapshot is invalid.');
             }
-            if (client.auth.currentUser?.id != owner) break;
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) break;
             await client.from('carts').upsert({
               'user_id': owner,
               'cart_items': items,
@@ -547,7 +556,10 @@ class LocalOutboxProcessor {
               lowerMessage.contains('timeout') ||
               lowerMessage.contains('handshake') ||
               lowerMessage.contains('host lookup') ||
-              lowerMessage.contains('failed to fetch');
+              lowerMessage.contains('failed to fetch') ||
+              lowerMessage.contains('xmlhttprequest') ||
+              lowerMessage.contains('networkerror') ||
+              lowerMessage.contains('network request failed');
           final terminal = mutationType == 'chat_message_send' &&
               !networkFailure;
           try {
