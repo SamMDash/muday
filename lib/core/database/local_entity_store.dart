@@ -705,20 +705,85 @@ class LocalEntityStore {
     required int attempts,
     required String error,
     required Duration delay,
+    bool terminal = false,
   }) async {
     final owner = _activeUserId;
     final db = await _database.database;
-    await db.update(
-      'sync_outbox',
-      {
-        'attempts': attempts,
-        'retry_after': DateTime.now().add(delay).millisecondsSinceEpoch,
-        'last_error': error,
-        'status': 'pending',
-      },
-      where: 'mutation_id = ? AND owner_user_id = ?',
-      whereArgs: [mutationId, owner],
-    );
+    String? entityType;
+    String? entityId;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'sync_outbox',
+        columns: ['entity_type', 'entity_id'],
+        where: 'mutation_id = ? AND owner_user_id = ?',
+        whereArgs: [mutationId, owner],
+        limit: 1,
+      );
+      if (rows.isEmpty) return;
+      entityType = rows.first['entity_type']! as String;
+      entityId = rows.first['entity_id']! as String;
+      await txn.update(
+        'sync_outbox',
+        {
+          'attempts': attempts,
+          'retry_after': DateTime.now().add(delay).millisecondsSinceEpoch,
+          'last_error': error,
+          'status': terminal ? 'failed' : 'pending',
+        },
+        where: 'mutation_id = ? AND owner_user_id = ?',
+        whereArgs: [mutationId, owner],
+      );
+      if (terminal) {
+        await txn.update(
+          'local_entities',
+          {'sync_state': 'failed'},
+          where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+          whereArgs: [owner, entityType, entityId],
+        );
+      }
+    });
+    if (_activeUserId == owner && entityType != null) {
+      _changes.add('$owner:$entityType');
+    }
+  }
+
+  /// Requeues a terminal mutation after an explicit user retry.
+  Future<void> retryMutation(String mutationId) async {
+    final owner = _activeUserId;
+    final db = await _database.database;
+    String? entityType;
+    String? entityId;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'sync_outbox',
+        columns: ['entity_type', 'entity_id'],
+        where: 'mutation_id = ? AND owner_user_id = ?',
+        whereArgs: [mutationId, owner],
+        limit: 1,
+      );
+      if (rows.isEmpty) return;
+      entityType = rows.first['entity_type']! as String;
+      entityId = rows.first['entity_id']! as String;
+      await txn.update(
+        'sync_outbox',
+        {
+          'status': 'pending',
+          'retry_after': null,
+          'last_error': null,
+        },
+        where: 'mutation_id = ? AND owner_user_id = ?',
+        whereArgs: [mutationId, owner],
+      );
+      await txn.update(
+        'local_entities',
+        {'sync_state': 'pending'},
+        where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+        whereArgs: [owner, entityType, entityId],
+      );
+    });
+    if (_activeUserId == owner && entityType != null) {
+      _changes.add('$owner:$entityType');
+    }
   }
 
   Future<void> clearAccount(String userId) async {
