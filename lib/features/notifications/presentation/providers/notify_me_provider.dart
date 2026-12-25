@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/sync/connectivity_handler.dart';
+import '../../../core/sync/local_outbox_processor.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import '../../../auth/services/auth_service.dart';
 import '../../utils/notify_me_storage.dart';
@@ -149,30 +151,10 @@ class NotifyMeNotifier extends StateNotifier<NotifyMeState> {
       if (!_isCurrent(owner, generation)) return;
       state = NotifyMeState(items: localItems);
 
-      final currentList = await _client
-          .from('wishlists')
-          .select('notify_me_items')
-          .eq('user_id', owner)
-          .maybeSingle();
-      if (!_isCurrent(owner, generation)) return;
-
-      final items = currentList?['notify_me_items'] is List
-          ? List<dynamic>.from(currentList!['notify_me_items'] as List)
-          : <dynamic>[];
-      final alreadyExists = items.any(
-        (entry) =>
-            entry is Map &&
-            entry['productId'] == item.productId &&
-            entry['size'] == item.size,
-      );
-      if (!alreadyExists) {
-        items.add(item.toJson());
-        await _client.from('wishlists').upsert({
-          'user_id': owner,
-          'notify_me_items': items,
-          'updated_at': DateTime.now().toIso8601String(),
-        }, onConflict: 'user_id');
+      if (ConnectivityHandler.instance.isOnline) {
+        await LocalOutboxProcessor.instance.processPending();
       }
+      if (!_isCurrent(owner, generation)) return;
     } catch (error) {
       if (_activeOwner != owner) return;
       state = NotifyMeState(error: error.toString(), items: state.items);
@@ -200,26 +182,10 @@ class NotifyMeNotifier extends StateNotifier<NotifyMeState> {
       if (!_isCurrent(owner, generation)) return;
       state = NotifyMeState(items: localItems);
 
-      final currentList = await _client
-          .from('wishlists')
-          .select('notify_me_items')
-          .eq('user_id', owner)
-          .maybeSingle();
-      if (!_isCurrent(owner, generation)) return;
-      if (currentList?['notify_me_items'] is List) {
-        final items = List<dynamic>.from(currentList!['notify_me_items'] as List)
-          ..removeWhere(
-            (entry) =>
-                entry is Map &&
-                entry['productId'] == productId &&
-                entry['size'] == size,
-          );
-        await _client.from('wishlists').upsert({
-          'user_id': owner,
-          'notify_me_items': items,
-          'updated_at': DateTime.now().toIso8601String(),
-        }, onConflict: 'user_id');
+      if (ConnectivityHandler.instance.isOnline) {
+        await LocalOutboxProcessor.instance.processPending();
       }
+      if (!_isCurrent(owner, generation)) return;
     } catch (error) {
       if (_activeOwner != owner) return;
       state = NotifyMeState(error: error.toString(), items: state.items);
@@ -235,13 +201,8 @@ class NotifyMeNotifier extends StateNotifier<NotifyMeState> {
     }
     final generation = _generation;
     try {
-      final localItems = await NotifyMeStorage.getLocalNotifyMeList(userId: owner);
-      if (!_isCurrent(owner, generation) || localItems.isEmpty) return;
-      await _client.from('wishlists').upsert({
-        'user_id': owner,
-        'notify_me_items': localItems.map((item) => item.toJson()).toList(),
-        'updated_at': DateTime.now().toIso8601String(),
-      }, onConflict: 'user_id');
+      if (ConnectivityHandler.instance.isOffline) return;
+      await LocalOutboxProcessor.instance.processPending();
       if (!_isCurrent(owner, generation)) return;
       await fetchNotifyMeList();
     } catch (_) {
