@@ -60,7 +60,7 @@ class LocalOutboxProcessor {
             final productId = payload['product_id']?.toString();
             final message = payload['message']?.toString() ?? '';
             final uuidPattern = RegExp(
-              r'^[0-9a-f-]{36}',
+              r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
               caseSensitive: false,
             );
             bool isUuid(String? value) =>
