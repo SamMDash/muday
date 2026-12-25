@@ -600,6 +600,7 @@ class ChatService {
     final existingRow = await _localStore.getById(
       'chat_conversation',
       conversationId,
+      expectedUserId: ownerId,
     );
     if (_client.auth.currentUser?.id != ownerId ||
         _client.auth.currentSession == null) {
@@ -735,6 +736,7 @@ class ChatService {
         payload: localPayload,
         mutationType: 'chat_message_send',
         mutationId: messageId,
+        expectedUserId: user.id,
       );
       final queuedMessage = ChatMessage.fromJson({
         ...localPayload,
@@ -820,7 +822,10 @@ class ChatService {
     if (user == null || _client.auth.currentSession == null) {
       throw StateError('Not authenticated');
     }
-    await _localStore.retryMutation(messageId);
+    await _localStore.retryMutation(
+      messageId,
+      expectedUserId: user.id,
+    );
     if (_client.auth.currentUser?.id != user.id ||
         _client.auth.currentSession == null) {
       return;
