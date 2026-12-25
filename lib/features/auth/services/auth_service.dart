@@ -546,10 +546,14 @@ class AuthService extends StateNotifier<AuthState> {
     List<String>? specialties,
   }) async {
     final user = state.user;
-    final ownerId = _client.auth.currentUser?.id;
     final generation = _sessionGeneration;
     final session = _client.auth.currentSession;
-    if (user == null || ownerId != user.id || session == null) return false;
+    if (user == null || session == null || session.user.id != user.id) {
+      return false;
+    }
+    // Derive the owner from the validated active session so it is non-null
+    // for secure-storage keys and all subsequent profile operations.
+    final ownerId = session.user.id;
 
     try {
       // Email identity changes remain online-only and continue through
