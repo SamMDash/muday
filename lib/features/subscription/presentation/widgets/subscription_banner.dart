@@ -93,9 +93,9 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
 
     double height;
     if (isMobile) {
-      height = 360;
+      height = 400;
     } else if (isTablet) {
-      height = 420;
+      height = 440;
     } else {
       height = 470;
     }
@@ -544,7 +544,7 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              flex: 6,
+              flex: 3,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -629,7 +629,7 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
               ),
             ),
             Expanded(
-              flex: 4,
+              flex: 1,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   AppDesignSystem.spaceLG,
