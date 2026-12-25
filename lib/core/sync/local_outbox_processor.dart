@@ -69,15 +69,36 @@ class LocalOutboxProcessor {
                 uuidPattern.hasMatch(value);
             final productSnapshot = payload['product_snapshot'];
 
+            final messageType = payload['type']?.toString();
+            final isText = messageType == 'text';
+            final isProductReference = messageType == 'product_reference';
+            var validatedProductSnapshot = <String, dynamic>{};
+            if (productSnapshot is Map) {
+              validatedProductSnapshot =
+                  Map<String, dynamic>.from(productSnapshot);
+            }
+            final snapshotId = validatedProductSnapshot['id']?.toString();
+            final snapshotName =
+                validatedProductSnapshot['name']?.toString().trim() ?? '';
+            final snapshotPrice = double.tryParse(
+              validatedProductSnapshot['price']?.toString() ?? '',
+            );
             if (messageId != entityId ||
                 !isUuid(messageId) ||
                 payload['sender_id']?.toString() != owner ||
                 !isUuid(receiverId) ||
                 receiverId == owner ||
                 (productId != null && !isUuid(productId)) ||
-                payload['type'] != 'text' ||
-                message.trim().isEmpty ||
+                (!isText && !isProductReference) ||
+                (isText && message.trim().isEmpty) ||
                 message.length > 4000 ||
+                (isProductReference &&
+                    (productId == null ||
+                        snapshotId != productId ||
+                        snapshotName.isEmpty ||
+                        snapshotPrice == null ||
+                        !snapshotPrice.isFinite ||
+                        snapshotPrice < 0)) ||
                 (productSnapshot != null && productSnapshot is! Map)) {
               throw const FormatException('Chat message outbox payload is invalid.');
             }
@@ -88,9 +109,9 @@ class LocalOutboxProcessor {
               'sender_id': owner,
               'receiver_id': receiverId,
               'message': message,
-              'type': 'text',
+              'type': messageType,
               if (productSnapshot is Map)
-                'product_snapshot': Map<String, dynamic>.from(productSnapshot),
+                'product_snapshot': validatedProductSnapshot,
             };
             if (client.auth.currentUser?.id != owner ||
                 client.auth.currentSession == null) {
