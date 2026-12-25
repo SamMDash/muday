@@ -391,8 +391,13 @@ class SyncManager {
     // Check if we should retry
     if (!op.canRetry) {
       _logger.e('Max retries reached for: ${op.endpoint}');
-      await _database.markSyncItemAsProcessed(op.id);
+      await _database.updateSyncItemRetries(
+        op.id,
+        op.retries,
+        error: 'Retry limit reached: ${error.toString()}',
+      );
 
+      // Keep the exhausted operation durable for explicit recovery.
       // Call failure callback
       if (_onSyncFailure != null) {
         try {
@@ -419,24 +424,29 @@ class SyncManager {
     return false;
   }
 
-  /// Clear old expired sync operations
+  /// Failed legacy operations are intentionally retained until the
+  /// owning account explicitly retries them or logs out.
   Future<void> clearExpiredOperations() async {
-    try {
-      final db = await _database.database;
-      final cutoff = DateTime.now()
-          .subtract(const Duration(hours: 24))
-          .millisecondsSinceEpoch;
-      final cleared = await db.delete(
-        'sync_queue',
-        where: 'createdAt < ? AND retries >= maxRetries',
-        whereArgs: [cutoff],
-      );
+    // No automatic deletion: an exhausted mutation may represent user intent
+    // and must remain inspectable/recoverable rather than silently disappearing.
+  }
 
-      if (cleared > 0) {
-        _logger.d('Cleared $cleared expired operations');
-      }
-    } catch (e) {
-      _logger.e('Error clearing expired operations', error: e);
+  /// Explicitly requeue one failed legacy operation for the active account.
+  Future<void> retryFailedOperation(int operationId) async {
+    final owner = Supabase.instance.client.auth.currentUser?.id;
+    if (owner == null || Supabase.instance.client.auth.currentSession == null) {
+      throw StateError('An authenticated session is required to retry sync.');
+    }
+    final db = await _database.database;
+    await db.update(
+      'sync_queue',
+      {'retries': 0, 'error': null, 'lastRetryTime': null},
+      where: 'id = ? AND userId = ? AND retries >= maxRetries',
+      whereArgs: [operationId, owner],
+    );
+    if (Supabase.instance.client.auth.currentUser?.id != owner ||
+        Supabase.instance.client.auth.currentSession == null) {
+      throw StateError('Account changed while retrying sync operation.');
     }
   }
 
