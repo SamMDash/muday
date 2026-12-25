@@ -34,6 +34,9 @@ class DeltaSyncProcessor {
         'chat_conversation',
         'chat_unread_count',
         'order',
+        'profile',
+        'seller_profile',
+        'profile_address',
       ]) {
         for (var page = 0; page < _maxPagesPerEntity; page++) {
           if (client.auth.currentUser?.id != owner ||
