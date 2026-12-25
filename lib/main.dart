@@ -71,6 +71,7 @@ import 'package:zemen/core/services/database/database_service.dart';
 import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/sync/offline_first_initializer.dart';
 import 'package:zemen/core/sync/sync_scheduler.dart';
+import 'package:zemen/core/sync/background_sync_service.dart';
 import 'shared/presentation/screens/screen_capture_protection_demo_screen.dart';
 import 'shared/widgets/app_background.dart';
 
@@ -403,6 +404,13 @@ Future<void> _initializeApp() async {
 Future<void> _warmUpBackgroundServices() async {
   await CrashReportingService.initialize();
   await _initializeNotifications();
+  if (!kIsWeb) {
+    try {
+      await BackgroundSyncService.instance.initialize();
+    } catch (e) {
+      log('OS background sync registration failed; foreground recovery remains active: $e');
+    }
+  }
   await _initializeOfflineFirst();
   await _initializeAnalytics();
   await _initializeAuth();
