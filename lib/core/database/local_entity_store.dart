@@ -924,6 +924,60 @@ class LocalEntityStore {
     }
   }
 
+  /// Returns account-scoped operational counts without exposing mutation
+  /// payloads or user content to diagnostics/UI.
+  Future<Map<String, dynamic>> getMutationHealth({
+    String? expectedUserId,
+  }) async {
+    final owner = _activeUserId;
+    if (expectedUserId != null && expectedUserId != owner) {
+      return const {
+        'pending': 0,
+        'failed': 0,
+        'total': 0,
+        'oldestPendingAt': null,
+      };
+    }
+    final db = await _database.database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT status, COUNT(*) AS count, MIN(created_at) AS oldest_created_at
+      FROM sync_outbox
+      WHERE owner_user_id = ?
+      GROUP BY status
+      ''',
+      [owner],
+    );
+    if (_activeUserId != owner) {
+      return const {
+        'pending': 0,
+        'failed': 0,
+        'total': 0,
+        'oldestPendingAt': null,
+      };
+    }
+    var pending = 0;
+    var failed = 0;
+    int? oldestPending;
+    for (final row in rows) {
+      final count = row['count'] as int? ?? 0;
+      if (row['status'] == 'pending') {
+        pending = count;
+        oldestPending = row['oldest_created_at'] as int?;
+      } else if (row['status'] == 'failed') {
+        failed = count;
+      }
+    }
+    return {
+      'pending': pending,
+      'failed': failed,
+      'total': pending + failed,
+      'oldestPendingAt': oldestPending == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(oldestPending).toUtc().toIso8601String(),
+    };
+  }
+
   Future<void> clearAccount(String userId) async {
     final db = await _database.database;
     await db.transaction((txn) async {
