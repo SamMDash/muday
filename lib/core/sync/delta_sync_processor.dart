@@ -65,22 +65,72 @@ class DeltaSyncProcessor {
           if (rows.isEmpty) break;
 
           final changes = <Map<String, dynamic>>[];
+          var previousSequence = cursor;
           for (final row in rows) {
             final sequence = int.tryParse(row['sequence'].toString());
             final id = row['entity_id']?.toString();
-            if (sequence == null || id == null || id.isEmpty ||
-                row['entity_type'] != entityType) {
+            final rawDeletedAt = row['deleted_at'];
+            final deletedAt = rawDeletedAt == null
+                ? null
+                : int.tryParse(rawDeletedAt.toString());
+            if (sequence == null ||
+                sequence <= previousSequence ||
+                id == null ||
+                id.isEmpty ||
+                row['entity_type'] != entityType ||
+                (rawDeletedAt != null && deletedAt == null) ||
+                row['payload'] is! Map) {
               throw FormatException('Invalid $entityType change-feed row.');
+            }
+            previousSequence = sequence;
+            final payload = Map<String, dynamic>.from(row['payload'] as Map);
+            if (deletedAt == null) {
+              if (entityType == 'profile' &&
+                  (id != owner || payload['id']?.toString() != owner ||
+                      !payload.keys.toSet().difference({
+                        'id', 'name', 'display_name', 'phone_number',
+                        'photo_url', 'notification_preferences',
+                        'created_at', 'updated_at',
+                      }).isEmpty)) {
+                throw const FormatException('Profile feed projection is invalid.');
+              }
+              if (entityType == 'seller_profile') {
+                final seller = payload['seller_profile'];
+                if (id != owner ||
+                    payload['id']?.toString() != owner ||
+                    seller is! Map ||
+                    !payload.keys.toSet().difference({
+                      'id', 'name', 'display_name', 'photo_url',
+                      'created_at', 'seller_profile',
+                    }).isEmpty ||
+                    !Map<String, dynamic>.from(seller).keys.toSet().difference({
+                      'id', 'shop_name', 'business_name', 'logo_url',
+                      'business_category', 'business_images', 'specialties',
+                      'business_description', 'business_type',
+                      'business_address', 'website', 'social_media',
+                      'established_year', 'rating', 'total_sales',
+                      'followers_count', 'updated_at',
+                    }).isEmpty) {
+                  throw const FormatException('Seller profile feed projection is invalid.');
+                }
+              }
+              if (entityType == 'profile_address' &&
+                  (payload['id']?.toString() != id ||
+                      payload['user_id']?.toString() != owner ||
+                      !payload.keys.toSet().difference({
+                        'id', 'user_id', 'full_name', 'phone_number',
+                        'address_line1', 'address_line2', 'city', 'state',
+                        'postal_code', 'country', 'is_default',
+                        'created_at', 'updated_at',
+                      }).isEmpty)) {
+                throw const FormatException('Address feed projection is invalid.');
+              }
             }
             changes.add({
               'sequence': sequence,
               'entity_id': id,
-              'payload': row['payload'] is Map
-                  ? Map<String, dynamic>.from(row['payload'] as Map)
-                  : <String, dynamic>{},
-              'deleted_at': row['deleted_at'] == null
-                  ? null
-                  : int.tryParse(row['deleted_at'].toString()),
+              'payload': payload,
+              'deleted_at': deletedAt,
             });
           }
 
