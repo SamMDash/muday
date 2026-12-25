@@ -95,8 +95,9 @@ class ChatMessage {
       readAt: DateTime.tryParse(
         (json['readAt'] ?? json['read_at'])?.toString() ?? '',
       ),
-      isPending: json['is_pending'] == true ||
-          json['sync_state']?.toString() == 'pending',
+      isPending: json.containsKey('sync_state')
+          ? json['sync_state']?.toString() == 'pending'
+          : json['is_pending'] == true,
       isFailed: json['is_failed'] == true ||
           json['sync_state']?.toString() == 'failed',
     );
