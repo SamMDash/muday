@@ -86,7 +86,10 @@ class WishlistStorage {
         );
       }
     } catch (_) {
-      // Ignore stale-account writes; never fall back to unscoped storage.
+      // A failed durable write must be visible to the caller. In particular,
+      // don't report a successful offline wishlist mutation when SQLite did
+      // not commit the snapshot/outbox transaction.
+      rethrow;
     }
   }
 
