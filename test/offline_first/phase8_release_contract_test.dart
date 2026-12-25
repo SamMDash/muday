@@ -53,12 +53,13 @@ void main() {
       expect(outbox, contains('cart_snapshot_upsert'));
       expect(outbox, contains('wishlist_upsert'));
       expect(outbox, contains('Unknown mutation types remain queued'));
-      expect(architecture, contains('Order creation, checkout, payment authorization, and payment confirmation'));
+      expect(architecture, contains('Keep order creation, checkout, payment-method operations'));
+      expect(architecture, contains('Payments, orders, account roles, seller approval, and registration-fee status remain server-authoritative.'));
     });
 
     test('failed typed mutations remain available for explicit retry', () {
       expect(localStore, contains('Future<void> retryMutation('));
-      expect(localStore, contains("'status': 'failed'"));
+      expect(localStore, contains("'status': terminal ? 'failed' : 'pending'"));
       expect(localStore, contains('Future<Map<String, dynamic>> getMutationHealth('));
     });
 
@@ -99,8 +100,8 @@ void main() {
 
     test('server role, seller approval, and payment/order authority stay remote', () {
       expect(profileFeedMigration, contains("'role', new.role"));
-      expect(architecture, contains('Orders and payment state are server-authoritative'));
-      expect(architecture, contains('Seller approval, account roles, and registration-fee status'));
+      expect(architecture, contains('orders and payment state are server-authoritative'));
+      expect(architecture, contains('seller approval, and registration-fee status'));
     });
 
     test('required backend schema migrations are explicitly tracked', () {
@@ -115,10 +116,10 @@ void main() {
         'Airplane mode',
         'Force-stop',
         'Account switching',
-        'Session revocation',
+        'Session expiry/revocation',
         'Duplicate replay',
         'Two-device convergence',
-        'Android release APK',
+        'Release APK',
         'iOS background execution',
       ]) {
         expect(checklist, contains(scenario));
