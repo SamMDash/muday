@@ -568,6 +568,32 @@ class LocalEntityStore {
         throw StateError('Delta cursor cannot move backwards.');
       }
 
+      if (entityType == 'profile_address') {
+        final queuedAddressMutations = await txn.query(
+          'sync_outbox',
+          columns: ['mutation_type', 'payload'],
+          where: 'owner_user_id = ? AND entity_type = ? '
+              "AND status IN ('pending', 'failed')",
+          whereArgs: [owner, 'profile_address'],
+        );
+        final protectsDefaultInvariant = queuedAddressMutations.any((row) {
+          if (row['mutation_type'] == 'address_set_default') return true;
+          if (row['mutation_type'] != 'address_update') return false;
+          try {
+            final payload =
+                jsonDecode(row['payload']! as String) as Map<String, dynamic>;
+            return payload['is_default'] == true;
+          } catch (_) {
+            return true;
+          }
+        });
+        if (protectsDefaultInvariant) {
+          throw StateError(
+            'Pending local default-address mutation blocks the address delta page.',
+          );
+        }
+      }
+
       for (final change in changes) {
         final entityId = change['entity_id'] as String;
         final sequence = change['sequence'] as int;
