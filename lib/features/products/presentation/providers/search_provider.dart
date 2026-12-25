@@ -207,18 +207,43 @@ class SearchNotifier extends StateNotifier<SearchState> {
             return product.name.toLowerCase().contains(query) ||
                 product.description.toLowerCase().contains(query) ||
                 product.brand.toLowerCase().contains(query) ||
-                product.category.toLowerCase().contains(query);
+                product.category.toLowerCase().contains(query) ||
+                product.section.toLowerCase().contains(query) ||
+                product.tags.any((tag) => tag.toLowerCase().contains(query));
           }).toList();
     }
 
     // Apply category filter
     if (filter.categoryIds != null && filter.categoryIds!.isNotEmpty) {
-      filteredProducts =
-          filteredProducts
-              .where(
-                (product) => filter.categoryIds!.contains(product.category),
-              )
-              .toList();
+      filteredProducts = filteredProducts
+          .where((product) => filter.categoryIds!.any((category) =>
+              product.category.toLowerCase() == category.toLowerCase() ||
+              product.section.toLowerCase() == category.toLowerCase()))
+          .toList();
+    }
+
+    // Apply brand, seller, tag and approval filters to the local catalogue.
+    if (filter.brandIds?.isNotEmpty == true) {
+      filteredProducts = filteredProducts
+          .where((product) => filter.brandIds!.any(
+              (brand) => product.brand.toLowerCase() == brand.toLowerCase()))
+          .toList();
+    }
+    if (filter.sellerId != null && filter.sellerId!.isNotEmpty) {
+      filteredProducts = filteredProducts
+          .where((product) => product.sellerId == filter.sellerId)
+          .toList();
+    }
+    if (filter.tags?.isNotEmpty == true) {
+      filteredProducts = filteredProducts
+          .where((product) => filter.tags!.any((tag) => product.tags.any(
+              (productTag) => productTag.toLowerCase() == tag.toLowerCase())))
+          .toList();
+    }
+    if (filter.status != null && filter.status!.isNotEmpty) {
+      filteredProducts = filteredProducts
+          .where((product) => product.status.toLowerCase() == filter.status!.toLowerCase())
+          .toList();
     }
 
     // Apply price filter
