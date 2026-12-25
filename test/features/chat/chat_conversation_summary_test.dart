@@ -34,6 +34,56 @@ void main() {
     });
   });
 
+  group('Offline chat mutation payloads', () {
+    test('restores a queued product-reference message and snapshot', () {
+      final message = ChatMessage.fromJson({
+        'id': 'c6a3a5e2-8e0d-4c75-8d88-2d4c0f9f0b21',
+        'product_id': '1f1a8b2c-6e4e-4f3c-9c35-3f9b0c12a456',
+        'buyer_id': 'buyer-uuid',
+        'seller_id': 'seller-uuid',
+        'sender_id': 'buyer-uuid',
+        'receiver_id': 'seller-uuid',
+        'message': '',
+        'type': 'product_reference',
+        'product_snapshot': {
+          'id': '1f1a8b2c-6e4e-4f3c-9c35-3f9b0c12a456',
+          'name': 'Habesha Kemis',
+          'price': 2500,
+          'currency': 'ETB',
+          'image_url': 'https://example.test/kemis.jpg',
+        },
+        'is_read': false,
+        'isMine': true,
+        'created_at': '2026-12-25T04:30:00.000Z',
+        'sync_state': 'pending',
+      });
+
+      expect(message.type, 'product_reference');
+      expect(message.text, isEmpty);
+      expect(message.isPending, isTrue);
+      expect(message.productSnapshot?.name, 'Habesha Kemis');
+      expect(message.productSnapshot?.price, 2500);
+      expect(message.productSnapshot?.currency, 'ETB');
+    });
+
+    test('restores an optimistic recipient read receipt', () {
+      final message = ChatMessage.fromJson({
+        'id': 'message-3',
+        'sender_id': 'sender-uuid',
+        'receiver_id': 'receiver-uuid',
+        'message': 'Offline receipt',
+        'is_read': true,
+        'read_at': '2026-12-25T04:35:00.000Z',
+        'created_at': '2026-12-25T04:30:00.000Z',
+        'sync_state': 'pending',
+      });
+
+      expect(message.isRead, isTrue);
+      expect(message.readAt, DateTime.utc(2026, 12, 25, 4, 35));
+      expect(message.isPending, isTrue);
+    });
+  });
+
   group('ChatConversationSummary.fromJson', () {
     test('hydrates a participant-scoped inbox delta snapshot', () {
       final summary = ChatConversationSummary.fromJson({
