@@ -463,8 +463,20 @@ class SyncManager {
       }
 
       // Count failed operations
+      final owner = Supabase.instance.client.auth.currentUser?.id;
+      if (owner == null || Supabase.instance.client.auth.currentSession == null) {
+        return {
+          'totalPending': 0,
+          'totalFailed': 0,
+          'byEntityType': <String, int>{},
+          'byMethod': <String, int>{},
+          'oldestOperation': null,
+        };
+      }
       final failedResult = await db.rawQuery(
-        'SELECT COUNT(*) as count FROM sync_queue WHERE retries >= maxRetries',
+        'SELECT COUNT(*) as count FROM sync_queue '
+        'WHERE userId = ? AND retries >= maxRetries',
+        [owner],
       );
       final failedCount =
           failedResult.isNotEmpty
