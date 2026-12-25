@@ -253,3 +253,21 @@ drop trigger if exists capture_profile_address_sync_change on public.addresses;
 create trigger capture_profile_address_sync_change
   after insert or update or delete on public.addresses
   for each row execute function private.capture_profile_address_sync_change();
+
+-- Realtime is only a wake-up signal; the durable sequence feed remains the
+-- recovery source. Add the feed table to the publication idempotently.
+do $$
+begin
+  if exists (
+    select 1 from pg_catalog.pg_publication
+    where pubname = 'supabase_realtime'
+  ) and not exists (
+    select 1 from pg_catalog.pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'user_sync_changes'
+  ) then
+    execute 'alter publication supabase_realtime add table public.user_sync_changes';
+  end if;
+end;
+$$;
