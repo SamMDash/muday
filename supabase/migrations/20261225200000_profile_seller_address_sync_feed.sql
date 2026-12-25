@@ -1,7 +1,7 @@
 -- Extend the authenticated user's durable change feed to profile, seller,
--- and address records. Payloads are explicit allow-lists: auth identity,
--- roles, seller approval, payment data, and other privileged fields never
--- enter this feed.
+-- and address records. Payloads are explicit allow-lists: email identity,
+-- registration/payment data, and unrelated privileged fields never enter
+-- this feed. Role and seller approval flags are server-authored read state.
 alter table public.user_sync_changes
   drop constraint if exists user_sync_changes_entity_type_check;
 
@@ -24,7 +24,8 @@ create index if not exists user_sync_changes_profile_owner_sequence_idx
   where entity_type in ('profile', 'seller_profile', 'profile_address');
 
 -- A profile feed is private to its owner and contains display/contact
--- preferences only. Email, role, and registration-fee state are excluded.
+-- preferences plus the server-authored role. Email and registration-fee
+-- state are excluded.
 create or replace function private.capture_profile_sync_change()
 returns trigger
 language plpgsql
@@ -129,8 +130,8 @@ create trigger capture_profile_sync_change
 
 -- Seller feed rows are visible only to the seller account that owns the
 -- seller profile. Public seller discovery remains on its existing read path.
--- Approval/verification, role, registration, and privileged analytics fields
--- are deliberately omitted.
+-- Approval/verification values are copied from server-managed columns; email
+-- and report moderation fields are deliberately omitted.
 create or replace function private.capture_seller_profile_sync_change()
 returns trigger
 language plpgsql
@@ -161,8 +162,9 @@ begin
       from public.profiles p
       where p.id = v_owner;
 
-    -- Keep the exact public-profile nesting expected by SellerItem while
-    -- omitting email, role, approval, verification, and report moderation data.
+    -- Keep the public-profile nesting expected by SellerItem. Role and
+    -- approval flags are server-authored; email and report moderation data
+    -- are deliberately omitted.
     v_payload := pg_catalog.jsonb_build_object(
       'id', new.id,
       'name', coalesce(v_profile_name, 'Seller'),
