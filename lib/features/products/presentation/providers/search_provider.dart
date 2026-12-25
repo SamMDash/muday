@@ -303,7 +303,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
   }
 
   void refreshProducts() {
-    _loadProducts();
+    unawaited(_loadProducts());
   }
 }
 
