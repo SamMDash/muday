@@ -183,6 +183,22 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       if (!mounted ||
           requestGeneration != _inboxGeneration ||
           requestUserId != ref.read(authServiceProvider).user?.id) return;
+
+      // Hydrate the last committed account-owned inbox before the remote
+      // reconciliation completes. A cold cache keeps the normal loading UI.
+      final cached = await _chatService.getCachedConversations(limit: 20);
+      if (!mounted ||
+          requestGeneration != _inboxGeneration ||
+          requestUserId != ref.read(authServiceProvider).user?.id) return;
+      if (cached.isNotEmpty) {
+        setState(() {
+          _conversations
+            ..clear()
+            ..addAll(cached);
+          _isLoading = false;
+          _error = null;
+        });
+      }
     }
 
     try {
@@ -195,13 +211,19 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
           requestGeneration != _inboxGeneration ||
           requestUserId != ref.read(authServiceProvider).user?.id) return;
       setState(() {
-        if (initial) {
-          _conversations
-            ..clear()
-            ..addAll(conversations);
-        } else {
-          _conversations.addAll(conversations);
-        }
+        final merged = <String, ChatConversationSummary>{
+          if (!initial)
+            for (final item in _conversations)
+              item.conversationId: item,
+          for (final item in conversations)
+            item.conversationId: item,
+        }.values.toList()
+          ..sort((a, b) => (b.lastMessageCreatedAt ?? DateTime(0)).compareTo(
+            a.lastMessageCreatedAt ?? DateTime(0),
+          ));
+        _conversations
+          ..clear()
+          ..addAll(merged);
         _isLoading = false;
         _isLoadingMore = false;
         _error = null;
