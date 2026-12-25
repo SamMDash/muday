@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
@@ -59,9 +61,46 @@ class ProductNotifier extends StateNotifier<ProductState> {
 
   // Track internal page for pagination
   int _currentPage = 1;
-  int _fetchGeneration = 0;
+  int _fetchGeneration = 0;\n  StreamSubscription<List<Product>>? _localCatalogueSubscription;\n  String? _watchedOwnerId;\n  ProductFilter _activeFilter = ProductFilter();\n  int _activeLimit = 20;
 
   ProductNotifier(this._productService, this._ref) : super(ProductState());
+
+  Future<void> _watchLocalCatalogue(String ownerId) async {
+    if (_watchedOwnerId == ownerId && _localCatalogueSubscription != null) {
+      return;
+    }
+    await _localCatalogueSubscription?.cancel();
+    _localCatalogueSubscription = null;
+    _watchedOwnerId = ownerId;
+    try {
+      final stream = await _productService.watchCachedProducts();
+      if (!mounted ||
+          _ref.read(authServiceProvider).user?.id != ownerId ||
+          !_ref.read(authServiceProvider).isAuthenticated) {
+        return;
+      }
+      _localCatalogueSubscription = stream.listen((products) {
+        if (!mounted ||
+            _ref.read(authServiceProvider).user?.id != ownerId ||
+            !_ref.read(authServiceProvider).isAuthenticated ||
+            products.isEmpty ||
+            _currentPage > 1) {
+          return;
+        }
+        final localPage = ProductService.filterAndPageCachedProducts(
+          products,
+          filter: _activeFilter,
+          page: 1,
+          limit: _activeLimit,
+        );
+        if (localPage.isNotEmpty) {
+          state = state.copyWith(products: localPage);
+        }
+      });
+    } catch (_) {
+      // The explicit cache read in fetchProducts remains available.
+    }
+  }
 
   /// Fetch products. Supports pagination via [page] and [append].
   /// If [append] is true, fetched products are appended to existing list.
@@ -93,6 +132,9 @@ class ProductNotifier extends StateNotifier<ProductState> {
     if (user == null || !user.isAdmin) {
       effectiveFilter = effectiveFilter.copyWith(status: 'approved');
     }
+    _activeFilter = effectiveFilter;
+    _activeLimit = limit;
+    unawaited(_watchLocalCatalogue(ownerId));
 
     // Local-first: show this page's filtered account cache immediately.
     if (!append && fetchPage == 1 && useCache) {
@@ -175,6 +217,16 @@ class ProductNotifier extends StateNotifier<ProductState> {
   void reset() {
     _fetchGeneration++;
     _currentPage = 1;
+    _watchedOwnerId = null;
+    _localCatalogueSubscription?.cancel();
+    _localCatalogueSubscription = null;
     state = ProductState();
+  }
+
+  @override
+  void dispose() {
+    _fetchGeneration++;
+    _localCatalogueSubscription?.cancel();
+    super.dispose();
   }
 }
