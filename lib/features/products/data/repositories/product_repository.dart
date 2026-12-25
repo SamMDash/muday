@@ -80,6 +80,36 @@ class ProductRepository {
     );
   }
 
+  /// Reads one product from the active account's local catalogue.
+  Future<Product?> getCachedProductById(
+    String productId, {
+    String? expectedUserId,
+  }) async {
+    if (kIsWeb || productId.trim().isEmpty) return null;
+    final auth = Supabase.instance.client.auth;
+    final userId = auth.currentUser?.id;
+    if (userId == null ||
+        auth.currentSession == null ||
+        (expectedUserId != null && expectedUserId != userId)) {
+      return null;
+    }
+    try {
+      final row = await _store.getById(
+        _entityType,
+        productId,
+        expectedUserId: userId,
+      );
+      if (Supabase.instance.client.auth.currentUser?.id != userId ||
+          Supabase.instance.client.auth.currentSession == null ||
+          row == null) {
+        return null;
+      }
+      return Product.fromJson(row.payload);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Read the local catalogue. LocalEntityStore requires a live authenticated
   /// Supabase session and returns no cross-account records.
   Future<List<Product>> getCachedProducts({String? expectedUserId}) async {
