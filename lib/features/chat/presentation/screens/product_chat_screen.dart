@@ -524,9 +524,11 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                               if (isMe) ...[
                                 const SizedBox(width: 8),
                                 Text(
-                                  message.isRead || message.readAt != null
-                                      ? 'Seen'
-                                      : 'Delivered',
+                                  message.isPending
+                                      ? 'Sending…'
+                                      : message.isRead || message.readAt != null
+                                          ? 'Seen'
+                                          : 'Delivered',
                                   style: AppDesignSystem.bodySmall.copyWith(
                                     color: AppDesignSystem.onPrimary.withValues(
                                       alpha: 0.82,
