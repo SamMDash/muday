@@ -3,7 +3,6 @@ import 'package:zemen/core/database/local_entity_store.dart';
 import 'package:zemen/core/services/database/database_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zemen/features/products/data/models/product.dart';
-import 'package:zemen/core/utils/app_logger.dart';
 
 /// Account-scoped SQLite repository for the authenticated product catalogue.
 class ProductRepository {
@@ -17,20 +16,16 @@ class ProductRepository {
     String? expectedUserId,
   }) async {
     if (kIsWeb || products.isEmpty) return;
-    try {
-      final records = <String, Map<String, dynamic>>{};
-      for (final product in products) {
-        if (product.id.isNotEmpty) records[product.id] = product.toJson();
-      }
-      if (records.isNotEmpty) {
-        await _store.upsertRecords(
-          entityType: _entityType,
-          records: records,
-          expectedUserId: expectedUserId,
-        );
-      }
-    } catch (e) {
-      AppLogger.warning('Skipping product local sync: $e');
+    final records = <String, Map<String, dynamic>>{};
+    for (final product in products) {
+      if (product.id.isNotEmpty) records[product.id] = product.toJson();
+    }
+    if (records.isNotEmpty) {
+      await _store.upsertRecords(
+        entityType: _entityType,
+        records: records,
+        expectedUserId: expectedUserId,
+      );
     }
   }
 
