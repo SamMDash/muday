@@ -5,7 +5,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    // AGP 9 provides built-in Kotlin; do not apply the legacy Kotlin Gradle Plugin.
+    // Flutter 3.50 compatibility mode: required by plugins not yet migrated to built-in Kotlin.
+    id("org.jetbrains.kotlin.android")
     id("dev.flutter.flutter-gradle-plugin")
 }
 
