@@ -10,6 +10,7 @@ void main() {
   late String infoPlist;
   late String pubspec;
   late String mainSource;
+  late String androidBuild;
 
   setUpAll(() {
     backgroundService = File('lib/core/sync/background_sync_service.dart').readAsStringSync();
@@ -19,6 +20,7 @@ void main() {
     infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
     pubspec = File('pubspec.yaml').readAsStringSync();
     mainSource = File('lib/main.dart').readAsStringSync();
+    androidBuild = File('android/app/build.gradle.kts').readAsStringSync();
   });
 
   group('Phase 7 background execution contract', () {
@@ -55,6 +57,10 @@ void main() {
     test('app resume and connectivity restoration request a best-effort OS run', () {
       expect(scheduler, contains('BackgroundSyncService.instance.scheduleOneOff()'));
       expect(mainSource, contains('BackgroundSyncService.instance.initialize()'));
+    });
+
+    test('Android minimum SDK matches Workmanager requirements', () {
+      expect(androidBuild, contains('minSdk = maxOf(flutter.minSdkVersion, 23)'));
     });
 
     test('iOS registers its permitted task and background fetch capability', () {
