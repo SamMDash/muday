@@ -125,6 +125,178 @@ class LocalOutboxProcessor {
             continue;
           }
 
+          if (mutationType == 'chat_message_read_receipt' &&
+              entityType == 'chat_message' &&
+              entityId is String) {
+            final payload = Map<String, dynamic>.from(
+              jsonDecode(row['payload'] as String) as Map,
+            );
+            final messageId = payload['id']?.toString();
+            final senderId = payload['sender_id']?.toString();
+            final receiverId = payload['receiver_id']?.toString();
+            final readAt = payload['read_at']?.toString();
+            final uuidPattern = RegExp(
+              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+              entityType == 'cart_sync' && entityId == owner) {
+            final payload = Map<String, dynamic>.from(
+              jsonDecode(row['payload'] as String) as Map,
+            );
+            final items = payload['items'];
+            if (items is! List ||
+                items.any(
+                  (item) =>
+                      item is! Map ||
+                      (item['product_id'] ?? '').toString().isEmpty ||
+                      int.tryParse((item['qty'] ?? '').toString()) == null ||
+                      int.parse((item['qty'] ?? '0').toString()) < 1 ||
+                      int.parse((item['qty'] ?? '0').toString()) > 99,
+                )) {
+              throw const FormatException('Cart outbox snapshot is invalid.');
+            }
+            if (client.auth.currentUser?.id != owner) break;
+            await client.from('carts').upsert({
+              'user_id': owner,
+              'cart_items': items,
+              'updated_at': DateTime.now().toIso8601String(),
+            }, onConflict: 'user_id');
+            if (client.auth.currentUser?.id != owner) break;
+            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
+            completed++;
+            continue;
+          }
+          if (mutationType != 'wishlist_upsert' ||
+              entityType != 'wishlist_sync' || entityId != owner) {
+            continue;
+          }
+
+          final payload = Map<String, dynamic>.from(
+            jsonDecode(row['payload'] as String) as Map,
+          );
+          final items = payload['items'];
+          if (items is! List) {
+            throw const FormatException('Wishlist outbox payload is invalid.');
+          }
+
+          if (client.auth.currentUser?.id != owner) break;
+          await client.from('wishlists').upsert({
+            'user_id': owner,
+            'wishlist_items': items,
+            'updated_at': DateTime.now().toIso8601String(),
+          }, onConflict: 'user_id');
+          if (client.auth.currentUser?.id != owner) break;
+
+          await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
+          completed++;
+        } catch (error, stackTrace) {
+          if (client.auth.currentUser?.id != owner) break;
+          final attempts = ((row['attempts'] as int?) ?? 0) + 1;
+          final exponent = (attempts - 1).clamp(0, 10).toInt();
+          final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
+          final message = error.toString();
+          final lowerMessage = message.toLowerCase();
+          final networkFailure = lowerMessage.contains('socket') ||
+              lowerMessage.contains('network') ||
+              lowerMessage.contains('connection') ||
+              lowerMessage.contains('timeout') ||
+              lowerMessage.contains('handshake') ||
+              lowerMessage.contains('host lookup') ||
+              lowerMessage.contains('failed to fetch') ||
+              lowerMessage.contains('xmlhttprequest') ||
+              lowerMessage.contains('networkerror') ||
+              lowerMessage.contains('network request failed');
+          final terminal = mutationType == 'chat_message_send' &&
+              !networkFailure;
+          try {
+            await _store.recordMutationFailure(
+              mutationId: mutationId,
+              attempts: attempts,
+              error: message.substring(
+                0,
+                message.length.clamp(0, 500).toInt(),
+              ),
+              delay: Duration(seconds: delaySeconds),
+              terminal: terminal,
+              expectedUserId: owner,
+            );
+          } catch (recordError, recordStack) {
+            _logger.e(
+              'Could not schedule outbox retry.',
+              error: recordError,
+              stackTrace: recordStack,
+            );
+          }
+          _logger.e(
+            terminal
+                ? 'Chat outbox mutation failed permanently; user retry is available.'
+                : 'Outbox mutation failed; retry scheduled.',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+    } catch (error, stackTrace) {
+      _logger.e(
+        'Could not read pending local mutations.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _isProcessing = false;
+    }
+    return completed;
+  }
+}
+,
+              caseSensitive: false,
+            );
+            if (messageId != entityId ||
+                messageId == null ||
+                !uuidPattern.hasMatch(messageId) ||
+                receiverId != owner ||
+                senderId == null ||
+                !uuidPattern.hasMatch(senderId) ||
+                senderId == owner ||
+                readAt == null ||
+                DateTime.tryParse(readAt) == null) {
+              throw const FormatException('Chat read-receipt payload is invalid.');
+            }
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) {
+              break;
+            }
+            final updated = await client
+                .from('chat_messages')
+                .update({'is_read': true, 'read_at': readAt})
+                .eq('id', messageId)
+                .eq('sender_id', senderId)
+                .eq('receiver_id', owner)
+                .or('is_read.eq.false,is_read.is.null')
+                .select('id, receiver_id, is_read');
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) {
+              break;
+            }
+            if (updated.isEmpty) {
+              final existing = await client
+                  .from('chat_messages')
+                  .select('id, receiver_id, is_read')
+                  .eq('id', messageId)
+                  .eq('receiver_id', owner)
+                  .maybeSingle();
+              if (existing == null ||
+                  existing['receiver_id']?.toString() != owner ||
+                  existing['is_read'] != true) {
+                throw StateError('Chat read receipt could not be confirmed.');
+              }
+            }
+            await _store.acknowledgeMutation(
+              mutationId,
+              expectedUserId: owner,
+            );
+            completed++;
+            continue;
+          }
+
           if (mutationType == 'cart_snapshot_upsert' &&
               entityType == 'cart_sync' && entityId == owner) {
             final payload = Map<String, dynamic>.from(
