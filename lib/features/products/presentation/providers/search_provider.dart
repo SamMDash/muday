@@ -64,6 +64,7 @@ class SearchState {
 
 class SearchNotifier extends StateNotifier<SearchState> {
   final ProductService _productService;
+  StreamSubscription<List<Product>>? _localCatalogueSubscription;
 
   SearchNotifier({required ProductService productService})
     : _productService = productService,
@@ -113,7 +114,10 @@ class SearchNotifier extends StateNotifier<SearchState> {
     try {
       // Hydrate the signed-in account's local catalogue before waiting for
       // Supabase. The service rejects reads without a valid session.
-      cached = await _productService.getCachedProducts(\n        filter: ProductFilter(status: 'approved'),\n        limit: 5000,\n      );
+      cached = await _productService.getCachedProducts(
+        filter: ProductFilter(status: 'approved'),
+        limit: 5000,
+      );
       if (!_isCurrent(generation)) return;
       if (cached.isNotEmpty) {
         _setProducts(cached, isLoading: true);
