@@ -314,11 +314,26 @@ class LocalEntityStore {
       }
       final existing = await txn.query(
         'local_entities',
-        columns: ['entity_id'],
+        columns: ['entity_id', 'sync_state', 'deleted_at'],
         where: 'owner_user_id = ? AND entity_type = ?',
         whereArgs: [owner, entityType],
       );
-      final keepIds = records.keys.toSet();
+      final queued = await txn.query(
+        'sync_outbox',
+        columns: ['entity_id'],
+        where: 'owner_user_id = ? AND entity_type = ? '
+            "AND status IN ('pending', 'failed')",
+        whereArgs: [owner, entityType],
+      );
+      // A remote snapshot must never overwrite or erase a local intent that
+      // has not been acknowledged, including terminally failed user retries.
+      final protectedIds = <String>{
+        for (final row in queued) row['entity_id']! as String,
+        for (final row in existing)
+          if (row['sync_state'] == 'pending' || row['deleted_at'] != null)
+            row['entity_id']! as String,
+      };
+      final keepIds = {...records.keys, ...protectedIds};
       for (final row in existing) {
         final id = row['entity_id']! as String;
         if (!keepIds.contains(id)) {
@@ -330,6 +345,7 @@ class LocalEntityStore {
         }
       }
       for (final entry in records.entries) {
+        if (protectedIds.contains(entry.key)) continue;
         await txn.insert(
           'local_entities',
           {
