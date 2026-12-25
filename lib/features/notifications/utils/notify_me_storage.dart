@@ -88,9 +88,17 @@ class NotifyMeStorage {
       for (final item in items)
         if (item.id.isNotEmpty) item.id: item.toJson(),
     };
-    await _store.replaceSnapshot(
+    await _store.replaceSnapshotAndEnqueueMutation(
       entityType: _entityType,
       records: records,
+      mutationEntityType: 'notify_me_sync',
+      mutationEntityId: userId,
+      mutationPayload: {
+        'items': items.map((item) => item.toJson()).toList(),
+      },
+      mutationType: 'notify_me_snapshot_upsert',
+      mutationId: 'notify-me-' + userId + '-' +
+          DateTime.now().microsecondsSinceEpoch.toString(),
       expectedUserId: userId,
     );
   }
@@ -147,11 +155,24 @@ class NotifyMeStorage {
     );
   }
 
+  static Future<bool> hasPendingSync({required String userId}) async {
+    if (!_isActiveUser(userId)) return false;
+    final pending = await _store.getById(
+      'notify_me_sync',
+      userId,
+      expectedUserId: userId,
+    );
+    return pending != null && pending.syncState == 'pending';
+  }
+
   static Future<List<NotifyMeItem>> mergeWithServerNotifyMeList(
     List<NotifyMeItem> serverItems, {
     required String userId,
   }) async {
     final localItems = await getLocalNotifyMeList(userId: userId);
+    // The local snapshot is authoritative until its durable server write is
+    // acknowledged; never merge an old remote list back over a pending removal.
+    if (await hasPendingSync(userId: userId)) return localItems;
     final mergedItems = <NotifyMeItem>[];
     final seen = <String>{};
     for (final item in [...serverItems, ...localItems]) {
