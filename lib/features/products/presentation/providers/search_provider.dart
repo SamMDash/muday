@@ -77,7 +77,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
 
   void resetForAccountChange() {
     _loadGeneration++;
-    _localCatalogueSubscription?.cancel();
+    unawaited(_localCatalogueSubscription?.cancel() ?? Future<void>.value());
     _localCatalogueSubscription = null;
     state = SearchState.initial();
   }
@@ -85,7 +85,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
   @override
   void dispose() {
     _loadGeneration++;
-    _localCatalogueSubscription?.cancel();
+    unawaited(_localCatalogueSubscription?.cancel() ?? Future<void>.value());
     super.dispose();
   }
 
