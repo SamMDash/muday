@@ -6,6 +6,8 @@ import 'package:zemen/core/sync/connectivity_handler.dart';
 import 'package:zemen/core/sync/sync_manager.dart';
 import 'package:zemen/core/sync/local_outbox_processor.dart';
 import 'package:zemen/core/sync/delta_sync_processor.dart';
+import 'package:zemen/core/sync/sync_execution_lock.dart';
+import 'package:zemen/core/sync/background_sync_service.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
 /// Configuration for sync scheduler
@@ -93,7 +95,10 @@ class SyncScheduler {
     // Resume is another silent synchronization trigger. It never blocks
     // the resumed frame or displays an offline/sync status banner.
     _lifecycleObserver = _ResumeSyncObserver(() {
-      if (_connectivity.isOnline) unawaited(_performSync());
+      if (_connectivity.isOnline) {
+        unawaited(_performSync());
+        unawaited(BackgroundSyncService.instance.scheduleOneOff());
+      }
     });
     WidgetsBinding.instance.addObserver(_lifecycleObserver!);
 
@@ -197,6 +202,7 @@ class SyncScheduler {
     if (!_connectivity.isOnline) return;
 
     _logger.d('Device came online - triggering sync');
+    unawaited(BackgroundSyncService.instance.scheduleOneOff());
     await _performSync();
   }
 
@@ -219,6 +225,13 @@ class SyncScheduler {
       return;
     }
 
+    final lockToken = await SyncExecutionLock.instance.acquire(
+      Supabase.instance.client.auth.currentUser!.id,
+    );
+    if (lockToken == null) {
+      _logger.d('Another foreground/background worker owns the sync lease');
+      return;
+    }
     _isSyncing = true;
 
     try {
@@ -246,6 +259,7 @@ class SyncScheduler {
       _logger.e('Error during sync', error: e);
     } finally {
       _isSyncing = false;
+      await SyncExecutionLock.instance.release(lockToken);
     }
   }
 
