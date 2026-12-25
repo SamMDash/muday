@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/sync/connectivity_handler.dart';
-import '../../../core/sync/local_outbox_processor.dart';
+import 'package:zemen/core/sync/connectivity_handler.dart';
+import 'package:zemen/core/sync/local_outbox_processor.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import '../../../auth/services/auth_service.dart';
 import '../../utils/notify_me_storage.dart';
