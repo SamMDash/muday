@@ -14,10 +14,14 @@ final chatProvider = StateNotifierProvider<ChatNotifier, ChatState>((ref) {
       if (next.isAuthenticated) {
         notifier.fetchUnreadCount();
         notifier._startRealtimeSubscription();
+        notifier._startCachedUnreadSubscription();
         notifier._startPolling();
       }
     }
   });
+  if (ref.read(authServiceProvider).isAuthenticated) {
+    notifier.initialize();
+  }
   return notifier;
 });
 
@@ -54,6 +58,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
   final Ref _ref;
   Timer? _pollTimer;
   RealtimeChannel? _messageChannel;
+  StreamSubscription<int>? _cachedUnreadSubscription;
   int _fetchGeneration = 0;
 
   ChatNotifier(this._service, this._ref) : super(const ChatState());
@@ -61,7 +66,22 @@ class ChatNotifier extends StateNotifier<ChatState> {
   void initialize() {
     fetchUnreadCount();
     _startRealtimeSubscription();
+    _startCachedUnreadSubscription();
     _startPolling();
+  }
+
+  void _startCachedUnreadSubscription() {
+    _cachedUnreadSubscription?.cancel();
+    final ownerId = _ref.read(authServiceProvider).user?.id;
+    if (ownerId == null) return;
+    _cachedUnreadSubscription = _service.watchCachedUnreadCount().listen((count) {
+      if (!mounted ||
+          _ref.read(authServiceProvider).user?.id != ownerId ||
+          !_ref.read(authServiceProvider).isAuthenticated) {
+        return;
+      }
+      state = state.copyWith(unreadCount: count, isLoading: false);
+    });
   }
 
   void _startRealtimeSubscription() {
@@ -85,6 +105,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
   void dispose() {
     _pollTimer?.cancel();
     _messageChannel?.unsubscribe();
+    _cachedUnreadSubscription?.cancel();
     super.dispose();
   }
 
@@ -126,6 +147,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
     _pollTimer?.cancel();
     _messageChannel?.unsubscribe();
     _messageChannel = null;
+    _cachedUnreadSubscription?.cancel();
+    _cachedUnreadSubscription = null;
     state = const ChatState();
   }
 }
