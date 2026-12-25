@@ -9,6 +9,7 @@ import 'package:zemen/features/home/presentation/widgets/banners/banner_base.dar
     show fetchDailySelection;
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/services/product_service.dart';
+import 'package:zemen/features/subscription/utils/featured_product_curator.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/widgets/error_boundary_image.dart';
 
@@ -54,20 +55,18 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
 
   Future<void> _loadFeaturedProduct() async {
     try {
-      final selection = await fetchDailySelection(
-        _productService,
-        'subscription_banner_featured',
-        limit: 12,
-      );
-      final products = selection.pool
-          .whereType<Product>()
-          .toList();
-      if (products.isEmpty && selection.product != null) {
-        products.add(selection.product as Product);
-      }
+      // Fetch one shared catalogue pool for both preview and paid members.
+      // The curator filters unavailable/unapproved items and balances the edit
+      // across new arrivals, trending/bestsellers, promotions and quality.
+      final result = await _productService.fetchProducts(limit: 40);
+      final products = (result['products'] as List?)
+              ?.whereType<Product>()
+              .toList() ??
+          <Product>[];
+      final curated = FeaturedProductCurator.select(products, limit: 5);
       if (!mounted) return;
       setState(() {
-        _featuredProducts = products.take(5).toList();
+        _featuredProducts = curated;
         _isLoading = false;
         _activeIndex = 0;
       });
