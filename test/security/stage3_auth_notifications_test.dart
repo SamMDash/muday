@@ -72,7 +72,8 @@ void main() {
 
     test('profile email synchronization is left to the auth-user database trigger', () {
       expect(authService.contains('final emailUpdated = await updateEmail(email, nonce: emailChangeNonce);'), isTrue);
-      expect(authService.contains('if (updates.isNotEmpty)'), isTrue);
+      expect(authService.contains('if (updates.isEmpty) return true;'), isTrue);
+      expect(authService.contains("updates['email']"), isFalse);
     });
 
     test('canonical web and native callback URLs are allowlisted', () {
