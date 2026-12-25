@@ -32,7 +32,19 @@ class FeaturedProductCurator {
     // carousel jumps during rebuilds or depending on random runtime state.
     double score(Product product) {
       final rotation = _stableDailyTieBreak(product.id, dayKey);
-      return product.trendingScore + rotation;
+      final rating = product.rating.clamp(0.0, 5.0);
+      final reviewSignal = product.numReviews.clamp(0, 40) / 40.0;
+      final freshness = product.isNewArrival ? 18.0 : 0.0;
+      final demand = product.isBestseller ? 24.0 : 0.0;
+      final promotion = (product.isOnSale || (product.discount ?? 0) > 0)
+          ? 10.0 + ((product.discount ?? 0).clamp(0.0, 50.0) / 10.0)
+          : 0.0;
+      final socialProof = (rating / 5.0 * 25.0) + reviewSignal * 15.0;
+      final ageDays = product.createdAt == null
+          ? null
+          : day.difference(product.createdAt!).inDays;
+      final recency = ageDays != null && ageDays <= 30 ? 8.0 : 0.0;
+      return freshness + demand + promotion + socialProof + recency + rotation;
     }
 
     Product? choose(bool Function(Product) predicate) {
