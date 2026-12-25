@@ -699,7 +699,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // its centered maximum-width layout, with only a minimal outer gutter.
     final horizontalContentPadding = WebLayout.isDesktopWeb(context)
         ? ((screenWidth - WebLayout.contentMaxWidth) / 2).clamp(8.0, 600.0)
-        : (isMobileShop ? 2.0 : 6.0);
+        : (isMobileShop ? 3.0 : 9.0);
 
     return Stack(
       children: [
@@ -731,7 +731,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SubscriptionBanner(),
+                            SubscriptionBanner(heightScale: 1.25),
                             _buildTeaserSection(
                               title: 'Trending',
                               isLimitedAccess: isLimitedAccess,
