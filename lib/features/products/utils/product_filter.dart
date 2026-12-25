@@ -112,6 +112,7 @@ class ProductFilter {
   ProductFilter copyWith({
     RangeValues? priceRange,
     List<String>? categoryIds,
+    List<String>? brandIds,
     List<String>? tags,
     String? searchQuery,
     double? minRating,
@@ -124,6 +125,7 @@ class ProductFilter {
     return ProductFilter(
       priceRange: priceRange ?? this.priceRange,
       categoryIds: categoryIds ?? this.categoryIds,
+      brandIds: brandIds ?? this.brandIds,
       tags: tags ?? this.tags,
       searchQuery: searchQuery ?? this.searchQuery,
       minRating: minRating ?? this.minRating,
