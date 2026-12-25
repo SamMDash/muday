@@ -346,6 +346,21 @@ class ProductService {
   // Missing methods for compatibility
   Future<List<String>> getMainCategories({bool useCache = true}) async {
     final requestUserId = _requireAuthenticatedUserId();
+    if (useCache) {
+      try {
+        final cached = await _repository.getCachedCategoryNames(
+          'catalog_category',
+          expectedUserId: requestUserId,
+        );
+        if (_currentUserId != requestUserId) return [];
+        if (cached.isNotEmpty) {
+          unawaited(_refreshMainCategoriesSnapshot(requestUserId));
+          return cached;
+        }
+      } catch (_) {
+        // Continue to the remote source on a cold/unavailable local cache.
+      }
+    }
     try {
       final response = await _client
           .from('product_categories')
@@ -412,6 +427,25 @@ class ProductService {
     final cacheType = normalizedBrand == null
         ? null
         : 'catalog_subcategory_$normalizedBrand';
+    if (useCache && cacheType != null) {
+      try {
+        final cached = await _repository.getCachedCategoryNames(
+          cacheType,
+          expectedUserId: requestUserId,
+        );
+        if (_currentUserId != requestUserId) return [];
+        if (cached.isNotEmpty) {
+          unawaited(_refreshSubCategoriesSnapshot(
+            requestUserId,
+            normalizedBrand!,
+            cacheType,
+          ));
+          return cached;
+        }
+      } catch (_) {
+        // Continue to remote lookup on a cold cache.
+      }
+    }
     try {
       final response = await _client
           .from('product_categories')
@@ -456,6 +490,62 @@ class ProductService {
     }
     if (_currentUserId != requestUserId) return [];
     return [category ?? 'GENERAL'];
+  }
+
+  Future<void> _refreshMainCategoriesSnapshot(String ownerId) async {
+    try {
+      final response = await _client
+          .from('product_categories')
+          .select('category')
+          .eq('is_active', true)
+          .order('display_order');
+      if (_currentUserId != ownerId) return;
+      final categories = (response as List)
+          .map((item) => (item['category'] as String?)?.trim().toUpperCase())
+          .whereType<String>()
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList();
+      if (categories.isEmpty) return;
+      if (!categories.contains('OTHERS')) categories.add('OTHERS');
+      await _repository.syncCategoryNames(
+        'catalog_category',
+        categories,
+        expectedUserId: ownerId,
+      );
+    } catch (error) {
+      logger.w('Background category refresh failed: $error');
+    }
+  }
+
+  Future<void> _refreshSubCategoriesSnapshot(
+    String ownerId,
+    String brand,
+    String cacheType,
+  ) async {
+    try {
+      final response = await _client
+          .from('product_categories')
+          .select('subcategory')
+          .eq('category', brand)
+          .eq('is_active', true)
+          .order('display_order');
+      if (_currentUserId != ownerId) return;
+      final categories = (response as List)
+          .map((item) => (item['subcategory'] as String?)?.trim())
+          .whereType<String>()
+          .where((name) => name.isNotEmpty)
+          .toList();
+      if (categories.isNotEmpty) {
+        await _repository.syncCategoryNames(
+          cacheType,
+          categories,
+          expectedUserId: ownerId,
+        );
+      }
+    } catch (error) {
+      logger.w('Background subcategory refresh failed: $error');
+    }
   }
 
   Future<void> clearCache() async {
