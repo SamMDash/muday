@@ -179,9 +179,9 @@ Completed foundation:
 - removed the artificial two-second splash delay.
 
 Remaining implementation work (required before calling the system complete):
-1. Finish migrating remaining feature providers and the signed-in user's profile editing flow to local-first reactive state. Seller discovery and seller detail screens now observe SQLite; the authenticated account profile remains securely persisted and hydrated locally, but its edit/read path still needs a dedicated repository contract and reactive provider.
+1. Finish migrating remaining feature providers to local-first reactive state. Seller discovery and seller detail screens now observe SQLite; profile edits update the authenticated `AuthState` and secure profile snapshot optimistically, with an account-scoped secure patch retried on reconnect. Email identity changes and profile-photo uploads remain online-only.
 2. Complete domain-specific mapping, indexing, pagination, and automated tests. Order creation and chat sending still require network access.
-3. Continue expanding the deployed monotonic change feed beyond cart, wishlist, chat, and buyer order history. Profile changes, seller records, and address records still need dedicated feed contracts and tests.
+3. Continue expanding the deployed monotonic change feed beyond cart, wishlist, chat, and buyer order history. Profile changes made on another device, seller records, and address records still need dedicated feed contracts and tests; local profile edits use a separate secure retry queue rather than the generic outbox.
 4. Expand the typed outbox handler registry beyond cart and wishlist snapshots, add server-side idempotency receipts for mutation UUIDs, and define domain conflict handling. The new generic processor must not write arbitrary tables; each additional handler must use its domain's verified RLS/RPC contract.
 5. Add best-effort OS background scheduling and automated airplane-mode, account-switch, logout, token-expiry, remote-revocation, and cross-device delta tests. The OS may suspend background work, so correctness still relies on startup, connectivity, and resume triggers.
 
