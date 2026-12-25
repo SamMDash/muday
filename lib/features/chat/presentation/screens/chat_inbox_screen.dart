@@ -35,6 +35,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   int _inboxGeneration = 0;
   String? _activeUserId;
   RealtimeChannel? _inboxChannel;
+  StreamSubscription<List<ChatConversationSummary>>? _cachedInboxSubscription;
   Timer? _realtimeRefreshDebounce;
 
   late final ChatService _chatService;
@@ -44,8 +45,44 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     super.initState();
     _chatService = ref.read(chatServiceProvider);
     _activeUserId = ref.read(authServiceProvider).user?.id;
+    _cachedInboxSubscription = _chatService.watchCachedConversations().listen(
+      _handleCachedInboxSnapshot,
+    );
     if (_activeUserId != null) _subscribeToInbox(_activeUserId!);
     _loadConversations(initial: true);
+  }
+
+  void _handleCachedInboxSnapshot(
+    List<ChatConversationSummary> cached,
+  ) {
+    if (!mounted ||
+        _activeUserId == null ||
+        ref.read(authServiceProvider).user?.id != _activeUserId) {
+      return;
+    }
+    // Do not replace a cold-cache loading state with an empty placeholder;
+    // the first server fetch will decide whether the inbox is truly empty.
+    if (cached.isEmpty && _isLoading) return;
+
+    setState(() {
+      if (cached.isEmpty) {
+        _conversations.clear();
+        return;
+      }
+      // Keep already loaded older pages while replacing entries that received
+      // a newer durable delta snapshot.
+      final merged = <String, ChatConversationSummary>{
+        for (final item in _conversations) item.conversationId: item,
+        for (final item in cached) item.conversationId: item,
+      }.values.toList()
+        ..sort((a, b) => (b.lastMessageCreatedAt ?? DateTime(0)).compareTo(
+          a.lastMessageCreatedAt ?? DateTime(0),
+        ));
+      _conversations
+        ..clear()
+        ..addAll(merged);
+      _isLoading = false;
+    });
   }
 
   void _subscribeToInbox(String userId) {
@@ -58,6 +95,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   @override
   void dispose() {
     _realtimeRefreshDebounce?.cancel();
+    _cachedInboxSubscription?.cancel();
     final channel = _inboxChannel;
     if (channel != null) {
       unawaited(_chatService.disposeConversationChannel(channel));
