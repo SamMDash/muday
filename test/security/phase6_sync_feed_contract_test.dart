@@ -48,8 +48,8 @@ void main() {
       final end = migration.indexOf('revoke all on function private.capture_profile_sync_change()', start);
       final body = migration.substring(start, end);
       expect(body, contains("'notification_preferences'"));
+      expect(body, contains("'role', new.role"));
       expect(body, isNot(contains("'email'")));
-      expect(body, isNot(contains("'role'")));
       expect(body, isNot(contains("'registration_fee_paid'")));
     });
 
@@ -58,8 +58,8 @@ void main() {
       final end = migration.indexOf('revoke all on function private.capture_seller_profile_sync_change()', start);
       final body = migration.substring(start, end);
       expect(body, contains("'seller_profile'"));
-      expect(body, isNot(contains("'approval_status'")));
-      expect(body, isNot(contains("'is_verified'")));
+      expect(body, contains("'approval_status'"));
+      expect(body, contains("'is_verified'"));
       expect(body, isNot(contains("'email'")));
     });
 
