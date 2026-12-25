@@ -66,7 +66,7 @@ class ShopTheLatestSectionState extends ConsumerState<ShopTheLatestSection> {
   ) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 0.0 : AppDesignSystem.spaceXL,
+        horizontal: isMobile ? 3.0 : AppDesignSystem.spaceXL,
         vertical: isMobile ? AppDesignSystem.spaceSM : AppDesignSystem.spaceMD,
       ),
       child: Row(
