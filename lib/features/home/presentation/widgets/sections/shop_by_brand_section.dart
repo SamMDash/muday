@@ -207,7 +207,7 @@ class ShopByBrandSection extends ConsumerWidget {
     if (displaySellersList.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: AppDesignSystem.getResponsivePadding(context).left,
+          horizontal: AppDesignSystem.getHomeContentInset(context),
           vertical: AppDesignSystem.spaceMD,
         ),
         child: Column(
