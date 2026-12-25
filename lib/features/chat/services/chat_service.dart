@@ -888,13 +888,90 @@ class ChatService {
     });
   }
 
+  Future<List<String>> _queueCachedReadReceipts({
+    required String ownerId,
+    required String otherUserId,
+    required String? productId,
+  }) async {
+    final rows = await _localStore.getAll(
+      'chat_message',
+      expectedUserId: ownerId,
+    );
+    if (_client.auth.currentUser?.id != ownerId ||
+        _client.auth.currentSession == null) {
+      return const [];
+    }
+    final readAt = DateTime.now().toUtc().toIso8601String();
+    final queuedIds = <String>[];
+    for (final row in rows) {
+      final payload = Map<String, dynamic>.from(row.payload);
+      if (payload['receiver_id']?.toString() != ownerId ||
+          payload['sender_id']?.toString() != otherUserId ||
+          payload['is_read'] == true ||
+          payload['product_id']?.toString() != productId) {
+        continue;
+      }
+      if (_client.auth.currentUser?.id != ownerId ||
+          _client.auth.currentSession == null) {
+        break;
+      }
+      final messageId = row.entityId;
+      payload['is_read'] = true;
+      payload['read_at'] = readAt;
+      await _localStore.save(
+        entityType: 'chat_message',
+        entityId: messageId,
+        payload: payload,
+        mutationType: 'chat_message_read_receipt',
+        mutationId: 'chat-read-$messageId',
+        expectedUserId: ownerId,
+      );
+      queuedIds.add(messageId);
+    }
+    return queuedIds;
+  }
+
+  Future<void> _updateCachedReadReceipts({
+    required String ownerId,
+    required List<String> messageIds,
+  }) async {
+    if (messageIds.isEmpty) return;
+    final rows = await _localStore.getAll(
+      'chat_message',
+      expectedUserId: ownerId,
+    );
+    if (_client.auth.currentUser?.id != ownerId ||
+        _client.auth.currentSession == null) {
+      return;
+    }
+    final readAt = DateTime.now().toUtc().toIso8601String();
+    final records = <String, Map<String, dynamic>>{};
+    for (final row in rows) {
+      if (!messageIds.contains(row.entityId)) continue;
+      records[row.entityId] = {
+        ...row.payload,
+        'is_read': true,
+        'read_at': readAt,
+      };
+    }
+    if (records.isNotEmpty) {
+      await _localStore.upsertRecords(
+        entityType: 'chat_message',
+        records: records,
+        expectedUserId: ownerId,
+      );
+    }
+  }
+
   Future<List<String>> markMessagesRead({
     required String? productId,
     String? sellerId,
     String? buyerId,
   }) async {
     final user = _client.auth.currentUser;
-    if (user == null) return const [];
+    if (user == null || _client.auth.currentSession == null) {
+      return const [];
+    }
 
     final otherUserId =
         sellerId == user.id
@@ -902,7 +979,15 @@ class ChatService {
             : buyerId == user.id
             ? sellerId
             : sellerId ?? buyerId;
-    if (otherUserId == null) return const [];
+    if (otherUserId == null || otherUserId == user.id) return const [];
+
+    if (ConnectivityHandler.instance.isOffline) {
+      return _queueCachedReadReceipts(
+        ownerId: user.id,
+        otherUserId: otherUserId,
+        productId: productId,
+      );
+    }
 
     var query = _client.from('chat_messages').update({
       'is_read': true,
@@ -920,7 +1005,17 @@ class ChatService {
         .eq('receiver_id', user.id)
         .or('is_read.eq.false,is_read.is.null')
         .select('id');
-    return updated.map<String>((row) => row['id'].toString()).toList();
+    if (_client.auth.currentUser?.id != user.id ||
+        _client.auth.currentSession == null) {
+      return const [];
+    }
+    final messageIds =
+        updated.map<String>((row) => row['id'].toString()).toList();
+    await _updateCachedReadReceipts(
+      ownerId: user.id,
+      messageIds: messageIds,
+    );
+    return messageIds;
   }
 
   Future<ChatConversationSummary?> getConversationSummary({
