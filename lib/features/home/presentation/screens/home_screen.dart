@@ -920,7 +920,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
 
               // Grid (as a Sliver)
-              if (shopIsLoading)
+              if (shopIsLoading && shopDisplayProducts.isEmpty)
                 SliverPadding(
                   padding: EdgeInsets.symmetric(horizontal: horizontalContentPadding),
                   sliver: SliverToBoxAdapter(child: SkeletonLoading.productGrid()),
