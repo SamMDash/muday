@@ -1,0 +1,111 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late String migration;
+  late String deltaProcessor;
+  late String localEntityStore;
+  late String authService;
+  late String addressService;
+  late String addressProvider;
+  late String scheduler;
+
+  setUpAll(() {
+    migration = File(
+      'supabase/migrations/20261225200000_profile_seller_address_sync_feed.sql',
+    ).readAsStringSync();
+    deltaProcessor = File('lib/core/sync/delta_sync_processor.dart').readAsStringSync();
+    localEntityStore = File('lib/core/database/local_entity_store.dart').readAsStringSync();
+    authService = File('lib/features/auth/services/auth_service.dart').readAsStringSync();
+    addressService = File('lib/features/profile/services/address_service.dart').readAsStringSync();
+    addressProvider = File('lib/features/profile/presentation/providers/address_provider.dart').readAsStringSync();
+    scheduler = File('lib/core/sync/sync_scheduler.dart').readAsStringSync();
+  });
+
+  group('Phase 6 durable change-feed contract', () {
+    test('adds only the intended profile, seller, and address feed types', () {
+      expect(migration, contains("'profile'"));
+      expect(migration, contains("'seller_profile'"));
+      expect(migration, contains("'profile_address'"));
+      expect(migration, contains('user_sync_changes_entity_type_check'));
+    });
+
+    test('feed reads remain owner-scoped and trigger functions are not callable by clients', () {
+      expect(migration, contains('private.capture_profile_sync_change'));
+      expect(migration, contains('private.capture_seller_profile_sync_change'));
+      expect(migration, contains('private.capture_profile_address_sync_change'));
+      expect(migration, contains('security definer'));
+      expect(migration, contains("set search_path = ''"));
+      expect(migration, contains('from public, anon, authenticated'));
+      expect(migration, contains('pg_advisory_xact_lock'));
+    });
+
+    test('profile projection does not replicate auth identity or role state', () {
+      final start = migration.indexOf('create or replace function private.capture_profile_sync_change()');
+      final end = migration.indexOf('revoke all on function private.capture_profile_sync_change()', start);
+      final body = migration.substring(start, end);
+      expect(body, contains("'notification_preferences'"));
+      expect(body, isNot(contains("'email'")));
+      expect(body, isNot(contains("'role'")));
+      expect(body, isNot(contains("'registration_fee_paid'")));
+    });
+
+    test('seller projection excludes approval and verification authority', () {
+      final start = migration.indexOf('create or replace function private.capture_seller_profile_sync_change()');
+      final end = migration.indexOf('revoke all on function private.capture_seller_profile_sync_change()', start);
+      final body = migration.substring(start, end);
+      expect(body, contains("'seller_profile'"));
+      expect(body, isNot(contains("'approval_status'")));
+      expect(body, isNot(contains("'is_verified'")));
+      expect(body, isNot(contains("'email'")));
+    });
+
+    test('address changes include owner-bound payloads and delete tombstones', () {
+      final start = migration.indexOf('create or replace function private.capture_profile_address_sync_change()');
+      final end = migration.indexOf('revoke all on function private.capture_profile_address_sync_change()', start);
+      final body = migration.substring(start, end);
+      expect(body, contains("v_owner := new.user_id"));
+      expect(body, contains("'user_id', new.user_id"));
+      expect(body, contains("v_deleted_at := (pg_catalog.extract"));
+      expect(body, contains("values (v_owner, 'profile_address'"));
+    });
+
+    test('client pulls all three new feed types and validates owner projections', () {
+      expect(deltaProcessor, contains("'profile'"));
+      expect(deltaProcessor, contains("'seller_profile'"));
+      expect(deltaProcessor, contains("'profile_address'"));
+      expect(deltaProcessor, contains('Profile feed projection is invalid'));
+      expect(deltaProcessor, contains('Seller profile feed projection is invalid'));
+      expect(deltaProcessor, contains('Address feed projection is invalid'));
+      expect(deltaProcessor, contains('sequence <= previousSequence'));
+    });
+
+    test('delta application never overwrites pending or failed local intent', () {
+      expect(localEntityStore, contains("'sync_state', 'failed'"));
+      expect(localEntityStore, contains('Unresolved local mutation blocks delta'));
+      expect(localEntityStore, contains("'seller': payload"));
+      expect(localEntityStore, contains("'products': existingPayload['products']"));
+    });
+
+    test('profile and seller deltas reconcile into authenticated local identity', () {
+      expect(authService, contains("_localEntityStore.watch('profile')"));
+      expect(authService, contains("_localEntityStore.watch('seller_profile')"));
+      expect(authService, contains('loadPendingProfileUpdates'));
+      expect(authService, contains('payload[\'id\']?.toString() != current.id'));
+    });
+
+    test('address provider observes local and cross-device SQLite changes', () {
+      expect(addressService, contains("watch('profile_address')"));
+      expect(addressProvider, contains('_service.watchAddresses()'));
+      expect(addressProvider, contains('_applyLocalAddressSnapshot'));
+    });
+
+    test('realtime only wakes the durable cursor pull for the active owner', () {
+      expect(migration, contains('alter publication supabase_realtime add table public.user_sync_changes'));
+      expect(scheduler, contains("table: 'user_sync_changes'"));
+      expect(scheduler, contains("column: 'user_id'"));
+      expect(scheduler, contains('_performSync()'));
+    });
+  });
+}
