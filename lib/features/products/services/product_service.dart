@@ -65,7 +65,7 @@ class ProductService {
         expectedUserId: requestUserId,
       );
       if (_currentUserId != requestUserId) return [];
-      return _filterAndPageCachedProducts(
+      return filterAndPageCachedProducts(
         products,
         filter: filter,
         exactBrand: exactBrand,
