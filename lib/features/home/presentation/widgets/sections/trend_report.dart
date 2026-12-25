@@ -109,7 +109,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
         children: [
           // Header with trending indicator
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.spaceLG),
+            padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getHomeContentInset(context)),
             child: Row(
               children: [
                 Container(
@@ -157,7 +157,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
           if (_isLoadingTrends)
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceLG,
+                horizontal: AppDesignSystem.getHomeContentInset(context),
               ),
               child: _buildMasonryColumns(
                 context,
@@ -188,7 +188,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
           else if (displayProducts.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceLG,
+                horizontal: AppDesignSystem.getHomeContentInset(context),
               ),
               child: Center(
                 child: Text(
@@ -202,7 +202,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
           else
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.spaceLG,
+                horizontal: AppDesignSystem.getHomeContentInset(context),
               ),
               child: _buildMasonryColumns(
                 context,
