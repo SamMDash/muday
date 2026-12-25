@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,6 +12,7 @@ import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/sync/delta_sync_processor.dart';
 import 'package:zemen/core/sync/local_outbox_processor.dart';
 import 'package:zemen/core/sync/sync_execution_lock.dart';
+import 'package:zemen/core/sync/sync_manager.dart';
 import 'package:zemen/features/auth/services/secure_supabase_local_storage.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 
@@ -66,6 +68,18 @@ void mudayBackgroundCallbackDispatcher() {
       if (token == null) return true;
 
       try {
+        if (client.auth.currentUser?.id != owner ||
+            client.auth.currentSession == null) {
+          return true;
+        }
+        final dio = Dio(BaseOptions(
+          baseUrl: SupabaseConfig.url,
+          connectTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+          receiveTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+          sendTimeout: const Duration(seconds: ApiConfig.timeoutSeconds),
+          contentType: 'application/json',
+        ));
+        await SyncManager.instance.processPendingOperations(dio);
         if (client.auth.currentUser?.id != owner ||
             client.auth.currentSession == null) {
           return true;
