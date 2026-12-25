@@ -127,12 +127,20 @@ class ModerationService {
     if (user == null) return <String>{};
 
     final prefs = await SharedPreferences.getInstance();
+    if (_supabase.auth.currentUser?.id != user.id ||
+        _supabase.auth.currentSession == null) {
+      return <String>{};
+    }
     final key = _blockedUsersKey(user.id);
     try {
       final rows = await _supabase
           .from('user_blocks')
           .select('blocked_id')
           .eq('blocker_id', user.id);
+      if (_supabase.auth.currentUser?.id != user.id ||
+          _supabase.auth.currentSession == null) {
+        return <String>{};
+      }
       final blocked = rows
           .map((row) => row['blocked_id'].toString())
           .toSet();
@@ -140,6 +148,10 @@ class ModerationService {
       return blocked;
     } catch (e) {
       AppLogger.warning('Using this account\'s cached block list: $e');
+      if (_supabase.auth.currentUser?.id != user.id ||
+          _supabase.auth.currentSession == null) {
+        return <String>{};
+      }
       return (prefs.getStringList(key) ?? []).toSet();
     }
   }
