@@ -76,6 +76,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
   @override
   void dispose() {
     _fallbackRefreshTimer?.cancel();
+    _cachedMessagesSubscription?.cancel();
     final channel = _conversationChannel;
     if (channel != null) {
       unawaited(_chatService.disposeConversationChannel(channel));
@@ -84,6 +85,13 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
     _listController.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _handleCachedMessages(List<ChatMessage> cached) {
+    if (!mounted || cached.isEmpty) return;
+    setState(() {
+      _messages = _mergeMessages(_messages, cached);
+    });
   }
 
   void _subscribeToConversation() {
@@ -123,6 +131,11 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
       _handleBootstrapFallback();
     }
 
+    _cachedMessagesSubscription = _chatService.watchCachedMessages(
+      productId: widget.productId,
+      sellerId: _resolvedSellerId,
+      buyerId: _resolvedBuyerId,
+    ).listen(_handleCachedMessages);
     _subscribeToConversation();
     await _loadMessages(initial: true);
 
