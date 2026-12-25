@@ -8,7 +8,7 @@ import '../utils/product_draft_storage_key.dart';
 class ProductDraftService {
   static const int _maxDrafts = 10;
 
-  String? get _currentUserId => Supabase.instance.client.auth.currentUser?.id;
+  String? get _currentUserId {\n    final auth = Supabase.instance.client.auth;\n    if (auth.currentSession == null) return null;\n    return auth.currentUser?.id;\n  }
 
   Future<bool> saveDraft(ProductDraft draft) async {
     final userId = _currentUserId;
