@@ -619,7 +619,14 @@ class ChatService {
     }
 
     final rId = receiverId ?? sellerId ?? buyerId;
-    if (rId == null || rId == user.id) {
+    final uuidPattern = RegExp(
+      r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
+      caseSensitive: false,
+    );
+    if (rId == null ||
+        rId == user.id ||
+        rId.length != 36 ||
+        !uuidPattern.hasMatch(rId)) {
       throw StateError('A valid receiver ID is required');
     }
     final messageText = text ?? '';
