@@ -17,12 +17,12 @@ class LocalOutboxProcessor {
   bool _isProcessing = false;
 
   Future<bool> hasPendingCartSync(String ownerUserId) async {
-    final row = await _store.getById('cart_sync', ownerUserId, expectedUserId: ownerUserId);
+    final row = await _store.getById('cart_sync', ownerUserId);
     return row != null && row.syncState == 'pending';
   }
 
   Future<bool> hasPendingWishlistSync(String ownerUserId) async {
-    final row = await _store.getById('wishlist_sync', ownerUserId, expectedUserId: ownerUserId);
+    final row = await _store.getById('wishlist_sync', ownerUserId);
     return row != null && row.syncState == 'pending';
   }
 
@@ -49,6 +49,82 @@ class LocalOutboxProcessor {
           if (row['owner_user_id'] != owner) continue;
           final entityType = row['entity_type'];
           final entityId = row['entity_id'];
+          if (mutationType == 'chat_message_send' &&
+              entityType == 'chat_message' &&
+              entityId is String) {
+            final payload = Map<String, dynamic>.from(
+              jsonDecode(row['payload'] as String) as Map,
+            );
+            final messageId = payload['id']?.toString();
+            final receiverId = payload['receiver_id']?.toString();
+            final productId = payload['product_id']?.toString();
+            final message = payload['message']?.toString() ?? '';
+            final uuidPattern = RegExp(
+              r'^[0-9a-f-]{36}',
+              caseSensitive: false,
+            );
+            bool isUuid(String? value) =>
+                value != null &&
+                value.length == 36 &&
+                uuidPattern.hasMatch(value);
+            final productSnapshot = payload['product_snapshot'];
+
+            if (messageId != entityId ||
+                !isUuid(messageId) ||
+                payload['sender_id']?.toString() != owner ||
+                !isUuid(receiverId) ||
+                receiverId == owner ||
+                (productId != null && !isUuid(productId)) ||
+                payload['type'] != 'text' ||
+                message.trim().isEmpty ||
+                message.length > 4000 ||
+                (productSnapshot != null && productSnapshot is! Map)) {
+              throw const FormatException('Chat message outbox payload is invalid.');
+            }
+
+            final messageData = <String, dynamic>{
+              'id': messageId,
+              'product_id': productId,
+              'sender_id': owner,
+              'receiver_id': receiverId,
+              'message': message,
+              'type': 'text',
+              if (productSnapshot is Map)
+                'product_snapshot': Map<String, dynamic>.from(productSnapshot),
+            };
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) {
+              break;
+            }
+            await client.from('chat_messages').upsert(
+              messageData,
+              onConflict: 'id',
+              ignoreDuplicates: true,
+            );
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) {
+              break;
+            }
+
+            final confirmed = await client
+                .from('chat_messages')
+                .select('id, sender_id, receiver_id')
+                .eq('id', messageId!)
+                .maybeSingle();
+            if (client.auth.currentUser?.id != owner ||
+                client.auth.currentSession == null) {
+              break;
+            }
+            if (confirmed == null ||
+                confirmed['sender_id']?.toString() != owner ||
+                confirmed['receiver_id']?.toString() != receiverId) {
+              throw StateError('Chat message insert could not be confirmed.');
+            }
+            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
+            completed++;
+            continue;
+          }
+
           if (mutationType == 'chat_message_send' &&
               entityType == 'chat_message' &&
               entityId is String) {
@@ -157,122 +233,7 @@ class LocalOutboxProcessor {
             final receiverId = payload['receiver_id']?.toString();
             final readAt = payload['read_at']?.toString();
             final uuidPattern = RegExp(
-              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-              entityType == 'cart_sync' && entityId == owner) {
-            final payload = Map<String, dynamic>.from(
-              jsonDecode(row['payload'] as String) as Map,
-            );
-            final items = payload['items'];
-            if (items is! List ||
-                items.any(
-                  (item) =>
-                      item is! Map ||
-                      (item['product_id'] ?? '').toString().isEmpty ||
-                      int.tryParse((item['qty'] ?? '').toString()) == null ||
-                      int.parse((item['qty'] ?? '0').toString()) < 1 ||
-                      int.parse((item['qty'] ?? '0').toString()) > 99,
-                )) {
-              throw const FormatException('Cart outbox snapshot is invalid.');
-            }
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await client.from('carts').upsert({
-              'user_id': owner,
-              'cart_items': items,
-              'updated_at': DateTime.now().toIso8601String(),
-            }, onConflict: 'user_id');
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-            completed++;
-            continue;
-          }
-          if (mutationType != 'wishlist_upsert' ||
-              entityType != 'wishlist_sync' || entityId != owner) {
-            continue;
-          }
-
-          final payload = Map<String, dynamic>.from(
-            jsonDecode(row['payload'] as String) as Map,
-          );
-          final items = payload['items'];
-          if (items is! List) {
-            throw const FormatException('Wishlist outbox payload is invalid.');
-          }
-
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          await client.from('wishlists').upsert({
-            'user_id': owner,
-            'wishlist_items': items,
-            'updated_at': DateTime.now().toIso8601String(),
-          }, onConflict: 'user_id');
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-
-          await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-          completed++;
-        } catch (error, stackTrace) {
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          final attempts = ((row['attempts'] as int?) ?? 0) + 1;
-          final exponent = (attempts - 1).clamp(0, 10).toInt();
-          final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
-          final message = error.toString();
-          final lowerMessage = message.toLowerCase();
-          final networkFailure = lowerMessage.contains('socket') ||
-              lowerMessage.contains('network') ||
-              lowerMessage.contains('connection') ||
-              lowerMessage.contains('timeout') ||
-              lowerMessage.contains('handshake') ||
-              lowerMessage.contains('host lookup') ||
-              lowerMessage.contains('failed to fetch') ||
-              lowerMessage.contains('xmlhttprequest') ||
-              lowerMessage.contains('networkerror') ||
-              lowerMessage.contains('network request failed');
-          final terminal = mutationType == 'chat_message_send' &&
-              !networkFailure;
-          try {
-            await _store.recordMutationFailure(
-              mutationId: mutationId,
-              attempts: attempts,
-              error: message.substring(
-                0,
-                message.length.clamp(0, 500).toInt(),
-              ),
-              delay: Duration(seconds: delaySeconds),
-              terminal: terminal,
-              expectedUserId: owner,
-            );
-          } catch (recordError, recordStack) {
-            _logger.e(
-              'Could not schedule outbox retry.',
-              error: recordError,
-              stackTrace: recordStack,
-            );
-          }
-          _logger.e(
-            terminal
-                ? 'Chat outbox mutation failed permanently; user retry is available.'
-                : 'Outbox mutation failed; retry scheduled.',
-            error: error,
-            stackTrace: stackTrace,
-          );
-        }
-      }
-    } catch (error, stackTrace) {
-      _logger.e(
-        'Could not read pending local mutations.',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    } finally {
-      _isProcessing = false;
-    }
-    return completed;
-  }
-}
-,
+              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
               caseSensitive: false,
             );
             if (messageId != entityId ||
@@ -287,9 +248,7 @@ class LocalOutboxProcessor {
               throw const FormatException('Chat read-receipt payload is invalid.');
             }
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             final updated = await client
                 .from('chat_messages')
                 .update({'is_read': true, 'read_at': readAt})
@@ -299,9 +258,7 @@ class LocalOutboxProcessor {
                 .or('is_read.eq.false,is_read.is.null')
                 .select('id, receiver_id, is_read');
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             if (updated.isEmpty) {
               final existing = await client
                   .from('chat_messages')
@@ -310,8 +267,6 @@ class LocalOutboxProcessor {
                   .eq('receiver_id', owner)
                   .maybeSingle();
               if (existing == null) {
-                // The message was deleted while this receipt was queued. There
-                // is no remaining server row to mark, so the intent is complete.
                 await _store.acknowledgeMutation(
                   mutationId,
                   expectedUserId: owner,
@@ -339,128 +294,14 @@ class LocalOutboxProcessor {
               jsonDecode(row['payload'] as String) as Map,
             );
             final addressId = payload['id']?.toString();
+            final uuidPattern = RegExp(
+              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+              caseSensitive: false,
+            );
             if (addressId != entityId ||
                 payload['user_id']?.toString() != owner ||
                 addressId == null ||
-                !RegExp(
-                  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-              entityType == 'cart_sync' && entityId == owner) {
-            final payload = Map<String, dynamic>.from(
-              jsonDecode(row['payload'] as String) as Map,
-            );
-            final items = payload['items'];
-            if (items is! List ||
-                items.any(
-                  (item) =>
-                      item is! Map ||
-                      (item['product_id'] ?? '').toString().isEmpty ||
-                      int.tryParse((item['qty'] ?? '').toString()) == null ||
-                      int.parse((item['qty'] ?? '0').toString()) < 1 ||
-                      int.parse((item['qty'] ?? '0').toString()) > 99,
-                )) {
-              throw const FormatException('Cart outbox snapshot is invalid.');
-            }
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await client.from('carts').upsert({
-              'user_id': owner,
-              'cart_items': items,
-              'updated_at': DateTime.now().toIso8601String(),
-            }, onConflict: 'user_id');
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-            completed++;
-            continue;
-          }
-          if (mutationType != 'wishlist_upsert' ||
-              entityType != 'wishlist_sync' || entityId != owner) {
-            continue;
-          }
-
-          final payload = Map<String, dynamic>.from(
-            jsonDecode(row['payload'] as String) as Map,
-          );
-          final items = payload['items'];
-          if (items is! List) {
-            throw const FormatException('Wishlist outbox payload is invalid.');
-          }
-
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          await client.from('wishlists').upsert({
-            'user_id': owner,
-            'wishlist_items': items,
-            'updated_at': DateTime.now().toIso8601String(),
-          }, onConflict: 'user_id');
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-
-          await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-          completed++;
-        } catch (error, stackTrace) {
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          final attempts = ((row['attempts'] as int?) ?? 0) + 1;
-          final exponent = (attempts - 1).clamp(0, 10).toInt();
-          final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
-          final message = error.toString();
-          final lowerMessage = message.toLowerCase();
-          final networkFailure = lowerMessage.contains('socket') ||
-              lowerMessage.contains('network') ||
-              lowerMessage.contains('connection') ||
-              lowerMessage.contains('timeout') ||
-              lowerMessage.contains('handshake') ||
-              lowerMessage.contains('host lookup') ||
-              lowerMessage.contains('failed to fetch') ||
-              lowerMessage.contains('xmlhttprequest') ||
-              lowerMessage.contains('networkerror') ||
-              lowerMessage.contains('network request failed');
-          final terminal = mutationType == 'chat_message_send' &&
-              !networkFailure;
-          try {
-            await _store.recordMutationFailure(
-              mutationId: mutationId,
-              attempts: attempts,
-              error: message.substring(
-                0,
-                message.length.clamp(0, 500).toInt(),
-              ),
-              delay: Duration(seconds: delaySeconds),
-              terminal: terminal,
-              expectedUserId: owner,
-            );
-          } catch (recordError, recordStack) {
-            _logger.e(
-              'Could not schedule outbox retry.',
-              error: recordError,
-              stackTrace: recordStack,
-            );
-          }
-          _logger.e(
-            terminal
-                ? 'Chat outbox mutation failed permanently; user retry is available.'
-                : 'Outbox mutation failed; retry scheduled.',
-            error: error,
-            stackTrace: stackTrace,
-          );
-        }
-      }
-    } catch (error, stackTrace) {
-      _logger.e(
-        'Could not read pending local mutations.',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    } finally {
-      _isProcessing = false;
-    }
-    return completed;
-  }
-}
-,
-                  caseSensitive: false,
-                ).hasMatch(addressId)) {
+                !uuidPattern.hasMatch(addressId)) {
               throw const FormatException('Address update payload is invalid.');
             }
             final address = <String, dynamic>{
@@ -475,24 +316,18 @@ class LocalOutboxProcessor {
               'is_default': payload['is_default'] == true,
             };
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             final saved = await client.rpc(
               'save_user_address',
               params: {'p_address_id': addressId, 'p_address': address},
             );
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             if (saved is! Map ||
                 saved['id']?.toString() != addressId ||
                 saved['user_id']?.toString() != owner) {
               throw StateError('Address update could not be confirmed.');
             }
-            // Keep the newest optimistic local payload intact. A later
-            // address edit may already be queued for this same entity.
             await _store.acknowledgeMutation(
               mutationId,
               expectedUserId: owner,
@@ -508,151 +343,30 @@ class LocalOutboxProcessor {
               jsonDecode(row['payload'] as String) as Map,
             );
             final addressId = payload['id']?.toString();
+            final uuidPattern = RegExp(
+              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+              caseSensitive: false,
+            );
             if (addressId != entityId ||
                 payload['user_id']?.toString() != owner ||
                 addressId == null ||
-                !RegExp(
-                  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-              entityType == 'cart_sync' && entityId == owner) {
-            final payload = Map<String, dynamic>.from(
-              jsonDecode(row['payload'] as String) as Map,
-            );
-            final items = payload['items'];
-            if (items is! List ||
-                items.any(
-                  (item) =>
-                      item is! Map ||
-                      (item['product_id'] ?? '').toString().isEmpty ||
-                      int.tryParse((item['qty'] ?? '').toString()) == null ||
-                      int.parse((item['qty'] ?? '0').toString()) < 1 ||
-                      int.parse((item['qty'] ?? '0').toString()) > 99,
-                )) {
-              throw const FormatException('Cart outbox snapshot is invalid.');
-            }
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await client.from('carts').upsert({
-              'user_id': owner,
-              'cart_items': items,
-              'updated_at': DateTime.now().toIso8601String(),
-            }, onConflict: 'user_id');
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-            completed++;
-            continue;
-          }
-          if (mutationType != 'wishlist_upsert' ||
-              entityType != 'wishlist_sync' || entityId != owner) {
-            continue;
-          }
-
-          final payload = Map<String, dynamic>.from(
-            jsonDecode(row['payload'] as String) as Map,
-          );
-          final items = payload['items'];
-          if (items is! List) {
-            throw const FormatException('Wishlist outbox payload is invalid.');
-          }
-
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          await client.from('wishlists').upsert({
-            'user_id': owner,
-            'wishlist_items': items,
-            'updated_at': DateTime.now().toIso8601String(),
-          }, onConflict: 'user_id');
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-
-          await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-          completed++;
-        } catch (error, stackTrace) {
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          final attempts = ((row['attempts'] as int?) ?? 0) + 1;
-          final exponent = (attempts - 1).clamp(0, 10).toInt();
-          final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
-          final message = error.toString();
-          final lowerMessage = message.toLowerCase();
-          final networkFailure = lowerMessage.contains('socket') ||
-              lowerMessage.contains('network') ||
-              lowerMessage.contains('connection') ||
-              lowerMessage.contains('timeout') ||
-              lowerMessage.contains('handshake') ||
-              lowerMessage.contains('host lookup') ||
-              lowerMessage.contains('failed to fetch') ||
-              lowerMessage.contains('xmlhttprequest') ||
-              lowerMessage.contains('networkerror') ||
-              lowerMessage.contains('network request failed');
-          final terminal = mutationType == 'chat_message_send' &&
-              !networkFailure;
-          try {
-            await _store.recordMutationFailure(
-              mutationId: mutationId,
-              attempts: attempts,
-              error: message.substring(
-                0,
-                message.length.clamp(0, 500).toInt(),
-              ),
-              delay: Duration(seconds: delaySeconds),
-              terminal: terminal,
-              expectedUserId: owner,
-            );
-          } catch (recordError, recordStack) {
-            _logger.e(
-              'Could not schedule outbox retry.',
-              error: recordError,
-              stackTrace: recordStack,
-            );
-          }
-          _logger.e(
-            terminal
-                ? 'Chat outbox mutation failed permanently; user retry is available.'
-                : 'Outbox mutation failed; retry scheduled.',
-            error: error,
-            stackTrace: stackTrace,
-          );
-        }
-      }
-    } catch (error, stackTrace) {
-      _logger.e(
-        'Could not read pending local mutations.',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    } finally {
-      _isProcessing = false;
-    }
-    return completed;
-  }
-}
-,
-                  caseSensitive: false,
-                ).hasMatch(addressId)) {
+                !uuidPattern.hasMatch(addressId)) {
               throw const FormatException('Default-address payload is invalid.');
             }
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             final saved = await client.rpc(
               'set_user_default_address',
               params: {'p_address_id': addressId},
             );
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             if (saved is! Map ||
                 saved['id']?.toString() != addressId ||
                 saved['user_id']?.toString() != owner ||
                 saved['is_default'] != true) {
               throw StateError('Default-address change could not be confirmed.');
             }
-            // The optimistic local snapshot already contains this default
-            // choice. Do not replace it with an older server response while
-            // subsequent local mutations may be waiting behind this one.
             await _store.acknowledgeMutation(
               mutationId,
               expectedUserId: owner,
@@ -667,142 +381,24 @@ class LocalOutboxProcessor {
             final payload = Map<String, dynamic>.from(
               jsonDecode(row['payload'] as String) as Map,
             );
+            final uuidPattern = RegExp(
+              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+              caseSensitive: false,
+            );
             if (payload['id']?.toString() != entityId ||
                 payload['user_id']?.toString() != owner ||
-                !RegExp(
-                  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-              entityType == 'cart_sync' && entityId == owner) {
-            final payload = Map<String, dynamic>.from(
-              jsonDecode(row['payload'] as String) as Map,
-            );
-            final items = payload['items'];
-            if (items is! List ||
-                items.any(
-                  (item) =>
-                      item is! Map ||
-                      (item['product_id'] ?? '').toString().isEmpty ||
-                      int.tryParse((item['qty'] ?? '').toString()) == null ||
-                      int.parse((item['qty'] ?? '0').toString()) < 1 ||
-                      int.parse((item['qty'] ?? '0').toString()) > 99,
-                )) {
-              throw const FormatException('Cart outbox snapshot is invalid.');
-            }
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await client.from('carts').upsert({
-              'user_id': owner,
-              'cart_items': items,
-              'updated_at': DateTime.now().toIso8601String(),
-            }, onConflict: 'user_id');
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-            completed++;
-            continue;
-          }
-          if (mutationType != 'wishlist_upsert' ||
-              entityType != 'wishlist_sync' || entityId != owner) {
-            continue;
-          }
-
-          final payload = Map<String, dynamic>.from(
-            jsonDecode(row['payload'] as String) as Map,
-          );
-          final items = payload['items'];
-          if (items is! List) {
-            throw const FormatException('Wishlist outbox payload is invalid.');
-          }
-
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          await client.from('wishlists').upsert({
-            'user_id': owner,
-            'wishlist_items': items,
-            'updated_at': DateTime.now().toIso8601String(),
-          }, onConflict: 'user_id');
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-
-          await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-          completed++;
-        } catch (error, stackTrace) {
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          final attempts = ((row['attempts'] as int?) ?? 0) + 1;
-          final exponent = (attempts - 1).clamp(0, 10).toInt();
-          final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
-          final message = error.toString();
-          final lowerMessage = message.toLowerCase();
-          final networkFailure = lowerMessage.contains('socket') ||
-              lowerMessage.contains('network') ||
-              lowerMessage.contains('connection') ||
-              lowerMessage.contains('timeout') ||
-              lowerMessage.contains('handshake') ||
-              lowerMessage.contains('host lookup') ||
-              lowerMessage.contains('failed to fetch') ||
-              lowerMessage.contains('xmlhttprequest') ||
-              lowerMessage.contains('networkerror') ||
-              lowerMessage.contains('network request failed');
-          final terminal = mutationType == 'chat_message_send' &&
-              !networkFailure;
-          try {
-            await _store.recordMutationFailure(
-              mutationId: mutationId,
-              attempts: attempts,
-              error: message.substring(
-                0,
-                message.length.clamp(0, 500).toInt(),
-              ),
-              delay: Duration(seconds: delaySeconds),
-              terminal: terminal,
-              expectedUserId: owner,
-            );
-          } catch (recordError, recordStack) {
-            _logger.e(
-              'Could not schedule outbox retry.',
-              error: recordError,
-              stackTrace: recordStack,
-            );
-          }
-          _logger.e(
-            terminal
-                ? 'Chat outbox mutation failed permanently; user retry is available.'
-                : 'Outbox mutation failed; retry scheduled.',
-            error: error,
-            stackTrace: stackTrace,
-          );
-        }
-      }
-    } catch (error, stackTrace) {
-      _logger.e(
-        'Could not read pending local mutations.',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    } finally {
-      _isProcessing = false;
-    }
-    return completed;
-  }
-}
-,
-                  caseSensitive: false,
-                ).hasMatch(entityId)) {
+                !uuidPattern.hasMatch(entityId)) {
               throw const FormatException('Address deletion payload is invalid.');
             }
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             await client
                 .from('addresses')
                 .delete()
                 .eq('id', entityId)
                 .eq('user_id', owner);
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             final remaining = await client
                 .from('addresses')
                 .select('id')
@@ -828,125 +424,11 @@ class LocalOutboxProcessor {
             );
             final rawItems = payload['items'];
             final uuidPattern = RegExp(
-              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-              entityType == 'cart_sync' && entityId == owner) {
-            final payload = Map<String, dynamic>.from(
-              jsonDecode(row['payload'] as String) as Map,
-            );
-            final items = payload['items'];
-            if (items is! List ||
-                items.any(
-                  (item) =>
-                      item is! Map ||
-                      (item['product_id'] ?? '').toString().isEmpty ||
-                      int.tryParse((item['qty'] ?? '').toString()) == null ||
-                      int.parse((item['qty'] ?? '0').toString()) < 1 ||
-                      int.parse((item['qty'] ?? '0').toString()) > 99,
-                )) {
-              throw const FormatException('Cart outbox snapshot is invalid.');
-            }
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await client.from('carts').upsert({
-              'user_id': owner,
-              'cart_items': items,
-              'updated_at': DateTime.now().toIso8601String(),
-            }, onConflict: 'user_id');
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-            await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-            completed++;
-            continue;
-          }
-          if (mutationType != 'wishlist_upsert' ||
-              entityType != 'wishlist_sync' || entityId != owner) {
-            continue;
-          }
-
-          final payload = Map<String, dynamic>.from(
-            jsonDecode(row['payload'] as String) as Map,
-          );
-          final items = payload['items'];
-          if (items is! List) {
-            throw const FormatException('Wishlist outbox payload is invalid.');
-          }
-
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          await client.from('wishlists').upsert({
-            'user_id': owner,
-            'wishlist_items': items,
-            'updated_at': DateTime.now().toIso8601String(),
-          }, onConflict: 'user_id');
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-
-          await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
-          completed++;
-        } catch (error, stackTrace) {
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
-          final attempts = ((row['attempts'] as int?) ?? 0) + 1;
-          final exponent = (attempts - 1).clamp(0, 10).toInt();
-          final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
-          final message = error.toString();
-          final lowerMessage = message.toLowerCase();
-          final networkFailure = lowerMessage.contains('socket') ||
-              lowerMessage.contains('network') ||
-              lowerMessage.contains('connection') ||
-              lowerMessage.contains('timeout') ||
-              lowerMessage.contains('handshake') ||
-              lowerMessage.contains('host lookup') ||
-              lowerMessage.contains('failed to fetch') ||
-              lowerMessage.contains('xmlhttprequest') ||
-              lowerMessage.contains('networkerror') ||
-              lowerMessage.contains('network request failed');
-          final terminal = mutationType == 'chat_message_send' &&
-              !networkFailure;
-          try {
-            await _store.recordMutationFailure(
-              mutationId: mutationId,
-              attempts: attempts,
-              error: message.substring(
-                0,
-                message.length.clamp(0, 500).toInt(),
-              ),
-              delay: Duration(seconds: delaySeconds),
-              terminal: terminal,
-              expectedUserId: owner,
-            );
-          } catch (recordError, recordStack) {
-            _logger.e(
-              'Could not schedule outbox retry.',
-              error: recordError,
-              stackTrace: recordStack,
-            );
-          }
-          _logger.e(
-            terminal
-                ? 'Chat outbox mutation failed permanently; user retry is available.'
-                : 'Outbox mutation failed; retry scheduled.',
-            error: error,
-            stackTrace: stackTrace,
-          );
-        }
-      }
-    } catch (error, stackTrace) {
-      _logger.e(
-        'Could not read pending local mutations.',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    } finally {
-      _isProcessing = false;
-    }
-    return completed;
-  }
-}
-,
+              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
               caseSensitive: false,
             );
-            if (row['owner_user_id'] != owner || rawItems is! List ||
+            if (row['owner_user_id'] != owner ||
+                rawItems is! List ||
                 rawItems.length > 200) {
               throw const FormatException('Notify-me snapshot is invalid.');
             }
@@ -961,6 +443,9 @@ class LocalOutboxProcessor {
               final productId = item['productId']?.toString();
               final size = item['size']?.toString() ?? '';
               final requestedAt = item['requestedAt']?.toString();
+              final price = item['price'] == null
+                  ? null
+                  : double.tryParse(item['price'].toString());
               if (itemId == null ||
                   !uuidPattern.hasMatch(itemId) ||
                   productId == null ||
@@ -969,9 +454,7 @@ class LocalOutboxProcessor {
                   requestedAt == null ||
                   DateTime.tryParse(requestedAt) == null ||
                   (item['price'] != null &&
-                      (double.tryParse(item['price'].toString()) == null ||
-                          !double.parse(item['price'].toString()).isFinite ||
-                          double.parse(item['price'].toString()) < 0))) {
+                      (price == null || !price.isFinite || price < 0))) {
                 throw const FormatException('Notify-me item payload is invalid.');
               }
               final key = '$productId:$size';
@@ -981,18 +464,14 @@ class LocalOutboxProcessor {
               items.add(item);
             }
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             final saved = await client.from('wishlists').upsert({
               'user_id': owner,
               'notify_me_items': items,
               'updated_at': DateTime.now().toIso8601String(),
             }, onConflict: 'user_id').select('user_id').single();
             if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) {
-              break;
-            }
+                client.auth.currentSession == null) break;
             if (saved['user_id']?.toString() != owner) {
               throw StateError('Notify-me snapshot could not be confirmed.');
             }
@@ -1021,15 +500,13 @@ class LocalOutboxProcessor {
                 )) {
               throw const FormatException('Cart outbox snapshot is invalid.');
             }
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
+            if (client.auth.currentUser?.id != owner) break;
             await client.from('carts').upsert({
               'user_id': owner,
               'cart_items': items,
               'updated_at': DateTime.now().toIso8601String(),
             }, onConflict: 'user_id');
-            if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
+            if (client.auth.currentUser?.id != owner) break;
             await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
             completed++;
             continue;
@@ -1047,21 +524,18 @@ class LocalOutboxProcessor {
             throw const FormatException('Wishlist outbox payload is invalid.');
           }
 
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner) break;
           await client.from('wishlists').upsert({
             'user_id': owner,
             'wishlist_items': items,
             'updated_at': DateTime.now().toIso8601String(),
           }, onConflict: 'user_id');
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner) break;
 
           await _store.acknowledgeMutation(mutationId, expectedUserId: owner);
           completed++;
         } catch (error, stackTrace) {
-          if (client.auth.currentUser?.id != owner ||
-                client.auth.currentSession == null) break;
+          if (client.auth.currentUser?.id != owner) break;
           final attempts = ((row['attempts'] as int?) ?? 0) + 1;
           final exponent = (attempts - 1).clamp(0, 10).toInt();
           final delaySeconds = (5 * (1 << exponent)).clamp(5, 3600).toInt();
@@ -1073,10 +547,7 @@ class LocalOutboxProcessor {
               lowerMessage.contains('timeout') ||
               lowerMessage.contains('handshake') ||
               lowerMessage.contains('host lookup') ||
-              lowerMessage.contains('failed to fetch') ||
-              lowerMessage.contains('xmlhttprequest') ||
-              lowerMessage.contains('networkerror') ||
-              lowerMessage.contains('network request failed');
+              lowerMessage.contains('failed to fetch');
           final terminal = mutationType == 'chat_message_send' &&
               !networkFailure;
           try {
