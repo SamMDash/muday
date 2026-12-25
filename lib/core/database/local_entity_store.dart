@@ -655,7 +655,7 @@ class LocalEntityStore {
 
         final localRows = await txn.query(
           'local_entities',
-          columns: ['sync_state', 'deleted_at'],
+          columns: ['sync_state', 'deleted_at', 'payload'],
           where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
           whereArgs: [owner, entityType, entityId],
           limit: 1,
