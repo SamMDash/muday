@@ -276,6 +276,29 @@ class LocalEntityStore {
         throw StateError('Account changed before entity page commit.');
       }
       for (final entry in records.entries) {
+        final existing = await txn.query(
+          'local_entities',
+          columns: ['sync_state', 'deleted_at'],
+          where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ?',
+          whereArgs: [owner, entityType, entry.key],
+          limit: 1,
+        );
+        final queued = await txn.query(
+          'sync_outbox',
+          columns: ['mutation_id'],
+          where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
+              "AND status IN ('pending', 'failed')",
+          whereArgs: [owner, entityType, entry.key],
+          limit: 1,
+        );
+        // Server pages may refresh clean entities, but cannot overwrite a
+        // locally pending write or resurrect a pending tombstone.
+        if (queued.isNotEmpty ||
+            (existing.isNotEmpty &&
+                (existing.first['sync_state'] == 'pending' ||
+                    existing.first['deleted_at'] != null))) {
+          continue;
+        }
         await txn.insert(
           'local_entities',
           {
