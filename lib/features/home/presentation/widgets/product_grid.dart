@@ -166,7 +166,7 @@ class ProductGrid extends ConsumerWidget {
     final itemCount = products.length;
 
     return Container(
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: 2.0),
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 3.0),
       child: GridView.builder(
         shrinkWrap: true,
         physics: physics ?? const NeverScrollableScrollPhysics(),
