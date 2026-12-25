@@ -82,7 +82,6 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     final authState = ref.watch(authServiceProvider);
     final isSubscribed =
         authState.user != null && !authState.pendingRegistrationFee;
-    final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = AppDesignSystem.isMobile(context);
     final isTablet = AppDesignSystem.isTablet(context);
 
@@ -185,7 +184,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
             else if (isSubscribed && _featuredProducts.isNotEmpty)
               _buildMobileCarouselLayout()
             else
-              _buildMobileMembershipLayout(isPendingRegistrationFee),
+              _buildMobileMembershipLayout(isSubscribed, isPendingRegistrationFee),
           ],
         ),
       ),
@@ -240,7 +239,10 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     );
   }
 
-  Widget _buildMobileMembershipLayout(bool isPendingRegistrationFee) {
+  Widget _buildMobileMembershipLayout(
+    bool isSubscribed,
+    bool isPendingRegistrationFee,
+  ) {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -334,7 +336,9 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
                 ),
               ),
               const SizedBox(height: AppDesignSystem.spaceLG),
-              if (isPendingRegistrationFee)
+              if (isSubscribed)
+                const SizedBox.shrink()
+              else if (isPendingRegistrationFee)
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
