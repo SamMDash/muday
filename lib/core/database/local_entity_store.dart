@@ -481,13 +481,14 @@ class LocalEntityStore {
       await txn.delete(
         'sync_outbox',
         where: 'owner_user_id = ? AND entity_type = ? AND entity_id = ? '
-            'AND mutation_type = ? AND status = ?',
+            'AND mutation_type = ? AND status IN (?, ?)',
         whereArgs: [
           owner,
           mutationEntityType,
           mutationEntityId,
           mutationType,
           'pending',
+          'failed',
         ],
       );
       await txn.insert(
