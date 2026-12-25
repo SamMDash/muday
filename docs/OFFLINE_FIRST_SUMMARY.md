@@ -73,7 +73,7 @@ The following remain online-only or require a later phase:
 - Email identity changes and profile-photo uploads.
 - Seller approval, account roles, and registration-fee status.
 
-Profile changes made on another device, seller records, and address records are not yet covered by dedicated durable delta-feed contracts. Payments, orders, seller approval, account roles, and registration-fee status must never be finalized from optimistic local state.
+Profile, seller-profile, and saved-address records now have dedicated owner-scoped durable delta-feed contracts. Payments, orders, seller approval, account roles, and registration-fee status remain server-authoritative and are never finalized from optimistic local state.
 
 ## Phase 5 implementation
 
@@ -91,11 +91,11 @@ Profile changes made on another device, seller records, and address records are 
 ## Remaining phases
 
 - **Phase 5:** Flutter source implementation is committed; Flutter analysis, targeted tests, full test suite, and offline device validation still need to pass before this phase is considered verified.
-- **Phase 6:** Add profile, seller, and address change-feed contracts with conflict and deletion rules.
+- **Phase 6:** Source implementation is committed: profile, seller-profile, and address change feeds use private SECURITY DEFINER triggers, explicit safe-field projections, owner-scoped RLS, transaction-ordered per-user sequences, and delete tombstones. Flutter validates feed ownership/projections, applies pages with atomic cursors, protects pending/failed local writes, updates authenticated profile state, and exposes reactive seller/address snapshots. Realtime inserts wake the durable cursor pull; startup/reconnect/resume/periodic pulls remain the recovery path. Migration `20261225200000_profile_seller_address_sync_feed.sql` is committed but not yet applied to the connected Supabase database; Flutter tests and cross-device device validation remain pending.
 - **Phase 7:** Add best-effort native background scheduling and process-death recovery. Correctness must still rely on startup, connectivity restoration, and app resume.
 - **Phase 8:** Complete automated airplane-mode, session-expiry/revocation, account-switch, logout, outbox retry, chat recovery, cursor pagination, cross-device, and real-device release validation.
 - **Phase 9:** Build a separate Next.js browser local-first implementation using authenticated account-scoped IndexedDB, browser outbox/delta synchronization, and service-worker asset caching. Flutter SQLite does not cover the browser storefront.
 
 ## Verification note
 
-Phase 4 was confirmed passing by the user. Phase 5 source changes and the notify-me schema migration are committed to `feat/ethiopian-luxe`. Static repository checks were performed after repairing the outbox processor, but Flutter analysis, targeted tests, the full test suite, and airplane-mode/device behavior have not yet been executed. The new `notify_me_items` migration has not been applied to the connected production database. The Verify MUDAY workflow is manual-dispatch only, and its Flutter, Next.js, and backend jobs can be selected independently to avoid spending Actions minutes on unrelated jobs.
+Phase 4 was confirmed passing by the user. Phase 5 source changes and the notify-me schema migration are committed to `feat/ethiopian-luxe`, but Flutter analysis, targeted tests, the full test suite, and airplane-mode/device behavior remain unverified. The new `notify_me_items` migration has not been applied to the connected production database. Phase 6 source and contract tests are committed; its Supabase migration is also pending application, and the Flutter suite has not yet run. The Verify MUDAY workflow is manual-dispatch only, and its Flutter, Next.js, and backend jobs can be selected independently to avoid spending Actions minutes on unrelated jobs.
