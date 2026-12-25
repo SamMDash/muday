@@ -80,6 +80,7 @@ class NotifyMeStorage {
   static Future<void> saveLocalNotifyMeList(
     List<NotifyMeItem> items, {
     required String userId,
+    bool enqueueSync = false,
   }) async {
     if (!_isActiveUser(userId)) {
       throw StateError('The active account changed before saving restock alerts.');
@@ -88,19 +89,27 @@ class NotifyMeStorage {
       for (final item in items)
         if (item.id.isNotEmpty) item.id: item.toJson(),
     };
-    await _store.replaceSnapshotAndEnqueueMutation(
-      entityType: _entityType,
-      records: records,
-      mutationEntityType: 'notify_me_sync',
-      mutationEntityId: userId,
-      mutationPayload: {
-        'items': items.map((item) => item.toJson()).toList(),
-      },
-      mutationType: 'notify_me_snapshot_upsert',
-      mutationId: 'notify-me-' + userId + '-' +
-          DateTime.now().microsecondsSinceEpoch.toString(),
-      expectedUserId: userId,
-    );
+    if (enqueueSync) {
+      await _store.replaceSnapshotAndEnqueueMutation(
+        entityType: _entityType,
+        records: records,
+        mutationEntityType: 'notify_me_sync',
+        mutationEntityId: userId,
+        mutationPayload: {
+          'items': items.map((item) => item.toJson()).toList(),
+        },
+        mutationType: 'notify_me_snapshot_upsert',
+        mutationId: 'notify-me-' + userId + '-' +
+            DateTime.now().microsecondsSinceEpoch.toString(),
+        expectedUserId: userId,
+      );
+    } else {
+      await _store.replaceSnapshot(
+        entityType: _entityType,
+        records: records,
+        expectedUserId: userId,
+      );
+    }
   }
 
   static Future<void> addToLocalNotifyMeList(
@@ -119,7 +128,7 @@ class NotifyMeStorage {
     } else {
       currentItems[index] = item;
     }
-    await saveLocalNotifyMeList(currentItems, userId: userId);
+    await saveLocalNotifyMeList(\n      currentItems,\n      userId: userId,\n      enqueueSync: true,\n    );
   }
 
   static Future<void> removeFromLocalNotifyMeList(
@@ -162,7 +171,7 @@ class NotifyMeStorage {
       userId,
       expectedUserId: userId,
     );
-    return pending != null && pending.syncState == 'pending';
+    return pending != null && pending.syncState != 'synced';
   }
 
   static Future<List<NotifyMeItem>> mergeWithServerNotifyMeList(
