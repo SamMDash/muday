@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import '../../../auth/services/auth_service.dart';
 import '../../utils/notify_me_storage.dart';
 
@@ -40,8 +40,8 @@ class NotifyMeNotifier extends StateNotifier<NotifyMeState> {
   }
 
   final Ref _ref;
-  final SupabaseClient _client = Supabase.instance.client;
-  StreamSubscription<AuthState>? _authSubscription;
+  final supabase.SupabaseClient _client = supabase.Supabase.instance.client;
+  StreamSubscription<supabase.AuthState>? _authSubscription;
   int _generation = 0;
 
   String? get _activeOwner {
