@@ -11,6 +11,7 @@ void main() {
   late String addressProvider;
   late String scheduler;
   late String navigationProviders;
+  late String sellerService;
 
   setUpAll(() {
     migration = File(
@@ -23,6 +24,7 @@ void main() {
     addressProvider = File('lib/features/profile/presentation/providers/address_provider.dart').readAsStringSync();
     scheduler = File('lib/core/sync/sync_scheduler.dart').readAsStringSync();
     navigationProviders = File('lib/shared/providers/navigation_providers.dart').readAsStringSync();
+    sellerService = File('lib/shared/services/seller_service.dart').readAsStringSync();
   });
 
   group('Phase 6 durable change-feed contract', () {
@@ -89,6 +91,7 @@ void main() {
       expect(localEntityStore, contains('Pending local default-address mutation blocks the address delta page'));
       expect(localEntityStore, contains("'seller': payload"));
       expect(localEntityStore, contains("'products': existingPayload['products']"));
+      expect(localEntityStore, contains("columns: ['sync_state', 'deleted_at', 'payload']"));
     });
 
     test('profile and seller deltas reconcile into authenticated local identity', () {
@@ -103,6 +106,7 @@ void main() {
       expect(addressProvider, contains('_service.watchAddresses()'));
       expect(addressProvider, contains('_applyLocalAddressSnapshot'));
       expect(navigationProviders, contains("ref.watch(localEntitiesProvider('seller_profile'))"));
+      expect(sellerService, contains('cachedRole != \'seller\' || cachedApproval != \'approved\''));
     });
 
     test('realtime only wakes the durable cursor pull for the active owner', () {
