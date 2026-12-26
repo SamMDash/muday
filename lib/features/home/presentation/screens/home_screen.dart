@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/app/config/config.dart';
-import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/index.dart';
@@ -48,7 +47,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   late TabController _tabController;
   bool _tabControllerUpdateScheduled = false;
   int? _pendingTabControllerLength;
-  bool _isScrolled = false; // Track scroll state
   // Keep the homepage storefront concise; the complete section opens separately.
   static const int _previewProductLimit = 8;
   // Create persistent maps to store keys for each tab
@@ -65,30 +63,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollManager.refreshPositions();
     });
-  }
-
-  // Update scroll state
-  void _handleScrollChange(bool isScrolled) {
-    if (_isScrolled != isScrolled) {
-      setState(() {
-        _isScrolled = isScrolled;
-      });
-    }
-  }
-
-  Future<void> _shareApp() async {
-    const appDescription =
-        'Discover MUDAY for elevated Ethiopian and modern fashion finds, curated essentials, and exclusive deals. Shop the looks you love and bring your style home.';
-
-    final shareText =
-        '$appDescription\n\nDownload the app: ${SupabaseConfig.playStoreUrl}';
-
-    await ShareHelper.shareText(
-      context: context,
-      text: shareText,
-      subject: 'Discover MUDAY',
-      title: 'Share MUDAY',
-    );
   }
 
   Future<void> _openRegistrationFeeGate() async {
@@ -446,9 +420,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           // Main content
           NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) {
-              // Update scroll state directly - don't schedule it for later
-              _isScrolled = innerBoxIsScrolled;
-
               // The application-level website frame provides the logo,
               // search, account and shopping navigation on every web viewport.
               // Keep only this page's category selector beneath that header.
