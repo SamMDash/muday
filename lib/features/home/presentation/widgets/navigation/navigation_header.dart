@@ -315,7 +315,7 @@ class CustomSliverAppBar extends SliverPersistentHeaderDelegate {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 7),
                           SizedBox(
                             height: 44,
                             child: CustomSearchBar(height: 44),
