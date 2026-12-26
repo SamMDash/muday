@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/notifications/data/models/notification_item_model.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
@@ -157,18 +158,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Widget _buildFilterSection(dynamic state) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            border: Border(
-              bottom: BorderSide(color: AppDesignSystem.primary.withValues(alpha: 0.1)),
-            ),
-          ),
-          child: Row(
+    return MudayGlassSurface(
+      borderRadius: 0,
+      blur: 18,
+      shadow: false,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
             children: [
               _FilterChip(
                 label: 'All Activity',
@@ -354,27 +349,13 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final relativeTime = DateFormat('MMM d, h:mm a').format(item.createdAt);
 
-    return Container(
+    return MudayGlassSurface(
       margin: const EdgeInsets.only(bottom: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            decoration: BoxDecoration(
-              color: item.isRead ? Colors.white.withValues(alpha: 0.35) : Colors.white.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: item.isRead 
-                  ? AppDesignSystem.primary.withValues(alpha: 0.1) 
-                  : AppDesignSystem.primary.withValues(alpha: 0.4),
-                width: item.isRead ? 1 : 1.5,
-              ),
-              boxShadow: !item.isRead ? [
-                BoxShadow(color: AppDesignSystem.primary.withValues(alpha: 0.1), blurRadius: 10)
-              ] : null,
-            ),
-            child: InkWell(
+      borderRadius: 16,
+      blur: 16,
+      tintOpacity: item.isRead ? 0.38 : 0.56,
+      borderOpacity: item.isRead ? 0.20 : 0.48,
+      child: InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: onTap,
               child: Padding(
@@ -442,8 +423,6 @@ class _NotificationTile extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
     );
   }
 }
