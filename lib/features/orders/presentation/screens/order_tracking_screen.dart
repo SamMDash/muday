@@ -470,7 +470,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     final stages = _deriveStagesForFulfillment(fulfillment);
 
     return MudayGlassSurface(
-      margin: const EdgeInsets.symmetric(horizontal: 16,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
       borderRadius: 16,
       blur: 12,
@@ -907,7 +907,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     }
 
     return MudayGlassSurface(
-      margin: const EdgeInsets.fromLTRB(16,
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       padding: const EdgeInsets.all(16),
       borderRadius: 16,
       blur: 12,
