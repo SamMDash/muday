@@ -302,7 +302,7 @@ class CustomSliverAppBar extends SliverPersistentHeaderDelegate {
                                 const Expanded(
                                   child: Align(
                                     alignment: Alignment.centerLeft,
-                                    child: AppLogo(height: 27),
+                                    child: AppLogo(height: 38),
                                   ),
                                 ),
                                 if (onNotificationTap != null)
@@ -339,7 +339,7 @@ class CustomSliverAppBar extends SliverPersistentHeaderDelegate {
                           const Expanded(
                             child: Align(
                               alignment: Alignment.centerLeft,
-                              child: AppLogo(height: 24),
+                              child: AppLogo(height: 32),
                             ),
                           ),
                           _HeaderCircleAction(
@@ -592,10 +592,10 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
             child: Row(
               children: [
                 const SizedBox(
-                  width: 142,
+                  width: 166,
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: AppLogo(height: 25),
+                    child: AppLogo(height: 34),
                   ),
                 ),
                 const SizedBox(width: 12),
