@@ -128,7 +128,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                 ),
                 SizedBox(width: AppDesignSystem.spaceXS),
                 Text(
-                  'FEATURED PRODUCTS',
+                  'TRENDING NOW',
                   style: AppDesignSystem.labelLarge.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppDesignSystem.warning,
