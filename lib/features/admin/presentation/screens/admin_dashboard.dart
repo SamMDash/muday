@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../models/admin_dropdown_data.dart';
@@ -187,14 +188,12 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
           ),
           const SizedBox(height: 24),
 
-          Container(
-            width: double.infinity,
+          MudayGlassSurface(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-            ),
+            borderRadius: 18,
+            blur: 12,
+            tintOpacity: 0.9,
+            borderOpacity: 0.52,
             child: Row(
               children: [
                 Icon(Icons.insights_outlined, color: Theme.of(context).colorScheme.primary, size: 28),
@@ -516,11 +515,16 @@ Widget _buildActionCard(
 ) {
   return SizedBox(
     width: 200,
-    child: Card(
-      elevation: 2,
+    child: MudayGlassSurface(
+      padding: EdgeInsets.zero,
+      borderRadius: 16,
+      blur: 10,
+      tintOpacity: 0.92,
+      borderOpacity: 0.5,
+      shadow: false,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -844,8 +848,14 @@ Future<List<_SampleProduct>> _fetchDashboardProducts([int _ = 0]) async {
 }
 
 Widget _buildBrandSection(String brand) {
-  return Card(
+  return MudayGlassSurface(
     margin: const EdgeInsets.only(bottom: 16),
+    padding: EdgeInsets.zero,
+    borderRadius: 16,
+    blur: 8,
+    tintOpacity: 0.94,
+    borderOpacity: 0.42,
+    shadow: false,
     child: FutureBuilder<List<String>>(
       future: AdminDropdownData.getCategoriesForBrand(brand),
       builder: (context, snapshot) {
