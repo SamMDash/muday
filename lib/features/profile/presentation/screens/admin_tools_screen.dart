@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -219,19 +217,13 @@ class AdminToolsScreen extends ConsumerWidget {
 
   Widget _buildAppBar(BuildContext context, bool isAdmin) {
     final theme = Theme.of(context);
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface.withValues(alpha: 0.94),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
-              ),
-            ),
-          ),
-          child: AppBar(
+    return MudayGlassSurface(
+      borderRadius: 0,
+      blur: 14,
+      tintOpacity: 0.38,
+      borderOpacity: 0.18,
+      shadow: false,
+      child: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
@@ -252,8 +244,6 @@ class AdminToolsScreen extends ConsumerWidget {
               ),
             ),
           ),
-        ),
-      ),
     );
   }
 
