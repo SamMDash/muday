@@ -81,7 +81,23 @@ class ChatService {
 
   /// Counts every unread message addressed to the signed-in user.
   /// This is deliberately independent of the inbox pagination limit.
-  Future<int> getUnreadCount() async {
+  // Serialize count snapshots so an older in-flight query cannot finish
+  // after a newer read-receipt refresh and overwrite its SQLite value.
+  Future<void> _unreadCountQueue = Future<void>.value();
+
+  Future<int> getUnreadCount() {
+    final completer = Completer<int>();
+    _unreadCountQueue = _unreadCountQueue.then((_) async {
+      try {
+        completer.complete(await _fetchUnreadCount());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
+
+  Future<int> _fetchUnreadCount() async {
     final user = _client.auth.currentUser;
     if (user == null || _client.auth.currentSession == null) return 0;
 
