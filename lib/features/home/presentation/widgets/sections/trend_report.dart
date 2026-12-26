@@ -282,7 +282,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
             }
           },
           child: Semantics(
-            label: '$title, Price: \$\${(product.price ?? 0).toStringAsFixed(2)}',
+            label: '$title, Price: \\${(product.price ?? 0).toStringAsFixed(2)}',
             button: true,
             hint: 'Double tap to open product details',
             child: MouseRegion(
