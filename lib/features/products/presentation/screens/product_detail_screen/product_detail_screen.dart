@@ -872,10 +872,11 @@ class _GalleryState extends State<_Gallery> {
               }),
             ),
           ),
-        Positioned(
-          bottom: 30,
-          right: 16,
-          child: Container(
+        if (images.isNotEmpty)
+          Positioned(
+            bottom: 30,
+            right: 16,
+            child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: AppDesignSystem.heading.withValues(alpha: 0.72),
