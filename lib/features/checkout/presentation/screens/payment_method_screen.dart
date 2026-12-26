@@ -12,6 +12,7 @@ import 'package:zemen/shared/widgets/app_bar_widget.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 
 class PaymentMethodScreen extends ConsumerStatefulWidget {
   static const routeName = '/payment-method';
@@ -243,20 +244,10 @@ class _PaymentMethodScreenState extends ConsumerState<PaymentMethodScreen> {
                               ),
                             ),
 
-                          Container(
+                          MudayGlassSurface(
                             padding: const EdgeInsets.all(28),
-                            decoration: BoxDecoration(
-                              color: AppDesignSystem.surface,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppDesignSystem.border),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppDesignSystem.border,
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
+                            borderRadius: 16,
+                            blur: 14,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
