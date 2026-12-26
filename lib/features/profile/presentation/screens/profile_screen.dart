@@ -4,6 +4,7 @@ import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
@@ -1197,26 +1198,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildMenuSection(List<Widget> items) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      decoration: BoxDecoration(
-        color: AppDesignSystem.warmGold.withValues(
-          alpha: isDark ? 0.10 : 0.055,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppDesignSystem.warmGold.withValues(
-            alpha: isDark ? 0.30 : 0.22,
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.shadow.withValues(alpha: 0.10),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return MudayGlassSurface(
+      borderRadius: 20,
+      blur: 16,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
         child: Column(
