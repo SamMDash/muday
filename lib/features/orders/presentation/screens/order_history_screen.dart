@@ -1,7 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:zemen/features/orders/presentation/providers/order_history_provider.dart';
@@ -412,22 +412,11 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     final statusName = _getOrderStatusName(order);
     final statusColor = _getStatusColor(statusName);
 
-    return Container(
+    return MudayGlassSurface(
       margin: const EdgeInsets.only(bottom: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
-                width: 1,
-              ),
-            ),
-            child: InkWell(
+      borderRadius: 16,
+      blur: 12,
+      child: InkWell(
               onTap: () => _navigateToOrderDetails(order),
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -588,9 +577,6 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 
