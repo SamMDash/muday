@@ -55,25 +55,26 @@ class BannerBase extends StatelessWidget {
 
     // isMobile handled inside _BannerContent where needed
     return Container(
+      // The home hero is a full-bleed visual: let its image reach both
+      // screen edges while keeping a small vertical separation from content.
       margin: EdgeInsets.symmetric(
-        horizontal: AppDesignSystem.getHomeContentInset(context),
+        horizontal: 0,
         vertical: AppDesignSystem.spaceMD,
       ),
       height: bannerHeight, // Fixed height for proper rendering
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(
-          AppDesignSystem.radiusLG,
-        ),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: 0.16),
+            blurRadius: 24,
+            spreadRadius: 0,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
