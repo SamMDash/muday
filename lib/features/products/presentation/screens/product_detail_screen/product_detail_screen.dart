@@ -641,6 +641,7 @@ class _MobileDetail extends ConsumerWidget {
       wishlistProvider.select((s) => s.isInWishlist(product.id)),
     );
     final images = galleryImages(product);
+    final deliverySectionKey = GlobalKey();
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -717,13 +718,28 @@ class _MobileDetail extends ConsumerWidget {
                         _HeadlineBlock(product: product),
                         _TrustStrip(product: product),
                         _ContactRow(
-                          onChat: () => onChat(product, isLimitedAccess: false),
-                          onCall: () => onCall(product, isLimitedAccess: false),
+                          onAddToCart: () =>
+                              onAddToCart(product, isLimitedAccess: false),
+                          onDeliveryInfo: () {
+                            final targetContext = deliverySectionKey.currentContext;
+                            if (targetContext != null) {
+                              Scrollable.ensureVisible(
+                                targetContext,
+                                duration: const Duration(milliseconds: 450),
+                                curve: Curves.easeInOut,
+                                alignment: 0.08,
+                              );
+                            }
+                          },
+                          inStock: product.countInStock > 0,
                         ),
                         _AboutBlock(product: product),
                         _SpecsBlock(product: product),
                         _CareBlock(product: product),
-                        _DeliveryBlock(),
+                        KeyedSubtree(
+                          key: deliverySectionKey,
+                          child: const _DeliveryBlock(),
+                        ),
                         ReviewSection(product: product),
                         _RecommendationList(
                           productsFuture: relatedFuture,
@@ -743,7 +759,7 @@ class _MobileDetail extends ConsumerWidget {
       ),
       bottomNavigationBar: _BuyBar(
         product: product,
-        onAddToCart: () => onAddToCart(product, isLimitedAccess: false),
+        onCall: () => onCall(product, isLimitedAccess: false),
         onChat: () => onChat(product, isLimitedAccess: false),
       ),
     );
@@ -1128,50 +1144,63 @@ class _TrustItem extends StatelessWidget {
 }
 
 class _ContactRow extends StatelessWidget {
-  final VoidCallback onChat;
-  final VoidCallback onCall;
+  final VoidCallback onAddToCart;
+  final VoidCallback onDeliveryInfo;
+  final bool inStock;
 
-  const _ContactRow({required this.onChat, required this.onCall});
+  const _ContactRow({
+    required this.onAddToCart,
+    required this.onDeliveryInfo,
+    required this.inStock,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final horizontalPadding =
+        AppDesignSystem.getResponsivePadding(context).left;
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 12, AppDesignSystem.getResponsivePadding(context).left, 0),
+      padding: EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 0),
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton.icon(
-              onPressed: onChat,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 42),
-                side: BorderSide(color: AppDesignSystem.border),
-                foregroundColor: AppDesignSystem.heading,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            flex: 3,
+            child: SizedBox(
+              height: 46,
+              child: ElevatedButton.icon(
+                onPressed: inStock ? onAddToCart : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppDesignSystem.primary,
+                  foregroundColor: AppDesignSystem.onPrimary,
+                  disabledBackgroundColor:
+                      AppDesignSystem.primary.withValues(alpha: 0.35),
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppDesignSystem.radiusMD),
+                  ),
                 ),
-                textStyle: AppDesignSystem.labelLarge
-                    .copyWith(fontWeight: FontWeight.w700),
+                icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
+                label: const Text('Add to cart'),
               ),
-              icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: const Text('Chat seller'),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: OutlinedButton.icon(
-              onPressed: onCall,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 46),
-                side: BorderSide(color: AppDesignSystem.border),
-                foregroundColor: AppDesignSystem.heading,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            flex: 2,
+            child: SizedBox(
+              height: 46,
+              child: OutlinedButton.icon(
+                onPressed: onDeliveryInfo,
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: AppDesignSystem.border),
+                  foregroundColor: AppDesignSystem.heading,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppDesignSystem.radiusMD),
+                  ),
                 ),
-                textStyle: AppDesignSystem.labelLarge
-                    .copyWith(fontWeight: FontWeight.w700),
+                icon: const Icon(Icons.local_shipping_outlined, size: 18),
+                label: const Text('Delivery info'),
               ),
-              icon: const Icon(Icons.call_outlined, size: 18),
-              label: const Text('Call seller'),
             ),
           ),
         ],
@@ -1427,19 +1456,23 @@ class _DeliveryCard extends StatelessWidget {
 //  Sticky buy bar (phone)
 // ======================================================================
 
-class _BuyBar extends ConsumerWidget {
+class _BuyBar extends StatelessWidget {
   final Product product;
-  final VoidCallback onAddToCart;
+  final VoidCallback onCall;
   final VoidCallback onChat;
 
   const _BuyBar({
     required this.product,
-    required this.onAddToCart,
+    required this.onCall,
     required this.onChat,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+    );
+
     return Container(
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
@@ -1455,10 +1488,11 @@ class _BuyBar extends ConsumerWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Row(
             children: [
               Expanded(
+                flex: 5,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1472,9 +1506,7 @@ class _BuyBar extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      product.countInStock > 0
-                          ? 'In stock'
-                          : 'Out of stock',
+                      product.countInStock > 0 ? 'In stock' : 'Out of stock',
                       style: AppDesignSystem.bodySmall.copyWith(
                         color: product.countInStock > 0
                             ? AppDesignSystem.onSurfaceVariant
@@ -1484,44 +1516,39 @@ class _BuyBar extends ConsumerWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                height: 48,
-                child: OutlinedButton(
-                  onPressed: onChat,
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppDesignSystem.border),
-                    foregroundColor: AppDesignSystem.heading,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppDesignSystem.radiusMD),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 4,
+                child: SizedBox(
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: onCall,
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppDesignSystem.border),
+                      foregroundColor: AppDesignSystem.heading,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      shape: buttonShape,
                     ),
+                    icon: const Icon(Icons.call_outlined, size: 17),
+                    label: const Text('Call'),
                   ),
-                  child: const Icon(Icons.chat_bubble_outline, size: 20),
                 ),
               ),
-              const SizedBox(width: 10),
-              SizedBox(
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: product.countInStock > 0 ? onAddToCart : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppDesignSystem.primary,
-                    foregroundColor: AppDesignSystem.onPrimary,
-                    disabledBackgroundColor:
-                        AppDesignSystem.primary.withValues(alpha: 0.35),
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                          AppDesignSystem.radiusMD),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 4,
+                child: SizedBox(
+                  height: 46,
+                  child: ElevatedButton.icon(
+                    onPressed: onChat,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppDesignSystem.primary,
+                      foregroundColor: AppDesignSystem.onPrimary,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      shape: buttonShape,
                     ),
-                  ),
-                  icon: const Icon(Icons.add_shopping_cart_outlined,
-                      size: 20),
-                  label: Text(
-                    'Add to cart',
-                    style: AppDesignSystem.labelLarge.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    icon: const Icon(Icons.chat_bubble_outline, size: 17),
+                    label: const Text('Chat'),
                   ),
                 ),
               ),
