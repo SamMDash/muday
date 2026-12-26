@@ -10,6 +10,7 @@ import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
@@ -484,15 +485,10 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                   AppDesignSystem.spaceMD,
                   0,
                 ),
-                child: Container(
+                child: MudayGlassSurface(
+                  borderRadius: 18,
+                  blur: 14,
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.surfaceContainer,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: AppDesignSystem.outlineVariant,
-                    ),
-                  ),
                   child: Row(
                     children: [
                       Container(
