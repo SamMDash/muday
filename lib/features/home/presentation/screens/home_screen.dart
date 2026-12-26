@@ -690,14 +690,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Refresh wishlist
             await ref.read(wishlistProvider.notifier).fetchWishlist();
           },
-          child: CustomScrollView(
+          child: Builder(
+            // This Builder creates a context below NestedScrollView. The
+            // context passed into _buildTabContent belongs to the outer
+            // FutureBuilder and cannot access NestedScrollView's overlap handle.
+            builder: (scrollContext) => CustomScrollView(
             // Remove the separate scroll controller to work with NestedScrollView
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               // Match the outer pinned header's overlap so inner pinned catalog
               // navigation settles directly beneath the complete home header.
               SliverOverlapInjector(
-                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(scrollContext),
               ),
 
               // Main Content Sections
@@ -1086,6 +1090,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
               ),
             ],
+          ),
           ),
         ),
       ],
