@@ -67,20 +67,6 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = AppDesignSystem.isMobile(context);
-    final isTablet = AppDesignSystem.isTablet(context);
-
-    double height;
-    if (isMobile) {
-      height = (screenWidth * 0.68).clamp(220.0, 280.0);
-    } else if (isTablet) {
-      height = (screenWidth * 0.32).clamp(250.0, 310.0);
-    } else {
-      height = (screenWidth * 0.22).clamp(280.0, 340.0);
-    }
-    height *= 2.5;
-
     final image =
         (_product != null && (_product.images as List).isNotEmpty)
             ? _product.images.first
