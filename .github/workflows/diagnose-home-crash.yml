@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: muday-home-crash-diagnostic-\${{ github.ref }}
+  group: muday-home-crash-diagnostic-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,15 +33,15 @@ jobs:
 
       - name: Create Flutter environment
         env:
-          SUPABASE_URL: \${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: \${{ secrets.SUPABASE_ANON_KEY }}
-          GOOGLE_WEB_CLIENT_ID: \${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-          GOOGLE_ANDROID_RELEASE_CLIENT_ID: \${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
-          GOOGLE_ANDROID_DEBUG_CLIENT_ID: \${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
-          GOOGLE_IOS_CLIENT_ID: \${{ secrets.GOOGLE_IOS_CLIENT_ID }}
-          CLOUDINARY_CLOUD_NAME: \${{ secrets.CLOUDINARY_CLOUD_NAME }}
-          CLOUDINARY_UPLOAD_PRESET: \${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-          CLOUDINARY_AVATAR_PRESET: \${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_ANDROID_RELEASE_CLIENT_ID: ${{ secrets.GOOGLE_ANDROID_RELEASE_CLIENT_ID }}
+          GOOGLE_ANDROID_DEBUG_CLIENT_ID: ${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+          CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
         run: |
           umask 077
           printf '%s\n' \
@@ -60,13 +60,13 @@ jobs:
 
       - name: Build non-obfuscated diagnostic APK
         env:
-          SUPABASE_URL: \${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: \${{ secrets.SUPABASE_ANON_KEY }}
-          GOOGLE_WEB_CLIENT_ID: \${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-          GOOGLE_ANDROID_DEBUG_CLIENT_ID: \${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
-          CLOUDINARY_CLOUD_NAME: \${{ secrets.CLOUDINARY_CLOUD_NAME }}
-          CLOUDINARY_UPLOAD_PRESET: \${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
-          CLOUDINARY_AVATAR_PRESET: \${{ secrets.CLOUDINARY_AVATAR_PRESET }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_ANDROID_DEBUG_CLIENT_ID: ${{ secrets.GOOGLE_ANDROID_DEBUG_CLIENT_ID }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+          CLOUDINARY_AVATAR_PRESET: ${{ secrets.CLOUDINARY_AVATAR_PRESET }}
         run: >
           flutter build apk --debug
           --dart-define="SUPABASE_URL=$SUPABASE_URL"
