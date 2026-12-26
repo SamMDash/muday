@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
@@ -507,13 +508,13 @@ class _ProfessionalAnalyticsDashboardState
   }) {
     final theme = Theme.of(context);
     final isPositive = (growth ?? 0) >= 0;
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
+      borderRadius: 17,
+      blur: 10,
+      tintOpacity: 0.94,
+      borderOpacity: 0.48,
+      shadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -547,20 +548,13 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildRevenueOverviewChart() {
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: 16,
+      blur: 10,
+      tintOpacity: 0.94,
+      borderOpacity: 0.48,
+      shadow: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -660,13 +654,13 @@ class _ProfessionalAnalyticsDashboardState
     final activeUsers = ov['activeUsers'] is int ? ov['activeUsers'] as int : 0;
     final activeUsersLabel = activeUsersAvailable ? integerFormatter.format(activeUsers) : 'Not tracked';
 
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
+      borderRadius: 16,
+      blur: 10,
+      tintOpacity: 0.94,
+      borderOpacity: 0.48,
+      shadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -913,13 +907,13 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildSalesStatBox(String title, String value, IconData icon, Color color) {
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
+      borderRadius: 14,
+      blur: 9,
+      tintOpacity: 0.95,
+      borderOpacity: 0.46,
+      shadow: false,
       child: Row(
         children: [
           CircleAvatar(
