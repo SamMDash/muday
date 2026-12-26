@@ -942,7 +942,7 @@ class ChatService {
     await _localStore.upsertRecords(
       entityType: 'chat_unread_count',
       records: {
-        'total': {'count': (currentUnread - count).clamp(0, 0x7fffffff)},
+        'total': {'count': (currentUnread - count).clamp(0, 0x7fffffff).toInt()},
       },
       expectedUserId: ownerId,
     );
@@ -970,7 +970,7 @@ class ChatService {
         isCurrentUserSeller: summary.isCurrentUserSeller,
         sellerName: summary.sellerName,
         buyerName: summary.buyerName,
-        unreadCount: (summary.unreadCount - count).clamp(0, 0x7fffffff),
+        unreadCount: (summary.unreadCount - count).clamp(0, 0x7fffffff).toInt(),
         lastMessageId: summary.lastMessageId,
         lastMessageText: summary.lastMessageText,
         lastMessageSenderId: summary.lastMessageSenderId,
