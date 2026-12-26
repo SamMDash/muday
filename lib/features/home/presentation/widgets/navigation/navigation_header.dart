@@ -209,11 +209,16 @@ class StickyResponsiveNavigationDelegate
     final view = PlatformDispatcher.instance.views.first;
     final screenWidth = view.physicalSize.width / view.devicePixelRatio;
     final topPadding = view.padding.top / view.devicePixelRatio;
-    return screenWidth > 1024 ? 55.0 + topPadding : 85.0 + topPadding;
+    return screenWidth > 1024 ? 72.0 + topPadding : 85.0 + topPadding;
   }
 
   @override
-  double get minExtent => maxExtent;
+  double get minExtent {
+    final view = PlatformDispatcher.instance.views.first;
+    final topPadding = view.padding.top / view.devicePixelRatio;
+    final screenWidth = view.physicalSize.width / view.devicePixelRatio;
+    return screenWidth > 1024 ? 64.0 + topPadding : maxExtent;
+  }
 
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
@@ -560,7 +565,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     final foreground = theme.colorScheme.onSurface;
 
     return Container(
-      height: 72,
+      height: isScrolled ? 64 : 72,
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         border: Border(
@@ -591,7 +596,20 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                     unselectedLabelColor: isDark
                         ? AppDesignSystem.darkOnSurfaceVariant
                         : AppDesignSystem.onSurfaceVariant,
-                    indicatorColor: AppDesignSystem.primary,
+                    indicator: BoxDecoration(
+                      color: isDark
+                          ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+                          : MudayBrandTokens.antiqueGold.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border(
+                        bottom: BorderSide(
+                          color: isDark
+                              ? MudayBrandTokens.champagne
+                              : MudayBrandTokens.antiqueGold,
+                          width: 1.6,
+                        ),
+                      ),
+                    ),
                     dividerColor: Colors.transparent,
                     indicatorSize: TabBarIndicatorSize.label,
                     isScrollable: true,
