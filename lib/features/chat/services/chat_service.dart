@@ -902,21 +902,102 @@ class ChatService {
     });
   }
 
+  Future<List<dynamic>> _getCachedChatMessageRows(String ownerId) async {
+    final canonical = await _localStore.getAll(
+      'chat_message',
+      expectedUserId: ownerId,
+    );
+    final pages = await _localStore.getAllByEntityTypePrefix(
+      'chat_message:',
+      expectedUserId: ownerId,
+    );
+    final byKey = <String, dynamic>{};
+    for (final row in [...pages, ...canonical]) {
+      byKey['${row.entityType}:${row.entityId}'] = row;
+    }
+    return byKey.values.toList(growable: false);
+  }
+
+  Future<void> _decrementLocalUnreadState({
+    required String ownerId,
+    required String? productId,
+    required String otherUserId,
+    required int count,
+  }) async {
+    if (count <= 0 ||
+        _client.auth.currentUser?.id != ownerId ||
+        _client.auth.currentSession == null) {
+      return;
+    }
+
+    final unreadRows = await _localStore.getAll(
+      'chat_unread_count',
+      expectedUserId: ownerId,
+    );
+    if (_client.auth.currentUser?.id != ownerId ||
+        _client.auth.currentSession == null) return;
+    final currentUnread = unreadRows.isEmpty
+        ? 0
+        : int.tryParse('${unreadRows.first.payload['count'] ?? 0}') ?? 0;
+    await _localStore.upsertRecords(
+      entityType: 'chat_unread_count',
+      records: {
+        'total': {'count': (currentUnread - count).clamp(0, 0x7fffffff)},
+      },
+      expectedUserId: ownerId,
+    );
+
+    final conversationId = '${productId ?? 'null'}:$otherUserId';
+    final summaryRow = await _localStore.getById(
+      'chat_conversation',
+      conversationId,
+      expectedUserId: ownerId,
+    );
+    if (summaryRow == null ||
+        _client.auth.currentUser?.id != ownerId ||
+        _client.auth.currentSession == null) {
+      return;
+    }
+    final summary = ChatConversationSummary.fromJson(summaryRow.payload);
+    final updatedSummary = _conversationToLocalJson(
+      ChatConversationSummary(
+        conversationId: summary.conversationId,
+        productId: summary.productId,
+        productName: summary.productName,
+        productThumbnailUrl: summary.productThumbnailUrl,
+        buyerId: summary.buyerId,
+        sellerId: summary.sellerId,
+        isCurrentUserSeller: summary.isCurrentUserSeller,
+        sellerName: summary.sellerName,
+        buyerName: summary.buyerName,
+        unreadCount: (summary.unreadCount - count).clamp(0, 0x7fffffff),
+        lastMessageId: summary.lastMessageId,
+        lastMessageText: summary.lastMessageText,
+        lastMessageSenderId: summary.lastMessageSenderId,
+        lastMessageSenderName: summary.lastMessageSenderName,
+        lastMessageCreatedAt: summary.lastMessageCreatedAt,
+        lastMessageRead: summary.lastMessageRead,
+      ),
+    );
+    await _localStore.upsertRecords(
+      entityType: 'chat_conversation',
+      records: {conversationId: updatedSummary},
+      expectedUserId: ownerId,
+    );
+  }
+
   Future<List<String>> _queueCachedReadReceipts({
     required String ownerId,
     required String otherUserId,
     required String? productId,
   }) async {
-    final rows = await _localStore.getAll(
-      'chat_message',
-      expectedUserId: ownerId,
-    );
+    final rows = await _getCachedChatMessageRows(ownerId);
     if (_client.auth.currentUser?.id != ownerId ||
         _client.auth.currentSession == null) {
       return const [];
     }
     final readAt = DateTime.now().toUtc().toIso8601String();
-    final queuedIds = <String>[];
+    final queuedIds = <String>{};
     for (final row in rows) {
       final payload = Map<String, dynamic>.from(row.payload);
       if (payload['receiver_id']?.toString() != ownerId ||
@@ -930,8 +1011,12 @@ class ChatService {
         break;
       }
       final messageId = row.entityId;
+      if (!queuedIds.add(messageId)) continue;
       payload['is_read'] = true;
       payload['read_at'] = readAt;
+      // Canonical chat_message records own the durable outbox operation;
+      // conversation page caches are also updated so an offline reopen does
+      // not resurrect the old unread state.
       await _localStore.save(
         entityType: 'chat_message',
         entityId: messageId,
@@ -940,39 +1025,60 @@ class ChatService {
         mutationId: 'chat-read-$messageId',
         expectedUserId: ownerId,
       );
-      queuedIds.add(messageId);
     }
-    return queuedIds;
+    if (queuedIds.isNotEmpty) {
+      await _updateCachedReadReceipts(
+        ownerId: ownerId,
+        messageIds: queuedIds.toList(growable: false),
+        decrementUnread: false,
+      );
+      await _decrementLocalUnreadState(
+        ownerId: ownerId,
+        productId: productId,
+        otherUserId: otherUserId,
+        count: queuedIds.length,
+      );
+    }
+    return queuedIds.toList(growable: false);
   }
 
   Future<void> _updateCachedReadReceipts({
     required String ownerId,
     required List<String> messageIds,
+    bool decrementUnread = true,
+    String? productId,
+    String? otherUserId,
   }) async {
     if (messageIds.isEmpty) return;
-    final rows = await _localStore.getAll(
-      'chat_message',
-      expectedUserId: ownerId,
-    );
+    final rows = await _getCachedChatMessageRows(ownerId);
     if (_client.auth.currentUser?.id != ownerId ||
         _client.auth.currentSession == null) {
       return;
     }
     final readAt = DateTime.now().toUtc().toIso8601String();
-    final records = <String, Map<String, dynamic>>{};
+    final ids = messageIds.toSet();
+    final recordsByType = <String, Map<String, Map<String, dynamic>>>{};
     for (final row in rows) {
-      if (!messageIds.contains(row.entityId)) continue;
-      records[row.entityId] = {
+      if (!ids.contains(row.entityId)) continue;
+      recordsByType.putIfAbsent(row.entityType, () => {})[row.entityId] = {
         ...row.payload,
         'is_read': true,
         'read_at': readAt,
       };
     }
-    if (records.isNotEmpty) {
+    for (final entry in recordsByType.entries) {
       await _localStore.upsertRecords(
-        entityType: 'chat_message',
-        records: records,
+        entityType: entry.key,
+        records: entry.value,
         expectedUserId: ownerId,
+      );
+    }
+    if (decrementUnread && productId != null && otherUserId != null) {
+      await _decrementLocalUnreadState(
+        ownerId: ownerId,
+        productId: productId,
+        otherUserId: otherUserId,
+        count: ids.length,
       );
     }
   }
@@ -1029,6 +1135,8 @@ class ChatService {
       await _updateCachedReadReceipts(
         ownerId: user.id,
         messageIds: messageIds,
+        productId: productId,
+        otherUserId: otherUserId,
       );
       return messageIds;
     } catch (error) {
