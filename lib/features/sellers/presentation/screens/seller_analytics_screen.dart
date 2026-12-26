@@ -149,12 +149,13 @@ class SellerAnalyticsScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          MudayGlassSurface(
+                          SizedBox(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(20),
-                            borderRadius: 20,
-                            blur: 14,
-                            child: Column(
+                            child: MudayGlassSurface(
+                              padding: const EdgeInsets.all(20),
+                              borderRadius: 20,
+                              blur: 14,
+                              child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
@@ -171,6 +172,7 @@ class SellerAnalyticsScreen extends ConsumerWidget {
                                   ),
                                 ),
                               ],
+                            ),
                             ),
                           ),
                           const SizedBox(height: 18),
@@ -316,12 +318,13 @@ class _MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return MudayGlassSurface(
+    return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 116),
-      padding: const EdgeInsets.all(15),
-      borderRadius: 17,
-      blur: 12,
-      child: Column(
+      child: MudayGlassSurface(
+        padding: const EdgeInsets.all(15),
+        borderRadius: 17,
+        blur: 12,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 20, color: theme.colorScheme.primary),
@@ -344,6 +347,7 @@ class _MetricCard extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -362,12 +366,13 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return MudayGlassSurface(
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      borderRadius: 18,
-      blur: 12,
-      child: Column(
+      child: MudayGlassSurface(
+        padding: const EdgeInsets.all(18),
+        borderRadius: 18,
+        blur: 12,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
@@ -381,6 +386,7 @@ class _SectionCard extends StatelessWidget {
           const SizedBox(height: 14),
           child,
         ],
+      ),
       ),
     );
   }
