@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/services/security/screenshot_protection_service.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/admin/presentation/screens/professional_analytics_dashboard.dart';
@@ -259,17 +260,14 @@ class AdminToolsScreen extends ConsumerWidget {
   Widget _buildHero(BuildContext context, bool isAdmin) {
     final theme = Theme.of(context);
     final foreground = theme.colorScheme.onSurface;
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.all(21),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: AppDesignSystem.warmGold.withValues(alpha: 0.26),
-        ),
-      ),
-      child: Row(
+      child: MudayGlassSurface(
+        padding: const EdgeInsets.all(21),
+        borderRadius: 22,
+        blur: 14,
+        borderOpacity: 0.62,
+        child: Row(
         children: [
           Container(
             width: 54,
@@ -313,6 +311,7 @@ class AdminToolsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -397,21 +396,19 @@ class AdminToolsScreen extends ConsumerWidget {
   Widget _buildToolCard(BuildContext context, _AdminTool tool) {
     final theme = Theme.of(context);
     return Material(
-      color: theme.colorScheme.surfaceContainerLow,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(17),
       child: InkWell(
         onTap: tool.onTap,
         borderRadius: BorderRadius.circular(17),
-        child: Container(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 126),
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.75),
-            ),
-          ),
-          child: Column(
+          child: MudayGlassSurface(
+            padding: const EdgeInsets.all(15),
+            borderRadius: 17,
+            blur: 12,
+            shadow: false,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -454,6 +451,7 @@ class AdminToolsScreen extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
