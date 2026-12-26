@@ -586,11 +586,13 @@ class AppDesignSystem {
   /// Shared horizontal gutter for every section on the Muday home screen.
   /// Uses the compact Material layout margin on phones and scales up on wider layouts.
   static double getHomeContentInset(BuildContext context) {
+    // Compact storefront gutters: 75% less horizontal inset than the
+    // previous 16/24/32 px spacing, while preserving a safe edge margin.
     return getResponsiveValue(
       context,
-      mobile: 16.0,
-      tablet: 24.0,
-      desktop: 32.0,
+      mobile: 4.0,
+      tablet: 6.0,
+      desktop: 8.0,
     );
   }
 
