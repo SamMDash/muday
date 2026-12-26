@@ -88,7 +88,12 @@ class _TrendReportState extends ConsumerState<TrendReport> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = AppDesignSystem.isDesktop(context);
-    final crossAxisCount = isDesktop ? 4 : (screenWidth > 800 ? 3 : 2);
+    final cardWidth = isDesktop
+        ? 240.0
+        : screenWidth > 800
+            ? 220.0
+            : (screenWidth * 0.52).clamp(176.0, 210.0).toDouble();
+    final cardHeight = (cardWidth * 1.2) + 72.0;
     final spacing = AppDesignSystem.spaceSM;
 
     final rawSource =
@@ -153,36 +158,36 @@ class _TrendReportState extends ConsumerState<TrendReport> {
           ),
           SizedBox(height: AppDesignSystem.spaceMD),
 
-          // Trending products grid
+          // A single horizontal rail keeps the home feed compact while
+          // allowing shoppers to browse every ranked product with a swipe.
           if (_isLoadingTrends)
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.getHomeContentInset(context),
-              ),
-              child: _buildMasonryColumns(
-                context,
-                List.generate(
-                  6,
-                  (_) => Shimmer.fromColors(
+            SizedBox(
+              height: cardHeight,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppDesignSystem.getHomeContentInset(context),
+                ),
+                itemCount: 6,
+                separatorBuilder: (_, __) => SizedBox(width: spacing),
+                itemBuilder: (context, index) => SizedBox(
+                  width: cardWidth,
+                  child: Shimmer.fromColors(
                     baseColor: AppDesignSystem.surfaceVariant,
                     highlightColor: AppDesignSystem.outline.withValues(
                       alpha: 0.2,
                     ),
-                    child: AspectRatio(
-                      aspectRatio: 0.625,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppDesignSystem.surfaceVariant,
-                          borderRadius: BorderRadius.circular(
-                            AppDesignSystem.radiusMD,
-                          ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.surfaceVariant,
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusLG,
                         ),
                       ),
                     ),
                   ),
                 ),
-                crossAxisCount,
-                spacing,
               ),
             )
           else if (displayProducts.isEmpty)
@@ -200,52 +205,29 @@ class _TrendReportState extends ConsumerState<TrendReport> {
               ),
             )
           else
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppDesignSystem.getHomeContentInset(context),
-              ),
-              child: _buildMasonryColumns(
-                context,
-                List.generate(
-                  displayProducts.length > 6 ? 6 : displayProducts.length,
-                  (index) => _buildProductTrendCard(
+            SizedBox(
+              height: cardHeight,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppDesignSystem.getHomeContentInset(context),
+                ),
+                itemCount: displayProducts.length > 6
+                    ? 6
+                    : displayProducts.length,
+                separatorBuilder: (_, __) => SizedBox(width: spacing),
+                itemBuilder: (context, index) => SizedBox(
+                  width: cardWidth,
+                  child: _buildProductTrendCard(
                     context,
                     displayProducts[index],
                   ),
                 ),
-                crossAxisCount,
-                spacing,
               ),
             ),
         ],
       ),
-    );
-  }
-
-  Widget _buildMasonryColumns(
-    BuildContext context,
-    List<Widget> children,
-    int columnCount,
-    double spacing,
-  ) {
-    final columns = List.generate(columnCount, (_) => <Widget>[]);
-    for (var index = 0; index < children.length; index++) {
-      columns[index % columnCount].add(
-        Padding(
-          padding: EdgeInsets.only(bottom: spacing),
-          child: children[index],
-        ),
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var index = 0; index < columns.length; index++) ...[
-          Expanded(child: Column(children: columns[index])),
-          if (index < columns.length - 1) SizedBox(width: spacing),
-        ],
-      ],
     );
   }
 
