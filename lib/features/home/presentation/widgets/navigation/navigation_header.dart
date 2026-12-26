@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../../core/design/app_design_system.dart';
+import '../../../../../core/design/muday_brand_tokens.dart';
 import '../../../../../shared/widgets/app_logo.dart';
 
 /// A minimalist search bar component with modern black and white design
@@ -40,12 +41,14 @@ class CustomSearchBar extends StatelessWidget {
       child: SizedBox(
         height: height ?? 46,
         child: Material(
-          color: isDark ? AppDesignSystem.darkSurfaceContainer : AppDesignSystem.surfaceContainerHigh,
+          color: isDark ? MudayBrandTokens.darkSurface : MudayBrandTokens.porcelain,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: isDark ? AppDesignSystem.darkBorder : AppDesignSystem.border,
-              width: 0.7,
+              color: isDark
+                  ? MudayBrandTokens.darkRaised.withValues(alpha: 0.8)
+                  : MudayBrandTokens.stone.withValues(alpha: 0.72),
+              width: 0.8,
             ),
           ),
           clipBehavior: Clip.antiAlias,
@@ -55,7 +58,11 @@ class CustomSearchBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
               child: Row(
                 children: [
-                  Icon(Icons.search_rounded, size: 20, color: onSurfaceColor),
+                  Icon(
+                    Icons.search_rounded,
+                    size: 21,
+                    color: isDark ? MudayBrandTokens.champagne : MudayBrandTokens.antiqueGold,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -272,39 +279,47 @@ class CustomSliverAppBar extends StatelessWidget {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      toolbarHeight: 78,
+      toolbarHeight: 72,
       titleSpacing: 0,
       centerTitle: false,
       title: Align(
         alignment: Alignment.centerLeft,
         child: Padding(
-          padding: EdgeInsets.only(left: AppDesignSystem.getHomeContentInset(context)),
+          padding: EdgeInsets.only(
+            left: AppDesignSystem.getHomeContentInset(context),
+          ),
           child: Column(
-          mainAxisSize: MainAxisSize.min,
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-              'MUDAY',
-              style: TextStyle(
-                color: foreground,
-                fontFamily: 'Roboto',
-                fontSize: 25,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 2.8,
-                height: 1,
-              ),
-            ),
+              const AppLogo(height: 27),
               const SizedBox(height: 5),
-              Text(
-              'ETHIOPIAN STYLE, REIMAGINED',
-              style: TextStyle(
-                color: muted,
-                fontSize: 8,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.05,
-                height: 1,
-              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 17,
+                    height: 1.5,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? MudayBrandTokens.champagne
+                          : MudayBrandTokens.antiqueGold,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'ETHIOPIAN STYLE, REIMAGINED',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 7.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.0,
+                      height: 1,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -568,39 +583,11 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
             padding: const EdgeInsets.only(left: 28, right: 96),
             child: Row(
               children: [
-                SizedBox(
-                  width: 148,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'MUDAY',
-                        textAlign: TextAlign.left,
-                        style: TextStyle(
-                          color: foreground,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 2.2,
-                          height: 1,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'ETHIOPIAN STYLE, REIMAGINED',
-                        textAlign: TextAlign.left,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontSize: 7,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.55,
-                          height: 1,
-                        ),
-                      ),
-                    ],
+                const SizedBox(
+                  width: 142,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: AppLogo(height: 25),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -800,15 +787,27 @@ class _NavigationSectionState extends ConsumerState<NavigationSection>
       child: TabBar(
         controller: _tabController,
         tabs: brands.map((brand) => Tab(text: brand.name)).toList(),
-        labelColor: isDark ? AppDesignSystem.darkPrimary : AppDesignSystem.primaryPressed,
+        labelColor: isDark
+            ? MudayBrandTokens.champagne
+            : MudayBrandTokens.ink,
         unselectedLabelColor: isDark
             ? AppDesignSystem.darkOnSurfaceVariant
             : AppDesignSystem.onSurfaceVariant,
         indicator: BoxDecoration(
-          color: AppDesignSystem.primary.withValues(alpha: isDark ? 0.18 : 0.12),
-          borderRadius: BorderRadius.circular(12),
+          color: isDark
+              ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+              : MudayBrandTokens.antiqueGold.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border: Border(
+            bottom: BorderSide(
+              color: isDark
+                  ? MudayBrandTokens.champagne
+                  : MudayBrandTokens.antiqueGold,
+              width: 1.6,
+            ),
+          ),
         ),
-        indicatorPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: -5),
+        indicatorPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: -5),
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.label,
         isScrollable: true,
