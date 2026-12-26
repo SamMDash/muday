@@ -431,7 +431,6 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final imagePath = _categoryImage(item.name);
     final subtitle = item.description?.isNotEmpty == true
         ? item.description!
@@ -678,7 +677,6 @@ class _SubCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: MudayGlassSurface(
