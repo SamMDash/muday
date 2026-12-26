@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 
 /// Administrator-only operational overview. The RPC performs the authoritative
@@ -230,11 +231,15 @@ class _HealthSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
+    return MudayGlassSurface(
+      margin: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.all(15),
+      borderRadius: 18,
+      blur: 10,
+      tintOpacity: 0.92,
+      borderOpacity: 0.48,
+      shadow: false,
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -248,7 +253,6 @@ class _HealthSection extends StatelessWidget {
             ...children,
           ],
         ),
-      ),
     );
   }
 }
