@@ -74,7 +74,7 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
       setState(() {
         _backgroundImage = image;
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
     }
   }
