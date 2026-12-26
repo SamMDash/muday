@@ -6,6 +6,7 @@ import 'package:lottie/lottie.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
@@ -129,22 +130,10 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen> {
   Widget _buildSuccessView() {
     final isDesktop = WebLayout.isDesktopWeb(context);
 
-    final contentCard = Container(
+    final contentCard = MudayGlassSurface(
+      borderRadius: isDesktop ? 22 : 18,
+      blur: 18,
       padding: EdgeInsets.all(isDesktop ? 40.0 : 24.0),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(isDesktop ? 22 : 18),
-        border: Border.all(
-          color: AppDesignSystem.border.withValues(alpha: 0.75),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.shadow.withValues(alpha: isDesktop ? 0.12 : 0.07),
-            blurRadius: isDesktop ? 24 : 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
