@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../shared/models/navigation_model.dart';
 import '../../../../../shared/providers/navigation_providers.dart';
 import '../../../../../shared/services/logger_service.dart';
+import '../../../../../core/design/app_design_system.dart';
+import '../../../../../core/design/muday_brand_tokens.dart';
 
 /// CatalogNavigation displays hierarchical category navigation for products.
 /// Uses LoggerService for error handling.
@@ -86,128 +88,86 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
   }
 
   Widget _buildSecondaryCategories(BuildContext context, WidgetRef ref) {
-    return Container(
-      height: 36,
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      child: SingleChildScrollView(
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final selectedColor = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.ink;
+    final unselectedColor = isDark
+        ? AppDesignSystem.darkOnSurfaceVariant
+        : AppDesignSystem.onSurfaceVariant;
+    final indicatorColor = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.antiqueGold;
+
+    return SizedBox(
+      height: 42,
+      child: ListView(
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         physics: const BouncingScrollPhysics(),
-        child: Row(
-          children:
-              widget.categories.asMap().entries.map((entry) {
-                final category = entry.value;
-                final selectedSecondaryCategory = ref.watch(
-                  selectedSecondaryCategoryProvider,
-                );
-                final isSelected =
-                    selectedSecondaryCategory?.toLowerCase() ==
-                    category.name.toLowerCase();
+        children: widget.categories.map((category) {
+          final selectedSecondaryCategory =
+              ref.watch(selectedSecondaryCategoryProvider);
+          final isSelected = selectedSecondaryCategory?.toLowerCase() ==
+              category.name.toLowerCase();
 
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Container(
-                    key: _itemKeys[category.name],
-                    child: _buildModernCategoryChip(
-                      context,
-                      category,
-                      isSelected,
-                      () {
-                        try {
-                          ref
-                              .read(selectedSecondaryCategoryProvider.notifier)
-                              .selectSecondaryCategory(category.name);
-                          // Clear tertiary selection when secondary changes
-                          ref
-                              .read(selectedTertiaryCategoryProvider.notifier)
-                              .clearSelection();
-
-                          // After selecting, bring it into view
-                        } catch (e, stack) {
-                          LoggerService.logError(
-                            'CatalogNavigation: Error selecting secondary category',
-                            error: e,
-                            stackTrace: stack,
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                );
-              }).toList(),
-        ),
-      ),
-    );
-  }
-
-  /// Builds a modern category chip with improved styling
-  Widget _buildModernCategoryChip(
-    BuildContext context,
-    CatalogItem category,
-    bool isSelected,
-    VoidCallback onTap,
-  ) {
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      autofocus: false,
-      child: Builder(
-        builder: (context) {
-          final hasFocus = Focus.of(context).hasPrimaryFocus;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
+          return Padding(
+            key: _itemKeys[category.name],
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(24), // More rounded
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
+                onTap: () {
+                  try {
+                    ref
+                        .read(selectedSecondaryCategoryProvider.notifier)
+                        .selectSecondaryCategory(category.name);
+                    ref
+                        .read(selectedTertiaryCategoryProvider.notifier)
+                        .clearSelection();
+                  } catch (e, stack) {
+                    LoggerService.logError(
+                      'CatalogNavigation: Error selecting secondary category',
+                      error: e,
+                      stackTrace: stack,
+                    );
+                  }
+                },
+                borderRadius: BorderRadius.circular(10),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.black : Colors.transparent,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow:
-                        isSelected
-                            ? [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.12),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                            : null,
-                    border: Border.all(
-                      color:
-                          isSelected
-                              ? Colors.black.withValues(alpha: 0.12)
-                              : (hasFocus
-                                  ? Colors.black.withValues(alpha: 0.06)
-                                  : Colors.transparent),
-                      width: 1,
+                    color: isSelected
+                        ? (isDark
+                            ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+                            : MudayBrandTokens.antiqueGold.withValues(alpha: 0.10))
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: isSelected
+                            ? indicatorColor
+                            : Colors.transparent,
+                        width: 1.6,
+                      ),
                     ),
                   ),
                   child: AnimatedDefaultTextStyle(
                     duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOut,
-                    style: TextStyle(
-                      color:
-                          isSelected
-                              ? Colors.white
-                              : (hasFocus
-                                  ? Colors.black.withValues(alpha: 0.85)
-                                  : Colors.black.withValues(alpha: 0.7)),
+                    curve: Curves.easeOutCubic,
+                    style: AppDesignSystem.labelMedium.copyWith(
+                      color: isSelected ? selectedColor : unselectedColor,
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w500,
-                      fontSize: 14,
-                      letterSpacing: 0.25,
-                      height: 1.2,
                     ),
                     child: Text(
                       category.name,
+                      maxLines: 1,
                       semanticsLabel: 'Secondary category ${category.name}',
                     ),
                   ),
@@ -215,7 +175,7 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
               ),
             ),
           );
-        },
+        }).toList(),
       ),
     );
   }
