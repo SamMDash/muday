@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/subscription/utils/featured_product_curator.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
@@ -35,7 +36,6 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   final ProductService _productService = ProductService();
   final PageController _pageController = PageController(viewportFraction: 0.90);
   List<Product> _featuredProducts = [];
-  bool _isLoading = true;
   int _activeIndex = 0;
   Timer? _autoAdvanceTimer;
 
@@ -53,29 +53,41 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   }
 
   Future<void> _loadFeaturedProduct() async {
+    // First paint comes from the account-scoped local SQLite catalogue.
     try {
-      // Fetch one shared catalogue pool for both preview and paid members.
-      // The curator filters unavailable/unapproved items and balances the edit
-      // across new arrivals, trending/bestsellers, promotions and quality.
-      final result = await _productService.fetchProducts(limit: 40);
-      final products = (result['products'] as List?)
-              ?.whereType<Product>()
-              .toList() ??
-          <Product>[];
-      final curated = FeaturedProductCurator.select(products, limit: 5);
+      final cached = await _productService.getCachedProducts(
+        filter: ProductFilter(status: 'approved'),
+        page: 1,
+        limit: 40,
+      );
       if (!mounted) return;
-      setState(() {
-        _featuredProducts = curated;
-        _isLoading = false;
-        _activeIndex = 0;
-      });
-      _startAutoAdvance();
+      if (cached.isNotEmpty) _applyFeaturedProducts(cached);
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
+      // A cold cache falls through to the background refresh below.
+    }
+
+    // Refresh quietly. Never replace a visible local carousel with a loader.
+    try {
+      final result = await _productService.fetchProducts(
+        filter: ProductFilter(status: 'approved'),
+        limit: 40,
+      );
+      final products = (result['products'] as List?)?.whereType<Product>().toList() ?? <Product>[];
+      if (mounted && products.isNotEmpty) _applyFeaturedProducts(products);
+    } catch (_) {
+      // Offline is a valid state: keep cached content or the static hero.
     }
   }
 
+  void _applyFeaturedProducts(List<Product> products) {
+    final curated = FeaturedProductCurator.select(products, limit: 5);
+    if (!mounted || curated.isEmpty) return;
+    setState(() {
+      _featuredProducts = curated;
+      _activeIndex = 0;
+    });
+    _startAutoAdvance();
+  }
   void _startAutoAdvance() {
     _autoAdvanceTimer?.cancel();
     if (_featuredProducts.length < 2) return;
@@ -143,12 +155,9 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
             children: [
               SizedBox(
                 height: height,
-                child:
-                    _isLoading
-                        ? const Center(child: CircularProgressIndicator())
-                        : _featuredProducts.isNotEmpty
-                            ? _buildCarouselLayout()
-                            : _buildEmptySelectionLayout(),
+                child: _featuredProducts.isNotEmpty
+                    ? _buildCarouselLayout()
+                    : _buildEmptySelectionLayout(),
               ),
               _buildDecorativeBorder(),
             ],
@@ -182,9 +191,7 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (_isLoading)
-              _buildMobileLoadingLayout()
-            else if (_featuredProducts.isNotEmpty)
+            if (_featuredProducts.isNotEmpty)
               _buildMobileCarouselLayout()
             else
               _buildMobileEmptySelectionLayout(),
@@ -194,53 +201,6 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
     );
   }
 
-  Widget _buildMobileLoadingLayout() {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          'assets/images/onboarding_1.jpg',
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
-        ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x44211C18), Color(0xEE211C18)],
-            ),
-          ),
-        ),
-        Positioned(
-          left: AppDesignSystem.spaceLG,
-          right: AppDesignSystem.spaceLG,
-          bottom: AppDesignSystem.spaceLG,
-          child: Row(
-            children: [
-              SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation(AppDesignSystem.warmGold),
-                ),
-              ),
-              const SizedBox(width: AppDesignSystem.spaceSM),
-              Text(
-                'CURATING THE LATEST EDIT',
-                style: AppDesignSystem.labelSmall.copyWith(
-                  color: Colors.white,
-                  letterSpacing: 1.4,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildMobileEmptySelectionLayout() {
     return Stack(fit: StackFit.expand, children: [
