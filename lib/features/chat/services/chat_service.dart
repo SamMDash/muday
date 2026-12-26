@@ -952,16 +952,21 @@ class ChatService {
     );
     if (_client.auth.currentUser?.id != ownerId ||
         _client.auth.currentSession == null) return;
-    final currentUnread = unreadRows.isEmpty
-        ? 0
-        : int.tryParse('${unreadRows.first.payload['count'] ?? 0}') ?? 0;
-    await _localStore.upsertRecords(
-      entityType: 'chat_unread_count',
-      records: {
-        'total': {'count': (currentUnread - count).clamp(0, 0x7fffffff).toInt()},
-      },
-      expectedUserId: ownerId,
-    );
+    // Do not invent a global zero when this device has never cached the
+    // account-wide count; other conversations may not be present locally.
+    if (unreadRows.isNotEmpty) {
+      final currentUnread =
+          int.tryParse('${unreadRows.first.payload['count'] ?? 0}') ?? 0;
+      await _localStore.upsertRecords(
+        entityType: 'chat_unread_count',
+        records: {
+          'total': {
+            'count': (currentUnread - count).clamp(0, 0x7fffffff).toInt(),
+          },
+        },
+        expectedUserId: ownerId,
+      );
+    }
 
     final conversationId = '${productId ?? 'null'}:$otherUserId';
     final summaryRow = await _localStore.getById(
