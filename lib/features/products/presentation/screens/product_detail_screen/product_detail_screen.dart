@@ -641,7 +641,7 @@ class _MobileDetail extends ConsumerWidget {
       wishlistProvider.select((s) => s.isInWishlist(product.id)),
     );
     final images = galleryImages(product);
-    final deliverySectionKey = GlobalKey();
+    final specificationsSectionKey = GlobalKey();
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -720,8 +720,9 @@ class _MobileDetail extends ConsumerWidget {
                         _ContactRow(
                           onAddToCart: () =>
                               onAddToCart(product, isLimitedAccess: false),
-                          onDeliveryInfo: () {
-                            final targetContext = deliverySectionKey.currentContext;
+                          onSpecifications: () {
+                            final targetContext =
+                                specificationsSectionKey.currentContext;
                             if (targetContext != null) {
                               Scrollable.ensureVisible(
                                 targetContext,
@@ -734,12 +735,12 @@ class _MobileDetail extends ConsumerWidget {
                           inStock: product.countInStock > 0,
                         ),
                         _AboutBlock(product: product),
-                        _SpecsBlock(product: product),
-                        _CareBlock(product: product),
                         KeyedSubtree(
-                          key: deliverySectionKey,
-                          child: const _DeliveryBlock(),
+                          key: specificationsSectionKey,
+                          child: _SpecsBlock(product: product),
                         ),
+                        _CareBlock(product: product),
+                        const _DeliveryBlock(),
                         ReviewSection(product: product),
                         _RecommendationList(
                           productsFuture: relatedFuture,
@@ -1145,12 +1146,12 @@ class _TrustItem extends StatelessWidget {
 
 class _ContactRow extends StatelessWidget {
   final VoidCallback onAddToCart;
-  final VoidCallback onDeliveryInfo;
+  final VoidCallback onSpecifications;
   final bool inStock;
 
   const _ContactRow({
     required this.onAddToCart,
-    required this.onDeliveryInfo,
+    required this.onSpecifications,
     required this.inStock,
   });
 
@@ -1167,7 +1168,7 @@ class _ContactRow extends StatelessWidget {
             child: SizedBox(
               height: 46,
               child: OutlinedButton.icon(
-                onPressed: onDeliveryInfo,
+                onPressed: onSpecifications,
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: AppDesignSystem.border),
                   foregroundColor: AppDesignSystem.heading,
@@ -1176,8 +1177,8 @@ class _ContactRow extends StatelessWidget {
                         BorderRadius.circular(AppDesignSystem.radiusMD),
                   ),
                 ),
-                icon: const Icon(Icons.local_shipping_outlined, size: 18),
-                label: const Text('Delivery info'),
+                icon: const Icon(Icons.tune, size: 18),
+                label: const Text('Specifications'),
               ),
             ),
           ),
