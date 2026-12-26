@@ -219,6 +219,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onTap: () => context.push('/orders'),
               ),
               _desktopAccountNavItem(
+                icon: Icons.payment_outlined,
+                title: 'Payment Methods',
+                onTap: () => context.push('/payment-methods'),
+              ),
+              _desktopAccountNavItem(
                 icon: Icons.straighten_outlined,
                 title: 'Size Guide',
                 onTap: () => context.push('/size-guide'),
@@ -315,28 +320,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 24),
 
               // Overview Grid
-              Row(
-                children: [
-                  Expanded(
-                    child: _dashboardSummaryTile(
-                      icon: Icons.credit_card_outlined,
-                      title: 'Payment & Wallet',
-                      subtitle: 'View the payment options available to your account',
-                      actionLabel: 'Payment Methods',
-                      onTap: () => context.push('/payment-methods'),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: _dashboardSummaryTile(
-                      icon: Icons.support_agent_outlined,
-                      title: 'Customer Support',
-                      subtitle: 'Find the available ways to contact MUDAY',
-                      actionLabel: 'Visit Help Center',
-                      onTap: () => context.push('/help-center'),
-                    ),
-                  ),
-                ],
+              _dashboardSummaryTile(
+                icon: Icons.support_agent_outlined,
+                title: 'Customer Support',
+                subtitle: 'Find the available ways to contact MUDAY',
+                actionLabel: 'Visit Help Center',
+                onTap: () => context.push('/help-center'),
               ),
             ],
           ),
@@ -1167,82 +1156,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
               const Spacer(),
-              Icon(Icons.shield_outlined,
-                  size: 15, color: AppDesignSystem.onSurfaceSecondary),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  'Account secured',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppDesignSystem.labelSmall.copyWith(
-                    color: AppDesignSystem.onSurfaceSecondary,
-                  ),
-                ),
-              ),
+
             ],
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildAccountShortcutGrid(BuildContext context) {
-    final shortcuts = <({IconData icon, String title, String hint, VoidCallback onTap})>[
-      (icon: Icons.chat_bubble_outline_rounded, title: 'Messages',
-        hint: 'Seller conversations', onTap: () => context.push('/chats')),
-      (icon: Icons.notifications_none_rounded, title: 'Updates',
-        hint: 'Notifications', onTap: () => context.push('/notifications')),
-    ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Keep the two-column account dashboard on roomy phones/tablets,
-        // but give each shortcut a full row on narrow phones and split-screen.
-        final useTwoColumns = constraints.maxWidth >= 520;
-        return GridView.count(
-          crossAxisCount: useTwoColumns ? 2 : 1,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: useTwoColumns ? 2.35 : 4.4,
-          children: shortcuts.map((shortcut) => Material(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(17),
-        child: InkWell(
-          onTap: shortcut.onTap, borderRadius: BorderRadius.circular(17),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: AppDesignSystem.outlineVariant.withValues(alpha: 0.9))),
-            child: Row(children: [
-              Container(
-                width: 37, height: 37,
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12)),
-                child: Icon(shortcut.icon, color: AppDesignSystem.primary, size: 19)),
-              const SizedBox(width: 10),
-              Expanded(child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(shortcut.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: AppDesignSystem.labelMedium.copyWith(
-                      color: AppDesignSystem.heading, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 2),
-                  Text(shortcut.hint, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: AppDesignSystem.labelSmall.copyWith(
-                      color: AppDesignSystem.onSurfaceSecondary, fontSize: 10)),
-                ],
-              )),
-            ]),
-          ),
-        ),
-          )).toList(),
-        );
-      },
     );
   }
 
