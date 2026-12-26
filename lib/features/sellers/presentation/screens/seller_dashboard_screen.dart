@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/design/muday_glass_surface.dart';
 import '../../../auth/services/auth_service.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
@@ -336,13 +337,10 @@ class SellerDashboardScreen extends ConsumerWidget {
       container: true,
       label: '$label: $value',
       child: ExcludeSemantics(
-        child: Container(
+        child: MudayGlassSurface(
+          borderRadius: 17,
+          blur: 14,
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -399,23 +397,24 @@ class SellerDashboardScreen extends ConsumerWidget {
   }) {
     final theme = Theme.of(context);
     return Material(
-      color: theme.colorScheme.surface,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(15),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(15),
-        child: Container(
+        child: MudayGlassSurface(
+          borderRadius: 15,
+          blur: 14,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
-          ),
           child: Row(
             children: [
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Icon(icon, color: theme.colorScheme.onPrimaryContainer, size: 21),
               ),
               const SizedBox(width: 13),
@@ -423,9 +422,17 @@ class SellerDashboardScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                     const SizedBox(height: 3),
-                    Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -437,4 +444,5 @@ class SellerDashboardScreen extends ConsumerWidget {
       ),
     );
   }
+
 }
