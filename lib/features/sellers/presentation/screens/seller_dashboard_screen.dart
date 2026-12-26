@@ -99,21 +99,10 @@ class SellerDashboardScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Welcome Card
-                      Container(
-                        width: double.infinity,
+                      MudayGlassSurface(
+                        borderRadius: AppDesignSystem.space3,
+                        blur: 16,
                         padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(AppDesignSystem.space3),
-                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.045),
-                              blurRadius: 22,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
