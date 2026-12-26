@@ -331,22 +331,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   Expanded(
                     child: _dashboardSummaryTile(
-                      icon: Icons.shopping_bag_outlined,
-                      title: 'My Orders',
-                      subtitle: 'Track current shipments & order history',
-                      actionLabel: 'View Orders',
-                      onTap: () => context.push('/orders'),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: _dashboardSummaryTile(
                       icon: Icons.credit_card_outlined,
                       title: 'Payment & Wallet',
                       subtitle: 'View the payment options available to your account',
@@ -1159,8 +1143,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _buildAccountShortcutGrid(BuildContext context) {
     final shortcuts = <({IconData icon, String title, String hint, VoidCallback onTap})>[
-      (icon: Icons.receipt_long_outlined, title: 'My orders',
-        hint: 'Purchases & delivery', onTap: () => context.push('/orders')),
       (icon: Icons.chat_bubble_outline_rounded, title: 'Messages',
         hint: 'Seller conversations', onTap: () => context.push('/chats')),
       (icon: Icons.notifications_none_rounded, title: 'Updates',
