@@ -1256,7 +1256,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
               'Context: ${errorDetails.context?.toDescription() ?? 'unknown'}',
               'Stack trace:',
               stackTrace,
-            ].join('\\n');
+            ].join('\n');
 
             return Material(
               color: Colors.red,
