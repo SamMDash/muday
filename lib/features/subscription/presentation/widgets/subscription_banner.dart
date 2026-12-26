@@ -633,10 +633,14 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
             Expanded(
               flex: 1,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                padding: EdgeInsets.fromLTRB(
+                  AppDesignSystem.spaceLG,
+                  AppDesignSystem.spaceMD,
+                  AppDesignSystem.spaceMD,
+                  AppDesignSystem.spaceMD,
+                ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
+                   children: [
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -650,32 +654,29 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppDesignSystem.labelSmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.76),
-                              fontSize: 10,
-                              letterSpacing: 1.15,
-                              fontWeight: FontWeight.w800,
+                              color: Colors.white.withValues(alpha: 0.78),
+                              letterSpacing: 1.25,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 5),
                           Text(
                             widget.product.name,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppDesignSystem.titleMedium.copyWith(
+                            style: AppDesignSystem.titleLarge.copyWith(
                               color: Colors.white,
-                              fontSize: 15,
                               fontWeight: FontWeight.w800,
-                              height: 1.05,
-                              letterSpacing: -0.2,
+                              height: 1.08,
+                              letterSpacing: -0.35,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 7),
                           Text(
                             '${widget.product.price.toStringAsFixed(0)} Br',
                             maxLines: 1,
-                            style: AppDesignSystem.titleSmall.copyWith(
+                            style: AppDesignSystem.titleMedium.copyWith(
                               color: AppDesignSystem.warmGold,
-                              fontSize: 14,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
@@ -686,8 +687,8 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
                     Semantics(
                       label: 'View ${widget.product.name}',
                       child: Container(
-                        width: 36,
-                        height: 36,
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           color: AppDesignSystem.warmGold,
                           shape: BoxShape.circle,
@@ -702,7 +703,7 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
                         child: const Icon(
                           Icons.arrow_outward_rounded,
                           color: Color(0xFF211C18),
-                          size: 18,
+                          size: 21,
                         ),
                       ),
                     ),
