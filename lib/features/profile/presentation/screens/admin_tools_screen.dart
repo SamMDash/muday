@@ -451,12 +451,10 @@ class AdminToolsScreen extends ConsumerWidget {
   Widget _buildScreenshotProtectionCard(BuildContext context, WidgetRef ref) {
     final policy = ref.watch(screenshotProtectionProvider);
     final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
+    return MudayGlassSurface(
+      borderRadius: 17,
+      blur: 12,
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           SwitchListTile.adaptive(
