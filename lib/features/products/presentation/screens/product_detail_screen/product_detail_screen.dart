@@ -777,58 +777,58 @@ class _GalleryState extends State<_Gallery> {
   @override
   Widget build(BuildContext context) {
     final images = widget.images;
-    final size = MediaQuery.sizeOf(context);
-    final height = (size.width * 0.92).clamp(320.0, 520.0);
     final discount = widget.product.discountPercentage.round();
-
-    if (images.isEmpty) {
-      return Container(
-        height: height,
-        color: AppDesignSystem.surfaceVariant,
-        child: Icon(
-          Icons.image_outlined,
-          size: 56,
-          color: AppDesignSystem.onSurfaceVariant,
-        ),
-      );
-    }
 
     _controller ??= PageController();
 
-    return Stack(
-      children: [
-        SizedBox(
-          height: height,
-          child: PageView.builder(
-            controller: _controller,
-            itemCount: images.length,
-            onPageChanged: (i) => setState(() => _index = i),
-            itemBuilder: (context, i) {
-              return GestureDetector(
-                onTap: () => FullScreenImageViewer.open(
-                  context,
-                  images: images,
-                  initialIndex: i,
-                  title: widget.product.name,
-                ),
-                child: CachedNetworkImage(
-                  imageUrl: images[i],
-                  fit: BoxFit.contain,
-                  placeholder: (_, _) => Container(
-                    color: AppDesignSystem.surfaceVariant,
+    return AspectRatio(
+      // Restore the legacy edge-to-edge square hero image. It occupies the
+      // full available width instead of shrinking to the source image ratio.
+      aspectRatio: 1,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(
+            color: AppDesignSystem.surfaceVariant,
+            child: images.isEmpty
+                ? Icon(
+                    Icons.image_outlined,
+                    size: 56,
+                    color: AppDesignSystem.onSurfaceVariant,
+                  )
+                : PageView.builder(
+                    controller: _controller,
+                    itemCount: images.length,
+                    onPageChanged: (i) => setState(() => _index = i),
+                    itemBuilder: (context, i) {
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => FullScreenImageViewer.open(
+                          context,
+                          images: images,
+                          initialIndex: i,
+                          title: widget.product.name,
+                        ),
+                        child: CachedNetworkImage(
+                          imageUrl: images[i],
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => Container(
+                            color: AppDesignSystem.surfaceVariant,
+                          ),
+                          errorWidget: (_, _, _) => Container(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Icon(
+                              Icons.image_not_supported_outlined,
+                              color: AppDesignSystem.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                  errorWidget: (_, _, _) => Container(
-                    color: AppDesignSystem.surfaceVariant,
-                    child: Icon(
-                      Icons.image_not_supported_outlined,
-                      color: AppDesignSystem.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              );
-            },
           ),
-        ),
         if (discount > 0)
           Positioned(
             top: 72,
@@ -889,7 +889,8 @@ class _GalleryState extends State<_Gallery> {
             ),
           ),
         ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -1802,7 +1803,7 @@ class _DesktopGalleryState extends State<_DesktopGallery> {
                             BorderRadius.circular(AppDesignSystem.radiusXL),
                         child: CachedNetworkImage(
                           imageUrl: images[_index.clamp(0, images.length - 1)],
-                          fit: BoxFit.contain,
+                          fit: BoxFit.cover,
                           placeholder: (_, _) => Container(
                             color: AppDesignSystem.surfaceVariant,
                           ),
