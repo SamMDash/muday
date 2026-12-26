@@ -1244,30 +1244,82 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         builder: (context, child) {
           // Handle any uncaught errors in the widget tree
           ErrorWidget.builder = (FlutterErrorDetails errorDetails) {
+            // Keep the friendly error screen, but preserve the real failure
+            // details so device-only rendering errors can be diagnosed.
+            FlutterError.dumpErrorToConsole(errorDetails);
+            final exception = errorDetails.exceptionAsString();
+            final stackTrace = errorDetails.stack?.toString() ?? 'No stack trace available.';
+            final diagnostic = [
+              'MUDAY WIDGET ERROR',
+              'Exception: $exception',
+              'Library: ${errorDetails.library ?? 'unknown'}',
+              'Context: ${errorDetails.context?.toDescription() ?? 'unknown'}',
+              'Stack trace:',
+              stackTrace,
+            ].join('\\n');
+
             return Material(
               color: Colors.red,
-              child: Container(
-                padding: EdgeInsets.all(16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error, color: Colors.white, size: 48),
-                    SizedBox(height: 16),
-                    Text(
-                      'App Error',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.error, color: Colors.white, size: 48),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'App Error',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'The app encountered an error. Please restart.',
-                      style: TextStyle(color: Colors.white),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      const Text(
+                        'The app encountered an error. Copy the diagnostic details and send them to support.',
+                        style: TextStyle(color: Colors.white),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: SingleChildScrollView(
+                            child: SelectableText(
+                              diagnostic,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () async {
+                            await Clipboard.setData(ClipboardData(text: diagnostic));
+                          },
+                          icon: const Icon(Icons.copy),
+                          label: const Text('Copy diagnostic details'),
+                          style: ElevatedButton.styleFrom(
+                            foregroundColor: Colors.red,
+                            backgroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
