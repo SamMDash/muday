@@ -225,7 +225,7 @@ class SellerAnalyticsScreen extends ConsumerWidget {
                                             ),
                                           ),
                                           Text(
-                                            '\${entry.key} \${entry.value.toStringAsFixed(2)}',
+                                            '${entry.key} ${entry.value.toStringAsFixed(2)}',
                                             style: theme.textTheme.titleMedium?.copyWith(
                                               fontWeight: FontWeight.w800,
                                               fontFeatures: const [FontFeature.tabularFigures()],
