@@ -169,7 +169,7 @@ class _TrendReportState extends ConsumerState<TrendReport> {
                       alpha: 0.2,
                     ),
                     child: AspectRatio(
-                      aspectRatio: 0.9,
+                      aspectRatio: 0.625,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: AppDesignSystem.surfaceVariant,
@@ -263,149 +263,147 @@ class _TrendReportState extends ConsumerState<TrendReport> {
     final hasDiscount = (product.discount ?? 0) > 0;
     final hasRating = reviewCount > 0 && (product.rating ?? 0) > 0;
 
-    return GestureDetector(
-      onTap: () {
-        try {
-          widget.onProductTap?.call(product);
-        } catch (e, stack) {
-          LoggerService.logError(
-            'TrendReport: Error on product tap',
-            error: e,
-            stackTrace: stack,
-          );
-        }
-      },
-      child: Semantics(
-        label: '$title, Price: \$${(product.price ?? 0).toStringAsFixed(2)}',
-        button: true,
-        hint: 'Double tap to open product details',
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Product image keeps its natural aspect ratio.
-                Stack(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Keep every card the same overall size with a photography-led
+        // 75/25 image-to-information balance.
+        final imageHeight = constraints.maxWidth * 1.2;
+
+        return GestureDetector(
+          onTap: () {
+            try {
+              widget.onProductTap?.call(product);
+            } catch (e, stack) {
+              LoggerService.logError(
+                'TrendReport: Error on product tap',
+                error: e,
+                stackTrace: stack,
+              );
+            }
+          },
+          child: Semantics(
+            label: '$title, Price: \$\${(product.price ?? 0).toStringAsFixed(2)}',
+            button: true,
+            hint: 'Double tap to open product details',
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (imageUrl != null && imageUrl.toString().isNotEmpty)
-                      SizedBox(
-                        width: double.infinity,
-                        child:
+                    SizedBox(
+                      height: imageHeight,
+                      width: double.infinity,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (imageUrl != null && imageUrl.toString().isNotEmpty)
                             imageUrl.toString().startsWith('assets/')
                                 ? Image.asset(
-                                  imageUrl.toString(),
-                                  fit: BoxFit.contain,
-                                  errorBuilder:
-                                      (_, __, ___) => _buildImagePlaceholder(),
-                                )
-                                : ErrorBoundaryImage(
-                                  imageUrl: normalizeImageUrlForDisplay(
                                     imageUrl.toString(),
-                                  ),
-                                  fit: BoxFit.contain,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) =>
+                                        _buildImagePlaceholder(),
+                                  )
+                                : ErrorBoundaryImage(
+                                    imageUrl: normalizeImageUrlForDisplay(
+                                      imageUrl.toString(),
+                                    ),
+                                    fit: BoxFit.cover,
+                                  )
+                          else
+                            _buildImagePlaceholder(),
+                          if (hasDiscount)
+                            Positioned(
+                              bottom: AppDesignSystem.spaceSM,
+                              left: AppDesignSystem.spaceSM,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppDesignSystem.spaceSM,
+                                  vertical: AppDesignSystem.spaceXS,
                                 ),
-                      )
-                    else
-                      _buildImagePlaceholder(),
-
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            stops: const [0.0, 0.7, 1.0],
-                            colors: [
-                              Colors.transparent,
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.4),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    if (hasDiscount)
-                      Positioned(
-                        bottom: AppDesignSystem.spaceSM,
-                        left: AppDesignSystem.spaceSM,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppDesignSystem.spaceSM,
-                            vertical: AppDesignSystem.spaceXS,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.error.withValues(alpha: 0.9),
-                            borderRadius: BorderRadius.circular(
-                              AppDesignSystem.radiusSM,
-                            ),
-                          ),
-                          child: Text(
-                            '${product.discount}% OFF',
-                            style: AppDesignSystem.labelSmall.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-
-                // Product info
-                Container(
-                  padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.surface,
-                    border: Border(
-                      top: BorderSide(
-                        color: AppDesignSystem.outline.withValues(alpha: 0.35),
-                        width: 1,
-                      ),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppDesignSystem.labelMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      if (hasRating)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.star, size: 12, color: AppDesignSystem.warning),
-                            const SizedBox(width: 2),
-                            Text(
-                              rating,
-                              style: AppDesignSystem.bodySmall.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '($reviewCount)',
-                              style: AppDesignSystem.bodySmall.copyWith(
-                                color: AppDesignSystem.onSurfaceVariant,
-                                fontSize: 10,
+                                decoration: BoxDecoration(
+                                  color: AppDesignSystem.error.withValues(alpha: 0.9),
+                                  borderRadius: BorderRadius.circular(
+                                    AppDesignSystem.radiusSM,
+                                  ),
+                                ),
+                                child: Text(
+                                  '${product.discount}% OFF',
+                                  style: AppDesignSystem.labelSmall.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 72,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppDesignSystem.spaceSM,
+                          vertical: AppDesignSystem.spaceXS,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF211C18),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppDesignSystem.labelMedium.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (hasRating) ...[
+                              const SizedBox(height: 3),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.star,
+                                    size: 12,
+                                    color: AppDesignSystem.warning,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    rating,
+                                    style: AppDesignSystem.bodySmall.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '($reviewCount)',
+                                    style: AppDesignSystem.bodySmall.copyWith(
+                                      color: Colors.white70,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
