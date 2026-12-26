@@ -389,7 +389,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 ],
               ],
             ),
-    );;
+    );
   }
 
   Widget _buildStatusBadge(String status, bool isDelivered) {
@@ -634,7 +634,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 _buildTimelineList(stages),
               ],
             ),
-    );;
+    );
   }
 
   // Single package timeline (or fallback if 0/1 fulfillment)
@@ -711,7 +711,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 _buildTimelineList(stages),
               ],
             ),
-    );;
+    );
   }
 
   Widget _buildTimelineList(List<OrderTrackingStatus> statuses) {
@@ -991,7 +991,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 ),
               ],
             ),
-    );;
+    );
   }
 
   Widget _buildSummaryItem(String label, dynamic value) {
