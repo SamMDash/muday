@@ -1181,27 +1181,31 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Seed and track the OS/browser brightness so ThemeMode.system and the
-    // token mirror follow the real system setting (prefers-color-scheme).
-    _syncSystemBrightness();
-    // WidgetsBindingObserver is paired with removeObserver in dispose.
-    // Do not install a platformDispatcher callback that can outlive this State.
+
+    // Provider state must not be changed synchronously from initState: the
+    // root widget is still participating in the initial widget-tree build.
+    // Seed the platform value once the first frame has completed instead.
+    _scheduleSystemBrightnessSync();
   }
 
   @override
   void didChangePlatformBrightness() {
-    _syncSystemBrightness();
+    // Platform brightness notifications can arrive during a frame. Defer the
+    // provider write until the current widget-tree build has fully completed.
+    _scheduleSystemBrightnessSync();
   }
 
-  void _syncSystemBrightness() {
-    if (!mounted) return;
+  void _scheduleSystemBrightnessSync() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
 
-    final brightness =
-        WidgetsBinding.instance.platformDispatcher.platformBrightness;
-    final controller = ref.read(systemBrightnessProvider.notifier);
-    if (controller.state != brightness) {
-      controller.state = brightness;
-    }
+      final brightness =
+          WidgetsBinding.instance.platformDispatcher.platformBrightness;
+      final controller = ref.read(systemBrightnessProvider.notifier);
+      if (controller.state != brightness) {
+        controller.state = brightness;
+      }
+    });
   }
 
   @override
