@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -438,25 +439,8 @@ class _CategoryCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppDesignSystem.warmGold.withValues(
-            alpha: isDark ? 0.12 : 0.075,
-          ),
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-          border: Border.all(
-            color: AppDesignSystem.warmGold.withValues(
-              alpha: isDark ? 0.30 : 0.24,
-            ),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.035),
-              blurRadius: 12,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
+      child: MudayGlassSurface(
+        borderRadius: AppDesignSystem.radiusLG,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
@@ -697,25 +681,8 @@ class _SubCategoryCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppDesignSystem.warmGold.withValues(
-            alpha: isDark ? 0.11 : 0.065,
-          ),
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          border: Border.all(
-            color: AppDesignSystem.warmGold.withValues(
-              alpha: isDark ? 0.28 : 0.22,
-            ),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.025),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+      child: MudayGlassSurface(
+        borderRadius: AppDesignSystem.radiusMD,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
         child: Row(
           children: [
