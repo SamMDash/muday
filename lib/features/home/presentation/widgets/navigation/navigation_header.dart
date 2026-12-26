@@ -246,7 +246,7 @@ class StickyResponsiveNavigationDelegate
 class CustomSliverAppBar extends StatelessWidget {
   final ValueChanged<bool> onScroll;
   final VoidCallback? onHistoryTap;
-  final VoidCallback? onShareTap;
+  final VoidCallback? onNotificationTap;
   final bool showHistoryButton;
   final bool isScrolled;
 
@@ -254,7 +254,7 @@ class CustomSliverAppBar extends StatelessWidget {
     super.key,
     required this.onScroll,
     this.onHistoryTap,
-    this.onShareTap,
+    this.onNotificationTap,
     this.showHistoryButton = false,
     this.isScrolled = false,
   });
@@ -326,26 +326,11 @@ class CustomSliverAppBar extends StatelessWidget {
         ),
       ),
       actions: [
-        if (onHistoryTap != null)
+        if (onNotificationTap != null)
           IconButton(
-            tooltip: 'Recently viewed',
-            onPressed: onHistoryTap,
-            icon: const Icon(Icons.history_rounded),
-            style: IconButton.styleFrom(
-              foregroundColor: foreground,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              fixedSize: const Size(42, 42),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
-        const SizedBox(width: 8),
-        if (onShareTap != null)
-          IconButton(
-            tooltip: 'Share MUDAY',
-            onPressed: onShareTap,
-            icon: const Icon(Icons.ios_share_rounded),
+            tooltip: 'Notifications',
+            onPressed: onNotificationTap,
+            icon: const Icon(Icons.notifications_none_rounded),
             style: IconButton.styleFrom(
               foregroundColor: foreground,
               backgroundColor: theme.colorScheme.surfaceContainerHighest,
