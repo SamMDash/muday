@@ -157,7 +157,23 @@ void _registerProductDetailLayoutTests() {
     // scroll the page to reveal a non-scrollable widget.
     expect(find.text('Call seller'), findsOneWidget);
     expect(find.text('Chat seller'), findsOneWidget);
-    expect(find.text('Wishlist'), findsOneWidget);
+
+    // Wishlist and Add to cart belong to the scrolling product content,
+    // not the fixed seller-contact dock.
+    expect(
+      find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.text('Wishlist'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.text('Add to cart'),
+      ),
+      findsOneWidget,
+    );
 
     for (final label in [
       'About this product',
