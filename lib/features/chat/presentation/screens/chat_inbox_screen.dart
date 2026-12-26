@@ -25,6 +25,9 @@ class ChatInboxScreen extends ConsumerStatefulWidget {
 
 class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   final List<ChatConversationSummary> _conversations = [];
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  bool _unreadOnly = false;
   bool _isLoading = true;
   bool _isLoadingMore = false;
   String? _error;
@@ -95,6 +98,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   @override
   void dispose() {
     _realtimeRefreshDebounce?.cancel();
+    _searchController.dispose();
     _cachedInboxSubscription?.cancel();
     final channel = _inboxChannel;
     if (channel != null) {
@@ -536,26 +540,81 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            const SizedBox(height: 6),
+            Text(
+              'Start a conversation from a product page.',
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.onSurfaceSecondary,
+              ),
+            ),
           ],
         ),
       );
     }
 
     final isDesktop = WebLayout.isDesktopWeb(context);
+    final unreadConversationCount =
+        _conversations.where((item) => item.unreadCount > 0).length;
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredConversations = _conversations.where((item) {
+      if (_unreadOnly && item.unreadCount == 0) return false;
+      if (query.isEmpty) return true;
+      final name = item.isCurrentUserSeller
+          ? (item.buyerName ?? 'Buyer')
+          : (item.sellerName ?? 'Seller');
+      return name.toLowerCase().contains(query) ||
+          item.productName.toLowerCase().contains(query) ||
+          (item.lastMessageText ?? '').toLowerCase().contains(query);
+    }).toList(growable: false);
 
     final listView = ListView.separated(
-      padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 0 : 0,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       shrinkWrap: isDesktop,
-      physics: isDesktop ? const NeverScrollableScrollPhysics() : const AlwaysScrollableScrollPhysics(),
-      itemCount: _conversations.length + (_isLoadingMore ? 1 : 0),
+      physics: isDesktop
+          ? const NeverScrollableScrollPhysics()
+          : const AlwaysScrollableScrollPhysics(),
+      itemCount: filteredConversations.isEmpty
+          ? 1 + (_isLoadingMore ? 1 : 0)
+          : filteredConversations.length + (_isLoadingMore ? 1 : 0),
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
-        if (_isLoadingMore && index == _conversations.length) {
+        if (filteredConversations.isEmpty && index == 0) {
+          return SizedBox(
+            height: 220,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.search_off_rounded,
+                    size: 42,
+                    color: AppDesignSystem.onSurfaceSecondary,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _unreadOnly ? 'No unread conversations' : 'No matching chats',
+                    style: AppDesignSystem.bodyLarge.copyWith(
+                      color: AppDesignSystem.heading,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _unreadOnly
+                        ? 'You are all caught up.'
+                        : 'Try another name, product or message.',
+                    style: AppDesignSystem.bodySmall.copyWith(
+                      color: AppDesignSystem.onSurfaceSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        if (_isLoadingMore && index == filteredConversations.length) {
           return Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Center(
               child: CircularProgressIndicator(
                 color: AppDesignSystem.warmGold,
@@ -564,9 +623,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
             ),
           );
         }
-
-        final item = _conversations[index];
-        return _buildConversationCard(item);
+        return _buildConversationCard(filteredConversations[index]);
       },
     );
 
@@ -584,14 +641,22 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'MESSAGES (${_conversations.length})',
+                          'MESSAGES',
                           style: AppDesignSystem.titleMedium.copyWith(
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.5,
                             color: AppDesignSystem.heading,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${_conversations.length} conversations · $unreadConversationCount unread',
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.onSurfaceSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        _buildInboxControls(unreadConversationCount),
                         listView,
                       ],
                     ),
@@ -605,18 +670,116 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () => _loadConversations(initial: true),
-      color: AppDesignSystem.warmGold,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification.metrics.pixels >=
-              notification.metrics.maxScrollExtent - 180) {
-            _loadMore();
-          }
-          return false;
-        },
-        child: listView,
+    return Column(
+      children: [
+        _buildInboxControls(unreadConversationCount),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => _loadConversations(initial: true),
+            color: AppDesignSystem.warmGold,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (notification.metrics.pixels >=
+                    notification.metrics.maxScrollExtent - 180) {
+                  _loadMore();
+                }
+                return false;
+              },
+              child: listView,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInboxControls(int unreadConversationCount) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+      child: Column(
+        children: [
+          TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _searchQuery = value),
+            textInputAction: TextInputAction.search,
+            style: AppDesignSystem.bodyMedium.copyWith(
+              color: AppDesignSystem.heading,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Search people, products or messages',
+              hintStyle: AppDesignSystem.bodySmall.copyWith(
+                color: AppDesignSystem.onSurfaceSecondary,
+              ),
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: AppDesignSystem.onSurfaceSecondary,
+              ),
+              suffixIcon: _searchQuery.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: AppDesignSystem.onSurfaceSecondary,
+                      ),
+                    ),
+              filled: true,
+              fillColor: AppDesignSystem.surface,
+              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(
+                  color: AppDesignSystem.outlineVariant,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(
+                  color: AppDesignSystem.outlineVariant,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(
+                  color: AppDesignSystem.warmGold,
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              ChoiceChip(
+                label: const Text('All chats'),
+                selected: !_unreadOnly,
+                onSelected: (_) => setState(() => _unreadOnly = false),
+                selectedColor: AppDesignSystem.warmGold.withValues(alpha: 0.22),
+                labelStyle: AppDesignSystem.labelMedium.copyWith(
+                  color: AppDesignSystem.heading,
+                  fontWeight: FontWeight.w700,
+                ),
+                side: BorderSide(color: AppDesignSystem.outlineVariant),
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: Text('Unread · $unreadConversationCount'),
+                selected: _unreadOnly,
+                onSelected: (_) => setState(() => _unreadOnly = true),
+                selectedColor: AppDesignSystem.warmGold.withValues(alpha: 0.22),
+                labelStyle: AppDesignSystem.labelMedium.copyWith(
+                  color: AppDesignSystem.heading,
+                  fontWeight: FontWeight.w700,
+                ),
+                side: BorderSide(color: AppDesignSystem.outlineVariant),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -737,42 +900,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                           ),
                         ),
                       ),
-                      if (item.unreadCount > 0)
-                        Container(
-                          margin: const EdgeInsets.only(left: 8),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppDesignSystem.warmGold,
-                                AppDesignSystem.primaryVariant,
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppDesignSystem.warmGold.withValues(
-                                  alpha: 0.2,
-                                ),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            item.unreadCount > 99
-                                ? '99+'
-                                : '${item.unreadCount}',
-                            style: AppDesignSystem.bodySmall.copyWith(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
+
                     ],
                   ),
                 ],
