@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 import 'package:zemen/features/sellers/presentation/providers/seller_fulfillment_provider.dart';
@@ -266,15 +267,11 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
+      child: MudayGlassSurface(
+        padding: const EdgeInsets.all(15),
+        borderRadius: 18,
+        blur: 12,
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -451,7 +448,6 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                 ),
             ],
           ),
-        ),
       ),
     );
   }
