@@ -573,51 +573,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            actions: [
-              if (authState.isAuthenticated) ...[
-                IconButton(
-                  onPressed: () => context.push('/chats'),
-                  icon: Consumer(
-                    builder: (context, ref, _) {
-                      final unreadCount = ref.watch(chatProvider).unreadCount;
-                      return Badge(
-                        backgroundColor: AppDesignSystem.warmGold,
-                        label: Text(
-                          unreadCount > 99 ? '99+' : '$unreadCount',
-                          style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w900),
-                        ),
-                        isLabelVisible: unreadCount > 0,
-                        child: Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          color: AppDesignSystem.heading,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => context.push('/notifications'),
-                  icon: Consumer(
-                    builder: (context, ref, _) {
-                      final unreadCount = ref.watch(notificationProvider).unreadCount;
-                      return Badge(
-                        backgroundColor: AppDesignSystem.warmGold,
-                        label: Text(
-                          unreadCount > 99 ? '99+' : '$unreadCount',
-                          style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w900),
-                        ),
-                        isLabelVisible: unreadCount > 0,
-                        child: Icon(
-                          Icons.notifications_none_rounded,
-                          color: AppDesignSystem.heading,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-            ],
+            toolbarHeight: 64,
+            shape: Border(
+              bottom: BorderSide(
+                color: AppDesignSystem.outlineVariant.withValues(alpha: 0.55),
+              ),
+            ),
           );
   }
 
