@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
@@ -334,22 +335,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       }
     }
 
-    return Container(
+    return MudayGlassSurface(
       margin: const EdgeInsets.all(16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-              ),
-            ),
-            child: Column(
+      padding: const EdgeInsets.all(16),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -398,10 +389,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 ],
               ],
             ),
-          ),
-        ),
-      ),
-    );
+    );;
   }
 
   Widget _buildStatusBadge(String status, bool isDelivered) {
@@ -481,22 +469,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   ) {
     final stages = _deriveStagesForFulfillment(fulfillment);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.25),
-              ),
-            ),
-            child: Column(
+    return MudayGlassSurface(
+      margin: const EdgeInsets.symmetric(horizontal: 16,
+      padding: const EdgeInsets.all(16),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Package header
@@ -656,10 +634,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 _buildTimelineList(stages),
               ],
             ),
-          ),
-        ),
-      ),
-    );
+    );;
   }
 
   // Single package timeline (or fallback if 0/1 fulfillment)
@@ -667,22 +642,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     final fulfillment = _fulfillments.isNotEmpty ? _fulfillments.first : null;
     final stages = _deriveStagesForFulfillment(fulfillment);
 
-    return Container(
+    return MudayGlassSurface(
       margin: const EdgeInsets.all(16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-              ),
-            ),
-            child: Column(
+      padding: const EdgeInsets.all(16),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -746,10 +711,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 _buildTimelineList(stages),
               ],
             ),
-          ),
-        ),
-      ),
-    );
+    );;
   }
 
   Widget _buildTimelineList(List<OrderTrackingStatus> statuses) {
@@ -944,22 +906,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-              ),
-            ),
-            child: Column(
+    return MudayGlassSurface(
+      margin: const EdgeInsets.fromLTRB(16,
+      padding: const EdgeInsets.all(16),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -1039,10 +991,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
+    );;
   }
 
   Widget _buildSummaryItem(String label, dynamic value) {
