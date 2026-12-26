@@ -642,6 +642,7 @@ class _MobileDetail extends ConsumerWidget {
       wishlistProvider.select((s) => s.isInWishlist(product.id)),
     );
     final images = galleryImages(product);
+    final statusBarHeight = MediaQuery.paddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -666,7 +667,7 @@ class _MobileDetail extends ConsumerWidget {
                         top: 0,
                         left: 0,
                         right: 0,
-                        height: MediaQuery.paddingOf(context).top + 76,
+                        height: statusBarHeight + 76,
                         child: IgnorePointer(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
@@ -682,10 +683,10 @@ class _MobileDetail extends ConsumerWidget {
                             ),
                           ),
                         ),
-                      )
+                      ),
                       _Gallery(images: images, product: product),
                       Positioned(
-                        top: MediaQuery.paddingOf(context).top + 12,
+                        top: statusBarHeight + 12,
                         left: 12,
                         child: _GlassChip(
                           icon: Icons.arrow_back,
@@ -695,7 +696,7 @@ class _MobileDetail extends ConsumerWidget {
                         ),
                       ),
                       Positioned(
-                        top: MediaQuery.paddingOf(context).top + 12,
+                        top: statusBarHeight + 12,
                         right: 12,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -710,52 +711,55 @@ class _MobileDetail extends ConsumerWidget {
                             _GlassChip(
                               icon: Icons.more_vert,
                               tooltip: 'Report',
-                              onTap: () => onReport(product, isLimitedAccess: false),
+                              onTap: () =>
+                                  onReport(product, isLimitedAccess: false),
                               iconColor: AppDesignSystem.heading,
                             ),
                           ],
                         ),
                       ),
-,
                     ],
                   ),
-                Transform.translate(
-                  offset: const Offset(0, -24),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.surface,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(24),
+                  Transform.translate(
+                    offset: const Offset(0, -24),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.surface,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(24),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _SellerCard(
+                            product: product,
+                            onOpenShop: () =>
+                                onOpenShop(product, isLimitedAccess: false),
+                          ),
+                          _HeadlineBlock(product: product),
+                          _TrustStrip(product: product),
+                          _AboutBlock(product: product),
+                          _SpecsBlock(product: product),
+                          _CareBlock(product: product),
+                          const _DeliveryBlock(),
+                          ReviewSection(product: product),
+                          _RecommendationList(
+                            productsFuture: relatedFuture,
+                            onOpenProduct: (p) =>
+                                context.push('/product/${p.id}'),
+                            horizontalPadding: 20,
+                          ),
+                          const SizedBox(height: 132),
+                        ],
                       ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _SellerCard(product: product,
-                          onOpenShop: () => onOpenShop(product, isLimitedAccess: false)),
-                        _HeadlineBlock(product: product),
-                        _TrustStrip(product: product),
-                        _AboutBlock(product: product),
-                        _SpecsBlock(product: product),
-                        _CareBlock(product: product),
-                        const _DeliveryBlock(),
-                        ReviewSection(product: product),
-                        _RecommendationList(
-                          productsFuture: relatedFuture,
-                          onOpenProduct: (p) =>
-                              context.push('/product/${p.id}'),
-                          horizontalPadding: 20,
-                        ),
-                        const SizedBox(height: 132),
-                      ],
-                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
         bottomNavigationBar: _BuyBar(
           product: product,
           inWishlist: inWishlist,
@@ -1477,42 +1481,6 @@ class _BuyBar extends StatelessWidget {
                   Expanded(
                     child: SizedBox(
                       height: 46,
-                      child: ElevatedButton.icon(
-                        onPressed: product.countInStock > 0 ? onAddToCart : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppDesignSystem.primary,
-                          foregroundColor: AppDesignSystem.onPrimary,
-                          disabledBackgroundColor:
-                              AppDesignSystem.primary.withValues(alpha: 0.35),
-                          shape: buttonShape,
-                        ),
-                        icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
-                        label: const Text('Add to cart'),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
-                      child: ElevatedButton.icon(
-                        onPressed: product.countInStock > 0 ? onAddToCart : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppDesignSystem.primary,
-                          foregroundColor: AppDesignSystem.onPrimary,
-                          disabledBackgroundColor:
-                              AppDesignSystem.primary.withValues(alpha: 0.35),
-                          shape: buttonShape,
-                        ),
-                        icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
-                        label: const Text('Add to cart'),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
                       child: OutlinedButton.icon(
                         onPressed: onToggleWishlist,
                         style: OutlinedButton.styleFrom(
@@ -1530,9 +1498,29 @@ class _BuyBar extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SizedBox(
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        onPressed: product.countInStock > 0 ? onAddToCart : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppDesignSystem.primary,
+                          foregroundColor: AppDesignSystem.onPrimary,
+                          disabledBackgroundColor:
+                              AppDesignSystem.primary.withValues(alpha: 0.35),
+                          shape: buttonShape,
+                        ),
+                        icon: const Icon(
+                          Icons.add_shopping_cart_outlined,
+                          size: 18,
+                        ),
+                        label: const Text('Add to cart'),
+                      ),
+                    ),
+                  ),
                 ],
-              )                  const SizedBox(width: 10),
-,
+              ),
             ],
           ),
         ),
