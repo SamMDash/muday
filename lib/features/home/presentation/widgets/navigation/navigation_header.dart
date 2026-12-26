@@ -75,24 +75,6 @@ class CustomSearchBar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (onNotificationTap != null) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 1,
-                      height: 22,
-                      color: onSurfaceColor.withValues(alpha: 0.14),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      tooltip: 'Notifications',
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-                      icon: const Icon(Icons.notifications_none_rounded, size: 20),
-                      color: onSurfaceColor,
-                      onPressed: onNotificationTap,
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -243,108 +225,178 @@ class StickyResponsiveNavigationDelegate
   }
 }
 
-class CustomSliverAppBar extends StatelessWidget {
-  final ValueChanged<bool> onScroll;
-  final VoidCallback? onHistoryTap;
+/// A single coordinated mobile header that transitions from an editorial
+/// expanded layout into a compact pinned toolbar while the category row stays
+/// independently pinned below it.
+class CustomSliverAppBar extends SliverPersistentHeaderDelegate {
   final VoidCallback? onNotificationTap;
-  final bool showHistoryButton;
   final bool isScrolled;
 
-  const CustomSliverAppBar({
-    super.key,
-    required this.onScroll,
-    this.onHistoryTap,
+  CustomSliverAppBar({
     this.onNotificationTap,
-    this.showHistoryButton = false,
     this.isScrolled = false,
+  });
+
+  static const double _expandedContentHeight = 116;
+  static const double _collapsedContentHeight = 64;
+
+  @override
+  double get maxExtent =>
+      _expandedContentHeight + WidgetsBinding.instance.platformDispatcher.views.first.padding.top /
+          WidgetsBinding.instance.platformDispatcher.views.first.devicePixelRatio;
+
+  @override
+  double get minExtent =>
+      _collapsedContentHeight + WidgetsBinding.instance.platformDispatcher.views.first.padding.top /
+          WidgetsBinding.instance.platformDispatcher.views.first.devicePixelRatio;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final topInset = MediaQuery.paddingOf(context).top;
+    final collapseRange = maxExtent - minExtent;
+    final progress = collapseRange <= 0
+        ? 1.0
+        : (shrinkOffset / collapseRange).clamp(0.0, 1.0);
+    final accent = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.antiqueGold;
+    final border = theme.dividerColor.withValues(alpha: 0.45);
+
+    return Material(
+      color: theme.scaffoldBackgroundColor,
+      child: Column(
+        children: [
+          SizedBox(height: topInset),
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Expanded state: brand identity, search and supporting label.
+                Opacity(
+                  opacity: 1 - progress,
+                  child: IgnorePointer(
+                    ignoring: progress > 0.15,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppDesignSystem.getHomeContentInset(context),
+                        8,
+                        AppDesignSystem.getHomeContentInset(context),
+                        8,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: AppLogo(height: 27),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: 44,
+                            child: CustomSearchBar(height: 44),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                // Collapsed state: logo, circular search and notifications.
+                Opacity(
+                  opacity: progress,
+                  child: IgnorePointer(
+                    ignoring: progress < 0.85,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.getHomeContentInset(context),
+                      ),
+                      child: Row(
+                        children: [
+                          const Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: AppLogo(height: 24),
+                            ),
+                          ),
+                          _HeaderCircleAction(
+                            tooltip: 'Search',
+                            icon: Icons.search_rounded,
+                            color: accent,
+                            onPressed: () => context.push('/search'),
+                          ),
+                          const SizedBox(width: 8),
+                          if (onNotificationTap != null)
+                            _HeaderCircleAction(
+                              tooltip: 'Notifications',
+                              icon: Icons.notifications_none_rounded,
+                              color: theme.colorScheme.onSurface,
+                              onPressed: onNotificationTap!,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(height: 0.7, color: border),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant CustomSliverAppBar oldDelegate) =>
+      oldDelegate.onNotificationTap != onNotificationTap ||
+      oldDelegate.isScrolled != isScrolled;
+}
+
+class _HeaderCircleAction extends StatelessWidget {
+  final String tooltip;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onPressed;
+
+  const _HeaderCircleAction({
+    required this.tooltip,
+    required this.icon,
+    required this.color,
+    required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final foreground = theme.colorScheme.onSurface;
-    final muted = isDark
-        ? AppDesignSystem.darkOnSurfaceVariant
-        : AppDesignSystem.onSurfaceVariant;
-
-    return SliverAppBar(
-      automaticallyImplyLeading: false,
-      systemOverlayStyle: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+    return Material(
+      color: isDark ? MudayBrandTokens.darkSurface : MudayBrandTokens.porcelain,
+      shape: CircleBorder(
+        side: BorderSide(
+          color: isDark ? MudayBrandTokens.darkRaised : MudayBrandTokens.stone,
+          width: 0.8,
+        ),
       ),
-      backgroundColor: theme.scaffoldBackgroundColor,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      toolbarHeight: 72,
-      titleSpacing: 0,
-      centerTitle: false,
-      title: Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: AppDesignSystem.getHomeContentInset(context),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const AppLogo(height: 27),
-              const SizedBox(height: 5),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 17,
-                    height: 1.5,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? MudayBrandTokens.champagne
-                          : MudayBrandTokens.antiqueGold,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'ETHIOPIAN STYLE, REIMAGINED',
-                    style: TextStyle(
-                      color: muted,
-                      fontSize: 7.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.0,
-                      height: 1,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 42,
+          height: 42,
+          child: Tooltip(
+            message: tooltip,
+            child: Icon(icon, size: 20, color: color),
           ),
         ),
       ),
-      actions: [
-        if (onNotificationTap != null)
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: onNotificationTap,
-            icon: const Icon(Icons.notifications_none_rounded),
-            style: IconButton.styleFrom(
-              foregroundColor: foreground,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              fixedSize: const Size(42, 42),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
-        SizedBox(width: AppDesignSystem.getHomeContentInset(context)),
-      ],
-      floating: true,
-      snap: true,
-      onStretchTrigger: () async => onScroll(false),
     );
   }
 }
@@ -430,63 +482,6 @@ class AnimatedSearchBarWithHistory extends StatelessWidget {
       },
     );
   }
-}
-
-class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
-  final bool isScrolled;
-  final VoidCallback? onHistoryTap;
-
-  static const double _inputHeight = 46.0;
-  static const double _verticalPadding = 6.0;
-  static const double _totalHeight = _inputHeight + (_verticalPadding * 2);
-
-  StickySearchBarDelegate({
-    required this.child,
-    this.isScrolled = false,
-    this.onHistoryTap,
-  });
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    final theme = Theme.of(context);
-    return SizedBox(
-      height: maxExtent,
-      width: double.infinity,
-      child: ColoredBox(
-        color: theme.scaffoldBackgroundColor,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDesignSystem.getHomeContentInset(context),
-            vertical: _verticalPadding,
-          ),
-          child: AnimatedSearchBarWithHistory(
-            isScrolled: isScrolled,
-            onHistoryTap: onHistoryTap,
-            child: CustomSearchBar(
-              showHistoryButton: false,
-              isScrolled: isScrolled,
-              height: _inputHeight,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  double get maxExtent => _totalHeight;
-
-  @override
-  double get minExtent => _totalHeight;
-
-  @override
-  bool shouldRebuild(covariant StickySearchBarDelegate oldDelegate) =>
-      oldDelegate.isScrolled != isScrolled;
 }
 
 class StickyNavigationDelegate extends SliverPersistentHeaderDelegate {
