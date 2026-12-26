@@ -425,22 +425,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               // Keep only this page's category selector beneath that header.
               if (ResponsiveLayout.isWebPlatform()) {
                 return [
-                  SliverOverlapAbsorber(
-                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-                    sliver: SliverPersistentHeader(
-                      pinned: true,
-                      delegate: StickyNavigationDelegate(
-                        child: NavigationSection(
-                          tabController: _tabController,
-                          onTabChanged: (index) {
-                            ref
-                                .read(selectedSecondaryCategoryProvider.notifier)
-                                .clearSelection();
-                            ref
-                                .read(selectedTertiaryCategoryProvider.notifier)
-                                .clearSelection();
-                          },
-                        ),
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: StickyNavigationDelegate(
+                      child: NavigationSection(
+                        tabController: _tabController,
+                        onTabChanged: (index) {
+                          ref
+                              .read(selectedSecondaryCategoryProvider.notifier)
+                              .clearSelection();
+                          ref
+                              .read(selectedTertiaryCategoryProvider.notifier)
+                              .clearSelection();
+                        },
                       ),
                     ),
                   ),
@@ -452,64 +449,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
               if (isLargeScreen) {
                 return [
-                  // Absorb the pinned header overlap so inner slivers (including
-                  // Shop the Latest) can pin immediately beneath this navigation.
-                  SliverOverlapAbsorber(
-                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-                    sliver: SliverPersistentHeader(
-                      delegate: StickyResponsiveNavigationDelegate(
-                        tabController: _tabController,
-                        onTabChanged: (index) {
-                          ref
-                              .read(selectedSecondaryCategoryProvider.notifier)
-                              .clearSelection();
-                          ref
-                              .read(selectedTertiaryCategoryProvider.notifier)
-                              .clearSelection();
-                        },
-                        onNotificationTap: () => context.push('/notifications'),
-                        showHistoryButton: false,
-                        isScrolled: innerBoxIsScrolled,
-                      ),
-                      pinned: true,
+                  SliverPersistentHeader(
+                    delegate: StickyResponsiveNavigationDelegate(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        ref
+                            .read(selectedSecondaryCategoryProvider.notifier)
+                            .clearSelection();
+                        ref
+                            .read(selectedTertiaryCategoryProvider.notifier)
+                            .clearSelection();
+                      },
+                      onNotificationTap: () => context.push('/notifications'),
+                      showHistoryButton: false,
+                      isScrolled: innerBoxIsScrolled,
                     ),
+                    pinned: true,
                   ),
                 ];
               }
 
               return [
-                // Treat the complete pinned mobile header as one overlap region.
-                // This keeps inner pinned section navigation below both the
-                // collapsing app bar and the primary category tabs.
-                SliverOverlapAbsorber(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverPersistentHeader(
-                        delegate: CustomSliverAppBar(
-                          onNotificationTap: () => context.push('/notifications'),
-                          isScrolled: innerBoxIsScrolled,
-                        ),
-                        pinned: true,
-                      ),
-                      SliverPersistentHeader(
-                        delegate: StickyNavigationDelegate(
-                          child: NavigationSection(
-                            tabController: _tabController,
-                            onTabChanged: (index) {
-                              ref
-                                  .read(selectedSecondaryCategoryProvider.notifier)
-                                  .clearSelection();
-                              ref
-                                  .read(selectedTertiaryCategoryProvider.notifier)
-                                  .clearSelection();
-                            },
-                          ),
-                        ),
-                        pinned: true,
-                      ),
-                    ],
+                SliverPersistentHeader(
+                  delegate: CustomSliverAppBar(
+                    onNotificationTap: () => context.push('/notifications'),
+                    isScrolled: innerBoxIsScrolled,
                   ),
+                  pinned: true,
+                ),
+                SliverPersistentHeader(
+                  delegate: StickyNavigationDelegate(
+                    child: NavigationSection(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        ref
+                            .read(selectedSecondaryCategoryProvider.notifier)
+                            .clearSelection();
+                        ref
+                            .read(selectedTertiaryCategoryProvider.notifier)
+                            .clearSelection();
+                      },
+                    ),
+                  ),
+                  pinned: true,
                 ),
               ];
             },
@@ -707,13 +689,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Remove the separate scroll controller to work with NestedScrollView
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              // Reserve the pinned outer-header space in this inner scroll view.
-              // Without the injector, pinned inner headers can slide underneath
-              // the main navigation instead of settling directly below it.
-              SliverOverlapInjector(
-                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-              ),
-
               // Main Content Sections
               SliverToBoxAdapter(
                 child: WebLayout.isDesktopWeb(context)
