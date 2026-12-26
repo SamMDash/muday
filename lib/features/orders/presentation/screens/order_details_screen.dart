@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
@@ -448,18 +449,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   Widget _buildOrderHeader() {
     final formattedDate = DateFormat.yMMMd().format(_order!.createdAt);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-          ),
-          child: Column(
+    return MudayGlassSurface(
+      padding: const EdgeInsets.all(16.0),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -504,8 +498,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 
@@ -550,18 +542,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   }
 
   Widget _buildOrderStatus() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-          ),
-          child: Column(
+    return MudayGlassSurface(
+      padding: const EdgeInsets.all(16.0),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -608,8 +593,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               _buildTimeline(),
             ],
           ),
-        ),
-      ),
     );
   }
 
@@ -837,18 +820,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   }
 
   Widget _buildOrderItems() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-          ),
-          child: Column(
+    return MudayGlassSurface(
+      padding: const EdgeInsets.all(16.0),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -922,8 +898,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 
@@ -937,18 +911,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   }
 
   Widget _buildPaymentInfo() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-          ),
-          child: Column(
+    return MudayGlassSurface(
+      padding: const EdgeInsets.all(16.0),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -976,24 +943,15 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 
   Widget _buildOrderSummary() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-          ),
-          child: Column(
+    return MudayGlassSurface(
+      padding: const EdgeInsets.all(16.0),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -1023,8 +981,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 
