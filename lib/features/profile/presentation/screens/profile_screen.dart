@@ -212,11 +212,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onTap: () => context.push('/orders'),
               ),
               _desktopAccountNavItem(
-                icon: Icons.location_on_outlined,
-                title: 'Saved Addresses',
-                onTap: () => context.push('/saved-addresses'),
-              ),
-              _desktopAccountNavItem(
                 icon: Icons.payment_outlined,
                 title: 'Payment Methods',
                 onTap: () => context.push('/payment-methods'),
@@ -297,8 +292,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Review your orders, manage delivery addresses, and update your account details in one place.',
-                            style: TextStyle(
+                            'Review your orders and update your account details in one place.',                            style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 13,
                               height: 1.4,
@@ -342,17 +336,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       subtitle: 'Track current shipments & order history',
                       actionLabel: 'View Orders',
                       onTap: () => context.push('/orders'),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: _dashboardSummaryTile(
-                      icon: Icons.pin_drop_outlined,
-                      title: 'Delivery Addresses',
-                      subtitle:
-                          'Manage home & business shipping destinations',
-                      actionLabel: 'Manage Addresses',
-                      onTap: () => context.push('/saved-addresses'),
                     ),
                   ),
                 ],
@@ -559,8 +542,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Access your saved wishlist, view past orders, and manage checkout details.',
-              textAlign: TextAlign.center,
+              'View past orders, track purchases, and manage your account details.',              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
                 color: AppDesignSystem.onSurfaceSecondary,
@@ -996,18 +978,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             _buildMenuItem(context, icon: Icons.receipt_long_outlined,
               title: 'My orders', subtitle: 'View purchases and follow delivery progress',
               onTap: () => context.push('/orders')),
-            _buildMenuItem(context, icon: Icons.favorite_border_rounded,
-              title: 'Saved pieces', subtitle: 'Your wishlist and favourite finds',
-              onTap: () => context.push('/wishlist')),
-            _buildMenuItem(context, icon: Icons.location_on_outlined,
-              title: 'Delivery addresses', subtitle: 'Manage where your orders should arrive',
-              onTap: () {
-                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
-                  _openRegistrationFeeGate();
-                  return;
-                }
-                context.push('/addresses');
-              }),
             _buildMenuItem(context, icon: Icons.notifications_active_outlined,
               title: 'Notify me list', subtitle: 'Products you asked us to watch',
               onTap: () => context.push('/notify-me-list')),
@@ -1191,8 +1161,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final shortcuts = <({IconData icon, String title, String hint, VoidCallback onTap})>[
       (icon: Icons.receipt_long_outlined, title: 'My orders',
         hint: 'Purchases & delivery', onTap: () => context.push('/orders')),
-      (icon: Icons.favorite_border_rounded, title: 'Wishlist',
-        hint: 'Saved pieces', onTap: () => context.push('/wishlist')),
       (icon: Icons.chat_bubble_outline_rounded, title: 'Messages',
         hint: 'Seller conversations', onTap: () => context.push('/chats')),
       (icon: Icons.notifications_none_rounded, title: 'Updates',
