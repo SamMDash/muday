@@ -350,8 +350,10 @@ class _NotificationTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       borderRadius: 16,
       blur: 16,
-      tintOpacity: item.isRead ? 0.38 : 0.56,
-      borderOpacity: item.isRead ? 0.20 : 0.48,
+      tintOpacity: item.isRead
+          ? (Theme.of(context).brightness == Brightness.dark ? 0.66 : 0.78)
+          : (Theme.of(context).brightness == Brightness.dark ? 0.78 : 0.88),
+      borderOpacity: item.isRead ? 0.32 : 0.48,
       child: InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: onTap,
