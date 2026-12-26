@@ -523,7 +523,7 @@ Future<BannerSelection> fetchDailySelection(
     }
 
     if (pool.isEmpty) return BannerSelection(pool: [], product: null);
-    final selected = _selectDailySlice(pool, 1);
+    final selected = _selectDailySlice(pool, 1, seedSalt: cacheKeyPrefix);
     final product = selected.isNotEmpty ? selected.first : null;
 
     return BannerSelection(pool: pool, product: product);
@@ -533,13 +533,18 @@ Future<BannerSelection> fetchDailySelection(
   }
 }
 
-List<dynamic> _selectDailySlice(List<dynamic> items, int count) {
+List<dynamic> _selectDailySlice(
+  List<dynamic> items,
+  int count, {
+  String seedSalt = '',
+}) {
   if (items.isEmpty) return [];
   final now = DateTime.now();
   final seed = int.parse(
     '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}',
   );
-  final start = seed % (items.length);
+  final salt = seedSalt.codeUnits.fold<int>(0, (total, unit) => total + unit);
+  final start = (seed + salt) % items.length;
   if (items.length <= count) return items;
   if (start + count <= items.length) {
     return items.sublist(start, start + count);
