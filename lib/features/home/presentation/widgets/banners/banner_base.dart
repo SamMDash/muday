@@ -250,76 +250,128 @@ class _BannerContentState extends State<_BannerContent> {
                           : AppDesignSystem.surface),
                 ),
               ),
-            // Premium Gradient overlay for better text legibility
+            // Layered dark-to-clear treatment keeps photography visible while
+            // protecting text contrast in both light and dark app themes.
             Positioned.fill(
-              child: Container(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0.0, 0.4, 0.7, 1.0],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    stops: const [0.0, 0.42, 0.78, 1.0],
                     colors: [
-                      Colors.black.withValues(alpha: 0.2),
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.4),
-                      Colors.black.withValues(alpha: 0.8),
+                      Colors.black.withValues(alpha: 0.88),
+                      Colors.black.withValues(alpha: 0.68),
+                      Colors.black.withValues(alpha: 0.22),
+                      Colors.black.withValues(alpha: 0.08),
                     ],
                   ),
                 ),
               ),
             ),
-            // Optional Shine/Shimmer effect for premium feel
-            Positioned.fill(child: _ShineEffect(isDark: true)),
-            // Content overlay
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.28),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Subtle gold accent ties the campaign banners to Muday branding.
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 5,
+                color: AppDesignSystem.warmGold,
+              ),
+            ),
+            // Content is left-aligned with a controlled width so the image
+            // remains a strong visual feature instead of sitting behind a poster.
             Positioned.fill(
               child: Padding(
                 padding: EdgeInsets.all(
                   AppDesignSystem.getResponsiveValue(
                     context,
-                    mobile: AppDesignSystem.spaceLG,
-                    tablet: AppDesignSystem.spaceXL,
+                    mobile: AppDesignSystem.spaceXL,
+                    tablet: AppDesignSystem.space2XL,
                     desktop: AppDesignSystem.space2XL,
                   ),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      widget.title.toUpperCase(),
-                      textAlign: TextAlign.center,
-                      style: (isMobile
-                              ? AppDesignSystem.headlineMedium
-                              : AppDesignSystem.displaySmall)
-                          .copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2.0,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black.withValues(alpha: 0.5),
-                                offset: const Offset(0, 2),
-                                blurRadius: 4,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: screenWidth * (isMobile ? 0.78 : 0.58),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 3,
+                          margin: EdgeInsets.only(
+                            bottom: AppDesignSystem.spaceMD,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppDesignSystem.warmGold,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                        Text(
+                          widget.title.toUpperCase(),
+                          textAlign: TextAlign.left,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: (isMobile
+                                  ? AppDesignSystem.headlineMedium
+                                  : AppDesignSystem.displaySmall)
+                              .copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: isMobile ? 1.1 : 1.8,
+                                height: 1.08,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: 0.45),
+                                    offset: const Offset(0, 2),
+                                    blurRadius: 8,
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                        ),
+                        SizedBox(height: AppDesignSystem.spaceSM),
+                        Text(
+                          widget.subtitle,
+                          textAlign: TextAlign.left,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: (isMobile
+                                  ? AppDesignSystem.bodyMedium
+                                  : AppDesignSystem.bodyLarge)
+                              .copyWith(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                fontWeight: FontWeight.w500,
+                                height: 1.35,
+                                letterSpacing: 0.2,
+                              ),
+                        ),
+                        SizedBox(height: AppDesignSystem.spaceLG),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 220),
+                          child: widget.buttonBuilder(context),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: AppDesignSystem.spaceSM),
-                    Text(
-                      widget.subtitle,
-                      textAlign: TextAlign.center,
-                      style: (isMobile
-                              ? AppDesignSystem.bodyMedium
-                              : AppDesignSystem.bodyLarge)
-                          .copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 1.2,
-                          ),
-                    ),
-                    SizedBox(height: AppDesignSystem.spaceLG),
-                    widget.buttonBuilder(context),
-                  ],
+                  ),
                 ),
               ),
             ),
