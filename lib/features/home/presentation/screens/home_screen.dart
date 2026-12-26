@@ -428,6 +428,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   SliverOverlapAbsorber(
                     handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
                     sliver: SliverPersistentHeader(
+                      pinned: true,
                       delegate: StickyNavigationDelegate(
                         child: NavigationSection(
                           tabController: _tabController,
