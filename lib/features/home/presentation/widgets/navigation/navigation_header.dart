@@ -297,10 +297,23 @@ class CustomSliverAppBar extends SliverPersistentHeaderDelegate {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Expanded(
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: AppLogo(height: 27),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: AppLogo(height: 27),
+                                  ),
+                                ),
+                                if (onNotificationTap != null)
+                                  _HeaderCircleAction(
+                                    tooltip: 'Notifications',
+                                    icon: Icons.notifications_none_rounded,
+                                    color: theme.colorScheme.onSurface,
+                                    onPressed: onNotificationTap!,
+                                  ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 8),
