@@ -1,9 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/services/seller_service.dart';
 import 'dart:io';
@@ -543,14 +543,13 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   }
 
   Widget _buildAppBar(BuildContext context, bool isSeller) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.transparent,
-          ),
-          child: AppBar(
+    return MudayGlassSurface(
+      borderRadius: 0,
+      blur: 10,
+      tintOpacity: 0.38,
+      borderOpacity: 0.18,
+      shadow: false,
+      child: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
@@ -584,8 +583,6 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 
