@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -297,21 +298,14 @@ class _AdminSellerApprovalsScreenState
   Widget _buildIntroCard(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.outlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.shadow.withValues(alpha: 0.045),
-            blurRadius: 18,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: LayoutBuilder(
+    return SizedBox(
+      width: double.infinity,
+      child: MudayGlassSurface(
+        padding: const EdgeInsets.all(18),
+        borderRadius: 20,
+        blur: 14,
+        borderOpacity: 0.62,
+        child: LayoutBuilder(
         builder: (context, constraints) {
           final showQueueCount = constraints.maxWidth >= 520;
           return Row(
@@ -390,6 +384,7 @@ class _AdminSellerApprovalsScreenState
             ],
           );
         },
+        ),
       ),
     );
   }
@@ -462,13 +457,11 @@ class _AdminSellerApprovalsScreenState
       container: true,
       label: '$label: $value',
       child: ExcludeSemantics(
-        child: Container(
+        child: MudayGlassSurface(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: colors.outlineVariant),
-          ),
+          borderRadius: 16,
+          blur: 12,
+          shadow: false,
           child: Row(
             children: [
               Expanded(
