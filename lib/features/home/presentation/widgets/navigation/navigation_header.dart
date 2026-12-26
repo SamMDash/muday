@@ -364,7 +364,9 @@ class CustomSliverAppBar extends StatelessWidget {
   }
 }
 
-class AnimatedSearchBarWithHistory extends StatefulWidget {
+/// Expands into a full search field at the top of the page and morphs into
+/// a compact circular search action once the catalogue is being scrolled.
+class AnimatedSearchBarWithHistory extends StatelessWidget {
   final Widget child;
   final bool isScrolled;
   final VoidCallback? onHistoryTap;
@@ -377,61 +379,70 @@ class AnimatedSearchBarWithHistory extends StatefulWidget {
   });
 
   @override
-  State<AnimatedSearchBarWithHistory> createState() =>
-      _AnimatedSearchBarWithHistoryState();
-}
-
-class _AnimatedSearchBarWithHistoryState
-    extends State<AnimatedSearchBarWithHistory> {
-  @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Expanded(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 450),
-            curve: Curves.easeInOutQuart,
-            margin: EdgeInsets.only(right: widget.isScrolled ? 12.0 : 0.0),
-            child: widget.child,
-          ),
-        ),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeInOutCubic,
-          width: widget.isScrolled ? 44.0 : 0.0,
-          child: AnimatedOpacity(
-            opacity: widget.isScrolled ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 350),
-            curve: widget.isScrolled ? Curves.elasticOut : Curves.easeInCubic,
-            child:
-                widget.isScrolled
-                    ? _buildSlidingHistoryButton()
-                    : const SizedBox.shrink(),
-          ),
-        ),
-      ],
-    );
-  }
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.antiqueGold;
 
-  Widget _buildSlidingHistoryButton() {
-    return AnimatedScale(
-      scale: widget.isScrolled ? 1.0 : 0.7,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.elasticOut,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: widget.onHistoryTap ?? () {},
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            child: Icon(Icons.history, size: 18, color: Colors.white),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Align(
+          alignment: Alignment.centerRight,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeInOutCubic,
+            width: isScrolled ? 44 : constraints.maxWidth,
+            height: 44,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              reverseDuration: const Duration(milliseconds: 160),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.88, end: 1).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: isScrolled
+                  ? Material(
+                      key: const ValueKey('collapsed-search-action'),
+                      color: isDark
+                          ? MudayBrandTokens.darkSurface
+                          : MudayBrandTokens.porcelain,
+                      shape: CircleBorder(
+                        side: BorderSide(
+                          color: isDark
+                              ? MudayBrandTokens.darkRaised
+                              : MudayBrandTokens.stone,
+                          width: 0.8,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => GoRouter.of(context).push('/search'),
+                        customBorder: const CircleBorder(),
+                        child: Center(
+                          child: Icon(
+                            Icons.search_rounded,
+                            size: 21,
+                            color: accent,
+                          ),
+                        ),
+                      ),
+                    )
+                  : SizedBox(
+                      key: const ValueKey('expanded-search-field'),
+                      width: constraints.maxWidth,
+                      child: child,
+                    ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
