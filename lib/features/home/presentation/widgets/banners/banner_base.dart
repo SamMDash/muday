@@ -4,7 +4,6 @@ import 'package:zemen/core/design/app_design_system.dart';
 import '../../../../../core/design/app_design_system.dart';
 import '../../../../../shared/services/logger_service.dart';
 import 'package:zemen/features/products/services/product_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/widgets/error_boundary_image.dart';
 import 'package:zemen/features/products/data/models/product.dart';
@@ -451,9 +450,8 @@ class BannerSelection {
   BannerSelection({required this.pool, this.product});
 }
 
-/// Fetches a pool of on-sale products and deterministically selects one per day.
-/// Also persists today's selection in SharedPreferences using [cacheKeyPrefix].
-/// Returns a [BannerSelection] containing the pool and optionally the selected product.
+/// Selects a daily banner product from the authenticated account's local catalogue.
+/// A remote fetch is used only when the local catalogue is genuinely empty.
 Future<BannerSelection> fetchDailySelection(
   ProductService productService,
   String cacheKeyPrefix, {
@@ -463,13 +461,17 @@ Future<BannerSelection> fetchDailySelection(
   try {
     // Home banners paint from the account-scoped SQLite catalogue first.
     var sourcePool = await productService.getCachedProducts(
-      filter: ProductFilter(onSaleOnly: true),
+      filter: ProductFilter(onSaleOnly: true, status: 'approved'),
       page: 1,
       limit: limit,
     );
 
     if (sourcePool.isEmpty) {
-      sourcePool = await productService.getCachedProducts(page: 1, limit: limit);
+      sourcePool = await productService.getCachedProducts(
+        filter: ProductFilter(status: 'approved'),
+        page: 1,
+        limit: limit,
+      );
     }
 
     // Only a cold local catalogue needs a foreground fetch. The banner widget
@@ -477,7 +479,10 @@ Future<BannerSelection> fetchDailySelection(
     if (sourcePool.isEmpty) {
       sourcePool = await productService.fetchOnSaleProducts(limit: limit);
       if (sourcePool.isEmpty) {
-        final result = await productService.fetchProducts(limit: limit);
+        final result = await productService.fetchProducts(
+          filter: ProductFilter(status: 'approved'),
+          limit: limit,
+        );
         sourcePool = (result['products'] as List?)?.whereType<Product>().toList() ?? <Product>[];
       }
     }
@@ -505,7 +510,11 @@ Future<BannerSelection> fetchDailySelection(
     // If there are no cached sale items for this category, use its cached
     // catalogue products instead of waiting for a second network request.
     if (pool.isEmpty && activePrimaryCategory != null) {
-      final cachedAll = await productService.getCachedProducts(page: 1, limit: limit);
+      final cachedAll = await productService.getCachedProducts(
+        filter: ProductFilter(status: 'approved'),
+        page: 1,
+        limit: limit,
+      );
       final category = activePrimaryCategory.toLowerCase();
       pool = cachedAll.where((product) {
         final value = '${product.category} ${product.brand}'.toLowerCase();
@@ -517,9 +526,6 @@ Future<BannerSelection> fetchDailySelection(
     final selected = _selectDailySlice(pool, 1);
     final product = selected.isNotEmpty ? selected.first : null;
 
-    final prefs = await SharedPreferences.getInstance();
-    final todayKey = '${cacheKeyPrefix}_${DateTime.now().toIso8601String().substring(0, 10)}';
-    if (product != null) await prefs.setString(todayKey, product.id);
     return BannerSelection(pool: pool, product: product);
   } catch (e, stack) {
     LoggerService.logError('fetchDailySelection failed', error: e, stackTrace: stack);
