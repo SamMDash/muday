@@ -60,7 +60,7 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
       setState(() {
         _product = pool.isNotEmpty ? pool.first : selection.product;
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
     }
   }
