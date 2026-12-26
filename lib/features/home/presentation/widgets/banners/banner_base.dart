@@ -51,7 +51,7 @@ class BannerBase extends StatelessWidget {
       bannerHeight = (screenWidth * 0.22).clamp(280.0, 340.0);
     }
 
-    bannerHeight *= widget.heightScale;
+    bannerHeight *= heightScale;
 
     // isMobile handled inside _BannerContent where needed
     return Container(
