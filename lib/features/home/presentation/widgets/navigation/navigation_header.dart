@@ -631,9 +631,12 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                 const SizedBox(width: 20),
                 Expanded(
                   flex: 3,
-                  child: CustomSearchBar(
-                    onNotificationTap: onNotificationTap,
-                    height: 44,
+                  child: AnimatedSearchBarWithHistory(
+                    isScrolled: isScrolled,
+                    child: CustomSearchBar(
+                      onNotificationTap: onNotificationTap,
+                      height: 44,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 14),
