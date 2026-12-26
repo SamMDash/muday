@@ -12,6 +12,7 @@ import 'package:zemen/features/products/utils/product_notification_helper.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 
 final logger = AppLogger.getModuleLogger('ManageProducts');
@@ -586,8 +587,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
   Widget _buildSummaryItemClickable(String label, String status, int count, Color color) {
     final isSelected = _selectedStatus == status;
     return Material(
-      color: isSelected ? color.withValues(alpha: 0.12) : AppDesignSystem.surface,
-      borderRadius: BorderRadius.circular(14),
+      color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () {
@@ -596,16 +596,16 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             _products = _applyFilters();
           });
         },
-        child: Container(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 76),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isSelected ? color.withValues(alpha: 0.65) : AppDesignSystem.outlineVariant,
-            ),
-          ),
-          child: Row(
+          child: MudayGlassSurface(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+            borderRadius: 14,
+            blur: 10,
+            tintOpacity: isSelected ? 0.82 : 0.58,
+            borderOpacity: isSelected ? 0.72 : 0.38,
+            shadow: false,
+            child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
@@ -627,7 +627,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                 count.toString(),
                 style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w800),
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
