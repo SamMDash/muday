@@ -155,8 +155,9 @@ void _registerProductDetailLayoutTests() {
     // Seller contact actions live in the fixed bottom bar, outside the
     // product page scrollable. Assert them directly rather than trying to
     // scroll the page to reveal a non-scrollable widget.
-    expect(find.text('Call'), findsOneWidget);
-    expect(find.text('Chat'), findsOneWidget);
+    expect(find.text('Call seller'), findsOneWidget);
+    expect(find.text('Chat seller'), findsOneWidget);
+    expect(find.text('Wishlist'), findsOneWidget);
 
     for (final label in [
       'About this product',
