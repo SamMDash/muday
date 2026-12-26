@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 
 /// Administrator-only, read-only crash report console.
@@ -318,8 +319,14 @@ class _CrashReportTile extends StatelessWidget {
     final theme = Theme.of(context);
     final fatal = report['fatal'] == true;
     final timestamp = DateTime.tryParse(report['timestamp']?.toString() ?? '');
-    return Card(
+    return MudayGlassSurface(
       margin: const EdgeInsets.only(bottom: 9),
+      padding: EdgeInsets.zero,
+      borderRadius: 16,
+      blur: 8,
+      tintOpacity: 0.94,
+      borderOpacity: 0.42,
+      shadow: false,
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
