@@ -626,9 +626,9 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
                 ),
                 const SizedBox(width: 14),
                 IconButton(
-                  tooltip: 'Share MUDAY',
-                  onPressed: onShareTap,
-                  icon: const Icon(Icons.ios_share_rounded),
+                  tooltip: 'Notifications',
+                  onPressed: onNotificationTap,
+                  icon: const Icon(Icons.notifications_none_rounded),
                   style: IconButton.styleFrom(
                     foregroundColor: foreground,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
