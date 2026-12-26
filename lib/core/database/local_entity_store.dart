@@ -96,8 +96,8 @@ class LocalEntityStore {
     if (_activeUserId != owner) return const [];
     final rows = await db.query(
       'local_entities',
-      where: 'owner_user_id = ? AND entity_type LIKE ? AND deleted_at IS NULL',
-      whereArgs: [owner, '$prefix%'],
+      where: 'owner_user_id = ? AND substr(entity_type, 1, ?) = ? AND deleted_at IS NULL',
+      whereArgs: [owner, prefix.length, prefix],
       orderBy: 'updated_at DESC',
     );
     if (_activeUserId != owner) return const [];
