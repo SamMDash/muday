@@ -1197,11 +1197,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildMenuSection(List<Widget> items) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
+        color: AppDesignSystem.warmGold.withValues(
+          alpha: isDark ? 0.10 : 0.055,
+        ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppDesignSystem.outlineVariant.withValues(alpha: 0.85)),
+        border: Border.all(
+          color: AppDesignSystem.warmGold.withValues(
+            alpha: isDark ? 0.30 : 0.22,
+          ),
+        ),
         boxShadow: [
           BoxShadow(
             color: AppDesignSystem.shadow.withValues(alpha: 0.10),
@@ -1265,6 +1272,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        splashColor: AppDesignSystem.warmGold.withValues(alpha: 0.14),
+        highlightColor: AppDesignSystem.warmGold.withValues(alpha: 0.07),
+        hoverColor: AppDesignSystem.warmGold.withValues(alpha: 0.07),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
           child: Row(
@@ -1273,7 +1283,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppDesignSystem.primary.withValues(alpha: 0.09),
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.17),
+                  border: Border.all(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.28),
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: AppDesignSystem.primary, size: 20),
@@ -1307,7 +1320,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppDesignSystem.primary.withValues(alpha: 0.10),
+                          color: AppDesignSystem.warmGold.withValues(alpha: 0.16),
+                          border: Border.all(
+                            color: AppDesignSystem.warmGold.withValues(alpha: 0.30),
+                          ),
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(
