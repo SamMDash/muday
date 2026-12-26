@@ -109,6 +109,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         : user?.name.trim().isNotEmpty == true
             ? user!.name.trim()
             : user?.email.split('@').first ?? 'Member';
+    final photoUrl = user?.photoUrl?.trim() ?? '';
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,10 +140,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   CircleAvatar(
                     radius: 29,
                     backgroundColor: AppDesignSystem.surfaceVariant,
-                    backgroundImage: (user?.photoUrl.trim().isNotEmpty == true)
-                        ? NetworkImage(normalizeImageUrlForDisplay(user!.photoUrl))
+                    backgroundImage: photoUrl.isNotEmpty
+                        ? NetworkImage(normalizeImageUrlForDisplay(photoUrl))
                         : null,
-                    child: (user?.photoUrl.trim().isNotEmpty == true)
+                    child: photoUrl.isNotEmpty
                         ? null
                         : Text(
                             displayName.isNotEmpty
