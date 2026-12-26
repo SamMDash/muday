@@ -28,7 +28,6 @@ class SeasonalCollectionBanner extends StatefulWidget {
 
 class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
   final ProductService _productService = ProductService();
-  bool _isLoading = true;
   String? _backgroundImage;
 
   @override
@@ -46,7 +45,6 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
   }
 
   Future<void> _loadBackgroundImage() async {
-    setState(() => _isLoading = true);
     try {
       final selection = await fetchDailySelection(
         _productService,
@@ -75,36 +73,14 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
       if (!mounted) return;
       setState(() {
         _backgroundImage = image;
-        _isLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      final screenWidth = MediaQuery.of(context).size.width;
-      final isMobile = AppDesignSystem.isMobile(context);
-      final isTablet = AppDesignSystem.isTablet(context);
-
-      double height;
-      if (isMobile) {
-        height = (screenWidth * 0.68).clamp(220.0, 280.0);
-      } else if (isTablet) {
-        height = (screenWidth * 0.32).clamp(250.0, 310.0);
-      } else {
-        height = (screenWidth * 0.22).clamp(280.0, 340.0);
-      }
-      height *= 2.5;
-
-      return SizedBox(
-        height: height,
-        child: const Center(child: CircularProgressIndicator()),
-      );
-    }
 
     return BannerBase(
       title: widget.title,
