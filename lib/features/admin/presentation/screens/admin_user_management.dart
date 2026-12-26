@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/services/data_preloader.dart';
 import 'package:zemen/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -361,15 +362,15 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
 
   Widget _buildHeaderCard() {
     final theme = Theme.of(context);
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.28)),
-      ),
-      child: LayoutBuilder(
+      child: MudayGlassSurface(
+        padding: const EdgeInsets.all(20),
+        borderRadius: 22,
+        blur: 14,
+        tintOpacity: 0.88,
+        borderOpacity: 0.58,
+        child: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 430;
           final details = Expanded(
@@ -419,6 +420,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
                   count,
                 ]);
         },
+        ),
       ),
     );
   }
@@ -497,13 +499,13 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
 
   Widget _buildSummaryCard(_UserStatCardData data) {
     final theme = Theme.of(context);
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.75)),
-      ),
+      borderRadius: 17,
+      blur: 10,
+      tintOpacity: 0.9,
+      borderOpacity: 0.48,
+      shadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -711,16 +713,12 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     EdgeInsetsGeometry padding = const EdgeInsets.all(16),
     double radius = 18,
   }) {
-    final theme = Theme.of(context);
-    return Container(
+    return MudayGlassSurface(
       padding: padding,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.8),
-        ),
-      ),
+      borderRadius: radius,
+      blur: 12,
+      tintOpacity: 0.9,
+      borderOpacity: 0.52,
       child: child,
     );
   }
