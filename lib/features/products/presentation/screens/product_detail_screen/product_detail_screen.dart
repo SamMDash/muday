@@ -1146,44 +1146,6 @@ class _TrustItem extends StatelessWidget {
   }
 }
 
-class _ContactRow extends StatelessWidget {
-  final VoidCallback onAddToCart;
-  final bool inStock;
-
-  const _ContactRow({
-    required this.onAddToCart,
-    required this.inStock,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final horizontalPadding =
-        AppDesignSystem.getResponsivePadding(context).left;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 0),
-      child: SizedBox(
-        width: double.infinity,
-        height: 46,
-        child: ElevatedButton.icon(
-          onPressed: inStock ? onAddToCart : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppDesignSystem.primary,
-            foregroundColor: AppDesignSystem.onPrimary,
-            disabledBackgroundColor:
-                AppDesignSystem.primary.withValues(alpha: 0.35),
-            shape: RoundedRectangleBorder(
-              borderRadius:
-                  BorderRadius.circular(AppDesignSystem.radiusMD),
-            ),
-          ),
-          icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
-          label: const Text('Add to cart'),
-        ),
-      ),
-    );
-  }
-}
-
 class _SellerCard extends StatelessWidget {
   final Product product;
   final VoidCallback onOpenShop;
