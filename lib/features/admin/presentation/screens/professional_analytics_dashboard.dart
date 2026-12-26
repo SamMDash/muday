@@ -740,13 +740,13 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildRecentActivitySection() {
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
+      borderRadius: 16,
+      blur: 9,
+      tintOpacity: 0.95,
+      borderOpacity: 0.46,
+      shadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -945,13 +945,13 @@ class _ProfessionalAnalyticsDashboardState
   }
 
   Widget _buildInteractiveSalesChart() {
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
+      borderRadius: 16,
+      blur: 9,
+      tintOpacity: 0.95,
+      borderOpacity: 0.46,
+      shadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
