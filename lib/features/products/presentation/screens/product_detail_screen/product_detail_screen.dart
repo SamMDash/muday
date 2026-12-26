@@ -641,7 +641,6 @@ class _MobileDetail extends ConsumerWidget {
       wishlistProvider.select((s) => s.isInWishlist(product.id)),
     );
     final images = galleryImages(product);
-    final specificationsSectionKey = GlobalKey();
 
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
@@ -720,25 +719,10 @@ class _MobileDetail extends ConsumerWidget {
                         _ContactRow(
                           onAddToCart: () =>
                               onAddToCart(product, isLimitedAccess: false),
-                          onSpecifications: () {
-                            final targetContext =
-                                specificationsSectionKey.currentContext;
-                            if (targetContext != null) {
-                              Scrollable.ensureVisible(
-                                targetContext,
-                                duration: const Duration(milliseconds: 450),
-                                curve: Curves.easeInOut,
-                                alignment: 0.08,
-                              );
-                            }
-                          },
                           inStock: product.countInStock > 0,
                         ),
                         _AboutBlock(product: product),
-                        KeyedSubtree(
-                          key: specificationsSectionKey,
-                          child: _SpecsBlock(product: product),
-                        ),
+                        _SpecsBlock(product: product),
                         _CareBlock(product: product),
                         const _DeliveryBlock(),
                         ReviewSection(product: product),
@@ -1146,12 +1130,10 @@ class _TrustItem extends StatelessWidget {
 
 class _ContactRow extends StatelessWidget {
   final VoidCallback onAddToCart;
-  final VoidCallback onSpecifications;
   final bool inStock;
 
   const _ContactRow({
     required this.onAddToCart,
-    required this.onSpecifications,
     required this.inStock,
   });
 
@@ -1161,50 +1143,24 @@ class _ContactRow extends StatelessWidget {
         AppDesignSystem.getResponsivePadding(context).left;
     return Padding(
       padding: EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 0),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: SizedBox(
-              height: 46,
-              child: OutlinedButton.icon(
-                onPressed: onSpecifications,
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: AppDesignSystem.border),
-                  foregroundColor: AppDesignSystem.heading,
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppDesignSystem.radiusMD),
-                  ),
-                ),
-                icon: const Icon(Icons.tune, size: 18),
-                label: const Text('Specifications'),
-              ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 46,
+        child: ElevatedButton.icon(
+          onPressed: inStock ? onAddToCart : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppDesignSystem.primary,
+            foregroundColor: AppDesignSystem.onPrimary,
+            disabledBackgroundColor:
+                AppDesignSystem.primary.withValues(alpha: 0.35),
+            shape: RoundedRectangleBorder(
+              borderRadius:
+                  BorderRadius.circular(AppDesignSystem.radiusMD),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 3,
-            child: SizedBox(
-              height: 46,
-              child: ElevatedButton.icon(
-                onPressed: inStock ? onAddToCart : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppDesignSystem.primary,
-                  foregroundColor: AppDesignSystem.onPrimary,
-                  disabledBackgroundColor:
-                      AppDesignSystem.primary.withValues(alpha: 0.35),
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppDesignSystem.radiusMD),
-                  ),
-                ),
-                icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
-                label: const Text('Add to cart'),
-              ),
-            ),
-          ),
-        ],
+          icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
+          label: const Text('Add to cart'),
+        ),
       ),
     );
   }
