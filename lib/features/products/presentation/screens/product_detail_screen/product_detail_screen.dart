@@ -1180,7 +1180,8 @@ class _ContactRow extends StatelessWidget {
                 label: const Text('Delivery info'),
               ),
             ),
-          ),          const SizedBox(width: 12),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             flex: 3,
             child: SizedBox(
@@ -1202,7 +1203,6 @@ class _ContactRow extends StatelessWidget {
               ),
             ),
           ),
-
         ],
       ),
     );
