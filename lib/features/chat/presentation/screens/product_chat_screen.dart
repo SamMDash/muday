@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ui';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
@@ -463,25 +464,23 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                         );
                                       },
                                     ),
-                                  ListTile(
-                                    leading: const Icon(Icons.copy_outlined),
-                                    title: const Text('Copy Text'),
-                                    onTap: () {
-                                      Navigator.pop(ctx);
-                                      if (message.text.isNotEmpty) {
-                                        // ignore: deprecated_member_use
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
+                                  if (message.text.isNotEmpty)
+                                    ListTile(
+                                      leading: const Icon(Icons.copy_outlined),
+                                      title: const Text('Copy Text'),
+                                      onTap: () async {
+                                        Navigator.pop(ctx);
+                                        await Clipboard.setData(
+                                          ClipboardData(text: message.text),
+                                        );
+                                        if (!mounted) return;
+                                        ScaffoldMessenger.of(context).showSnackBar(
                                           const SnackBar(
-                                            content: Text(
-                                              'Message copied to clipboard',
-                                            ),
+                                            content: Text('Message copied to clipboard'),
                                           ),
                                         );
-                                      }
-                                    },
-                                  ),
+                                      },
+                                    ),
                                 ],
                               ),
                             ),
@@ -565,7 +564,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                                             ? 'Tap to retry'
                                             : message.isRead || message.readAt != null
                                                 ? 'Seen'
-                                                : 'Delivered',
+                                                : 'Sent',
                                     style: AppDesignSystem.bodySmall.copyWith(
                                       color: AppDesignSystem.onPrimary.withValues(
                                         alpha: 0.82,
@@ -858,7 +857,7 @@ class _ProductChatScreenState extends ConsumerState<ProductChatScreen> {
                       controller: _controller,
                       minLines: 1,
                       maxLines: 4,
-                      maxLength: 2000,
+                      maxLength: 4000,
                       style: AppDesignSystem.bodyMedium.copyWith(
                         color: AppDesignSystem.heading,
                       ),
