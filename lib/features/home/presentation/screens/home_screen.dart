@@ -490,7 +490,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             .read(selectedTertiaryCategoryProvider.notifier)
                             .clearSelection();
                       },
-                      onShareTap: _shareApp,
+                      onNotificationTap: () => context.push('/notifications'),
                       showHistoryButton: false,
                       isScrolled: innerBoxIsScrolled,
                     ),
@@ -502,7 +502,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               return [
                 CustomSliverAppBar(
                   onScroll: _handleScrollChange,
-                  onShareTap: _shareApp,
+                  onNotificationTap: () => context.push('/notifications'),
                   isScrolled: innerBoxIsScrolled,
                 ),
                 SliverPersistentHeader(
