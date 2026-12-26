@@ -1495,6 +1495,24 @@ class _BuyBar extends StatelessWidget {
                   Expanded(
                     child: SizedBox(
                       height: 46,
+                      child: ElevatedButton.icon(
+                        onPressed: product.countInStock > 0 ? onAddToCart : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppDesignSystem.primary,
+                          foregroundColor: AppDesignSystem.onPrimary,
+                          disabledBackgroundColor:
+                              AppDesignSystem.primary.withValues(alpha: 0.35),
+                          shape: buttonShape,
+                        ),
+                        icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
+                        label: const Text('Add to cart'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SizedBox(
+                      height: 46,
                       child: OutlinedButton.icon(
                         onPressed: onToggleWishlist,
                         style: OutlinedButton.styleFrom(
@@ -1513,7 +1531,8 @@ class _BuyBar extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
+              )                  const SizedBox(width: 10),
+,
             ],
           ),
         ),
