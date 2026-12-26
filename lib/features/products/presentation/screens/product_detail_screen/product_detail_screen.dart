@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
@@ -241,7 +242,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             );
           }
 
-          if (!isDesktopWeb) return SafeArea(child: child);
+          if (!isDesktopWeb) return isWide ? SafeArea(child: child) : child;
           return Column(
             children: [
               const ModernWebHeader(selectedIndex: 0),
@@ -642,64 +643,81 @@ class _MobileDetail extends ConsumerWidget {
     );
     final images = galleryImages(product);
 
-    return Scaffold(
-      backgroundColor: AppDesignSystem.background,
-      extendBody: true,
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            backgroundColor: Colors.transparent,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            leading: Padding(
-              padding: const EdgeInsets.only(left: 12, top: 6),
-              child: _GlassChip(
-                icon: Icons.arrow_back,
-                tooltip: 'Back',
-                onTap: onBack,
-                iconColor: AppDesignSystem.heading,
-              ),
-            ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 4, top: 6),
-                child: _GlassChip(
-                  icon: inWishlist
-                      ? Icons.favorite
-                      : Icons.favorite_border,
-                  tooltip: 'Save',
-                  onTap: () => onToggleWishlist(product, isLimitedAccess: false),
-                  iconColor: inWishlist
-                      ? AppDesignSystem.error
-                      : AppDesignSystem.heading,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 4, top: 6),
-                child: _GlassChip(
-                  icon: Icons.ios_share,
-                  tooltip: 'Share',
-                  onTap: () => onShare(product),
-                  iconColor: AppDesignSystem.heading,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12, top: 6),
-                child: _GlassChip(
-                  icon: Icons.more_vert,
-                  tooltip: 'Report',
-                  onTap: () => onReport(product, isLimitedAccess: false),
-                  iconColor: AppDesignSystem.heading,
-                ),
-              ),
-            ],
-          ),
-          SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Gallery(images: images, product: product),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: AppDesignSystem.background,
+        extendBody: true,
+        body: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Stack(
+                    children: [
+                      _Gallery(images: images, product: product),
+                      Positioned(
+                        top: MediaQuery.paddingOf(context).top + 12,
+                        left: 12,
+                        child: _GlassChip(
+                          icon: Icons.arrow_back,
+                          tooltip: 'Back',
+                          onTap: onBack,
+                          iconColor: AppDesignSystem.heading,
+                        ),
+                      ),
+                      Positioned(
+                        top: MediaQuery.paddingOf(context).top + 12,
+                        right: 12,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _GlassChip(
+                              icon: Icons.ios_share,
+                              tooltip: 'Share',
+                              onTap: () => onShare(product),
+                              iconColor: AppDesignSystem.heading,
+                            ),
+                            const SizedBox(width: 8),
+                            _GlassChip(
+                              icon: Icons.more_vert,
+                              tooltip: 'Report',
+                              onTap: () => onReport(product, isLimitedAccess: false),
+                              iconColor: AppDesignSystem.heading,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: MediaQuery.paddingOf(context).top + 76,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.black.withValues(alpha: 0.48),
+                                  Colors.black.withValues(alpha: 0.16),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 Transform.translate(
                   offset: const Offset(0, -24),
                   child: Container(
@@ -716,11 +734,6 @@ class _MobileDetail extends ConsumerWidget {
                           onOpenShop: () => onOpenShop(product, isLimitedAccess: false)),
                         _HeadlineBlock(product: product),
                         _TrustStrip(product: product),
-                        _ContactRow(
-                          onAddToCart: () =>
-                              onAddToCart(product, isLimitedAccess: false),
-                          inStock: product.countInStock > 0,
-                        ),
                         _AboutBlock(product: product),
                         _SpecsBlock(product: product),
                         _CareBlock(product: product),
@@ -742,10 +755,15 @@ class _MobileDetail extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: _BuyBar(
-        product: product,
-        onCall: () => onCall(product, isLimitedAccess: false),
-        onChat: () => onChat(product, isLimitedAccess: false),
+        bottomNavigationBar: _BuyBar(
+          product: product,
+          inWishlist: inWishlist,
+          onCall: () => onCall(product, isLimitedAccess: false),
+          onChat: () => onChat(product, isLimitedAccess: false),
+          onAddToCart: () => onAddToCart(product, isLimitedAccess: false),
+          onToggleWishlist: () =>
+              onToggleWishlist(product, isLimitedAccess: false),
+        ),
       ),
     );
   }
@@ -1415,13 +1433,19 @@ class _DeliveryCard extends StatelessWidget {
 
 class _BuyBar extends StatelessWidget {
   final Product product;
+  final bool inWishlist;
   final VoidCallback onCall;
   final VoidCallback onChat;
+  final VoidCallback onAddToCart;
+  final VoidCallback onToggleWishlist;
 
   const _BuyBar({
     required this.product,
+    required this.inWishlist,
     required this.onCall,
     required this.onChat,
+    required this.onAddToCart,
+    required this.onToggleWishlist,
   });
 
   @override
@@ -1446,68 +1470,86 @@ class _BuyBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                flex: 5,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    PriceDisplay(
-                      product.finalPrice,
-                      sourceCurrency: product.currency,
-                      style: AppDesignSystem.titleLarge.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppDesignSystem.heading,
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 44,
+                      child: OutlinedButton.icon(
+                        onPressed: onCall,
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: AppDesignSystem.border),
+                          foregroundColor: AppDesignSystem.heading,
+                          shape: buttonShape,
+                        ),
+                        icon: const Icon(Icons.call_outlined, size: 18),
+                        label: const Text('Call seller'),
                       ),
                     ),
-                    Text(
-                      product.countInStock > 0 ? 'In stock' : 'Out of stock',
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        color: product.countInStock > 0
-                            ? AppDesignSystem.onSurfaceVariant
-                            : AppDesignSystem.error,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SizedBox(
+                      height: 44,
+                      child: ElevatedButton.icon(
+                        onPressed: onChat,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppDesignSystem.primary,
+                          foregroundColor: AppDesignSystem.onPrimary,
+                          shape: buttonShape,
+                        ),
+                        icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                        label: const Text('Chat seller'),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 4,
-                child: SizedBox(
-                  height: 46,
-                  child: OutlinedButton.icon(
-                    onPressed: onCall,
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppDesignSystem.border),
-                      foregroundColor: AppDesignSystem.heading,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      shape: buttonShape,
-                    ),
-                    icon: const Icon(Icons.call_outlined, size: 17),
-                    label: const Text('Call'),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 4,
-                child: SizedBox(
-                  height: 46,
-                  child: ElevatedButton.icon(
-                    onPressed: onChat,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppDesignSystem.primary,
-                      foregroundColor: AppDesignSystem.onPrimary,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      shape: buttonShape,
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        onPressed: product.countInStock > 0 ? onAddToCart : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppDesignSystem.primary,
+                          foregroundColor: AppDesignSystem.onPrimary,
+                          disabledBackgroundColor:
+                              AppDesignSystem.primary.withValues(alpha: 0.35),
+                          shape: buttonShape,
+                        ),
+                        icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
+                        label: const Text('Add to cart'),
+                      ),
                     ),
-                    icon: const Icon(Icons.chat_bubble_outline, size: 17),
-                    label: const Text('Chat'),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SizedBox(
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: onToggleWishlist,
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: AppDesignSystem.border),
+                          foregroundColor: inWishlist
+                              ? AppDesignSystem.error
+                              : AppDesignSystem.heading,
+                          shape: buttonShape,
+                        ),
+                        icon: Icon(
+                          inWishlist ? Icons.favorite : Icons.favorite_border,
+                          size: 18,
+                        ),
+                        label: Text(inWishlist ? 'Wishlisted' : 'Wishlist'),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
