@@ -477,13 +477,21 @@ Future<BannerSelection> fetchDailySelection(
     // Only a cold local catalogue needs a foreground fetch. The banner widget
     // itself keeps its editorial content visible while this request runs.
     if (sourcePool.isEmpty) {
-      sourcePool = await productService.fetchOnSaleProducts(limit: limit);
+      final saleResult = await productService.fetchProducts(
+        filter: ProductFilter(onSaleOnly: true, status: 'approved'),
+        limit: limit,
+      );
+      sourcePool =
+          (saleResult['products'] as List?)?.whereType<Product>().toList() ??
+          <Product>[];
       if (sourcePool.isEmpty) {
         final result = await productService.fetchProducts(
           filter: ProductFilter(status: 'approved'),
           limit: limit,
         );
-        sourcePool = (result['products'] as List?)?.whereType<Product>().toList() ?? <Product>[];
+        sourcePool =
+            (result['products'] as List?)?.whereType<Product>().toList() ??
+            <Product>[];
       }
     }
 
