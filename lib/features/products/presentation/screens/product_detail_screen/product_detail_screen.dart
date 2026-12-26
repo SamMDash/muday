@@ -813,6 +813,7 @@ class _MobileDetail extends ConsumerWidget {
                             ),
                           ),
                           _AboutBlock(product: product),
+                          const _SizeGuideLink(),
                           _SpecsBlock(product: product),
                           _CareBlock(product: product),
                           const _DeliveryBlock(),
@@ -2029,6 +2030,8 @@ class _DesktopBuyPanel extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        const _SizeGuideLink(),
         const SizedBox(height: 20),
         Row(
           children: [
@@ -2200,6 +2203,69 @@ class _DesktopDetailsBand extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _SizeGuideLink extends StatelessWidget {
+  const _SizeGuideLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppDesignSystem.primary.withValues(alpha: 0.075),
+      borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+      child: InkWell(
+        onTap: () => context.push('/size-guide'),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+            border: Border.all(
+              color: AppDesignSystem.primary.withValues(alpha: 0.28),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.straighten_outlined,
+                size: 20,
+                color: AppDesignSystem.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Not sure about your size?',
+                      style: AppDesignSystem.labelLarge.copyWith(
+                        color: AppDesignSystem.heading,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'View measurement charts and save your measurements',
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 15,
+                color: AppDesignSystem.primary,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
