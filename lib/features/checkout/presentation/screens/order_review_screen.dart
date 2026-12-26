@@ -9,6 +9,7 @@ import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/providers/currency_provider.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
@@ -253,20 +254,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             const SizedBox(height: 20),
 
                             // Items Card
-                            Container(
+                            MudayGlassSurface(
+                              borderRadius: 16,
+                              blur: 14,
                               padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: AppDesignSystem.surface,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppDesignSystem.border),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppDesignSystem.border,
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -432,20 +423,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                       // Right Column: Sticky Summary & CTA
                       Expanded(
                         flex: 2,
-                        child: Container(
+                        child: MudayGlassSurface(
+                          borderRadius: 16,
+                          blur: 16,
                           padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: AppDesignSystem.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppDesignSystem.border),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppDesignSystem.border,
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
