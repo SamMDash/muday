@@ -1163,6 +1163,25 @@ class _ContactRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
+            flex: 2,
+            child: SizedBox(
+              height: 46,
+              child: OutlinedButton.icon(
+                onPressed: onDeliveryInfo,
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: AppDesignSystem.border),
+                  foregroundColor: AppDesignSystem.heading,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppDesignSystem.radiusMD),
+                  ),
+                ),
+                icon: const Icon(Icons.local_shipping_outlined, size: 18),
+                label: const Text('Delivery info'),
+              ),
+            ),
+          ),          const SizedBox(width: 12),
+          Expanded(
             flex: 3,
             child: SizedBox(
               height: 46,
@@ -1183,26 +1202,7 @@ class _ContactRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: SizedBox(
-              height: 46,
-              child: OutlinedButton.icon(
-                onPressed: onDeliveryInfo,
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: AppDesignSystem.border),
-                  foregroundColor: AppDesignSystem.heading,
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppDesignSystem.radiusMD),
-                  ),
-                ),
-                icon: const Icon(Icons.local_shipping_outlined, size: 18),
-                label: const Text('Delivery info'),
-              ),
-            ),
-          ),
+
         ],
       ),
     );
