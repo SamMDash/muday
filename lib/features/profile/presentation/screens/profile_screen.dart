@@ -1201,7 +1201,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return MudayGlassSurface(
       borderRadius: 20,
       blur: 16,
-      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
         child: Column(
