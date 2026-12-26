@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import '../providers/cart_provider.dart';
@@ -396,24 +397,10 @@ class _CartScreenState extends ConsumerState<CartScreen>
                               // Right Column: Order Summary Panel
                               SizedBox(
                                 width: 360,
-                                child: Container(
+                                child: MudayGlassSurface(
+                                  borderRadius: 16,
+                                  blur: 16,
                                   padding: const EdgeInsets.all(24),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: AppDesignSystem.heading
-                                          .withValues(alpha: 0.15),
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppDesignSystem.heading
-                                            .withValues(alpha: 0.08),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
