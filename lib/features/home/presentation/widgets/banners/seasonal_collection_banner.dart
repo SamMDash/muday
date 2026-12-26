@@ -98,7 +98,7 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
       } else {
         height = (screenWidth * 0.22).clamp(280.0, 340.0);
       }
-      height *= 1.55;
+      height *= 1.25;
 
       return SizedBox(
         height: height,
@@ -114,7 +114,7 @@ class _SeasonalCollectionBannerState extends State<SeasonalCollectionBanner> {
       imageUrl: _backgroundImage,
       backgroundColor: AppDesignSystem.surface,
       badgeText: null,
-      heightScale: 1.55,
+      heightScale: 1.25,
     );
   }
 
