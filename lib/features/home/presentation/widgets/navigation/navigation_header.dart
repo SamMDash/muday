@@ -209,15 +209,14 @@ class StickyResponsiveNavigationDelegate
     final view = PlatformDispatcher.instance.views.first;
     final screenWidth = view.physicalSize.width / view.devicePixelRatio;
     final topPadding = view.padding.top / view.devicePixelRatio;
-    return screenWidth > 1024 ? 72.0 + topPadding : 85.0 + topPadding;
+    return screenWidth > 1024 ? 72.0 : 85.0 + topPadding;
   }
 
   @override
   double get minExtent {
     final view = PlatformDispatcher.instance.views.first;
-    final topPadding = view.padding.top / view.devicePixelRatio;
     final screenWidth = view.physicalSize.width / view.devicePixelRatio;
-    return screenWidth > 1024 ? 64.0 + topPadding : maxExtent;
+    return screenWidth > 1024 ? 64.0 : maxExtent;
   }
 
   @override
