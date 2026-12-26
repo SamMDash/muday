@@ -662,6 +662,27 @@ class _MobileDetail extends ConsumerWidget {
                 children: [
                   Stack(
                     children: [
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: MediaQuery.paddingOf(context).top + 76,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.black.withValues(alpha: 0.48),
+                                  Colors.black.withValues(alpha: 0.16),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
                       _Gallery(images: images, product: product),
                       Positioned(
                         top: MediaQuery.paddingOf(context).top + 12,
@@ -695,27 +716,7 @@ class _MobileDetail extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        height: MediaQuery.paddingOf(context).top + 76,
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.black.withValues(alpha: 0.48),
-                                  Colors.black.withValues(alpha: 0.16),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+,
                     ],
                   ),
                 Transform.translate(
