@@ -164,21 +164,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       shadow: false,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
-            children: [
-              _FilterChip(
-                label: 'All Activity',
-                selected: !state.unreadOnly,
-                onTap: () => ref.read(notificationProvider.notifier).toggleUnreadOnly(false),
-              ),
-              const SizedBox(width: 10),
-              _FilterChip(
-                label: 'New Updates (${state.unreadCount})',
-                selected: state.unreadOnly,
-                onTap: () => ref.read(notificationProvider.notifier).toggleUnreadOnly(true),
-              ),
-            ],
+        children: [
+          _FilterChip(
+            label: 'All Activity',
+            selected: !state.unreadOnly,
+            onTap: () => ref.read(notificationProvider.notifier).toggleUnreadOnly(false),
           ),
-        ),
+          const SizedBox(width: 10),
+          _FilterChip(
+            label: 'New Updates (${state.unreadCount})',
+            selected: state.unreadOnly,
+            onTap: () => ref.read(notificationProvider.notifier).toggleUnreadOnly(true),
+          ),
+        ],
       ),
     );
   }
@@ -421,7 +419,6 @@ class _NotificationTile extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
           ),
     );
   }
