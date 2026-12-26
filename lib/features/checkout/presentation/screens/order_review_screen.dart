@@ -357,20 +357,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             const SizedBox(height: 24),
 
                             // Payment Method Selected
-                            Container(
+                            MudayGlassSurface(
                               padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: AppDesignSystem.onPrimary,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppDesignSystem.border),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppDesignSystem.border,
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
+                              borderRadius: 16,
+                              blur: 12,
                               child: Row(
                                 children: [
                                   Container(
