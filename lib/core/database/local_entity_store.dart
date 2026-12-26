@@ -83,6 +83,27 @@ class LocalEntityStore {
     return rows.map(LocalEntity.fromMap).toList(growable: false);
   }
 
+  /// Reads cached entities whose type is namespaced by a stable prefix.
+  /// Chat message pages use conversation-specific entity types, so read-receipt
+  /// reconciliation must include those pages as well as the canonical delta feed.
+  Future<List<LocalEntity>> getAllByEntityTypePrefix(
+    String prefix, {
+    String? expectedUserId,
+  }) async {
+    final owner = _activeUserId;
+    if (expectedUserId != null && owner != expectedUserId) return const [];
+    final db = await _database.database;
+    if (_activeUserId != owner) return const [];
+    final rows = await db.query(
+      'local_entities',
+      where: 'owner_user_id = ? AND entity_type LIKE ? AND deleted_at IS NULL',
+      whereArgs: [owner, '$prefix%'],
+      orderBy: 'updated_at DESC',
+    );
+    if (_activeUserId != owner) return const [];
+    return rows.map(LocalEntity.fromMap).toList(growable: false);
+  }
+
   Future<LocalEntity?> getById(
     String entityType,
     String entityId, {
