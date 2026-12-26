@@ -365,7 +365,12 @@ class ShopScreen extends ConsumerWidget {
                                               vertical: 4,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppDesignSystem.warmGold,
+                                              color: AppDesignSystem.warmGold
+                                                  .withValues(alpha: 0.18),
+                                              border: Border.all(
+                                                color: AppDesignSystem.warmGold
+                                                    .withValues(alpha: 0.42),
+                                              ),
                                               borderRadius:
                                                   BorderRadius.circular(12),
                                             ),
@@ -425,6 +430,7 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final imagePath = _categoryImage(item.name);
     final subtitle = item.description?.isNotEmpty == true
         ? item.description!
@@ -434,11 +440,18 @@ class _CategoryCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppDesignSystem.surface,
+          color: AppDesignSystem.warmGold.withValues(
+            alpha: isDark ? 0.12 : 0.075,
+          ),
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
+          border: Border.all(
+            color: AppDesignSystem.warmGold.withValues(
+              alpha: isDark ? 0.30 : 0.24,
+            ),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.035),
               blurRadius: 12,
               offset: const Offset(0, 3),
             ),
@@ -681,15 +694,23 @@ class _SubCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppDesignSystem.surface,
+          color: AppDesignSystem.warmGold.withValues(
+            alpha: isDark ? 0.11 : 0.065,
+          ),
           borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+          border: Border.all(
+            color: AppDesignSystem.warmGold.withValues(
+              alpha: isDark ? 0.28 : 0.22,
+            ),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.025),
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
