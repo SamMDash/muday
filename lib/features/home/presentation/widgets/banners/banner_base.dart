@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/shared/widgets/error_boundary_image.dart';
 import 'package:zemen/features/products/data/models/product.dart';
+import 'package:zemen/features/products/utils/product_filter.dart';
 
 /// BannerBase is a reusable base widget for promotional banners.
 /// Uses AppDesignSystem for design and LoggerService for error handling.
@@ -460,84 +461,68 @@ Future<BannerSelection> fetchDailySelection(
   String? activePrimaryCategory,
 }) async {
   try {
-    final sourcePool = await productService.fetchOnSaleProducts(limit: limit);
-    var pool =
-        activePrimaryCategory == null
-            ? sourcePool
-            : sourcePool.where((product) {
-              final value =
-                  '${product.category} ${product.brand}'.toLowerCase();
-              final category = activePrimaryCategory.toLowerCase();
+    // Home banners paint from the account-scoped SQLite catalogue first.
+    var sourcePool = await productService.getCachedProducts(
+      filter: ProductFilter(onSaleOnly: true),
+      page: 1,
+      limit: limit,
+    );
 
-              if (category.contains('habesha') || category.contains('kemis')) {
-                return value.contains('habesha') || value.contains('kemis');
-              }
-              if (category.contains('chiffon')) {
-                return value.contains('chiffon');
-              }
-              if (category.contains('leather')) {
-                return value.contains('leather');
-              }
-              if (category.contains('jewell') ||
-                  category.contains('jewel') ||
-                  category.contains('jewelry')) {
-                return value.contains('jewell') ||
-                    value.contains('jewel') ||
-                    value.contains('jewelry');
-              }
+    if (sourcePool.isEmpty) {
+      sourcePool = await productService.getCachedProducts(page: 1, limit: limit);
+    }
 
-              return !value.contains('habesha') &&
-                  !value.contains('kemis') &&
-                  !value.contains('chiffon') &&
-                  !value.contains('leather') &&
-                  !value.contains('jewell') &&
-                  !value.contains('jewel') &&
-                  !value.contains('jewelry');
-            }).toList();
+    // Only a cold local catalogue needs a foreground fetch. The banner widget
+    // itself keeps its editorial content visible while this request runs.
+    if (sourcePool.isEmpty) {
+      sourcePool = await productService.fetchOnSaleProducts(limit: limit);
+      if (sourcePool.isEmpty) {
+        final result = await productService.fetchProducts(limit: limit);
+        sourcePool = (result['products'] as List?)?.whereType<Product>().toList() ?? <Product>[];
+      }
+    }
 
-    // FALLBACK: If sale pool is empty, fetch regular products for the category
-    if (pool.isEmpty) {
-      final allProductsResult = await productService.fetchProducts(limit: limit);
-      final allProducts = (allProductsResult['products'] as List?)
-              ?.map((item) {
-                if (item is Product) return item;
-                return Product.fromJson(item as Map<String, dynamic>);
-              })
-              .toList() ?? [];
-      
-      pool = activePrimaryCategory == null
-          ? allProducts
-          : allProducts.where((product) {
-              final value = '${product.category} ${product.brand}'.toLowerCase();
-              final category = activePrimaryCategory.toLowerCase();
-              return value.contains(category) || category.contains(value);
-            }).toList();
+    var pool = sourcePool;
+    if (activePrimaryCategory != null) {
+      final category = activePrimaryCategory.toLowerCase();
+      pool = sourcePool.where((product) {
+        final value = '${product.category} ${product.brand}'.toLowerCase();
+        if (category.contains('habesha') || category.contains('kemis')) {
+          return value.contains('habesha') || value.contains('kemis');
+        }
+        if (category.contains('chiffon')) return value.contains('chiffon');
+        if (category.contains('leather')) return value.contains('leather');
+        if (category.contains('jewell') || category.contains('jewel') || category.contains('jewelry')) {
+          return value.contains('jewell') || value.contains('jewel') || value.contains('jewelry');
+        }
+        return !value.contains('habesha') && !value.contains('kemis') &&
+            !value.contains('chiffon') && !value.contains('leather') &&
+            !value.contains('jewell') && !value.contains('jewel') &&
+            !value.contains('jewelry');
+      }).toList();
+    }
+
+    // If there are no cached sale items for this category, use its cached
+    // catalogue products instead of waiting for a second network request.
+    if (pool.isEmpty && activePrimaryCategory != null) {
+      final cachedAll = await productService.getCachedProducts(page: 1, limit: limit);
+      final category = activePrimaryCategory.toLowerCase();
+      pool = cachedAll.where((product) {
+        final value = '${product.category} ${product.brand}'.toLowerCase();
+        return value.contains(category) || category.contains(value);
+      }).toList();
     }
 
     if (pool.isEmpty) return BannerSelection(pool: [], product: null);
-
-    final sel = _selectDailySlice(pool, 1);
-    final product = sel.isNotEmpty ? sel.first : null;
+    final selected = _selectDailySlice(pool, 1);
+    final product = selected.isNotEmpty ? selected.first : null;
 
     final prefs = await SharedPreferences.getInstance();
-    final todayKey =
-        '${cacheKeyPrefix}_${DateTime.now().toIso8601String().substring(0, 10)}';
-    final cachedProductId = prefs.getString(todayKey);
-    if (cachedProductId != null &&
-        product != null &&
-        product.id == cachedProductId) {
-      // same product cached; no-op
-    } else if (product != null) {
-      await prefs.setString(todayKey, product.id);
-    }
-
+    final todayKey = '${cacheKeyPrefix}_${DateTime.now().toIso8601String().substring(0, 10)}';
+    if (product != null) await prefs.setString(todayKey, product.id);
     return BannerSelection(pool: pool, product: product);
   } catch (e, stack) {
-    LoggerService.logError(
-      'fetchDailySelection failed',
-      error: e,
-      stackTrace: stack,
-    );
+    LoggerService.logError('fetchDailySelection failed', error: e, stackTrace: stack);
     return BannerSelection(pool: [], product: null);
   }
 }
