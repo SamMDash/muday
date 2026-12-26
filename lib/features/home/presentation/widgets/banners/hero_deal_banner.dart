@@ -23,7 +23,6 @@ class HeroDealBanner extends StatefulWidget {
 
 class _HeroDealBannerState extends State<HeroDealBanner> {
   final ProductService _productService = ProductService();
-  bool _isLoading = true;
   dynamic _product;
 
   @override
@@ -41,7 +40,6 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
   }
 
   Future<void> _loadTopDeal() async {
-    setState(() => _isLoading = true);
     try {
       final selection = await fetchDailySelection(
         _productService,
@@ -61,11 +59,9 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
       if (!mounted) return;
       setState(() {
         _product = pool.isNotEmpty ? pool.first : selection.product;
-        _isLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
     }
   }
 
@@ -84,13 +80,6 @@ class _HeroDealBannerState extends State<HeroDealBanner> {
       height = (screenWidth * 0.22).clamp(280.0, 340.0);
     }
     height *= 2.5;
-
-    if (_isLoading) {
-      return SizedBox(
-        height: height,
-        child: const Center(child: CircularProgressIndicator()),
-      );
-    }
 
     final image =
         (_product != null && (_product.images as List).isNotEmpty)
