@@ -739,6 +739,79 @@ class _MobileDetail extends ConsumerWidget {
                           ),
                           _HeadlineBlock(product: product),
                           _TrustStrip(product: product),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 46,
+                                    child: OutlinedButton.icon(
+                                      onPressed: () => onToggleWishlist(
+                                        product,
+                                        isLimitedAccess: false,
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        side: BorderSide(
+                                          color: AppDesignSystem.border,
+                                        ),
+                                        foregroundColor: inWishlist
+                                            ? AppDesignSystem.error
+                                            : AppDesignSystem.heading,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            AppDesignSystem.radiusMD,
+                                          ),
+                                        ),
+                                      ),
+                                      icon: Icon(
+                                        inWishlist
+                                            ? Icons.favorite
+                                            : Icons.favorite_border,
+                                        size: 18,
+                                      ),
+                                      label: Text(
+                                        inWishlist ? 'Wishlisted' : 'Wishlist',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 46,
+                                    child: ElevatedButton.icon(
+                                      onPressed: product.countInStock > 0
+                                          ? () => onAddToCart(
+                                              product,
+                                              isLimitedAccess: false,
+                                            )
+                                          : null,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppDesignSystem.primary,
+                                        foregroundColor:
+                                            AppDesignSystem.onPrimary,
+                                        disabledBackgroundColor:
+                                            AppDesignSystem.primary.withValues(
+                                          alpha: 0.35,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            AppDesignSystem.radiusMD,
+                                          ),
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.add_shopping_cart_outlined,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Add to cart'),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                           _AboutBlock(product: product),
                           _SpecsBlock(product: product),
                           _CareBlock(product: product),
@@ -761,13 +834,8 @@ class _MobileDetail extends ConsumerWidget {
           ],
         ),
         bottomNavigationBar: _BuyBar(
-          product: product,
-          inWishlist: inWishlist,
           onCall: () => onCall(product, isLimitedAccess: false),
           onChat: () => onChat(product, isLimitedAccess: false),
-          onAddToCart: () => onAddToCart(product, isLimitedAccess: false),
-          onToggleWishlist: () =>
-              onToggleWishlist(product, isLimitedAccess: false),
         ),
       ),
     );
@@ -1399,20 +1467,12 @@ class _DeliveryCard extends StatelessWidget {
 // ======================================================================
 
 class _BuyBar extends StatelessWidget {
-  final Product product;
-  final bool inWishlist;
   final VoidCallback onCall;
   final VoidCallback onChat;
-  final VoidCallback onAddToCart;
-  final VoidCallback onToggleWishlist;
 
   const _BuyBar({
-    required this.product,
-    required this.inWishlist,
     required this.onCall,
     required this.onChat,
-    required this.onAddToCart,
-    required this.onToggleWishlist,
   });
 
   @override
@@ -1437,89 +1497,38 @@ class _BuyBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 44,
-                      child: OutlinedButton.icon(
-                        onPressed: onCall,
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: AppDesignSystem.border),
-                          foregroundColor: AppDesignSystem.heading,
-                          shape: buttonShape,
-                        ),
-                        icon: const Icon(Icons.call_outlined, size: 18),
-                        label: const Text('Call seller'),
-                      ),
+              Expanded(
+                child: SizedBox(
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: onCall,
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppDesignSystem.border),
+                      foregroundColor: AppDesignSystem.heading,
+                      shape: buttonShape,
                     ),
+                    icon: const Icon(Icons.call_outlined, size: 18),
+                    label: const Text('Call seller'),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SizedBox(
-                      height: 44,
-                      child: ElevatedButton.icon(
-                        onPressed: onChat,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppDesignSystem.primary,
-                          foregroundColor: AppDesignSystem.onPrimary,
-                          shape: buttonShape,
-                        ),
-                        icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                        label: const Text('Chat seller'),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
-                      child: OutlinedButton.icon(
-                        onPressed: onToggleWishlist,
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: AppDesignSystem.border),
-                          foregroundColor: inWishlist
-                              ? AppDesignSystem.error
-                              : AppDesignSystem.heading,
-                          shape: buttonShape,
-                        ),
-                        icon: Icon(
-                          inWishlist ? Icons.favorite : Icons.favorite_border,
-                          size: 18,
-                        ),
-                        label: Text(inWishlist ? 'Wishlisted' : 'Wishlist'),
-                      ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 46,
+                  child: ElevatedButton.icon(
+                    onPressed: onChat,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppDesignSystem.primary,
+                      foregroundColor: AppDesignSystem.onPrimary,
+                      shape: buttonShape,
                     ),
+                    icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                    label: const Text('Chat seller'),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
-                      child: ElevatedButton.icon(
-                        onPressed: product.countInStock > 0 ? onAddToCart : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppDesignSystem.primary,
-                          foregroundColor: AppDesignSystem.onPrimary,
-                          disabledBackgroundColor:
-                              AppDesignSystem.primary.withValues(alpha: 0.35),
-                          shape: buttonShape,
-                        ),
-                        icon: const Icon(
-                          Icons.add_shopping_cart_outlined,
-                          size: 18,
-                        ),
-                        label: const Text('Add to cart'),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
