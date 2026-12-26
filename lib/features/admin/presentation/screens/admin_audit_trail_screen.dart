@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 
 /// Read-only administrator console for platform audit events.
@@ -271,8 +272,14 @@ class _AuditEventTile extends StatelessWidget {
       'INSERT' => theme.colorScheme.primary,
       _ => theme.colorScheme.tertiary,
     };
-    return Card(
+    return MudayGlassSurface(
       margin: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.zero,
+      borderRadius: 16,
+      blur: 8,
+      tintOpacity: 0.94,
+      borderOpacity: 0.42,
+      shadow: false,
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
