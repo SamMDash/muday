@@ -500,15 +500,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               }
 
               return [
-                CustomSliverAppBar(
-                  onScroll: _handleScrollChange,
-                  onNotificationTap: () => context.push('/notifications'),
-                  isScrolled: innerBoxIsScrolled,
-                ),
                 SliverPersistentHeader(
-                  delegate: StickySearchBarDelegate(
+                  delegate: CustomSliverAppBar(
+                    onNotificationTap: () => context.push('/notifications'),
                     isScrolled: innerBoxIsScrolled,
-                    child: SizedBox(),
                   ),
                   pinned: true,
                 ),
