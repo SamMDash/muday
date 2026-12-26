@@ -115,7 +115,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       children: [
         // Left Column: Account Navigation (width 300px)
         Container(
-          width: 300,
+          width: 312,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: AppDesignSystem.surface,
@@ -137,16 +137,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Row(
                 children: [
                   CircleAvatar(
-                    radius: 26,
-                    backgroundColor: AppDesignSystem.primary,
-                    child: Text(
-                      displayName.substring(0, 1).toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
+                    radius: 29,
+                    backgroundColor: AppDesignSystem.surfaceVariant,
+                    backgroundImage: (user?.photoUrl.trim().isNotEmpty == true)
+                        ? NetworkImage(normalizeImageUrlForDisplay(user!.photoUrl))
+                        : null,
+                    child: (user?.photoUrl.trim().isNotEmpty == true)
+                        ? null
+                        : Text(
+                            displayName.isNotEmpty
+                                ? displayName.characters.first.toUpperCase()
+                                : 'M',
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: AppDesignSystem.primary,
+                            ),
+                          ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -212,11 +219,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onTap: () => context.push('/orders'),
               ),
               _desktopAccountNavItem(
-                icon: Icons.payment_outlined,
-                title: 'Payment Methods',
-                onTap: () => context.push('/payment-methods'),
-              ),
-              _desktopAccountNavItem(
                 icon: Icons.straighten_outlined,
                 title: 'Size Guide',
                 onTap: () => context.push('/size-guide'),
@@ -263,15 +265,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppDesignSystem.primary, AppDesignSystem.primaryPressed],
+                  color: AppDesignSystem.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.48),
                   ),
-                  borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
+                      color: AppDesignSystem.shadow.withValues(alpha: 0.16),
+                      blurRadius: 18,
+                      offset: const Offset(0, 5),
                     ),
                   ],
                 ),
@@ -283,42 +286,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         children: [
                           Text(
                             'WELCOME BACK, ${displayName.toUpperCase()}!',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
+                            style: AppDesignSystem.headlineSmall.copyWith(
+                              color: AppDesignSystem.heading,
                               fontWeight: FontWeight.w900,
-                              letterSpacing: 1.2,
+                              letterSpacing: 0.2,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Review your orders and update your account details in one place.',                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              fontSize: 13,
-                              height: 1.4,
+                            'Review your orders and update your account details in one place.',                            style: AppDesignSystem.bodyMedium.copyWith(
+                              color: AppDesignSystem.onSurfaceSecondary,
+                              height: 1.45,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 20),
-                    ElevatedButton(
-                      onPressed: () => context.push('/orders'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppDesignSystem.warmGold,
-                        foregroundColor: AppDesignSystem.onPrimary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 14,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        'VIEW ORDERS',
-                        style: TextStyle(fontWeight: FontWeight.w900),
-                      ),
+                    const SizedBox(width: 12),
+                    Icon(
+                      Icons.account_circle_outlined,
+                      size: 38,
+                      color: AppDesignSystem.warmGold,
                     ),
                   ],
                 ),
@@ -920,7 +908,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(2, 12, 2, 28),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -939,24 +927,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 22),
           ],
           Text(
-            'YOUR MUDAY SPACE',
+            'YOUR ACCOUNT',
             style: AppDesignSystem.labelSmall.copyWith(
               color: AppDesignSystem.onSurfaceSecondary,
               fontWeight: FontWeight.w800,
-              letterSpacing: 1.25,
+              letterSpacing: 1.3,
             ),
           ),
-          const SizedBox(height: 5),
-          Text(
-            'Everything you need, in one place.',
-            style: AppDesignSystem.titleMedium.copyWith(
-              color: AppDesignSystem.heading,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _buildAccountShortcutGrid(context),
-          const SizedBox(height: 26),
+          const SizedBox(height: 8),
           _buildAccountSectionHeading('SHOPPING & ORDERS'),
           _buildMenuSection([
             _buildMenuItem(context, icon: Icons.receipt_long_outlined,
@@ -1079,62 +1057,130 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final hasPhoto = photoUrl.trim().isNotEmpty;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.22)),
-        boxShadow: [BoxShadow(
-          color: AppDesignSystem.shadow.withValues(alpha: 0.35),
-          blurRadius: 20, offset: const Offset(0, 8))],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(shape: BoxShape.circle,
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.75), width: 1.5)),
-            child: CircleAvatar(
-              radius: 31,
-              backgroundColor: AppDesignSystem.surfaceVariant,
-              backgroundImage: hasPhoto
-                  ? NetworkImage(normalizeImageUrlForDisplay(photoUrl)) : null,
-              child: hasPhoto ? null : Text(
-                displayName.isNotEmpty ? displayName.characters.first.toUpperCase() : 'M',
-                style: TextStyle(color: AppDesignSystem.primary, fontSize: 25, fontWeight: FontWeight.w800)),
-            ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.42)),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: 0.22),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
           ),
-          const SizedBox(width: 14),
-          Expanded(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: AppDesignSystem.titleMedium.copyWith(
-                  color: AppDesignSystem.heading, fontWeight: FontWeight.w800)),
-              if (email.isNotEmpty) ...[
-                const SizedBox(height: 3),
-                Text(email, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceSecondary)),
-              ],
-              const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: AppDesignSystem.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(30)),
-                child: Text(roleLabel, style: AppDesignSystem.labelSmall.copyWith(
-                  color: AppDesignSystem.primary, fontWeight: FontWeight.w800,
-                  letterSpacing: 0.7, fontSize: 9)),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppDesignSystem.warmGold, width: 2),
+                ),
+                child: CircleAvatar(
+                  radius: 34,
+                  backgroundColor: AppDesignSystem.surfaceVariant,
+                  backgroundImage: hasPhoto
+                      ? NetworkImage(normalizeImageUrlForDisplay(photoUrl))
+                      : null,
+                  child: hasPhoto
+                      ? null
+                      : Text(
+                          displayName.isNotEmpty
+                              ? displayName.characters.first.toUpperCase()
+                              : 'M',
+                          style: TextStyle(
+                            color: AppDesignSystem.primary,
+                            fontSize: 27,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                ),
+              ),
+              const Spacer(),
+              OutlinedButton.icon(
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: const Text('Edit profile'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppDesignSystem.heading,
+                  side: BorderSide(color: AppDesignSystem.outlineVariant),
+                  minimumSize: const Size(0, 42),
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                ),
               ),
             ],
-          )),
-          const SizedBox(width: 8),
-          Material(
-            color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.8),
-            shape: const CircleBorder(),
-            child: IconButton(
-              tooltip: 'Edit profile', onPressed: onEdit,
-              icon: Icon(Icons.edit_outlined, size: 19, color: AppDesignSystem.heading)),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            displayName,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppDesignSystem.headlineSmall.copyWith(
+              color: AppDesignSystem.heading,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+            ),
+          ),
+          if (email.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(
+              email,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppDesignSystem.bodyMedium.copyWith(
+                color: AppDesignSystem.onSurfaceSecondary,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.verified_user_outlined,
+                        size: 13, color: AppDesignSystem.primary),
+                    const SizedBox(width: 6),
+                    Text(
+                      roleLabel,
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        color: AppDesignSystem.primary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.65,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              Icon(Icons.shield_outlined,
+                  size: 15, color: AppDesignSystem.onSurfaceSecondary),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  'Account secured',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: AppDesignSystem.onSurfaceSecondary,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -1227,11 +1273,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _buildLimitedAccessBanner() {
     return Container(
       margin: EdgeInsets.zero,
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: AppDesignSystem.border,
+        color: AppDesignSystem.warmGold.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppDesignSystem.border),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
@@ -1274,8 +1320,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppDesignSystem.outlineVariant),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppDesignSystem.outlineVariant.withValues(alpha: 0.85)),
+        boxShadow: [
+          BoxShadow(
+            color: AppDesignSystem.shadow.withValues(alpha: 0.10),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
@@ -1333,17 +1386,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 15),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
           child: Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
                   color: AppDesignSystem.primary.withValues(alpha: 0.09),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppDesignSystem.primary, size: 19),
+                child: Icon(icon, color: AppDesignSystem.primary, size: 20),
               ),
               const SizedBox(width: 13),
               Expanded(
