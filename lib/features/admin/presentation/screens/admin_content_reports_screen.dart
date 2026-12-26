@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 
 /// Administrator review queue for user-submitted content reports.
@@ -279,8 +280,14 @@ class _AdminContentReportsScreenState
                 child: Center(child: Text('No reports in this queue.')),
               )
             else
-              ..._reports.map((report) => Card(
+              ..._reports.map((report) => MudayGlassSurface(
                     margin: const EdgeInsets.only(bottom: 9),
+                    padding: EdgeInsets.zero,
+                    borderRadius: 16,
+                    blur: 8,
+                    tintOpacity: 0.94,
+                    borderOpacity: 0.42,
+                    shadow: false,
                     child: ListTile(
                       onTap: () => _review(report),
                       leading: CircleAvatar(
