@@ -34,7 +34,7 @@ class SubscriptionBanner extends ConsumerStatefulWidget {
 
 class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
   final ProductService _productService = ProductService();
-  final PageController _pageController = PageController(viewportFraction: 0.90);
+  final PageController _pageController = PageController(viewportFraction: 1.0);
   List<Product> _featuredProducts = [];
   int _activeIndex = 0;
   Timer? _autoAdvanceTimer;
@@ -233,17 +233,11 @@ class _SubscriptionBannerState extends ConsumerState<SubscriptionBanner> {
           padEnds: false,
           pageSnapping: true,
           onPageChanged: (index) => setState(() => _activeIndex = index),
-          itemBuilder: (context, index) => Padding(
-            padding: EdgeInsets.only(
-              left: index == 0 ? 0 : AppDesignSystem.spaceSM,
-              right: index == _featuredProducts.length - 1 ? 0 : AppDesignSystem.spaceSM,
-            ),
-            child: _FeaturedMotionProductCard(
-              product: _featuredProducts[index],
-              isActive: index == _activeIndex,
-              isMobile: true,
-              onTap: () => context.push('/product/${_featuredProducts[index].id}'),
-            ),
+          itemBuilder: (context, index) => _FeaturedMotionProductCard(
+            product: _featuredProducts[index],
+            isActive: index == _activeIndex,
+            isMobile: true,
+            onTap: () => context.push('/product/${_featuredProducts[index].id}'),
           ),
         ),
         Positioned(
@@ -475,13 +469,9 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
 
   @override
   Widget build(BuildContext context) {
-    final card = _buildEditorialCard(context);
-    return AnimatedScale(
-      scale: widget.isActive ? 1.0 : 0.985,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-      child: SizedBox.expand(child: card),
-    );
+    // Keep every slide edge-to-edge inside its banner viewport. Scaling
+    // inactive slides inward exposed the banner background as a visible gutter.
+    return SizedBox.expand(child: _buildEditorialCard(context));
   }
 
   /// Editorial split card: photography stays uncluttered while all product
