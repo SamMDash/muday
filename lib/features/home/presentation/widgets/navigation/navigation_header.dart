@@ -342,36 +342,6 @@ class CustomSliverAppBar extends StatelessWidget {
           ),
         SizedBox(width: AppDesignSystem.getHomeContentInset(context)),
       ],
-      flexibleSpace: LayoutBuilder(
-        builder: (context, constraints) {
-          return Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              // Keep the artwork entirely in the right third at every
-              // phone width. BoxFit.cover fills that column while bottom
-              // alignment crops away the top of the tall source artwork.
-              Positioned(
-                right: 0,
-                bottom: 0,
-                width: constraints.maxWidth * 0.33,
-                height: constraints.maxHeight,
-                child: IgnorePointer(
-                  child: ClipRect(
-                    child: Image.asset(
-                      'assets/images/brand/tibeb-drape-01.png',
-                      width: constraints.maxWidth * 0.33,
-                      height: constraints.maxHeight,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.bottomCenter,
-                      filterQuality: FilterQuality.high,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
       floating: true,
       snap: true,
       onStretchTrigger: () async => onScroll(false),
@@ -594,29 +564,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
           ),
         ),
       ),
-      child: Stack(
-        children: [
-          // Match the mobile composition: a fixed right-hand third,
-          // scaled from the available width rather than a fixed pixel size.
-          Positioned(
-            right: 0,
-            top: 0,
-            width: MediaQuery.sizeOf(context).width * 0.33,
-            height: 72,
-            child: IgnorePointer(
-              child: ClipRect(
-                child: Image.asset(
-                  'assets/images/brand/tibeb-drape-01.png',
-                  width: MediaQuery.sizeOf(context).width * 0.33,
-                  height: 72,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.bottomCenter,
-                  filterQuality: FilterQuality.high,
-                ),
-              ),
-            ),
-          ),
-          Padding(
+      child: Padding(
             padding: const EdgeInsets.only(left: 28, right: 96),
             child: Row(
               children: [
@@ -707,8 +655,6 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
               ],
             ),
           ),
-        ],
-      ),
     );
   }
 
