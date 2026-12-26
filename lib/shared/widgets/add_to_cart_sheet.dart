@@ -9,6 +9,7 @@ import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 
 /// Reusable bottom sheet for selecting quantity before adding to cart.
@@ -29,7 +30,7 @@ class AddToCartBottomSheet extends ConsumerStatefulWidget {
   }) {
     return showModalBottomSheet(
       context: context,
-      backgroundColor: AppDesignSystem.surface,
+      backgroundColor: Colors.transparent,
       constraints: const BoxConstraints(maxWidth: 540),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -129,10 +130,15 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authServiceProvider);
 
-    return Container(
+    return SizedBox(
       height: MediaQuery.of(context).size.height * 0.9,
-      padding: const EdgeInsets.all(24),
-      child: Column(
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: MudayGlassSurface(
+          borderRadius: 0,
+          blur: 16,
+          padding: const EdgeInsets.all(24),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header
@@ -355,7 +361,9 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
             ],
           ),
           const SizedBox(height: 16),
-        ],
+          ],
+        ),
+        ),
       ),
     );
   }
