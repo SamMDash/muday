@@ -529,9 +529,8 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
   Widget _buildEditorialCard(BuildContext context) {
     final hasDiscount = widget.product.discountPercentage > 0;
     return Material(
-      // A fixed dark information surface keeps product details readable in
-      // both light and dark app themes, matching the Shop the Latest hierarchy.
-      color: const Color(0xFF211C18),
+      // Match the information surface used by Shop the Latest ProductCards.
+      color: Theme.of(context).colorScheme.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
@@ -654,7 +653,7 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppDesignSystem.labelSmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.78),
+                              color: AppDesignSystem.onSurfaceVariant,
                               letterSpacing: 1.25,
                               fontWeight: FontWeight.w700,
                             ),
@@ -665,7 +664,7 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppDesignSystem.titleLarge.copyWith(
-                              color: Colors.white,
+                              color: AppDesignSystem.heading,
                               fontWeight: FontWeight.w800,
                               height: 1.08,
                               letterSpacing: -0.35,
@@ -676,7 +675,9 @@ class _FeaturedMotionProductCardState extends State<_FeaturedMotionProductCard> 
                             '${widget.product.price.toStringAsFixed(0)} Br',
                             maxLines: 1,
                             style: AppDesignSystem.titleMedium.copyWith(
-                              color: AppDesignSystem.warmGold,
+                              color: hasDiscount
+                                  ? AppDesignSystem.error
+                                  : AppDesignSystem.primary,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
