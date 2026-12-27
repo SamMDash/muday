@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'package:go_router/go_router.dart';
@@ -358,41 +359,32 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   }
 
   Widget _buildAppBar(int unreadCount) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.88),
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1,
+    return Container(
+      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+      color: Colors.transparent,
+      child: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        elevation: 0,
+        automaticallyImplyLeading: true,
+        centerTitle: true,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Messages',
+              style: AppDesignSystem.titleMedium.copyWith(
+                color: AppDesignSystem.heading,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
               ),
             ),
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            automaticallyImplyLeading: true,
-            title: Row(
-              children: [
-                Text(
-                  'Messages',
-                  style: AppDesignSystem.titleMedium.copyWith(
-                    color: AppDesignSystem.heading,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                if (unreadCount > 0) ...[
-                  const SizedBox(width: 8),
-                  _UnreadBadge(count: unreadCount),
-                ],
-              ],
-            ),
-          ),
+            if (unreadCount > 0) ...[
+              const SizedBox(width: 8),
+              _UnreadBadge(count: unreadCount),
+            ],
+          ],
         ),
       ),
     );
@@ -728,26 +720,29 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                       ),
                     ),
               filled: true,
-              fillColor: AppDesignSystem.surface,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              fillColor: (Theme.of(context).brightness == Brightness.dark
+                      ? MudayBrandTokens.champagne
+                      : MudayBrandTokens.antiqueGold)
+                  .withValues(
+                    alpha: Theme.of(context).brightness == Brightness.dark
+                        ? 0.13
+                        : 0.12,
+                  ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 15,
+              ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: AppDesignSystem.outlineVariant,
-                ),
+                borderRadius: BorderRadius.circular(20),
+                borderSide: BorderSide.none,
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: AppDesignSystem.outlineVariant,
-                ),
+                borderRadius: BorderRadius.circular(20),
+                borderSide: BorderSide.none,
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: AppDesignSystem.warmGold,
-                  width: 1.5,
-                ),
+                borderRadius: BorderRadius.circular(20),
+                borderSide: BorderSide.none,
               ),
             ),
           ),
@@ -797,22 +792,28 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface.withValues(alpha: 0.88),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color:
-                    item.unreadCount > 0
-                        ? AppDesignSystem.warmGold.withValues(alpha: 0.3)
-                        : AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                width: item.unreadCount > 0 ? 1.5 : 1,
-              ),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          decoration: BoxDecoration(
+            color: (Theme.of(context).brightness == Brightness.dark
+                    ? MudayBrandTokens.champagne
+                    : MudayBrandTokens.antiqueGold)
+                .withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark
+                      ? 0.13
+                      : 0.12,
+                ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: item.unreadCount > 0
+                  ? AppDesignSystem.warmGold.withValues(alpha: 0.3)
+                  : (Theme.of(context).brightness == Brightness.dark
+                      ? MudayBrandTokens.champagne
+                      : MudayBrandTokens.bronze).withValues(alpha: 0.20),
+              width: item.unreadCount > 0 ? 1.5 : 1,
             ),
-            child: ListTile(
+          ),
+          child: ListTile(
               onTap: () => _openConversation(item),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -905,7 +906,6 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                   ),
                 ],
               ),
-            ),
           ),
         ),
       ),
