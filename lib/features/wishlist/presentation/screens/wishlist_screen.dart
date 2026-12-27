@@ -11,6 +11,7 @@ import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_glass_surface.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/auth/presentation/widgets/registration_fee_modal_sheet.dart';
 import 'package:zemen/features/subscription/presentation/widgets/subscription_banner.dart';
@@ -51,7 +52,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppDesignSystem.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
@@ -253,11 +254,15 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: AppDesignSystem.surfaceContainer,
+                  color: (Theme.of(context).brightness == Brightness.dark
+                          ? MudayBrandTokens.champagne
+                          : MudayBrandTokens.antiqueGold)
+                      .withValues(
+                        alpha: Theme.of(context).brightness == Brightness.dark
+                            ? 0.13
+                            : 0.12,
+                      ),
                   borderRadius: BorderRadius.circular(AppDesignSystem.spaceMD),
-                  border: Border.all(
-                    color: AppDesignSystem.primary.withValues(alpha: 0.1),
-                  ),
                 ),
                 child: Icon(
                   Icons.favorite_border,
@@ -487,7 +492,18 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                 ),
                 child: MudayGlassSurface(
                   borderRadius: 18,
-                  blur: 14,
+                  blur: 0,
+                  tintColor: Theme.of(context).brightness == Brightness.dark
+                      ? MudayBrandTokens.champagne
+                      : MudayBrandTokens.antiqueGold,
+                  borderColor: Theme.of(context).brightness == Brightness.dark
+                      ? MudayBrandTokens.champagne
+                      : MudayBrandTokens.bronze,
+                  tintOpacity: Theme.of(context).brightness == Brightness.dark
+                      ? 0.13
+                      : 0.12,
+                  borderOpacity: 0.20,
+                  shadow: false,
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
