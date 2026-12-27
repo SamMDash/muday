@@ -5,6 +5,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_glass_surface.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/features/chat/presentation/providers/chat_provider.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
@@ -1201,6 +1202,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return MudayGlassSurface(
       borderRadius: 20,
       blur: 16,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
         child: Column(
