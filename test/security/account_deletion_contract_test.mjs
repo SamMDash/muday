@@ -40,7 +40,7 @@ test("request token is random, hashed, expires, and supersedes older pending req
 test("email confirmation GET does not delete the account and offers app and browser paths", () => {
   assert.match(confirmSource, /req\.method===\"GET\"/);
   assert.match(confirmSource, /muday:\/\/auth\/account-deletion\/confirm/);
-  assert.match(confirmSource, /method=\\"POST\\"/);
+  assert.match(confirmSource, /method="POST"/);
   assert.match(confirmSource, /req\.method===\"POST\"/);
 });
 
@@ -74,7 +74,7 @@ test("client request does not call immediate deletion and finalization requires 
 });
 
 test("browser and app confirmation use the same one-time token", () => {
-  assert.match(confirmSource, /form\.get\("token"\)/);
-  assert.match(confirmSource, /body\.token/);
+  assert.match(confirmSource, /\.get\("token"\)/);
+  assert.match(confirmSource, /b\.token/);
   assert.match(confirmSource, /consume_account_deletion_request/);
 });
