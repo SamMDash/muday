@@ -1,9 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/core/localization/app_localizations.dart';
 import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
@@ -191,9 +191,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSettingsIntro(),
+        _buildSettingsIntro(context),
         _buildSectionLabel(context, 'Account'),
-        _buildSettingsGroup([
+        _buildSettingsGroup(context, [
           _buildSettingItem(
             icon: Icons.person_outline_rounded,
             title: 'Personal information',
@@ -290,7 +290,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ]),
         _buildSectionLabel(context, 'Privacy'),
-        _buildPrivacyCard(),
+        _buildPrivacyCard(context),
         if (authState.isAuthenticated) ...[
           _buildSectionLabel(context, 'Account actions'),
           _buildSettingsGroup([
@@ -369,16 +369,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
 
   Widget _buildAppBar(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.transparent,
-          ),
-          child: AppBar(
+    return AppBar(
             backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
             elevation: 0,
+            scrolledUnderElevation: 0,
             leading: IconButton(
               icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
               onPressed: () => context.pop(),
@@ -395,10 +390,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             actions: const [
               SizedBox(width: 48), // Balancing the leading icon
             ],
-          ),
-        ),
-      ),
-    );
+          );
   }
 
   String _selectedLanguageLabel(BuildContext context, Locale? locale) {
@@ -461,15 +453,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildSettingsIntro() {
+  Widget _buildSettingsIntro(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceTint = isDark ? MudayBrandTokens.champagne : MudayBrandTokens.antiqueGold;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
+        color: surfaceTint.withValues(alpha: isDark ? 0.13 : 0.12),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppDesignSystem.primary.withValues(alpha: 0.16),
+          color: surfaceTint.withValues(alpha: 0.20),
         ),
       ),
       child: Row(
@@ -507,12 +501,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildSettingsGroup(List<Widget> children) {
+  Widget _buildSettingsGroup(BuildContext context, List<Widget> children) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceTint = isDark ? MudayBrandTokens.champagne : MudayBrandTokens.antiqueGold;
     return Container(
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
+        color: surfaceTint.withValues(alpha: isDark ? 0.13 : 0.12),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppDesignSystem.outlineVariant),
+        border: Border.all(color: surfaceTint.withValues(alpha: 0.20)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
@@ -533,19 +529,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildPrivacyCard() {
+  Widget _buildPrivacyCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceTint = isDark ? MudayBrandTokens.champagne : MudayBrandTokens.antiqueGold;
     return Container(
       margin: EdgeInsets.zero,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
+        child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
+              color: surfaceTint.withValues(alpha: isDark ? 0.13 : 0.12),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.1)),
+              border: Border.all(color: surfaceTint.withValues(alpha: 0.20)),
             ),
             child: Row(
               children: [
@@ -584,7 +580,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ],
             ),
-          ),
         ),
       ),
     );
