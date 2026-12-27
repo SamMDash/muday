@@ -251,12 +251,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             subtitle: 'Choose which alerts and updates you receive',
             onTap: () => context.push('/push-notifications'),
           ),
-          _buildSettingItem(
-            icon: Icons.phonelink_lock_outlined,
-            title: 'Screen capture protection',
-            subtitle: 'Review the screen-capture protection demo',
-            onTap: () => context.push('/screen-capture-protection-demo'),
-          ),
+
         ]),
         _buildSectionLabel(context, 'Privacy'),
         _buildPrivacyCard(context),
