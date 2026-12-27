@@ -226,7 +226,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
           decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.82),
+            color: AppDesignSystem.surface.withValues(alpha: 0.52),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
@@ -402,7 +402,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface.withValues(alpha: 0.96),
+        color: AppDesignSystem.surface.withValues(alpha: 0.58),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
       ),
@@ -597,14 +597,14 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   }
 
   Widget _buildPackageStatusCard(OrderFulfillmentModel fulfillment, int packageNum) {
-    return Container(
+    return MudayGlassSurface(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-      ),
+      borderRadius: 10,
+      blur: 10,
+      tintOpacity: 0.3,
+      borderOpacity: 0.24,
+      shadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
