@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/widgets/auth_action_buttons.dart';
 
@@ -25,19 +26,11 @@ class ExploreEthiopianBanner extends ConsumerWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = AppDesignSystem.isMobile(context);
 
-    return Container(
+    return MudayGlassSurface(
       margin: EdgeInsets.all(AppDesignSystem.spaceMD),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.warmCream,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusLG),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: AppDesignSystem.radiusLG,
+      blur: 16,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
       child: Column(
         children: [
           // Main content area with image and text
