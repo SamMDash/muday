@@ -573,7 +573,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppDesignSystem.isDarkMode
+        color: Theme.of(context).brightness == Brightness.dark
             ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
             : MudayBrandTokens.antiqueGold.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(22),
