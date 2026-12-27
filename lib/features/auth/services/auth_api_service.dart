@@ -657,7 +657,7 @@ class AuthApiService {
 
   Future<void> deleteUser(String userId) async {
     final response = await _client.functions.invoke(
-      'delete-account',
+      'admin-delete-user',
       body: {'userId': userId},
     );
     final payload = response.data is Map
