@@ -9,11 +9,11 @@ void main() {
     await initializeTestSupabase();
   });
 
-  group('Account Deletion API Tests', () {
-    test('AuthApiService has deleteAccount method defined', () {
+  group('Account Deletion API', () {
+    test('exposes the email request and confirmation operations', () {
       final apiService = AuthApiService();
-      expect(apiService.deleteAccount, isNotNull);
+      expect(apiService.requestAccountDeletion, isA<Function>());
+      expect(apiService.confirmAccountDeletion, isA<Function>());
     });
   });
 }
-
