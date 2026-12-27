@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_brand_tokens.dart';
-import 'package:zemen/core/localization/app_localizations.dart';
 import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/core/services/analytics/analytics_service.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -244,29 +243,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
         ]),
-        if (authState.isAuthenticated) ...[
-          _buildSectionLabel(context, 'Privacy & safety'),
-          _buildSettingsGroup(context, [
-            _buildSettingItem(
-              icon: Icons.block_rounded,
-              title: 'Blocked accounts',
-              subtitle: 'Review blocked users and restore access',
-              onTap: () => context.push('/blocked-accounts'),
-            ),
-          ]),
-        ],
-        _buildSectionLabel(context, AppLocalization.of(context)!.language),
-        _buildSettingsGroup(context, [
-          _buildSettingItem(
-            icon: Icons.language_rounded,
-            title: AppLocalization.of(context)!.language,
-            subtitle: _selectedLanguageLabel(
-              context,
-              ref.watch(appLocaleProvider),
-            ),
-            onTap: _showLanguagePicker,
-          ),
-        ]),
         _buildSectionLabel(context, 'Preferences'),
         _buildSettingsGroup(context, [
           _buildSettingItem(
@@ -384,66 +360,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SizedBox(width: 48), // Balancing the leading icon
             ],
           );
-  }
-
-  String _selectedLanguageLabel(BuildContext context, Locale? locale) {
-    if (locale == null) {
-      return AppLocalization.of(context)!.systemLanguage;
-    }
-    return locale.languageCode == 'am' ? 'አማርኛ' : 'English';
-  }
-
-  Future<void> _showLanguagePicker() async {
-    final selectedLocale = ref.read(appLocaleProvider);
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(
-                selectedLocale == null
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-              ),
-              title: Text(AppLocalization.of(sheetContext)!.systemLanguage),
-              onTap: () async {
-                await ref.read(appLocaleProvider.notifier).setLocale(null);
-                if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                selectedLocale?.languageCode == 'en'
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-              ),
-              title: const Text('English'),
-              onTap: () async {
-                await ref.read(appLocaleProvider.notifier)
-                    .setLocale(const Locale('en', 'US'));
-                if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                selectedLocale?.languageCode == 'am'
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-              ),
-              title: const Text('አማርኛ'),
-              onTap: () async {
-                await ref.read(appLocaleProvider.notifier)
-                    .setLocale(const Locale('am', 'ET'));
-                if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-              },
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _buildSettingsGroup(BuildContext context, List<Widget> children) {
