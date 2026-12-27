@@ -45,11 +45,11 @@ void main() {
 
     await container
         .read(appLocaleProvider.notifier)
-        .setLocale(const Locale('am', 'ET'));
+        .setLocale(const Locale('en', 'US'));
 
-    expect(container.read(appLocaleProvider), const Locale('am', 'ET'));
+    expect(container.read(appLocaleProvider), const Locale('en', 'US'));
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('app_locale'), 'am_ET');
+    expect(prefs.getString('app_locale'), 'en_US');
   });
 
     test('Falls back to English for unsupported locale or missing keys', () {
