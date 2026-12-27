@@ -191,15 +191,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSettingsIntro(context),
         _buildSectionLabel(context, 'Account'),
         _buildSettingsGroup(context, [
-          _buildSettingItem(
-            icon: Icons.person_outline_rounded,
-            title: 'Personal information',
-            subtitle: 'Manage your profile and personal details',
-            onTap: () => context.push('/my-info'),
-          ),
           _buildSettingItem(
             icon: Icons.lock_outline_rounded,
             title: 'Password & security',
@@ -449,54 +442,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildSettingsIntro(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceTint = isDark ? MudayBrandTokens.champagne : MudayBrandTokens.antiqueGold;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: surfaceTint.withValues(alpha: isDark ? 0.13 : 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: surfaceTint.withValues(alpha: 0.20),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: AppDesignSystem.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(Icons.tune_rounded,
-              color: AppDesignSystem.primary, size: 23),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Make MUDAY yours',
-                  style: AppDesignSystem.titleMedium.copyWith(
-                    color: AppDesignSystem.heading,
-                    fontWeight: FontWeight.w800,
-                  )),
-                const SizedBox(height: 4),
-                Text('Manage your account, experience and privacy.',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.onSurfaceSecondary,
-                  )),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
