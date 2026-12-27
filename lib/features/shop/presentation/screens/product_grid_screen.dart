@@ -976,6 +976,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       tintColor: Theme.of(context).brightness == Brightness.dark
           ? MudayBrandTokens.champagne
           : MudayBrandTokens.antiqueGold,
+      borderColor: Theme.of(context).brightness == Brightness.dark
+          ? MudayBrandTokens.champagne
+          : MudayBrandTokens.bronze,
       tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.13 : 0.12,
       borderOpacity: 0.20,
       shadow: false,
