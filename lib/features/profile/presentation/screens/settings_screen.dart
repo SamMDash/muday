@@ -84,24 +84,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Permanently delete your account?'),
+          title: const Text('Request account deletion?'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'This permanently closes your MUDAY account. Your profile, saved addresses, cart, wishlist, and account notifications will be deleted.',
+                  'We will send a one-time confirmation link to your verified email address. Your account stays active unless you open that email and confirm permanent deletion.',
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Historical order records may be retained in an anonymized form for fulfillment, accounting, dispute handling, or legal requirements. This action cannot be undone.',
+                  'Historical order records may be retained in anonymized form for fulfillment, accounting, dispute handling, or legal requirements.',
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'To confirm, type DELETE below.',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
+                const Text('To request the email, type DELETE below.',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: confirmationController,
@@ -131,41 +129,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onPressed: confirmationController.text.trim() == 'DELETE'
                   ? () => Navigator.of(dialogContext).pop(true)
                   : null,
-              child: const Text('Delete my account'),
+              child: const Text('Send confirmation email'),
             ),
           ],
         ),
       ),
     );
     confirmationController.dispose();
-
     if (confirmed != true || !mounted) return;
 
     setState(() => _isProcessing = true);
     try {
-      final success = await ref.read(authServiceProvider.notifier).deleteAccount();
-      if (!mounted) return;
-
-      if (success) {
-        context.go('/login');
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'We could not complete account deletion. Your account has not been confirmed as deleted. Please try again or contact support@muday.com.',
-            ),
-            backgroundColor: AppDesignSystem.error,
-          ),
-        );
-      }
-    } catch (_) {
+      final sent = await ref.read(authServiceProvider.notifier).requestAccountDeletion();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'We could not complete account deletion. Please try again or contact support@muday.com.',
-          ),
-          backgroundColor: AppDesignSystem.error,
+        SnackBar(
+          content: Text(sent
+              ? 'Check your verified email. The confirmation link expires in 30 minutes. Your account is still active.'
+              : 'We could not send the confirmation email. Your account is still active. Add RESEND_API_KEY to Supabase Edge Function secrets if it has not been configured.'),
+          backgroundColor: sent ? null : AppDesignSystem.error,
+          duration: const Duration(seconds: 7),
         ),
       );
     } finally {
