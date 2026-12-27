@@ -354,7 +354,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                             if (value == null || value.trim().isEmpty) {
                               return 'Email is required';
                             }
-                            if (!RegExp(r'^[^@]+@[^@]+\\.[^@]+').hasMatch(value.trim())) {
+                            if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
                               return 'Enter a valid email address';
                             }
                             return null;
