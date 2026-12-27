@@ -647,6 +647,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final authState = ref.read(authServiceProvider);
       final path = state.uri.path;
+      if (path == '/account-deletion/confirm') return null;
       final hasSeenOnboarding =
           _globalSharedPreferences.getBool('seenOnboarding') ?? false;
       final isPublicRoute = !_isProtectedRoute(path);
@@ -1022,6 +1023,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/reset-password',
         name: 'resetPassword',
         builder: (context, state) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/account-deletion/confirm',
+        name: 'accountDeletionConfirm',
+        builder: (context, state) => AccountDeletionConfirmationScreen(
+          token: state.uri.queryParameters['token'] ?? '',
+        ),
       ),
       GoRoute(
         path: '/add-new-address',
