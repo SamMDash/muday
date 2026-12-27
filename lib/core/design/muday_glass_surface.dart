@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 
 /// Reusable translucent champagne-glass surface for Muday's interface chrome.
 ///
@@ -17,6 +18,7 @@ class MudayGlassSurface extends StatelessWidget {
     this.borderRadius = 16,
     this.blur = 14,
     this.tintOpacity,
+    this.tintColor,
     this.borderOpacity,
     this.shadow = true,
     this.clipBehavior = Clip.antiAlias,
@@ -28,6 +30,7 @@ class MudayGlassSurface extends StatelessWidget {
   final double borderRadius;
   final double blur;
   final double? tintOpacity;
+  final Color? tintColor;
   final double? borderOpacity;
   final bool shadow;
   final Clip clipBehavior;
@@ -35,11 +38,10 @@ class MudayGlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tint = isDark
-        ? const Color(0xFF5A4934)
-        : const Color(0xFFFFFAF1);
-    final fillAlpha = tintOpacity ?? (isDark ? 0.48 : 0.68);
-    final edgeAlpha = borderOpacity ?? (isDark ? 0.34 : 0.42);
+    final tint = tintColor ??
+        (isDark ? MudayBrandTokens.champagne : MudayBrandTokens.antiqueGold);
+    final fillAlpha = tintOpacity ?? (isDark ? 0.13 : 0.12);
+    final edgeAlpha = borderOpacity ?? 0.20;
     final radius = BorderRadius.circular(borderRadius);
 
     return Container(
