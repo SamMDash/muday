@@ -195,7 +195,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
           decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.96),
+            color: AppDesignSystem.surface.withValues(alpha: 0.55),
             border: Border(
               bottom: BorderSide(
                 color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
