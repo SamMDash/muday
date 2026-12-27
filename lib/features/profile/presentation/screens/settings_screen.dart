@@ -443,7 +443,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Your Privacy Choices',
+                        'Analytics & crash reporting',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
