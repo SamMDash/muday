@@ -1,9 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zemen/shared/providers/currency_provider.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
@@ -77,37 +77,24 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  // Header section
+                                  // Current selection and currency search
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          'SELECT YOUR\nCURRENCY',
-                                          style: TextStyle(
-                                            fontSize: WebLayout.isDesktopWeb(context) ? 36 : 28,
-                                            fontWeight: FontWeight.w900,
-                                            color: Theme.of(context).colorScheme.onSurface,
-                                            height: 1.1,
-                                            letterSpacing: -0.5,
+                                        Container(
+                                          padding: const EdgeInsets.all(20),
+                                          decoration: BoxDecoration(
+                                            color: Theme.of(context).brightness == Brightness.dark
+                                                ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+                                                : MudayBrandTokens.antiqueGold.withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: AppDesignSystem.warmGold.withValues(alpha: 0.20),
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(height: 24),
-
-                                        // Current selection
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(16),
-                                          child: BackdropFilter(
-                                            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                            child: Container(
-                                              padding: const EdgeInsets.all(20),
-                                              decoration: BoxDecoration(
-                                                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                                                borderRadius: BorderRadius.circular(16),
-                                                border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-                                              ),
-                                              child: Row(
+                                          child: Row(
                                                 children: [
                                                   Text(
                                                     selectedCurrency.flag,
@@ -153,7 +140,6 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                                   ),
                                                 ],
                                               ),
-                                            ),
                                           ),
                                         ),
                                         const SizedBox(height: 12),
@@ -173,22 +159,33 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                         ),
                                         const SizedBox(height: 24),
 
-                                        // Search field
+                                        // Rounded, borderless translucent search field
                                         Container(
                                           decoration: BoxDecoration(
-                                            color: Theme.of(context).colorScheme.surfaceContainerLow,
-                                            borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
+                                            color: Theme.of(context).brightness == Brightness.dark
+                                                ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+                                                : MudayBrandTokens.antiqueGold.withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(20),
                                           ),
                                           child: TextField(
                                             controller: _searchController,
-                                            style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.w600),
+                                            style: TextStyle(
+                                              color: AppDesignSystem.heading,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                             decoration: InputDecoration(
                                               hintText: 'Search currency or country',
-                                              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                              hintStyle: TextStyle(
+                                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                              ),
                                               border: InputBorder.none,
-                                              prefixIcon: Icon(Icons.search_rounded, color: AppDesignSystem.warmGold),
-                                              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                                              enabledBorder: InputBorder.none,
+                                              focusedBorder: InputBorder.none,
+                                              prefixIcon: Icon(
+                                                Icons.search_rounded,
+                                                color: AppDesignSystem.warmGold,
+                                              ),
+                                              contentPadding: const EdgeInsets.symmetric(vertical: 16),
                                             ),
                                           ),
                                         ),
@@ -266,30 +263,26 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
   }
 
   Widget _buildAppBar(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.transparent,
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              onPressed: () => context.pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
-            ),
-            centerTitle: true,
-            title: Text(
-              'REGION & CURRENCY',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.heading,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2.0,
-              ),
-            ),
-          ),
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      leading: IconButton(
+        onPressed: () => context.pop(),
+        icon: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: AppDesignSystem.heading,
+          size: 20,
+        ),
+      ),
+      centerTitle: true,
+      title: Text(
+        'REGION & CURRENCY',
+        style: AppDesignSystem.titleMedium.copyWith(
+          color: AppDesignSystem.heading,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 2.0,
         ),
       ),
     );
