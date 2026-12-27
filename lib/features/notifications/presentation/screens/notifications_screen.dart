@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_glass_surface.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/features/notifications/data/models/notification_item_model.dart';
 import 'package:zemen/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
@@ -122,9 +123,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget _buildAppBar(dynamic state) {
     return Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          color: AppDesignSystem.background,
+          color: Colors.transparent,
           child: AppBar(
-            backgroundColor: AppDesignSystem.background,
+            backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             title: Text(
@@ -157,10 +158,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Widget _buildFilterSection(dynamic state) {
-    return MudayGlassSurface(
-      borderRadius: 0,
-      blur: 18,
-      shadow: false,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tint = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.antiqueGold;
+
+    return Container(
+      width: double.infinity,
+      color: tint.withValues(alpha: isDark ? 0.13 : 0.12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
@@ -346,12 +351,21 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final relativeTime = DateFormat('MMM d, h:mm a').format(item.createdAt);
 
-    return MudayGlassSurface(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tint = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.antiqueGold;
+
+    return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      borderRadius: 16,
-      blur: 16,
-      tintOpacity: item.isRead ? 0.38 : 0.56,
-      borderOpacity: item.isRead ? 0.20 : 0.48,
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: isDark ? 0.13 : 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: (isDark ? MudayBrandTokens.champagne : MudayBrandTokens.bronze)
+              .withValues(alpha: 0.20),
+        ),
+      ),
       child: InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: onTap,
