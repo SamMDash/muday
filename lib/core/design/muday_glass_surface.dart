@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/app_design_system.dart';
 
 /// Reusable translucent champagne-glass surface for Muday's interface chrome.
 ///
@@ -33,16 +34,12 @@ class MudayGlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final tint = isDark
         ? const Color(0xFF5A4934)
         : const Color(0xFFFFFAF1);
-    // Keep enough of the warm tint present for readable text over the app's
-    // photographic/pattern backgrounds, while retaining a visible glass effect.
-    final fillAlpha = tintOpacity ?? (isDark ? 0.70 : 0.82);
-    final edgeAlpha = borderOpacity ?? (isDark ? 0.42 : 0.50);
-    final accent = theme.colorScheme.primary;
+    final fillAlpha = tintOpacity ?? (isDark ? 0.48 : 0.68);
+    final edgeAlpha = borderOpacity ?? (isDark ? 0.34 : 0.42);
     final radius = BorderRadius.circular(borderRadius);
 
     return Container(
@@ -57,7 +54,7 @@ class MudayGlassSurface extends StatelessWidget {
                   offset: const Offset(0, 6),
                 ),
                 BoxShadow(
-                  color: (isDark ? accent : Colors.white)
+                  color: (isDark ? AppDesignSystem.primary : Colors.white)
                       .withValues(alpha: isDark ? 0.07 : 0.52),
                   blurRadius: 1,
                   offset: const Offset(0, 1),
@@ -75,7 +72,7 @@ class MudayGlassSurface extends StatelessWidget {
               color: tint.withValues(alpha: fillAlpha),
               borderRadius: radius,
               border: Border.all(
-                color: accent.withValues(alpha: edgeAlpha),
+                color: AppDesignSystem.primary.withValues(alpha: edgeAlpha),
                 width: 1,
               ),
             ),
