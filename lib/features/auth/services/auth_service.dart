@@ -641,8 +641,16 @@ class AuthService extends StateNotifier<AuthState> {
   /// Already-issued access tokens remain valid until their JWT expiry.
   Future<bool> logoutEverywhere() async {
     try {
-      // At minimum, revoke this device's push registration before global logout.
-      await FcmPushService.instance.unregisterCurrentDevice();
+      // Push-token cleanup is best-effort. A stale device token must not prevent
+      // the user from revoking their authentication sessions.
+      try {
+        await FcmPushService.instance
+            .unregisterCurrentDevice()
+            .timeout(const Duration(seconds: 3));
+      } catch (e) {
+        _logger.w('Push-token unregister deferred during global logout (${e.runtimeType})');
+      }
+
       await _client.auth.signOut(scope: SignOutScope.global);
       return true;
     } catch (e) {
