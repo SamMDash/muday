@@ -220,7 +220,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ]),
         _buildSectionLabel(context, 'Appearance'),
-        _buildSettingsGroup([
+        _buildSettingsGroup(context, [
           Padding(
             padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 14, AppDesignSystem.getResponsivePadding(context).left, 12),
             child: Column(
@@ -253,7 +253,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ]),
         if (authState.isAuthenticated) ...[
           _buildSectionLabel(context, 'Privacy & safety'),
-          _buildSettingsGroup([
+          _buildSettingsGroup(context, [
             _buildSettingItem(
               icon: Icons.block_rounded,
               title: 'Blocked accounts',
@@ -263,7 +263,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ]),
         ],
         _buildSectionLabel(context, AppLocalization.of(context)!.language),
-        _buildSettingsGroup([
+        _buildSettingsGroup(context, [
           _buildSettingItem(
             icon: Icons.language_rounded,
             title: AppLocalization.of(context)!.language,
@@ -275,7 +275,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ]),
         _buildSectionLabel(context, 'Preferences'),
-        _buildSettingsGroup([
+        _buildSettingsGroup(context, [
           _buildSettingItem(
             icon: Icons.notifications_none_rounded,
             title: 'Push notifications',
@@ -293,7 +293,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _buildPrivacyCard(context),
         if (authState.isAuthenticated) ...[
           _buildSectionLabel(context, 'Account actions'),
-          _buildSettingsGroup([
+          _buildSettingsGroup(context, [
             _buildSettingItem(
               icon: Icons.devices_rounded,
               title: 'Sign out everywhere',
