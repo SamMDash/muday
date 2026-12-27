@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/design/muday_brand_tokens.dart';
 
 /// Professional search bar widget with suggestions
 class SearchBarWidget extends StatefulWidget {
@@ -44,20 +45,17 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final searchTint = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.antiqueGold;
+
     return Column(
       children: [
         Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
-            color: AppDesignSystem.surface,
-            border: Border.all(color: AppDesignSystem.outline.withValues(alpha: 0.7)),
-            boxShadow: [
-              BoxShadow(
-                color: AppDesignSystem.heading.withValues(alpha: 0.04),
-                blurRadius: 12,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(18),
+            color: searchTint.withValues(alpha: isDark ? 0.13 : 0.12),
           ),
           child: TextField(
             controller: widget.controller,
