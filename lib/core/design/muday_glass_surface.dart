@@ -39,9 +39,9 @@ class MudayGlassSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final tint = tintColor ??
-        (isDark ? MudayBrandTokens.champagne : MudayBrandTokens.antiqueGold);
-    final fillAlpha = tintOpacity ?? (isDark ? 0.13 : 0.12);
-    final edgeAlpha = borderOpacity ?? 0.20;
+        (isDark ? const Color(0xFF5A4934) : const Color(0xFFFFFAF1));
+    final fillAlpha = tintOpacity ?? (isDark ? 0.48 : 0.68);
+    final edgeAlpha = borderOpacity ?? (isDark ? 0.34 : 0.42);
     final radius = BorderRadius.circular(borderRadius);
 
     return Container(
