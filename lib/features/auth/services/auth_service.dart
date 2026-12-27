@@ -1077,37 +1077,33 @@ class AuthService extends StateNotifier<AuthState> {
     await _authApiService.deleteUser(userId);
   }
 
-  /// Permanently deletes the current user's account and all associated data.
-  /// Complies with Apple App Store Guideline 5.1.1(v) and Google Play account deletion requirements.
-  Future<bool> deleteAccount() async {
-    final user = state.user;
-    if (user == null) return false;
-
-    state = state.withLoading();
+  /// Sends a one-time email confirmation link. The current session and
+  /// all local account data remain intact until the email link is confirmed.
+  Future<bool> requestAccountDeletion() async {
+    if (state.user == null) return false;
     try {
-      _logger.i('Initiating account deletion for user: ${user.id}');
-
-      // 1. Delete account records on the backend
-      await _authApiService.deleteAccount(user.id);
-
-      // 2. Clear all local storage, SQLite database, and caches
-      await _localStorageService.clearLocalData();
-
-      // 3. Sign out of identity provider & Supabase
-      try {
-        await _identityProvider.signOut();
-      } catch (_) {}
-      try {
-        await _client.auth.signOut();
-      } catch (_) {}
-
-      // 4. Reset state to unauthenticated
-      state = AuthState.initial;
-      _logEvent('delete_account', {'user_id': user.id, 'status': 'success'});
+      await _authApiService.requestAccountDeletion();
+      _logEvent('delete_account_request', {'status': 'email_sent'});
       return true;
     } catch (e, st) {
-      _logger.e('Account deletion failed', error: e, stackTrace: st);
-      state = state.withError('Failed to delete account. Please try again.');
+      _logger.e('Account deletion email request failed', error: e, stackTrace: st);
+      return false;
+    }
+  }
+
+  /// Finalizes deletion only after the one-time email token is verified.
+  Future<bool> confirmAccountDeletion(String token) async {
+    if (token.trim().isEmpty) return false;
+    try {
+      await _authApiService.confirmAccountDeletion(token);
+      await _localStorageService.clearLocalData();
+      try { await _identityProvider.signOut(); } catch (_) {}
+      try { await _client.auth.signOut(); } catch (_) {}
+      state = AuthState.initial;
+      _logEvent('delete_account', {'status': 'confirmed'});
+      return true;
+    } catch (e, st) {
+      _logger.e('Confirmed account deletion failed', error: e, stackTrace: st);
       return false;
     }
   }
