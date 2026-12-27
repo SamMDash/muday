@@ -931,9 +931,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 22),
           _buildAccountSectionHeading('ACCOUNT & PREFERENCES'),
           _buildMenuSection([
-            _buildMenuItem(context, icon: Icons.person_outline_rounded,
-              title: 'Personal information', subtitle: 'Name, contact details and profile photo',
-              onTap: () => context.push('/my-info')),
             _buildMenuItem(context, icon: Icons.public_outlined,
               title: 'Currency & region', subtitle: 'Your location and shopping preferences',
               onTap: () => context.push('/country-region')),
