@@ -163,7 +163,11 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
       if (line.startsWith('## ')) {
         flush();
         currentTitle = line.substring(3).trim();
-      } else if (currentTitle == null) {
+      } else if (currentTitle == null &&
+          !line.startsWith('# ') &&
+          !line.startsWith('**Effective Date**:') &&
+          !line.startsWith('**Last Updated**:') &&
+          line.trim() != '---') {
         preamble.add(line);
       } else {
         currentLines.add(line);
@@ -228,7 +232,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                widget.title,
+                '${widget.title} — MUDAY',
                 style: AppDesignSystem.headlineMedium.copyWith(
                   color: AppDesignSystem.heading,
                   fontWeight: FontWeight.w900,
@@ -508,7 +512,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
               ),
               const SizedBox(height: 18),
               Text(
-                title.replaceFirst('About Us – ', ''),
+                title,
                 style: AppDesignSystem.headlineLarge.copyWith(
                   color: AppDesignSystem.heading,
                   fontWeight: FontWeight.w900,
