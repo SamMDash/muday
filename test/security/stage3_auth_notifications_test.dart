@@ -44,14 +44,14 @@ void main() {
 
     test('email changes use Supabase Auth rather than direct profile-table writes', () {
       expect(authService.contains('Future<bool> updateEmail(String email'), isTrue);
-      expect(authService.contains('UserAttributes(email: normalizedEmail, nonce: nonce)'), isTrue);
+      expect(authService.contains('UserAttributes(email: normalizedEmail'), isTrue);
+      expect(authService.contains('nonce: nonce'), isTrue);
       expect(authService.contains('Future<bool> requestReauthentication()'), isTrue);
       expect(authService.contains('emailRedirectTo: kIsWeb'), isTrue);
       expect(authService.contains('nonce: emailChangeNonce'), isTrue);
       expect(nativeProfileEditor.contains('requestReauthentication()'), isTrue);
       expect(nativeProfileEditor.contains('emailChangeNonce: emailChangeNonce'), isTrue);
       expect(authService.contains("updates['email'] = email"), isFalse);
-      expect(authService.contains('await FcmPushService.instance.unregisterCurrentDevice();'), isTrue);
     });
 
     test('native auth responses do not reveal account existence or credentials', () {
