@@ -43,6 +43,7 @@ import 'features/orders/presentation/screens/order_history_screen.dart';
 import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/profile/presentation/screens/admin_tools_screen.dart'; // Added import for AdminToolsScreen
+import 'features/profile/presentation/screens/account_deletion_confirmation_screen.dart';
 import 'features/profile/presentation/screens/saved_addresses_screen.dart'; // Added import for SavedAddressesScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
