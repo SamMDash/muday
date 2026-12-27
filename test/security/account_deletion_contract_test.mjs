@@ -44,3 +44,12 @@ test("account deletion errors returned to clients do not expose provider/databas
   assert.match(source, /error: "Account deletion could not be completed\. Please contact support@muday\.com\."/);
   assert.doesNotMatch(source, /error: error instanceof Error \? error\.message/);
 });
+
+test("historical orders can be retained after account ownership is anonymized", () => {
+  const migration = fs.readFileSync(
+    new URL("../../supabase/migrations/20261227120000_allow_anonymized_order_ownership.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(migration, /ALTER COLUMN user_id DROP NOT NULL/i);
+  assert.match(source, /\.update\(\{ user_id: null \}\)/);
+});
