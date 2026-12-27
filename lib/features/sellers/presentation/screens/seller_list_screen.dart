@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/design/muday_brand_tokens.dart';
 import '../../../../core/design/muday_glass_surface.dart';
 import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/seller_service.dart';
@@ -145,9 +146,12 @@ class SellerListScreen extends ConsumerWidget {
             child: MudayGlassSurface(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               borderRadius: 0,
-              blur: 14,
-              tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
-              borderOpacity: 0.18,
+              blur: 0,
+              tintColor: Theme.of(context).brightness == Brightness.dark
+                  ? MudayBrandTokens.champagne
+                  : MudayBrandTokens.antiqueGold,
+              tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.13 : 0.12,
+              borderOpacity: 0.20,
               shadow: false,
               child: Row(
                 children: [
