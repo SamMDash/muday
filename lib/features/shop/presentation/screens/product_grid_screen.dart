@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_glass_surface.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -971,8 +972,13 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
       margin: EdgeInsets.all(AppDesignSystem.spaceMD),
       padding: EdgeInsets.all(AppDesignSystem.spaceLG),
       borderRadius: AppDesignSystem.radiusXL,
-      blur: 16,
-      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
+      blur: 0,
+      tintColor: Theme.of(context).brightness == Brightness.dark
+          ? MudayBrandTokens.champagne
+          : MudayBrandTokens.antiqueGold,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.13 : 0.12,
+      borderOpacity: 0.20,
+      shadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
