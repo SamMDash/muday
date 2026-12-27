@@ -1,6 +1,5 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
@@ -16,50 +15,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
-  final List<Map<String, dynamic>> _helpCategories = [
-    {
-      'title': 'Orders & Tracking',
-      'icon': Icons.local_shipping_outlined,
-      'description': 'Review the latest order status and available order details',
-      'route': '/orders',
-    },
-    {
-      'title': 'Size & Fitting Guide',
-      'icon': Icons.straighten_outlined,
-      'description': 'Habesha Kemis measurements, leather shoe & coat fits',
-      'route': '/size-guide',
-    },
-    {
-      'title': 'Authenticity & Craft',
-      'icon': Icons.verified_outlined,
-      'description': 'Review materials, techniques and provenance stated in each listing',
-      'route': null,
-    },
-    {
-      'title': 'Payments & Security',
-      'icon': Icons.payment_outlined,
-      'description': 'See the payment methods offered for your checkout',
-      'route': '/payment-methods',
-    },
-    {
-      'title': 'Delivery & Shipping',
-      'icon': Icons.public_outlined,
-      'description': 'Review delivery availability and charges during checkout',
-      'route': null,
-    },
-    {
-      'title': 'Artisan Partnership',
-      'icon': Icons.storefront_outlined,
-      'description': 'Information for sellers interested in joining MUDAY',
-      'route': '/seller-registration',
-    },
-  ];
-
   final List<Map<String, String>> _faqs = [
-    {
-      'q': 'Where can I check my order status?',
-      'a': 'Open Orders from your account to review the latest status and details recorded for each order. A carrier tracking reference is shown only when one is available for that order.',
-    },
     {
       'q': 'How can I learn about an item’s materials and craftsmanship?',
       'a': 'Review the individual product description and seller information. Materials, construction methods and origin can vary between listings.',
@@ -177,34 +133,6 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
 
                                 const SizedBox(height: 48),
 
-                                // Categories Grid
-                                _sectionHeader('EXPLORE TOPICS'),
-                                const SizedBox(height: 16),
-                                LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final columns = isDesktop ? 3 : 1;
-                                    if (columns == 1) {
-                                      return Column(
-                                        children: _helpCategories.map((c) => _buildTopicTile(c)).toList(),
-                                      );
-                                    }
-                                    return GridView.builder(
-                                      shrinkWrap: true,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 3,
-                                        crossAxisSpacing: 18,
-                                        mainAxisSpacing: 18,
-                                        childAspectRatio: 2.1,
-                                      ),
-                                      itemCount: _helpCategories.length,
-                                      itemBuilder: (context, idx) => _buildTopicCard(_helpCategories[idx]),
-                                    );
-                                  },
-                                ),
-
-                                const SizedBox(height: 48),
-
                                 // FAQs
                                 _sectionHeader('FREQUENTLY ASKED QUESTIONS'),
                                 const SizedBox(height: 16),
@@ -256,37 +184,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                   ),
                                 ),
 
-                                const SizedBox(height: 48),
 
-                                Container(
-                                  padding: const EdgeInsets.all(24),
-                                  decoration: BoxDecoration(
-                                    color: AppDesignSystem.surface,
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(color: AppDesignSystem.border),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.receipt_long_outlined, color: AppDesignSystem.primary, size: 30),
-                                      const SizedBox(width: 16),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text('Need help with an order?', style: AppDesignSystem.titleMedium.copyWith(color: AppDesignSystem.heading)),
-                                            const SizedBox(height: 4),
-                                            Text('Open your orders to review the latest status and information available for each purchase.', style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceSecondary)),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      OutlinedButton(
-                                        onPressed: () => context.push('/orders'),
-                                        child: const Text('View orders'),
-                                      ),
-                                    ],
-                                  ),
-                                ),
                               ],
                             ),
                           ),
@@ -319,92 +217,6 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
         fontWeight: FontWeight.w900,
         color: AppDesignSystem.heading.withValues(alpha: 0.6),
         letterSpacing: 1.5,
-      ),
-    );
-  }
-
-  Widget _buildTopicCard(Map<String, dynamic> item) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.2)),
-          ),
-          child: InkWell(
-            onTap: item['route'] != null ? () => context.push(item['route'] as String) : null,
-            borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.primary.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(item['icon'] as IconData, color: AppDesignSystem.heading, size: 24),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          item['title'] as String,
-                          style: TextStyle(
-                            color: AppDesignSystem.heading,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          item['description'] as String,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppDesignSystem.heading.withValues(alpha: 0.7),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTopicTile(Map<String, dynamic> item) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.15)),
-      ),
-      child: ListTile(
-        leading: Icon(item['icon'] as IconData, color: AppDesignSystem.primary),
-        title: Text(
-          item['title'] as String,
-          style: TextStyle(color: AppDesignSystem.heading, fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(
-          item['description'] as String,
-          style: TextStyle(color: AppDesignSystem.heading.withValues(alpha: 0.7), fontSize: 12),
-        ),
-        trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.primary),
-        onTap: item['route'] != null ? () => context.push(item['route'] as String) : null,
       ),
     );
   }
