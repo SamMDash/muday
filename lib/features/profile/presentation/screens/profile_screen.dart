@@ -1152,14 +1152,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildLimitedAccessBanner() {
-    return Container(
+    return MudayGlassSurface(
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.warmGold.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.45)),
-      ),
+      borderRadius: 20,
+      blur: 16,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
       child: Row(
         children: [
           Container(
