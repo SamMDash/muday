@@ -369,14 +369,16 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   }
 
   Widget _buildOfflineNotice() {
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.warningContainer.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppDesignSystem.warning),
-      ),
+      borderRadius: 16,
+      blur: 10,
+      tintColor: AppDesignSystem.warningContainer,
+      tintOpacity: 0.22,
+      borderColor: AppDesignSystem.warning,
+      borderOpacity: 0.3,
+      shadow: false,
       child: Row(
         children: [
           Icon(Icons.wifi_off, color: AppDesignSystem.warning),
@@ -477,17 +479,13 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                     const SizedBox(height: 16),
 
                     if (order.items.isNotEmpty)
-                      Container(
+                      MudayGlassSurface(
                         padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppDesignSystem.warmGold.withValues(
-                              alpha: 0.1,
-                            ),
-                          ),
-                        ),
+                        borderRadius: 12,
+                        blur: 8,
+                        tintOpacity: 0.22,
+                        borderOpacity: 0.18,
+                        shadow: false,
                         child: Row(
                           children: [
                             Container(
