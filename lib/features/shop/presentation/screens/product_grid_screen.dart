@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -966,21 +967,12 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   Widget _buildUnlockCatalogPrompt() {
-    return Container(
+    return MudayGlassSurface(
       margin: EdgeInsets.all(AppDesignSystem.spaceMD),
       padding: EdgeInsets.all(AppDesignSystem.spaceLG),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.warmCream,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusXL),
-        border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.2)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      borderRadius: AppDesignSystem.radiusXL,
+      blur: 16,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
