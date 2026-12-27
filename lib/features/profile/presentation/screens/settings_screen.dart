@@ -78,29 +78,66 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _handleDeleteAccount() async {
+    final confirmationController = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Account?'),
-        content: const Text(
-          'This action is permanent and cannot be undone. All your personal data, saved addresses, orders, cart items, and chat history will be permanently deleted from our servers.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppDesignSystem.error,
-              foregroundColor: Colors.white,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Permanently delete your account?'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'This permanently closes your MUDAY account. Your profile, saved addresses, cart, wishlist, and account notifications will be deleted.',
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Historical order records may be retained in an anonymized form for fulfillment, accounting, dispute handling, or legal requirements. This action cannot be undone.',
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'To confirm, type DELETE below.',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: confirmationController,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.characters,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(
+                    hintText: 'Type DELETE',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+              ],
             ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete My Account'),
           ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppDesignSystem.error,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: confirmationController.text.trim() == 'DELETE'
+                  ? () => Navigator.of(dialogContext).pop(true)
+                  : null,
+              child: const Text('Delete my account'),
+            ),
+          ],
+        ),
       ),
     );
+    confirmationController.dispose();
 
     if (confirmed != true || !mounted) return;
 
@@ -110,26 +147,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!mounted) return;
 
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Your account has been deleted successfully.'),
-            backgroundColor: AppDesignSystem.success,
-          ),
-        );
-        context.go('/');
+        context.go('/login');
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to delete account. Please try again later.'),
+          const SnackBar(
+            content: Text(
+              'We could not complete account deletion. Your account has not been confirmed as deleted. Please try again or contact support@muday.com.',
+            ),
             backgroundColor: AppDesignSystem.error,
           ),
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error deleting account: $e'),
+        const SnackBar(
+          content: Text(
+            'We could not complete account deletion. Please try again or contact support@muday.com.',
+          ),
           backgroundColor: AppDesignSystem.error,
         ),
       );
@@ -260,8 +295,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _buildSettingsGroup(context, [
             _buildSettingItem(
               icon: Icons.devices_rounded,
-              title: 'Sign out everywhere',
-              subtitle: 'Revoke active sessions on all your devices and browsers',
+              title: 'Sign out on all devices',
+              subtitle: 'End your sessions on other devices and browsers too',
               onTap: _isProcessing ? () {} : _handleSignOutEverywhere,
               trailing: _isProcessing
                   ? const SizedBox(
@@ -417,7 +452,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'Control analytics and crash reporting',
+                        'Choose whether optional usage analytics and crash reports are sent',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppDesignSystem.heading,
