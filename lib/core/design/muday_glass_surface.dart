@@ -19,6 +19,7 @@ class MudayGlassSurface extends StatelessWidget {
     this.blur = 14,
     this.tintOpacity,
     this.tintColor,
+    this.borderColor,
     this.borderOpacity,
     this.shadow = true,
     this.clipBehavior = Clip.antiAlias,
@@ -31,6 +32,7 @@ class MudayGlassSurface extends StatelessWidget {
   final double blur;
   final double? tintOpacity;
   final Color? tintColor;
+  final Color? borderColor;
   final double? borderOpacity;
   final bool shadow;
   final Clip clipBehavior;
@@ -74,7 +76,7 @@ class MudayGlassSurface extends StatelessWidget {
               color: tint.withValues(alpha: fillAlpha),
               borderRadius: radius,
               border: Border.all(
-                color: AppDesignSystem.primary.withValues(alpha: edgeAlpha),
+                color: (borderColor ?? AppDesignSystem.primary).withValues(alpha: edgeAlpha),
                 width: 1,
               ),
             ),
