@@ -35,22 +35,17 @@ class CustomSearchBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurfaceColor =
         isDark ? AppDesignSystem.darkOnSurface : AppDesignSystem.onSurface;
+    final searchTint = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.antiqueGold;
 
     return FractionallySizedBox(
       widthFactor: widthFactor,
       child: SizedBox(
         height: height ?? 46,
         child: Material(
-          color: isDark ? MudayBrandTokens.darkSurface : MudayBrandTokens.porcelain,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: isDark
-                  ? MudayBrandTokens.darkRaised.withValues(alpha: 0.8)
-                  : MudayBrandTokens.stone.withValues(alpha: 0.72),
-              width: 0.8,
-            ),
-          ),
+          color: searchTint.withValues(alpha: isDark ? 0.13 : 0.12),
+          borderRadius: BorderRadius.circular(18),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => _openSearch(context),
