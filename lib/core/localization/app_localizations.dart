@@ -21,9 +21,10 @@ class AppLocalization {
     GlobalCupertinoLocalizations.delegate,
   ];
 
+  // MUDAY currently ships English only. Add Amharic here after translations
+  // have been completed and verified across every screen.
   static const List<Locale> supportedLocales = [
     Locale('en', 'US'),
-    Locale('am', 'ET'),
   ];
 
   static final Map<String, Map<String, String>> _localizedValues = {
@@ -166,7 +167,7 @@ class AppLocaleNotifier extends StateNotifier<Locale?> {
         return;
       }
       final parts = saved.split('_');
-      if (parts.isEmpty || !['en', 'am'].contains(parts.first)) {
+      if (parts.isEmpty || !['en'].contains(parts.first)) {
         state = null;
         return;
       }
@@ -180,7 +181,7 @@ class AppLocaleNotifier extends StateNotifier<Locale?> {
   }
 
   Future<void> setLocale(Locale? locale) async {
-    if (locale != null && !['en', 'am'].contains(locale.languageCode)) {
+    if (locale != null && !['en'].contains(locale.languageCode)) {
       throw ArgumentError.value(locale, 'locale', 'Unsupported MUDAY locale.');
     }
     _hasUserSelectedLocale = true;
@@ -201,7 +202,7 @@ class _AppLocalizationDelegate extends LocalizationsDelegate<AppLocalization> {
   const _AppLocalizationDelegate();
 
   @override
-  bool isSupported(Locale locale) => ['en', 'am'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => locale.languageCode == 'en';
 
   @override
   Future<AppLocalization> load(Locale locale) async {
