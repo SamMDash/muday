@@ -57,15 +57,13 @@ serve(async (req) => {
 
     const rawToken = randomToken();
     const tokenHash = await sha256(rawToken);
-    const { error: cancelError } = await admin.schema("private")
-      .from("account_deletion_requests")
+    const { error: cancelError } = await admin.from("account_deletion_requests")
       .update({ status: "cancelled" })
       .eq("user_id", user.id)
       .eq("status", "pending");
     if (cancelError) throw new Error("Could not prepare the confirmation request.");
 
-    const { error: insertError } = await admin.schema("private")
-      .from("account_deletion_requests")
+    const { error: insertError } = await admin.from("account_deletion_requests")
       .insert({ user_id: user.id, token_hash: tokenHash, expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString() });
     if (insertError) throw new Error("Could not create the confirmation request.");
 
