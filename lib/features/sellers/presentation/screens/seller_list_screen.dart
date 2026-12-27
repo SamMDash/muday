@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/design/muday_glass_surface.dart';
 import '../../../../shared/providers/navigation_providers.dart';
 import '../../../../shared/services/seller_service.dart';
 import '../widgets/trust_indicators.dart';
@@ -141,9 +142,13 @@ class SellerListScreen extends ConsumerWidget {
       slivers: [
         if (result.isFallback)
           SliverToBoxAdapter(
-            child: Container(
+            child: MudayGlassSurface(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
+              borderRadius: 0,
+              blur: 14,
+              tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
+              borderOpacity: 0.18,
+              shadow: false,
               child: Row(
                 children: [
                   Icon(Icons.info_outline_rounded, size: 14, color: AppDesignSystem.warmGold),
