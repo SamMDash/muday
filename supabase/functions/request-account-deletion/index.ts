@@ -83,7 +83,7 @@ serve(async (req) => {
       }),
     });
     if (!mail.ok) {
-      await admin.schema("private").from("account_deletion_requests").delete().eq("token_hash", tokenHash);
+      await admin.from("account_deletion_requests").delete().eq("token_hash", tokenHash);
       console.error("Resend rejected account deletion email", { status: mail.status });
       return json({ success: false, error: "We could not send the confirmation email. Your account has not been deleted. Please try again later." }, 502);
     }
