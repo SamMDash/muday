@@ -670,8 +670,32 @@ class AuthApiService {
     }
   }
 
-  Future<void> deleteAccount(String userId) async {
-    await deleteUser(userId);
+  Future<void> requestAccountDeletion() async {
+    final response = await _client.functions.invoke('request-account-deletion');
+    final payload = response.data is Map
+        ? Map<String, dynamic>.from(response.data as Map)
+        : <String, dynamic>{};
+    if (response.status < 200 || response.status >= 300 ||
+        payload['success'] != true) {
+      throw StateError(payload['error']?.toString() ??
+          'Could not send the account deletion confirmation email.');
+    }
+  }
+
+  Future<void> confirmAccountDeletion(String token) async {
+    final response = await _client.functions.invoke(
+      'delete-account',
+      body: {'token': token},
+    );
+    final payload = response.data is Map
+        ? Map<String, dynamic>.from(response.data as Map)
+        : <String, dynamic>{};
+    if (response.status < 200 || response.status >= 300 ||
+        payload['success'] != true) {
+      throw StateError(payload['message']?.toString() ??
+          payload['error']?.toString() ??
+          'The account deletion confirmation could not be completed.');
+    }
   }
 
   Future<void> markRegistrationFeePaid(
