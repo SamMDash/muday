@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_brand_tokens.dart';
@@ -420,11 +419,6 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
           MarkdownBody(
             data: section.body,
             selectable: true,
-            onTapLink: (text, href, title) {
-              if (href != null && href.startsWith('mailto:')) {
-                Clipboard.setData(ClipboardData(text: href.substring(7)));
-              }
-            },
             styleSheet: _markdownStyle(context, isDesktop),
           ),
         ],
