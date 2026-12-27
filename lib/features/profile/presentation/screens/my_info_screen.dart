@@ -301,45 +301,46 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     final authState = ref.watch(authServiceProvider);
     final user = authState.user;
     if (user == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncFormFromUserIfNeeded();
     });
 
+    final horizontalPadding =
+        AppDesignSystem.getResponsivePadding(context).left.clamp(16.0, 32.0);
+
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Column(
-              children: [
-                _buildAppBar(context, user.isSeller),
-                Expanded(
-                  child: Form(
-                    key: _formKey,
-                    child: ListView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppDesignSystem.getResponsivePadding(context).left,
-                        vertical: 16,
-                      ),
+      appBar: _buildAppBar(context, user.isSeller),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.fromLTRB(horizontalPadding, 20, horizontalPadding, 28),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildProfilePhotoSection(user),
+                    const SizedBox(height: 24),
+                    _sectionCard(
+                      icon: Icons.person_outline_rounded,
+                      title: 'Personal details',
+                      subtitle: 'The name and contact information used for your account.',
                       children: [
-                        Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 760),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _buildProfilePhotoSection(user),
-                                const SizedBox(height: 32),
-                                _sectionTitle('Basic Information'),
                         _textField(
                           controller: _nameController,
-                          label: 'Full Name',
+                          label: 'Full name',
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Name is required';
+                              return 'Please enter your name';
                             }
                             return null;
                           },
@@ -347,14 +348,14 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                         const SizedBox(height: 16),
                         _textField(
                           controller: _emailController,
-                          label: 'Email',
+                          label: 'Email address',
                           keyboardType: TextInputType.emailAddress,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Email is required';
                             }
-                            if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
-                              return 'Please enter a valid email';
+                            if (!RegExp(r'^[^@]+@[^@]+\\.[^@]+').hasMatch(value.trim())) {
+                              return 'Enter a valid email address';
                             }
                             return null;
                           },
@@ -362,29 +363,43 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                         const SizedBox(height: 16),
                         _textField(
                           controller: _personalPhoneController,
-                          label: 'Phone Number',
+                          label: 'Phone number',
                           keyboardType: TextInputType.phone,
                         ),
-
-                        if (user.isSeller) ...[
-                          const SizedBox(height: 32),
-                          _sectionTitle('Seller Profile'),
-                          _textField(
-                            controller: _businessNameController,
-                            label: 'Business Name',
+                        const SizedBox(height: 8),
+                        Text(
+                          'Changing your email requires an additional verification step.',
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.onSurfaceSecondary,
                           ),
+                        ),
+                      ],
+                    ),
+                    if (user.isSeller) ...[
+                      const SizedBox(height: 18),
+                      _sectionCard(
+                        icon: Icons.storefront_outlined,
+                        title: 'Store profile',
+                        subtitle: 'Tell customers about your business.',
+                        children: [
+                          _textField(controller: _businessNameController, label: 'Business name'),
                           const SizedBox(height: 16),
                           DropdownButtonFormField<String>(
                             initialValue: _selectedCategory,
-                            decoration: _inputDecoration('Business Category'),
-                            items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-                            onChanged: (val) => setState(() => _selectedCategory = val),
+                            decoration: _inputDecoration('Business category'),
+                            items: _categories
+                                .map((category) => DropdownMenuItem(
+                                      value: category,
+                                      child: Text(category),
+                                    ))
+                                .toList(),
+                            onChanged: (value) => setState(() => _selectedCategory = value),
                           ),
                           const SizedBox(height: 16),
                           _textField(
                             controller: _businessDescriptionController,
-                            label: 'Business Description',
-                            maxLines: 3,
+                            label: 'Business description',
+                            maxLines: 4,
                           ),
                           const SizedBox(height: 16),
                           _textField(
@@ -392,38 +407,30 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                             label: 'Website',
                             keyboardType: TextInputType.url,
                           ),
-
-                          const SizedBox(height: 32),
-                          _sectionTitle('Business Address'),
-                          _textField(
-                            controller: _streetController,
-                            label: 'Street',
-                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      _sectionCard(
+                        icon: Icons.location_on_outlined,
+                        title: 'Business contact',
+                        subtitle: 'Where customers can reach or find your business.',
+                        children: [
+                          _textField(controller: _streetController, label: 'Street address'),
                           const SizedBox(height: 16),
                           LayoutBuilder(
                             builder: (context, constraints) {
-                              final cityField = _textField(
-                                controller: _cityController,
-                                label: 'City',
-                              );
-                              final regionField = _textField(
-                                controller: _regionController,
-                                label: 'Region',
-                              );
-                              if (constraints.maxWidth < 420) {
+                              final city = _textField(controller: _cityController, label: 'City');
+                              final region = _textField(controller: _regionController, label: 'Region');
+                              if (constraints.maxWidth < 440) {
                                 return Column(
-                                  children: [
-                                    cityField,
-                                    const SizedBox(height: 16),
-                                    regionField,
-                                  ],
+                                  children: [city, const SizedBox(height: 16), region],
                                 );
                               }
                               return Row(
                                 children: [
-                                  Expanded(child: cityField),
-                                  const SizedBox(width: 16),
-                                  Expanded(child: regionField),
+                                  Expanded(child: city),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: region),
                                 ],
                               );
                             },
@@ -431,158 +438,211 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                           const SizedBox(height: 16),
                           _textField(
                             controller: _businessPhoneController,
-                            label: 'Business Phone',
+                            label: 'Business phone',
                             keyboardType: TextInputType.phone,
                           ),
-
-                          const SizedBox(height: 32),
-                          _sectionTitle('Social Media'),
-                          _textField(
-                            controller: _instagramController,
-                            label: 'Instagram',
-                          ),
-                          const SizedBox(height: 16),
-                          _textField(
-                            controller: _facebookController,
-                            label: 'Facebook',
-                          ),
-                          const SizedBox(height: 16),
-                          _textField(
-                            controller: _telegramController,
-                            label: 'Telegram',
-                          ),
-
-                          const SizedBox(height: 32),
-                          _sectionTitle('Specialties'),
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final field = _textField(
-                                controller: _specialtyController,
-                                label: 'Add a specialty',
-                              );
-                              final addButton = ElevatedButton(
-                                onPressed: _addSpecialty,
-                                style: ElevatedButton.styleFrom(
-                                  minimumSize: const Size(64, 48),
-                                  backgroundColor: AppDesignSystem.warmGold,
-                                  foregroundColor: AppDesignSystem.heading,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: const Text('Add'),
-                              );
-                              if (constraints.maxWidth < 360) {
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    field,
-                                    const SizedBox(height: 8),
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: addButton,
-                                    ),
-                                  ],
-                                );
-                              }
-                              return Row(
-                                children: [
-                                  Expanded(child: field),
-                                  const SizedBox(width: 8),
-                                  addButton,
-                                ],
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children:
-                                _specialties
-                                    .map(
-                                      (s) => Chip(
-                                        label: Text(s, style: const TextStyle(fontSize: 12)),
-                                        backgroundColor: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-                                        side: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-                                        deleteIcon: Icon(Icons.close, size: 14, color: AppDesignSystem.heading),
-                                        onDeleted:
-                                            () => setState(() => _specialties.remove(s)),
-                                      ),
-                                    )
-                                    .toList(),
-                          ),
                         ],
-                        const SizedBox(height: 48),
-                      ],
+                      ),
+                      const SizedBox(height: 18),
+                      _sectionCard(
+                        icon: Icons.link_rounded,
+                        title: 'Social links',
+                        subtitle: 'Optional links customers can use to connect with your store.',
+                        children: [
+                          _textField(controller: _instagramController, label: 'Instagram'),
+                          const SizedBox(height: 16),
+                          _textField(controller: _facebookController, label: 'Facebook'),
+                          const SizedBox(height: 16),
+                          _textField(controller: _telegramController, label: 'Telegram'),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      _sectionCard(
+                        icon: Icons.auto_awesome_outlined,
+                        title: 'Specialties',
+                        subtitle: 'Add the products or services your store is known for.',
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _textField(
+                                  controller: _specialtyController,
+                                  label: 'Add a specialty',
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                height: 54,
+                                child: FilledButton(
+                                  onPressed: _addSpecialty,
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppDesignSystem.primary,
+                                    foregroundColor: AppDesignSystem.onPrimary,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                  ),
+                                  child: const Text('Add'),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_specialties.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: _specialties
+                                  .map((specialty) => InputChip(
+                                        label: Text(specialty),
+                                        onDeleted: () => setState(
+                                          () => _specialties.remove(specialty),
+                                        ),
+                                        backgroundColor: AppDesignSystem.warmGold.withValues(alpha: 0.12),
+                                        side: BorderSide(
+                                          color: AppDesignSystem.warmGold.withValues(alpha: 0.22),
+                                        ),
+                                      ))
+                                  .toList(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    Text(
+                      'Your information is used to manage your MUDAY account and, for sellers, display your store profile.',
+                      textAlign: TextAlign.center,
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.onSurfaceSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(horizontalPadding, 10, horizontalPadding, 12),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: FilledButton(
+                  onPressed: _isSaving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppDesignSystem.primary,
+                    foregroundColor: AppDesignSystem.onPrimary,
+                    disabledBackgroundColor: AppDesignSystem.primary.withValues(alpha: 0.5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(17),
                     ),
                   ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 21,
+                          height: 21,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text(
+                          'Save changes',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                        ),
                 ),
-                if (WebLayout.isDesktopWeb(context)) ...[
-                  const SizedBox(height: 32),
-                  const WebFooter(),
-                ],
-              ],
+              ),
             ),
           ),
         ),
-              ],
-            ),
-          ),
-          
-          if (_isSaving)
-            Positioned.fill(
-              child: Container(
-                color: AppDesignSystem.onSurface.withValues(alpha: 0.16),
-                child: Center(child: CircularProgressIndicator(color: AppDesignSystem.primary)),
+      ),
+    );
+  }
+
+  Widget _sectionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required List<Widget> children,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.isDarkMode
+            ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+            : MudayBrandTokens.antiqueGold.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: AppDesignSystem.warmGold.withValues(alpha: 0.20),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppDesignSystem.warmGold.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(icon, color: AppDesignSystem.primary, size: 20),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppDesignSystem.titleSmall.copyWith(
+                      color: AppDesignSystem.heading,
+                      fontWeight: FontWeight.w800,
+                    )),
+                    const SizedBox(height: 3),
+                    Text(subtitle, style: AppDesignSystem.bodySmall.copyWith(
+                      color: AppDesignSystem.onSurfaceSecondary,
+                    )),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          ...children,
         ],
       ),
     );
   }
 
-  Widget _buildAppBar(BuildContext context, bool isSeller) {
-    return MudayGlassSurface(
-      borderRadius: 0,
-      blur: 10,
-      tintOpacity: 0.38,
-      borderOpacity: 0.18,
-      shadow: false,
-      child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              onPressed: () => context.pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
-            ),
-            centerTitle: true,
-            title: Text(
-              isSeller ? 'EDIT SELLER PROFILE' : 'MY INFO',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.heading,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2.0,
-              ),
-            ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: TextButton(
-                  onPressed: _isSaving ? null : _save,
-                  child: Text(
-                    'SAVE',
-                    style: TextStyle(
-                      color: AppDesignSystem.warmGold,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+  PreferredSizeWidget _buildAppBar(BuildContext context, bool isSeller) {
+    return AppBar(
+      backgroundColor: AppDesignSystem.background,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      leading: IconButton(
+        onPressed: () => context.pop(),
+        icon: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: AppDesignSystem.heading,
+          size: 20,
+        ),
+      ),
+      centerTitle: true,
+      title: Text(
+        isSeller ? 'EDIT STORE PROFILE' : 'PERSONAL INFORMATION',
+        style: AppDesignSystem.titleMedium.copyWith(
+          color: AppDesignSystem.heading,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
+        ),
+      ),
     );
   }
 
@@ -605,24 +665,82 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
                   ? const Icon(Icons.person, size: 48)
                   : null,
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: _isSaving ? null : _pickImage,
-              icon: const Icon(Icons.image_outlined),
-              label: const Text('Change Photo'),
+        c  Widget _buildProfilePhotoSection(user) {
+    final hasRemotePhoto = (user.photoUrl ?? '').trim().isNotEmpty;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppDesignSystem.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppDesignSystem.warmGold, width: 2),
             ),
-            if (hasRemotePhoto || _selectedImage != null)
-              OutlinedButton.icon(
-                onPressed: _isSaving ? null : _removeProfilePhoto,
-                icon: const Icon(Icons.delete_outline),
-                label: const Text('Remove'),
-              ),
-          ],
-        ),
-      ],
+            child: CircleAvatar(
+              radius: 38,
+              backgroundColor: AppDesignSystem.surfaceVariant,
+              backgroundImage: _selectedImage != null
+                  ? FileImage(_selectedImage!)
+                  : (hasRemotePhoto
+                      ? NetworkImage(normalizeImageUrlForDisplay(user.photoUrl!))
+                      : null),
+              child: _selectedImage == null && !hasRemotePhoto
+                  ? Icon(Icons.person_rounded, size: 38, color: AppDesignSystem.primary)
+                  : null,
+            ),
+          ),
+          const SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Profile photo',
+                  style: AppDesignSystem.titleSmall.copyWith(
+                    color: AppDesignSystem.heading,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Use a clear photo so people can recognize your account.',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.onSurfaceSecondary,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    TextButton.icon(
+                      onPressed: _isSaving ? null : _pickImage,
+                      icon: const Icon(Icons.photo_camera_outlined, size: 17),
+                      label: const Text('Change'),
+                    ),
+                    if (hasRemotePhoto || _selectedImage != null)
+                      TextButton.icon(
+                        onPressed: _isSaving ? null : _removeProfilePhoto,
+                        icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                        label: const Text('Remove'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppDesignSystem.error,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -642,23 +760,33 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   }
 
   InputDecoration _inputDecoration(String label) {
+    final outline = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(15),
+      borderSide: BorderSide(
+        color: AppDesignSystem.outlineVariant.withValues(alpha: 0.85),
+      ),
+    );
     return InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
-      ),
+      labelStyle: TextStyle(color: AppDesignSystem.onSurfaceSecondary),
+      floatingLabelStyle: TextStyle(color: AppDesignSystem.primary),
+      border: outline,
+      enabledBorder: outline,
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppDesignSystem.warmGold),
+        borderRadius: BorderRadius.circular(15),
+        borderSide: BorderSide(color: AppDesignSystem.primary, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: BorderSide(color: AppDesignSystem.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: BorderSide(color: AppDesignSystem.error, width: 1.5),
       ),
       filled: true,
-      fillColor: AppDesignSystem.surfaceVariant,
+      fillColor: AppDesignSystem.surface.withValues(alpha: 0.72),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
     );
   }
 
@@ -673,6 +801,11 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       controller: controller,
       maxLines: maxLines,
       keyboardType: keyboardType,
+      textCapitalization: keyboardType == TextInputType.emailAddress ||
+              keyboardType == TextInputType.url
+          ? TextCapitalization.none
+          : TextCapitalization.words,
+      textInputAction: maxLines > 1 ? TextInputAction.newline : TextInputAction.next,
       validator: validator,
       decoration: _inputDecoration(label),
     );
