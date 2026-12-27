@@ -966,7 +966,6 @@ class AuthService extends StateNotifier<AuthState> {
       final response = await _client.auth.updateUser(
         UserAttributes(
           password: newPassword,
-          currentPassword: currentPassword,
           nonce: nonce,
         ),
       );
