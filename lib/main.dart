@@ -72,7 +72,6 @@ import 'package:zemen/core/database/app_database.dart';
 import 'package:zemen/core/sync/offline_first_initializer.dart';
 import 'package:zemen/core/sync/sync_scheduler.dart';
 import 'package:zemen/core/sync/background_sync_service.dart';
-import 'shared/presentation/screens/screen_capture_protection_demo_screen.dart';
 import 'shared/widgets/app_background.dart';
 
 import 'core/services/data_preloader.dart'; // Added for background data preloading
@@ -1013,11 +1012,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/size-guide',
         name: 'sizeGuide',
         builder: (context, state) => const SizeGuideScreen(),
-      ),
-      GoRoute(
-        path: '/screen-capture-protection-demo',
-        name: 'screenCaptureProtectionDemo',
-        builder: (context, state) => const ScreenCaptureProtectionDemoScreen(),
       ),
       GoRoute(
         path: '/my-info',
