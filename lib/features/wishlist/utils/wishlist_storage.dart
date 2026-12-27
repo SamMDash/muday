@@ -46,9 +46,11 @@ class WishlistStorage {
         }
       }
       if (!_isActiveUser(userId)) return [];
+      // Callers mutate this collection when adding/removing saved items.
+      // Return a growable copy so add/remove operations never throw.
       return rows
           .map((row) => CartItem.fromJson(row.payload))
-          .toList(growable: false);
+          .toList();
     } catch (_) {
       return [];
     }
@@ -140,6 +142,6 @@ class WishlistStorage {
     for (final item in localItems) {
       merged.putIfAbsent(item.productId, () => item);
     }
-    return merged.values.toList(growable: false);
+    return merged.values.toList();
   }
 }
