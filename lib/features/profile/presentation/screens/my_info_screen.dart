@@ -647,25 +647,6 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
   }
 
   Widget _buildProfilePhotoSection(user) {
-    final hasRemotePhoto = (user.photoUrl ?? '').isNotEmpty;
-    return Column(
-      children: [
-        CircleAvatar(
-          radius: 48,
-          backgroundImage:
-              _selectedImage != null
-                  ? FileImage(_selectedImage!)
-                  : (hasRemotePhoto
-                      ? NetworkImage(
-                        normalizeImageUrlForDisplay(user.photoUrl!),
-                      )
-                      : null),
-          child:
-              _selectedImage == null && !hasRemotePhoto
-                  ? const Icon(Icons.person, size: 48)
-                  : null,
-        ),
-        c  Widget _buildProfilePhotoSection(user) {
     final hasRemotePhoto = (user.photoUrl ?? '').trim().isNotEmpty;
     return Container(
       padding: const EdgeInsets.all(18),
@@ -744,21 +725,6 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     );
   }
 
-  Widget _sectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        title.toUpperCase(),
-        style: TextStyle(
-          fontWeight: FontWeight.w900,
-          fontSize: 12,
-          letterSpacing: 1.2,
-          color: AppDesignSystem.heading.withValues(alpha: 0.6),
-        ),
-      ),
-    );
-  }
-
   InputDecoration _inputDecoration(String label) {
     final outline = OutlineInputBorder(
       borderRadius: BorderRadius.circular(15),
@@ -805,7 +771,8 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
               keyboardType == TextInputType.url
           ? TextCapitalization.none
           : TextCapitalization.words,
-      textInputAction: maxLines > 1 ? TextInputAction.newline : TextInputAction.next,
+      textInputAction:
+          maxLines > 1 ? TextInputAction.newline : TextInputAction.next,
       validator: validator,
       decoration: _inputDecoration(label),
     );
