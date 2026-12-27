@@ -8,7 +8,7 @@ async function confirm(token:string){
  if(!/^[a-f0-9]{64}$/.test(token))return {ok:false,status:400,message:"This confirmation link is invalid or expired."};
  const url=Deno.env.get("SUPABASE_URL")??"",secret=key();if(!url||!secret)return {ok:false,status:500,message:"Account deletion is temporarily unavailable."};
  const db=createClient(url,secret,{auth:{autoRefreshToken:false,persistSession:false}});
- const {data:userId,error:consumeErr}=await db.schema("private").rpc("consume_account_deletion_request",{p_token_hash:await hash(token)});
+ const {data:userId,error:consumeErr}=await db.rpc("consume_account_deletion_request",{p_token_hash:await hash(token)});
  if(consumeErr||typeof userId!=="string")return {ok:false,status:410,message:"This link is invalid, expired, or has already been used."};
  const {error:ordersErr}=await db.from("orders").update({user_id:null}).eq("user_id",userId);
  if(ordersErr){console.error("Order anonymization failed",{code:ordersErr.code});return {ok:false,status:500,message:"Deletion could not be completed. Contact support."};}
