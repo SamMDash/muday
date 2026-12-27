@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_glass_surface.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
@@ -26,27 +27,21 @@ class CartItemWidget extends ConsumerWidget {
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
+            color: (Theme.of(context).brightness == Brightness.dark
+                    ? MudayBrandTokens.champagne
+                    : MudayBrandTokens.antiqueGold)
+                .withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark ? 0.13 : 0.12,
+                ),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppDesignSystem.warmGold.withValues(alpha: 0.15),
-              width: 1,
-            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
