@@ -868,6 +868,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _buildAccountIdentityCard(
             displayName: displayName,
             email: user?.email ?? '',
+            phoneNumber: user?.phoneNumber ?? '',
             photoUrl: user?.photoUrl ?? '',
             roleLabel: user?.isAdmin == true
                 ? 'ADMIN'
@@ -1000,36 +1001,40 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _buildAccountIdentityCard({
     required String displayName,
     required String email,
+    required String phoneNumber,
     required String photoUrl,
     required String roleLabel,
     required VoidCallback onEdit,
   }) {
     final hasPhoto = photoUrl.trim().isNotEmpty;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onEdit,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.42)),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.shadow.withValues(alpha: 0.22),
-            blurRadius: 22,
-            offset: const Offset(0, 8),
+        child: Ink(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: isDark
+                ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+                : MudayBrandTokens.antiqueGold.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: AppDesignSystem.warmGold.withValues(alpha: 0.20),
+            ),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+          child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppDesignSystem.warmGold, width: 2),
+                  border: Border.all(
+                    color: AppDesignSystem.warmGold.withValues(alpha: 0.85),
+                    width: 1.8,
+                  ),
                 ),
                 child: CircleAvatar(
                   radius: 34,
@@ -1045,82 +1050,79 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               : 'M',
                           style: TextStyle(
                             color: AppDesignSystem.primary,
-                            fontSize: 27,
+                            fontSize: 26,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                 ),
               ),
-              const Spacer(),
-              OutlinedButton.icon(
-                onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text('Edit profile'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppDesignSystem.heading,
-                  side: BorderSide(color: AppDesignSystem.outlineVariant),
-                  minimumSize: const Size(0, 42),
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Text(
-            displayName,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppDesignSystem.headlineSmall.copyWith(
-              color: AppDesignSystem.heading,
-              fontWeight: FontWeight.w800,
-              height: 1.1,
-            ),
-          ),
-          if (email.isNotEmpty) ...[
-            const SizedBox(height: 5),
-            Text(
-              email,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurfaceSecondary,
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.verified_user_outlined,
-                        size: 13, color: AppDesignSystem.primary),
-                    const SizedBox(width: 6),
                     Text(
-                      roleLabel,
-                      style: AppDesignSystem.labelSmall.copyWith(
-                        color: AppDesignSystem.primary,
+                      displayName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.titleMedium.copyWith(
+                        color: AppDesignSystem.heading,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 0.65,
+                      ),
+                    ),
+                    if (email.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceSecondary,
+                        ),
+                      ),
+                    ],
+                    if (phoneNumber.trim().isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        phoneNumber,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignSystem.bodySmall.copyWith(
+                          color: AppDesignSystem.onSurfaceSecondary,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 9),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.warmGold.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Text(
+                        roleLabel,
+                        style: AppDesignSystem.labelSmall.copyWith(
+                          color: AppDesignSystem.primary,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.55,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-
+              const SizedBox(width: 8),
+              Icon(
+                Icons.edit_outlined,
+                size: 19,
+                color: AppDesignSystem.primary,
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
