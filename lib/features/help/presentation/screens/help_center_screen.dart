@@ -1,6 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
@@ -97,31 +98,37 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                       // Search Bar
                                       ConstrainedBox(
                                         constraints: const BoxConstraints(maxWidth: 620),
-                                        child: TextField(
-                                          controller: _searchController,
-                                          onChanged: (val) => setState(() => _searchQuery = val.toLowerCase()),
-                                          decoration: InputDecoration(
-                                            hintText: 'Search for questions, delivery, sizes, artisan inquiries...',
-                                            prefixIcon: Icon(Icons.search, color: AppDesignSystem.heading),
-                                            filled: true,
-                                            fillColor: AppDesignSystem.surface,
-                                            border: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(16),
-                                              borderSide: BorderSide(
-                                                color: AppDesignSystem.primary.withValues(alpha: 0.3),
+                                        child: MudayGlassSurface(
+                                          borderRadius: 16,
+                                          blur: 16,
+                                          tintColor: Theme.of(context).brightness == Brightness.dark
+                                              ? MudayBrandTokens.champagne
+                                              : MudayBrandTokens.antiqueGold,
+                                          tintOpacity: Theme.of(context).brightness == Brightness.dark
+                                              ? 0.16
+                                              : 0.13,
+                                          borderColor: Theme.of(context).brightness == Brightness.dark
+                                              ? MudayBrandTokens.champagne
+                                              : MudayBrandTokens.bronze,
+                                          borderOpacity: 0.24,
+                                          shadow: false,
+                                          child: TextField(
+                                            controller: _searchController,
+                                            onChanged: (val) => setState(() => _searchQuery = val.toLowerCase()),
+                                            style: TextStyle(color: AppDesignSystem.heading),
+                                            cursorColor: AppDesignSystem.primary,
+                                            decoration: InputDecoration(
+                                              hintText: 'Search for questions, delivery, sizes, artisan inquiries...',
+                                              hintStyle: TextStyle(
+                                                color: AppDesignSystem.heading.withValues(alpha: 0.58),
                                               ),
-                                            ),
-                                            enabledBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(16),
-                                              borderSide: BorderSide(
-                                                color: AppDesignSystem.primary.withValues(alpha: 0.3),
-                                              ),
-                                            ),
-                                            focusedBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(16),
-                                              borderSide: BorderSide(
-                                                color: AppDesignSystem.heading,
-                                                width: 1.5,
+                                              prefixIcon: Icon(Icons.search, color: AppDesignSystem.heading),
+                                              border: InputBorder.none,
+                                              enabledBorder: InputBorder.none,
+                                              focusedBorder: InputBorder.none,
+                                              contentPadding: const EdgeInsets.symmetric(
+                                                horizontal: 16,
+                                                vertical: 17,
                                               ),
                                             ),
                                           ),
@@ -136,14 +143,20 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                 // FAQs
                                 _sectionHeader('FREQUENTLY ASKED QUESTIONS'),
                                 const SizedBox(height: 16),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: AppDesignSystem.surface,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: AppDesignSystem.primary.withValues(alpha: 0.2),
-                                    ),
-                                  ),
+                                MudayGlassSurface(
+                                  borderRadius: 18,
+                                  blur: 16,
+                                  tintColor: Theme.of(context).brightness == Brightness.dark
+                                      ? MudayBrandTokens.champagne
+                                      : MudayBrandTokens.antiqueGold,
+                                  tintOpacity: Theme.of(context).brightness == Brightness.dark
+                                      ? 0.14
+                                      : 0.12,
+                                  borderColor: Theme.of(context).brightness == Brightness.dark
+                                      ? MudayBrandTokens.champagne
+                                      : MudayBrandTokens.bronze,
+                                  borderOpacity: 0.22,
+                                  shadow: false,
                                   child: ListView.separated(
                                     shrinkWrap: true,
                                     physics: const NeverScrollableScrollPhysics(),
@@ -222,34 +235,24 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
   }
 
   Widget _buildAppBar(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            border: Border(
-              bottom: BorderSide(
-                color: AppDesignSystem.primary.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppDesignSystem.heading, size: 20),
-            ),
-            title: Text(
-              'Help & Customer Care',
-              style: AppDesignSystem.titleMedium.copyWith(
-                color: AppDesignSystem.heading,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      surfaceTintColor: Colors.transparent,
+      automaticallyImplyLeading: false,
+      leading: IconButton(
+        onPressed: () => Navigator.of(context).pop(),
+        icon: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: AppDesignSystem.primary,
+          size: 20,
+        ),
+      ),
+      title: Text(
+        'Help & Customer Care',
+        style: AppDesignSystem.titleMedium.copyWith(
+          color: AppDesignSystem.primary,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
