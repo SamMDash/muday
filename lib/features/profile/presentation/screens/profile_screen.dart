@@ -1205,10 +1205,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildMenuSection(List<Widget> items) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return MudayGlassSurface(
       borderRadius: 20,
-      blur: 16,
-      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.42 : 0.62,
+      blur: 0,
+      tintColor: isDark ? MudayBrandTokens.champagne : MudayBrandTokens.antiqueGold,
+      borderColor: isDark ? MudayBrandTokens.champagne : MudayBrandTokens.bronze,
+      tintOpacity: isDark ? 0.13 : 0.12,
+      borderOpacity: 0.20,
+      shadow: false,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
         child: Column(
