@@ -181,7 +181,9 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     }
 
     try {
-      final localItems = await WishlistStorage.getLocalWishlist(userId: ownerUserId);
+      final localItems = List<CartItem>.of(
+        await WishlistStorage.getLocalWishlist(userId: ownerUserId),
+      );
       if (_currentUserId != ownerUserId) return;
       if (!localItems.any((entry) => entry.productId == item.productId)) {
         localItems.add(item);
@@ -206,7 +208,9 @@ class WishlistNotifier extends StateNotifier<WishlistState> {
     }
     final ownerUserId = user.id;
     try {
-      final localItems = await WishlistStorage.getLocalWishlist(userId: ownerUserId);
+      final localItems = List<CartItem>.of(
+        await WishlistStorage.getLocalWishlist(userId: ownerUserId),
+      );
       if (_currentUserId != ownerUserId) return;
       localItems.removeWhere((item) => item.productId == productId);
       await WishlistStorage.saveLocalWishlist(
