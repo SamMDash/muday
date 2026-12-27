@@ -353,12 +353,13 @@ void main() {
       expect(file.existsSync(), isTrue);
       final content = file.readAsStringSync();
 
-      // Must anonymize orders rather than deleting or failing foreign keys
-      expect(content.contains('Anonymize historical orders'), isTrue);
-      expect(content.contains('.from("orders")'), isTrue);
-      expect(content.contains('.update({ user_id: null })'), isTrue);
-      // Must fail safely if anonymization or cleanup errors occur
-      expect(content.contains('throw new Error'), isTrue);
+      // Preserve historical orders by removing their direct user association.
+      expect(content.contains('db.from("orders").update({user_id:null})'), isTrue);
+      // Abort safely on order, personal-data cleanup, or Auth deletion errors.
+      expect(content.contains('if(ordersErr)'), isTrue);
+      expect(content.contains('if(error){console.error("Deletion cleanup failed"'), isTrue);
+      expect(content.contains('db.auth.admin.deleteUser(userId)'), isTrue);
+      expect(content.contains('if(error){console.error("Auth deletion failed"'), isTrue);
     });
   });
 }
