@@ -140,7 +140,6 @@ class _CountryRegionScreenState extends ConsumerState<CountryRegionScreen> {
                                                   ),
                                                 ],
                                               ),
-                                          ),
                                         ),
                                         const SizedBox(height: 12),
                                         Row(
