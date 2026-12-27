@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_glass_surface.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/auth/services/auth_service.dart';
@@ -440,6 +441,16 @@ class _CategoryCard extends StatelessWidget {
       onTap: onTap,
       child: MudayGlassSurface(
         borderRadius: AppDesignSystem.radiusLG,
+        blur: 0,
+        tintColor: Theme.of(context).brightness == Brightness.dark
+            ? MudayBrandTokens.champagne
+            : MudayBrandTokens.antiqueGold,
+        borderColor: Theme.of(context).brightness == Brightness.dark
+            ? MudayBrandTokens.champagne
+            : MudayBrandTokens.bronze,
+        tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.13 : 0.12,
+        borderOpacity: 0.20,
+        shadow: false,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
@@ -681,6 +692,16 @@ class _SubCategoryCard extends StatelessWidget {
       onTap: onTap,
       child: MudayGlassSurface(
         borderRadius: AppDesignSystem.radiusMD,
+        blur: 0,
+        tintColor: Theme.of(context).brightness == Brightness.dark
+            ? MudayBrandTokens.champagne
+            : MudayBrandTokens.antiqueGold,
+        borderColor: Theme.of(context).brightness == Brightness.dark
+            ? MudayBrandTokens.champagne
+            : MudayBrandTokens.bronze,
+        tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.13 : 0.12,
+        borderOpacity: 0.20,
+        shadow: false,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
         child: Row(
           children: [
