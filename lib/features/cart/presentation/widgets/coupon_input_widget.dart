@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import '../../utils/coupon_redemption_policy.dart';
 
 /// Explains the current coupon limitation without implying a discount is active.
@@ -14,11 +15,13 @@ class CouponInputWidget extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+          color: (Theme.of(context).brightness == Brightness.dark
+                  ? MudayBrandTokens.champagne
+                  : MudayBrandTokens.antiqueGold)
+              .withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark ? 0.13 : 0.12,
+              ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
