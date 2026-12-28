@@ -237,7 +237,12 @@ class _AdminContentReportsScreenState
       );
     }
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text('Content moderation'),
         actions: [
           IconButton(
