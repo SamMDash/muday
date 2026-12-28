@@ -19,6 +19,7 @@ import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/features/home/presentation/constants/home_screen_constants.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_brand_tokens.dart';
 import 'package:zemen/app/theme/theme_provider.dart';
 import 'package:zemen/core/utils/responsive_layout.dart';
 import 'package:zemen/shared/models/navigation_model.dart';
@@ -1154,17 +1155,19 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
           ),
           child: Column(
-        children: [
-          SizedBox(
-            height: appBar.maxExtent - appBarShrinkOffset,
-            child: appBar.build(context, appBarShrinkOffset, overlapsContent),
-          ),
-          SizedBox(
-            height: _categoryNavigationHeight,
-            child: NavigationSection(
-              tabController: tabController,
-              onTabChanged: onTabChanged,
-            ),
+            children: [
+              SizedBox(
+                height: appBar.maxExtent - appBarShrinkOffset,
+                child: appBar.build(context, appBarShrinkOffset, overlapsContent),
+              ),
+              SizedBox(
+                height: _categoryNavigationHeight,
+                child: NavigationSection(
+                  tabController: tabController,
+                  onTabChanged: onTabChanged,
+                ),
+              ),
+            ],
           ),
         ),
       ),
