@@ -116,7 +116,7 @@ class ResponsiveNavigationHeader extends ConsumerWidget {
     }
 
     // The header and catalogue canvas share one surface in both themes.
-    final headerGround = Theme.of(context).scaffoldBackgroundColor;
+    final headerGround = AppDesignSystem.surface;
 
     return Container(
       color: headerGround,
@@ -186,7 +186,7 @@ class StickyResponsiveNavigationDelegate
   ) {
     final bool currentlyScrolled = isScrolled || shrinkOffset > 0;
     return Container(
-      color: Colors.transparent,
+      color: AppDesignSystem.surface,
       child: ResponsiveNavigationHeader(
         tabController: tabController,
         onTabChanged: onTabChanged,
@@ -268,7 +268,7 @@ class CustomSliverAppBar extends SliverPersistentHeaderDelegate {
     final border = theme.dividerColor.withValues(alpha: 0.45);
 
     return Material(
-      color: theme.scaffoldBackgroundColor,
+      color: AppDesignSystem.surface,
       child: Column(
         children: [
           SizedBox(height: topInset),
@@ -574,7 +574,7 @@ class LargeScreenNavigationHeader extends ConsumerWidget {
     return Container(
       height: isScrolled ? 64 : 72,
       decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
+        color: AppDesignSystem.surface,
         border: Border(
           bottom: BorderSide(
             color: theme.dividerColor.withValues(alpha: 0.45),
