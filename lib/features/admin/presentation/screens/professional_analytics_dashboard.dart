@@ -216,7 +216,7 @@ class _ProfessionalAnalyticsDashboardState
   PreferredSizeWidget _buildAppBar() {
     final theme = Theme.of(context);
     return AppBar(
-      flexibleSpace: MudayGlassSurface(borderRadius: 0, blur: 18, tintOpacity: 0.42, borderOpacity: 0.22, shadow: false, child: const SizedBox.expand()),
+      flexibleSpace: MudayGlassSurface(borderRadius: 0, blur: 18, tintOpacity: 0.0, borderOpacity: 0.22, shadow: false, child: const SizedBox.expand()),
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
