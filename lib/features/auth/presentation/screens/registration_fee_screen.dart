@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/design/muday_glass_surface.dart';
 import '../../../../shared/presentation/screens/legal_document_screen.dart';
 import '../../services/auth_service.dart';
 import '../../../subscription/services/iap_service.dart';
@@ -25,7 +26,7 @@ class RegistrationFeeScreen extends ConsumerStatefulWidget {
 }
 
 class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
-  Color get _surface => AppDesignSystem.background;
+  Color get _surface => Theme.of(context).scaffoldBackgroundColor;
   Color get _onSurface => AppDesignSystem.onSurface;
   Color get _onSurfaceVariant => AppDesignSystem.onSurfaceVariant;
   Color get _surfaceContainerLow => AppDesignSystem.surfaceVariant;
@@ -169,24 +170,24 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
               children: [
                 const SizedBox(height: 12),
                 Center(
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: _surfaceContainerHigh,
-                      shape: BoxShape.circle,
-                    ),
+                  child: MudayGlassSurface(
+                    borderRadius: 32,
                     padding: const EdgeInsets.all(12),
-                    child: Center(
-                    child: Text(
-                      'M',
-                      style: GoogleFonts.notoSerif(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w800,
-                        color: _primary,
+                    shadow: true,
+                    child: SizedBox(
+                      width: 64,
+                      height: 64,
+                      child: Center(
+                        child: Text(
+                          'M',
+                          style: GoogleFonts.notoSerif(
+                            fontSize: 38,
+                            fontWeight: FontWeight.w800,
+                            color: _primary,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -194,7 +195,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                   'Direct Access to MUDAY',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.notoSerif(
-                    fontSize: 30,
+                    fontSize: 27,
                     fontWeight: FontWeight.w700,
                     color: _primary,
                     height: 1.1,
@@ -207,7 +208,7 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                     'Explore product listings, compare details and connect with sellers through the options available on MUDAY.',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.manrope(
-                      fontSize: 16,
+                      fontSize: 14,
                       color: _onSurfaceVariant,
                       height: 1.3,
                     ),
@@ -255,22 +256,11 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
                 ),
                 const SizedBox(height: 8),
                 const SizedBox(height: 24),
-                Container(
+                MudayGlassSurface(
+                  borderRadius: 22,
+                  blur: 16,
                   padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: _surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border(
-                      top: BorderSide(color: _primaryContainer, width: 2),
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x1A000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
+                  shadow: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -504,17 +494,25 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
     required String title,
     required String description,
   }) {
-    return Container(
+    return MudayGlassSurface(
+      borderRadius: 16,
+      blur: 12,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: _surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8),
-        border: Border(left: BorderSide(color: borderColor, width: 4)),
-      ),
+      shadow: false,
+      borderColor: borderColor,
+      borderOpacity: 0.42,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, size: 24, color: iconColor),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, size: 22, color: iconColor),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -547,50 +545,38 @@ class _RegistrationFeeScreenState extends ConsumerState<RegistrationFeeScreen> {
 
   Widget _unlockButton({bool isBusy = false, bool canPurchase = false}) {
     return SizedBox(
-      height: 50,
+      height: 52,
       width: double.infinity,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [_primary, _primaryContainer, _primary],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x33000000),
-              blurRadius: 6,
-              offset: Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: (isBusy || !canPurchase) ? null : _handleUnlockTap,
-            borderRadius: BorderRadius.circular(8),
-            child: Center(
-              child: isBusy
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    )
-                  : Text(
-                      canPurchase ? 'Unlock Full Access' : 'Store unavailable',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-            ),
+      child: FilledButton(
+        onPressed: (isBusy || !canPurchase) ? null : _handleUnlockTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: _primary,
+          foregroundColor: AppDesignSystem.onPrimary,
+          disabledBackgroundColor: _surfaceContainerHigh,
+          disabledForegroundColor: _onSurfaceVariant,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
           ),
         ),
+        child: isBusy
+            ? SizedBox(
+                width: 19,
+                height: 19,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppDesignSystem.onPrimary,
+                  ),
+                ),
+              )
+            : Text(
+                canPurchase ? 'Unlock Full Access' : 'Store unavailable',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
       ),
     );
   }
