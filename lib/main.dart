@@ -698,6 +698,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         return null; // Stay at root (TabsScreen)
       }
 
+      // Order history, details, and tracking contain paid-member purchase data.
+      // Keep this restriction at the router boundary so deep links cannot bypass
+      // the Profile screen's membership gate.
+      if (authState.hasLimitedAccess &&
+          (path == '/orders' || path.startsWith('/orders/'))) {
+        return '/profile';
+      }
+
       if (authState.pendingRegistrationFee) {
         if (path == '/search' || path.startsWith('/product')) {
           return null; // Allow browsing products
