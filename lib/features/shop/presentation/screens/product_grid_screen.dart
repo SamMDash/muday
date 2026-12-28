@@ -667,118 +667,224 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 
   Widget _buildTableOfContentsHeader() {
-    return Container(
-      color: AppDesignSystem.surface,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 42,
-            decoration: BoxDecoration(
-              color: AppDesignSystem.onSurface.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(AppDesignSystem.radius3XL),
-            ),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (_) => setState(_applyLocalFilters),
-              decoration: InputDecoration(
-                hintText: 'Find by name, brand, category, section, tag',
-                hintStyle: AppDesignSystem.bodySmall.copyWith(
-                  color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.6),
-                ),
-                prefixIcon: Icon(Icons.search, size: 19, color: AppDesignSystem.onSurfaceVariant),
-                suffixIcon:
-                    _searchController.text.isNotEmpty
-                        ? IconButton(
+    final hasActiveFilters =
+        _searchController.text.isNotEmpty ||
+        _browseView != _BrowseView.all ||
+        _sort != _ShopSort.newest;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      child: MudayGlassSurface(
+        borderRadius: 18,
+        blur: 16,
+        tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.46,
+        borderOpacity: 0.22,
+        shadow: false,
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 42,
+              child: TextField(
+                controller: _searchController,
+                onChanged: (_) => setState(_applyLocalFilters),
+                decoration: InputDecoration(
+                  hintText: 'Search this collection',
+                  hintStyle: AppDesignSystem.bodySmall.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant.withValues(alpha: 0.72),
+                  ),
+                  prefixIcon: Icon(Icons.search_rounded, size: 19, color: AppDesignSystem.onSurfaceVariant),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear search',
                           onPressed: () {
                             _searchController.clear();
                             setState(_applyLocalFilters);
                           },
-                          icon: Icon(Icons.clear, color: AppDesignSystem.onSurfaceVariant),
+                          icon: Icon(Icons.close_rounded, size: 18, color: AppDesignSystem.onSurfaceVariant),
                         )
-                        : null,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              style: AppDesignSystem.bodySmall,
-            ),
-          ),
-          const SizedBox(height: 9),
-          Wrap(
-            spacing: 7,
-            runSpacing: 6,
-            children: [
-              _browseChip('All', _BrowseView.all),
-              _browseChip('On Sale', _BrowseView.onSale),
-              _browseChip('Top Rated', _BrowseView.topRated),
-              _browseChip('New Arrivals', _BrowseView.newArrivals),
-              _browseChip('In Stock', _BrowseView.inStock),
-            ],
-          ),
-          const SizedBox(height: 7),
-          Row(
-            children: [
-              Text(
-                'Sort',
-                style: AppDesignSystem.labelSmall.copyWith(
-                  fontWeight: FontWeight.w700,
+                      : null,
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.045),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: BorderSide(color: AppDesignSystem.primary.withValues(alpha: 0.55)),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 ),
+                style: AppDesignSystem.bodySmall,
               ),
-              const SizedBox(width: 8),
-              PopupMenuButton<_ShopSort>(
-                onSelected:
-                    (value) => setState(() {
+            ),
+            const SizedBox(height: 9),
+            Row(
+              children: [
+                Expanded(
+                  child: PopupMenuButton<_BrowseView>(
+                    tooltip: 'Filter products',
+                    onSelected: (value) => setState(() {
+                      _browseView = value;
+                      _applyLocalFilters();
+                    }),
+                    itemBuilder: (_) => [
+                      _browseMenuItem(_BrowseView.all, 'All products'),
+                      _browseMenuItem(_BrowseView.onSale, 'On sale'),
+                      _browseMenuItem(_BrowseView.topRated, 'Top rated'),
+                      _browseMenuItem(_BrowseView.newArrivals, 'New arrivals'),
+                      _browseMenuItem(_BrowseView.inStock, 'In stock'),
+                    ],
+                    child: _catalogControl(
+                      icon: Icons.tune_rounded,
+                      label: _browseLabel(_browseView),
+                      selected: _browseView != _BrowseView.all,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: PopupMenuButton<_ShopSort>(
+                    tooltip: 'Sort products',
+                    onSelected: (value) => setState(() {
                       _sort = value;
                       _applyLocalFilters();
                     }),
-                itemBuilder: (_) => [
-                  _sortMenuItem(_ShopSort.newest, 'Newest'),
-                  _sortMenuItem(_ShopSort.popular, 'Most Popular'),
-                  _sortMenuItem(_ShopSort.rating, 'Highest Rated'),
-                  _sortMenuItem(_ShopSort.priceLow, 'Price: Low to High'),
-                  _sortMenuItem(_ShopSort.priceHigh, 'Price: High to Low'),
-                  _sortMenuItem(_ShopSort.nameAZ, 'Name A–Z'),
-                ],
-                child: Chip(
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0),
-                  labelPadding: const EdgeInsets.only(left: 2, right: 5),
-                  avatar: const Icon(Icons.sort, size: 14),
-                  label: Text(
-                    _sortLabel(_sort),
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                    itemBuilder: (_) => [
+                      _sortMenuItem(_ShopSort.newest, 'Newest'),
+                      _sortMenuItem(_ShopSort.popular, 'Most Popular'),
+                      _sortMenuItem(_ShopSort.rating, 'Highest Rated'),
+                      _sortMenuItem(_ShopSort.priceLow, 'Price: Low to High'),
+                      _sortMenuItem(_ShopSort.priceHigh, 'Price: High to Low'),
+                      _sortMenuItem(_ShopSort.nameAZ, 'Name A–Z'),
+                    ],
+                    child: _catalogControl(
+                      icon: Icons.swap_vert_rounded,
+                      label: _sortLabel(_sort),
+                      selected: _sort != _ShopSort.newest,
+                    ),
                   ),
                 ),
-              ),
-              const Spacer(),
-              if (_searchController.text.isNotEmpty ||
-                  _browseView != _BrowseView.all ||
-                  _sort != _ShopSort.newest)
-                TextButton(
-                  onPressed: () {
-                    setState(() {
+                if (hasActiveFilters) ...[
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Reset filters',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () {
                       _searchController.clear();
-                      _browseView = _BrowseView.all;
-                      _sort = _ShopSort.newest;
-                      _applyLocalFilters();
-                    });
-                  },
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      setState(() {
+                        _browseView = _BrowseView.all;
+                        _sort = _ShopSort.newest;
+                        _applyLocalFilters();
+                      });
+                    },
+                    icon: Icon(Icons.restart_alt_rounded, color: AppDesignSystem.primary, size: 21),
                   ),
-                  child: const Text(
-                    'Reset',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                ],
+              ],
+            ),
+            const SizedBox(height: 7),
+            Row(
+              children: [
+                Text(
+                  '${_visibleProducts.length} items',
+                  style: AppDesignSystem.labelSmall.copyWith(
+                    color: AppDesignSystem.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-            ],
+                const Spacer(),
+                if (_browseView != _BrowseView.all)
+                  Text(
+                    _browseLabel(_browseView),
+                    style: AppDesignSystem.labelSmall.copyWith(
+                      color: AppDesignSystem.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _catalogControl({
+    required IconData icon,
+    required String label,
+    required bool selected,
+  }) {
+    return Container(
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: selected
+            ? AppDesignSystem.primary.withValues(alpha: 0.13)
+            : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.045),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: selected
+              ? AppDesignSystem.primary.withValues(alpha: 0.42)
+              : AppDesignSystem.border.withValues(alpha: 0.28),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 16, color: selected ? AppDesignSystem.primary : AppDesignSystem.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppDesignSystem.labelSmall.copyWith(
+                color: selected ? AppDesignSystem.primary : AppDesignSystem.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
+          const SizedBox(width: 3),
+          Icon(Icons.keyboard_arrow_down_rounded, size: 17, color: AppDesignSystem.onSurfaceVariant),
+        ],
+      ),
+    );
+  }
+
+  String _browseLabel(_BrowseView value) {
+    switch (value) {
+      case _BrowseView.all:
+        return 'All products';
+      case _BrowseView.onSale:
+        return 'On sale';
+      case _BrowseView.topRated:
+        return 'Top rated';
+      case _BrowseView.newArrivals:
+        return 'New arrivals';
+      case _BrowseView.inStock:
+        return 'In stock';
+    }
+  }
+
+  PopupMenuItem<_BrowseView> _browseMenuItem(_BrowseView value, String label) {
+    return PopupMenuItem(
+      value: value,
+      height: 42,
+      child: Row(
+        children: [
+          Icon(
+            _browseView == value ? Icons.radio_button_checked : Icons.radio_button_off,
+            size: 17,
+            color: _browseView == value ? AppDesignSystem.primary : AppDesignSystem.onSurfaceVariant,
+          ),
+          const SizedBox(width: 9),
+          Text(label, style: const TextStyle(fontSize: 13)),
         ],
       ),
     );
