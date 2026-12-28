@@ -1357,7 +1357,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       borderOpacity: 0.48,
       shadow: false,
       padding: EdgeInsets.zero,
-      child: return TweenAnimationBuilder<double>(
+      child: TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
@@ -1529,7 +1529,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       borderOpacity: 0.48,
       shadow: false,
       padding: EdgeInsets.zero,
-      child: return TweenAnimationBuilder<double>(
+      child: TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
@@ -1706,7 +1706,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       borderOpacity: 0.48,
       shadow: false,
       padding: EdgeInsets.zero,
-      child: return TweenAnimationBuilder<double>(
+      child: TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
@@ -1799,7 +1799,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       borderOpacity: 0.48,
       shadow: false,
       padding: EdgeInsets.zero,
-      child: return TweenAnimationBuilder<double>(
+      child: TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
