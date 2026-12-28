@@ -902,7 +902,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             ),
             elevation: 0,
             scrolledUnderElevation: 0,
-            backgroundColor: AppDesignSystem.background,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
             foregroundColor: AppDesignSystem.onBackground,
             title: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
