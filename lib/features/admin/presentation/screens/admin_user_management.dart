@@ -930,14 +930,14 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
         : 'Payment not applicable';
     final sellerBadge = _sellerBadgeText(user);
 
-    return Container(
+    return MudayGlassSurface(
       margin: const EdgeInsets.only(bottom: 11),
       padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.8)),
-      ),
+      borderRadius: 18,
+      blur: 14,
+      tintOpacity: 0.70,
+      borderOpacity: 0.48,
+      shadow: false,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           CircleAvatar(
