@@ -247,71 +247,101 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
   }
 
   void _openImageZoomModal(String imagePath, String title) {
-    showDialog(
+    showGeneralDialog<void>(
       context: context,
-      barrierColor: AppDesignSystem.heading,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(12),
-        child: Stack(
-          alignment: Alignment.topRight,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: AppDesignSystem.surface,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: Row(
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppDesignSystem.heading,
-                          ),
-                        ),
-                        const Spacer(),
-                        IconButton(
-                          icon: Icon(Icons.close_rounded, color: AppDesignSystem.heading),
-                          onPressed: () => Navigator.pop(ctx),
-                        ),
-                      ],
+      barrierDismissible: false,
+      barrierLabel: 'Close image viewer',
+      barrierColor: Colors.black,
+      transitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (dialogContext, animation, secondaryAnimation) {
+        final screenSize = MediaQuery.of(dialogContext).size;
+        return Scaffold(
+          backgroundColor: Colors.black,
+          body: SafeArea(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // The chart uses the entire available screen. InteractiveViewer
+                // keeps pinch-to-zoom and panning without a dialog/card frame.
+                InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 5,
+                  boundaryMargin: const EdgeInsets.all(48),
+                  clipBehavior: Clip.none,
+                  child: SizedBox(
+                    width: screenSize.width,
+                    height: screenSize.height,
+                    child: Image.asset(
+                      imagePath,
+                      fit: BoxFit.contain,
                     ),
                   ),
-                  const Divider(height: 1),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.65,
-                      child: InteractiveViewer(
-                        minScale: 0.8,
-                        maxScale: 4.0,
-                        child: Image.asset(
-                          imagePath,
-                          fit: BoxFit.contain,
+                ),
+                Positioned(
+                  top: 8,
+                  left: 16,
+                  right: 64,
+                  child: IgnorePointer(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        shadows: [Shadow(color: Colors.black87, blurRadius: 8)],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  right: 8,
+                  child: IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black54,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ),
+                Positioned(
+                  bottom: 18,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          child: Text(
+                            'Pinch to zoom  •  Drag to move',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Pinch or double tap to zoom chart',
-                    style: TextStyle(fontSize: 12, color: AppDesignSystem.onSurfaceSecondary),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(opacity: animation, child: child);
+      },
     );
   }
 
