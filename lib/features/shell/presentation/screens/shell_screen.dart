@@ -126,12 +126,28 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       }
     });
 
+    final authState = ref.watch(authServiceProvider);
+    final isPreviewAccess =
+        authState.pendingRegistrationFee || authState.hasLimitedAccess;
+    final liftActionAbovePreviewBanner =
+        selectedIndex == 0 && isPreviewAccess;
+
     return Scaffold(
       body: IndexedStack(index: selectedIndex, children: _screens),
       // The application-level WebsiteFrame supplies web navigation. The
       // native app retains its own bottom tabs and contextual floating action.
       bottomNavigationBar: kIsWeb ? null : const ShellNavigation(),
-      floatingActionButton: kIsWeb ? null : _buildFloatingActionButton(),
+      floatingActionButton: kIsWeb
+          ? null
+          : Padding(
+              // The Home screen owns a full-width membership prompt. Lift the
+              // contextual action above it so neither control obscures the other.
+              padding: EdgeInsets.only(
+                bottom: liftActionAbovePreviewBanner ? 112 : 0,
+              ),
+              child: _buildFloatingActionButton(),
+            ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
@@ -158,24 +174,34 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final user = authState.user;
 
     if (user?.isSeller == true || user?.isAdmin == true) {
-      return FloatingActionButton(
+      return FloatingActionButton.extended(
         onPressed: () {
           context.pushNamed('addProduct');
         },
         tooltip: 'Add Product',
         backgroundColor: AppDesignSystem.primary,
         foregroundColor: AppDesignSystem.onPrimary,
-        child: const Icon(Icons.add),
+        elevation: 3,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          'Add product',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
       );
     }
 
     if (user?.isBuyer == true) {
-      return FloatingActionButton(
+      return FloatingActionButton.extended(
         onPressed: _shareAppLink,
         tooltip: 'Share app',
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        child: const Icon(Icons.share_rounded),
+        backgroundColor: AppDesignSystem.primary,
+        foregroundColor: AppDesignSystem.onPrimary,
+        elevation: 3,
+        icon: const Icon(Icons.share_rounded),
+        label: const Text(
+          'Share app',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
       );
     }
 
