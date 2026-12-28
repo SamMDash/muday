@@ -392,7 +392,7 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                           SliverPersistentHeader(
                             pinned: true,
                             delegate: _SizeGuideGenderHeaderDelegate(
-                              height: 68,
+                              height: 76,
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                                 child: _buildGenderSelector(),
@@ -666,20 +666,11 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
         : 'Enter your body dimensions for Habesha Kemis, dresses, and traditional attire.';
     final unitLabel = _unit == MeasurementUnit.cm ? 'cm' : 'in';
 
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.border,
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.12)),
-      ),
+      borderRadius: 20,
+      blur: 14,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.76 : 0.88,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -934,25 +925,35 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    alignment: Alignment.center,
-                    margin: const EdgeInsets.only(top: 1, right: 10),
-                    decoration: BoxDecoration(
-                      color: AppDesignSystem.primary,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.45)),
-                    ),
-                    child: Text(
-                      isMale ? '${index + 1}' : '${index + 1}',
-                      style: TextStyle(
-                        color: AppDesignSystem.onPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 11,
+                  if (!isMale)
+                    Container(
+                      width: 24,
+                      height: 24,
+                      alignment: Alignment.center,
+                      margin: const EdgeInsets.only(top: 1, right: 10),
+                      decoration: BoxDecoration(
+                        color: AppDesignSystem.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.45)),
+                      ),
+                      child: Text(
+                        '${index + 1}',
+                        style: TextStyle(
+                          color: AppDesignSystem.onPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, right: 10),
+                      child: Icon(
+                        Icons.straighten_rounded,
+                        size: 18,
+                        color: AppDesignSystem.primary,
                       ),
                     ),
-                  ),
                   Expanded(
                     child: Text(
                       instructions[index],
