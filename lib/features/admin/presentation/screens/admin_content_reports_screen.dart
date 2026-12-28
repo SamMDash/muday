@@ -224,7 +224,15 @@ class _AdminContentReportsScreenState
     final theme = Theme.of(context);
     if (!isAdmin) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Content moderation')),
+        appBar: AppBar(
+            flexibleSpace: MudayGlassSurface(
+              borderRadius: 0,
+              blur: 18,
+              tintOpacity: 0.42,
+              borderOpacity: 0.22,
+              shadow: false,
+              child: const SizedBox.expand(),
+            ),title: const Text('Content moderation')),
         body: const Center(child: Text('Administrator access is required.')),
       );
     }
