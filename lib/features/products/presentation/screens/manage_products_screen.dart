@@ -760,19 +760,21 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: AppDesignSystem.surface,
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: canEdit
               ? () => context.pushNamed('editProduct', pathParameters: {'id': product.id})
               : null,
-          child: Container(
+          child: MudayGlassSurface(
             padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppDesignSystem.outlineVariant),
-            ),
+            borderRadius: 18,
+            blur: 14,
+            tintOpacity: 0.70,
+            borderOpacity: 0.48,
+            shadow: false,
+            child: Column(
             child: Column(
               children: [
                 Row(
