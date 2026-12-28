@@ -114,7 +114,12 @@ class _AdminCrashReportsScreenState
     }
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text('Crash reports'),
         actions: [
           IconButton(
