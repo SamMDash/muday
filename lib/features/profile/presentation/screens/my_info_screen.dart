@@ -52,9 +52,15 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     _loadFromUser();
   }
 
+  Map<String, dynamic> _asStringMap(Object? value) {
+    if (value is Map<String, dynamic>) return value;
+    if (value is Map) return Map<String, dynamic>.from(value);
+    return <String, dynamic>{};
+  }
+
   void _loadFromUser() {
     final user = ref.read(authServiceProvider).user;
-    if (user == null) return;
+    if (user == null || _loadedUserId == user.id) return;
 
     _loadedUserId = user.id;
 
@@ -63,7 +69,7 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
     _personalPhoneController.text = user.phoneNumber ?? '';
 
     if (user.isSeller) {
-      final sellerProfile = user.sellerProfile ?? {};
+      final sellerProfile = _asStringMap(user.sellerProfile);
       _businessNameController.text = '${sellerProfile['businessName'] ?? ''}';
       _businessDescriptionController.text =
           '${sellerProfile['businessDescription'] ?? ''}';
@@ -74,13 +80,13 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       _selectedCategory =
           _categories.contains(normalizedCategory) ? normalizedCategory : null;
 
-      final address = sellerProfile['businessAddress'] as Map<String, dynamic>?;
+      final address = _asStringMap(sellerProfile['businessAddress']);
       _streetController.text = '${address?['street'] ?? ''}';
       _cityController.text = '${address?['city'] ?? ''}';
       _regionController.text = '${address?['region'] ?? ''}';
       _businessPhoneController.text = '${address?['phone'] ?? ''}';
 
-      final social = sellerProfile['socialMedia'] as Map<String, dynamic>?;
+      final social = _asStringMap(sellerProfile['socialMedia']);
       _instagramController.text = '${social?['instagram'] ?? ''}';
       _facebookController.text = '${social?['facebook'] ?? ''}';
       _telegramController.text = '${social?['telegram'] ?? ''}';
@@ -92,16 +98,6 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
           ..clear()
           ..addAll(specialties.map((e) => '$e').where((e) => e.isNotEmpty));
       }
-    }
-  }
-
-  void _syncFormFromUserIfNeeded() {
-    final user = ref.read(authServiceProvider).user;
-    if (user == null || _loadedUserId == user.id) return;
-
-    _loadFromUser();
-    if (mounted) {
-      setState(() {});
     }
   }
 
@@ -307,9 +303,13 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
       );
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _syncFormFromUserIfNeeded();
-    });
+    // Hydrate controllers as soon as the authenticated profile is available.
+    // This avoids a first-frame race when auth restoration completes after
+    // this route is created; the form layout itself never waits on a network
+    // profile refresh.
+    if (_loadedUserId != user.id) {
+      _loadFromUser();
+    }
 
     final horizontalPadding =
         AppDesignSystem.getResponsivePadding(context).left.clamp(16.0, 32.0);
