@@ -203,7 +203,7 @@ class _ProfessionalAnalyticsDashboardState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: Colors.transparent,
       appBar: _buildAppBar(),
       body: _isLoading
           ? _buildLoadingState()
@@ -217,9 +217,10 @@ class _ProfessionalAnalyticsDashboardState
     final theme = Theme.of(context);
     return AppBar(
       flexibleSpace: MudayGlassSurface(borderRadius: 0, blur: 18, tintOpacity: 0.42, borderOpacity: 0.22, shadow: false, child: const SizedBox.expand()),
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
       titleSpacing: 20,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
