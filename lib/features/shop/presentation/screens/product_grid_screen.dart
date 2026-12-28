@@ -271,9 +271,9 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppDesignSystem.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         titleSpacing: 0,
