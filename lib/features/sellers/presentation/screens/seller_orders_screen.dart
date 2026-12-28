@@ -183,8 +183,9 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant)),
+        color: theme.colorScheme.surface.withValues(alpha: 0.58),
+        border: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45))),
+        backgroundBlendMode: BlendMode.srcOver,
       ),
       child: Row(
         children: [
