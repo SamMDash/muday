@@ -219,7 +219,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _desktopAccountNavItem(
                 icon: Icons.receipt_long_outlined,
                 title: 'My Orders',
-                onTap: () => context.push('/orders'),
+                onTap: () {
+                  if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                    _openRegistrationFeeGate();
+                    return;
+                  }
+                  context.push('/orders');
+                },
               ),
               _desktopAccountNavItem(
                 icon: Icons.payment_outlined,
@@ -893,7 +899,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _buildMenuSection([
             _buildMenuItem(context, icon: Icons.receipt_long_outlined,
               title: 'My orders', subtitle: 'View purchases and follow delivery progress',
-              onTap: () => context.push('/orders')),
+              onTap: () {
+                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                  _openRegistrationFeeGate();
+                  return;
+                }
+                context.push('/orders');
+              }),
             _buildMenuItem(context, icon: Icons.notifications_active_outlined,
               title: 'Notify me list', subtitle: 'Products you asked us to watch',
               onTap: () => context.push('/notify-me-list')),
@@ -912,7 +924,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _buildMenuSection([
             _buildMenuItem(context, icon: Icons.chat_bubble_outline_rounded,
               title: 'Messages', subtitle: 'Conversations with sellers and support',
-              onTap: () => context.push('/chats'),
+              onTap: () {
+                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
+                  _openRegistrationFeeGate();
+                  return;
+                }
+                context.push('/chats');
+              },
               trailing: Consumer(builder: (context, ref, _) {
                 final count = ref.watch(chatProvider).unreadCount;
                 return count > 0 ? _buildBadgeTrailing(count)
