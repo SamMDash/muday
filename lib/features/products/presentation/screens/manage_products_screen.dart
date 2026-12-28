@@ -417,7 +417,7 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: Colors.transparent,
       body: Stack(
         children: [
           SafeArea(
@@ -471,9 +471,9 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 16, 12),
       decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
+        color: Colors.transparent,
         border: Border(
-          bottom: BorderSide(color: AppDesignSystem.outlineVariant),
+          bottom: BorderSide(color: AppDesignSystem.outlineVariant.withValues(alpha: 0.28)),
         ),
       ),
       child: Row(
