@@ -143,7 +143,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               // The Home screen owns a full-width membership prompt. Lift the
               // contextual action above it so neither control obscures the other.
               padding: EdgeInsets.only(
-                bottom: liftActionAbovePreviewBanner ? 112 : 0,
+                bottom: liftActionAbovePreviewBanner ? 176 : 0,
               ),
               child: _buildFloatingActionButton(),
             ),
