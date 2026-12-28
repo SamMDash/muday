@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design/app_design_system.dart';
@@ -72,6 +73,14 @@ class SellerDashboardScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+            flexibleSpace: MudayGlassSurface(
+              borderRadius: 0,
+              blur: 18,
+              tintOpacity: 0.42,
+              borderOpacity: 0.22,
+              shadow: false,
+              child: const SizedBox.expand(),
+            ),
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
