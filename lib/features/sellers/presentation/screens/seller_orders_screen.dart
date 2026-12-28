@@ -180,7 +180,14 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
 
   Widget _buildAppBar(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
+    return MudayGlassSurface(
+      borderRadius: 0,
+      blur: 18,
+      tintOpacity: 0.42,
+      borderOpacity: 0.22,
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: Container(
       padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface.withValues(alpha: 0.58),
@@ -214,7 +221,8 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
           ),
         ],
       ),
-    );
+    )
+    );;
   }
 
   Widget _buildFilterChips(String activeFilter, Map<String, dynamic>? summary) {
