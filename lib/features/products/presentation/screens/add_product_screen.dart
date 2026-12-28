@@ -1077,9 +1077,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             margin: const EdgeInsets.all(24),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
+              color: AppDesignSystem.surface.withValues(alpha: 0.68),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppDesignSystem.outlineVariant),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.28)),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.2),
@@ -1365,9 +1365,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Container(
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
+              color: AppDesignSystem.surface.withValues(alpha: 0.68),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppDesignSystem.outlineVariant),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.28)),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.08),
@@ -1518,7 +1518,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         );
       },
     )
-    );;
+     );
   }
 
   Widget _buildBasicInfoSection() {
@@ -1537,9 +1537,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Container(
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
+              color: AppDesignSystem.surface.withValues(alpha: 0.68),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppDesignSystem.outlineVariant),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.28)),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.08),
@@ -1695,7 +1695,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         );
       },
     )
-    );;
+     );
   }
 
   Widget _buildImagesSection() {
@@ -1714,9 +1714,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Container(
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
+              color: AppDesignSystem.surface.withValues(alpha: 0.68),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppDesignSystem.outlineVariant),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.28)),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.08),
@@ -1788,7 +1788,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         );
       },
     )
-    );;
+     );
   }
 
   Widget _buildVariantsSection() {
@@ -1807,9 +1807,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           opacity: value,
           child: Container(
             decoration: BoxDecoration(
-              color: AppDesignSystem.surface,
+              color: AppDesignSystem.surface.withValues(alpha: 0.68),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppDesignSystem.outlineVariant),
+              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.28)),
               boxShadow: [
                 BoxShadow(
                   color: AppDesignSystem.shadow.withValues(alpha: 0.08),
@@ -1844,7 +1844,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         );
       },
     )
-    );;
+     );
   }
 
   /// Build live product preview using ProductCard
