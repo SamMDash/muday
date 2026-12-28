@@ -15,7 +15,7 @@ Future<bool?> showRegistrationFeeModalSheet(
       return FractionallySizedBox(
         heightFactor: 0.94,
         child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           child: RegistrationFeeScreen(
             feeAmount: feeAmount,
             isModalBottomSheet: true,
