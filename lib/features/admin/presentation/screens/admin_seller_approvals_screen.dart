@@ -201,7 +201,7 @@ class _AdminSellerApprovalsScreenState
     final theme = Theme.of(context);
     final isDesktop = WebLayout.isDesktopWeb(context);
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
             flexibleSpace: MudayGlassSurface(
               borderRadius: 0,
@@ -211,9 +211,10 @@ class _AdminSellerApprovalsScreenState
               shadow: false,
               child: const SizedBox.expand(),
             ),
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         titleSpacing: 20,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
