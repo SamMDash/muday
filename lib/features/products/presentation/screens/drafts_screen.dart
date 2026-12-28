@@ -117,12 +117,14 @@ class _DraftsScreenState extends State<DraftsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         flexibleSpace: MudayGlassSurface(borderRadius: 0, blur: 18, tintOpacity: 0.42, borderOpacity: 0.22, shadow: false, child: const SizedBox.expand()),
-        backgroundColor: AppDesignSystem.surface,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: AppDesignSystem.heading,
         elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text('Product Drafts'),
         actions: [
           if (_drafts.isNotEmpty)
@@ -187,14 +189,13 @@ class _DraftsScreenState extends State<DraftsScreen> {
       'MMM dd, yyyy • HH:mm',
     ).format(draft.updatedAt);
 
-    return Card(
+    return MudayGlassSurface(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      color: AppDesignSystem.surface.withValues(alpha: 0.68),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppDesignSystem.outlineVariant.withValues(alpha: 0.55)),
-      ),
+      padding: EdgeInsets.zero,
+      borderRadius: 16,
+      blur: 16,
+      tintOpacity: 0.34,
+      borderOpacity: 0.30,
       child: InkWell(
         onTap: () {
           // Navigate back with the draft ID to load it
