@@ -55,11 +55,12 @@ class SellerAnalyticsScreen extends ConsumerWidget {
     final isDesktop = WebLayout.isDesktopWeb(context);
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           tooltip: 'Back',
           onPressed: () => context.pop(),
