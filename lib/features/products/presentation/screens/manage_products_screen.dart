@@ -775,7 +775,6 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             borderOpacity: 0.48,
             shadow: false,
             child: Column(
-            child: Column(
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
