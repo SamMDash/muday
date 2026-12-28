@@ -702,7 +702,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Keep this restriction at the router boundary so deep links cannot bypass
       // the Profile screen's membership gate.
       if (authState.hasLimitedAccess &&
-          (path == '/orders' || path.startsWith('/orders/'))) {
+          (path == '/orders' ||
+              path.startsWith('/orders/') ||
+              path == '/chats' ||
+              path.endsWith('/chat'))) {
         return '/profile';
       }
 
