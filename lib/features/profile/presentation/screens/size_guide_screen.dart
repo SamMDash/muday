@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
@@ -381,30 +382,37 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                           const WebFooter(),
                         ],
                       )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                        children: [
-                          _buildIntroHeader(),
-                          const SizedBox(height: 16),
-
-                          // 1. Gender / Sex Selection
-                          _buildGenderSelector(),
-                          const SizedBox(height: 16),
-
-                          // 2. Size Guide Diagram & Chart Image
-                          _buildSizeGuideImageCard(imagePath, chartTitle),
-                          const SizedBox(height: 20),
-
-                          // 3. Measurement Input Fields for the Selected Sex
-                          _buildMeasurementInputCard(isMale),
-                          const SizedBox(height: 20),
-
-                          // 4. How To Measure Guidance
-                          _buildHowToMeasureCard(isMale),
-                          const SizedBox(height: 24),
-
-                          // 5. Share Action Button
-                          _buildBottomActions(),
+                    : CustomScrollView(
+                        key: const PageStorageKey<String>('size-guide-scroll'),
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                            sliver: SliverToBoxAdapter(child: _buildIntroHeader()),
+                          ),
+                          SliverPersistentHeader(
+                            pinned: true,
+                            delegate: _SizeGuideGenderHeaderDelegate(
+                              height: 68,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                                child: _buildGenderSelector(),
+                              ),
+                            ),
+                          ),
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                            sliver: SliverList(
+                              delegate: SliverChildListDelegate([
+                                _buildSizeGuideImageCard(imagePath, chartTitle),
+                                const SizedBox(height: 20),
+                                _buildMeasurementInputCard(isMale),
+                                const SizedBox(height: 20),
+                                _buildHowToMeasureCard(isMale),
+                                const SizedBox(height: 24),
+                                _buildBottomActions(),
+                              ]),
+                            ),
+                          ),
                         ],
                       ),
               ),
@@ -469,19 +477,11 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
   Widget _buildGenderSelector() {
     final isMale = _selectedGender == GenderSelection.male;
 
-    return Container(
+    return MudayGlassSurface(
+      borderRadius: 16,
+      blur: 18,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.72 : 0.82,
       padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.border,
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
       child: Row(
         children: [
           Expanded(
@@ -556,19 +556,10 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
   }
 
   Widget _buildSizeGuideImageCard(String imagePath, String title) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.border,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
-      ),
+    return MudayGlassSurface(
+      borderRadius: 20,
+      blur: 16,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.72 : 0.84,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -888,31 +879,36 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
   }
 
   Widget _buildHowToMeasureCard(bool isMale) {
+    // Women's numbering intentionally follows the five numbered callouts on
+    // female_size_guide.jpg. The men's diagram uses text labels rather than
+    // numbered callouts, so its guidance follows the chart's visual label order.
     final instructions = isMale
         ? [
-            'Chest — Wrap tape around the fullest part of your chest, keeping tape horizontal under arms.',
-            'Waist — Measure around your natural waistline where your trousers normally rest.',
-            'Hip — Measure around the fullest part of your hips with feet together.',
-            'Shoulder Width — Measure straight across the back from the edge of one shoulder bone to the other.',
-            'Sleeve Length — Measure from the tip of your shoulder down to your wrist with arm relaxed.',
-            'Pants / Trouser Length — Measure from your waistline down the outside of your leg to the top of your shoes.',
+            'Collar / Neck — Measure around the base of the neck where the shirt collar sits.',
+            'Shoulder Width — Measure across the back from one shoulder point to the other.',
+            'Chest — Measure around the fullest part of the chest, keeping the tape level under the arms.',
+            'Sleeve Length — Measure from the shoulder point down to the wrist with the arm relaxed.',
+            'Shirt Length — Measure from the highest shoulder point down to the desired shirt hem.',
+            'Waist — Measure around the waist at the level where the trousers are normally worn.',
+            'Hip — Measure around the fullest part of the hips.',
+            'Rise — Measure from the front waist, through the crotch, to the back waist.',
+            'Thigh Width — Measure around the fullest part of one upper thigh.',
+            'Trouser / Outseam Length — Measure from the side of the waist down to the desired trouser hem.',
+            'Leg Opening — Measure around the trouser hem opening.',
           ]
         : [
-            'Bust — Wrap tape around the fullest part of your bust, keeping the tape level across the back.',
-            'Waist — Measure around your natural waistline, typically the narrowest point above your navel.',
-            'Hip — Stand with feet together and measure around the widest part of your hips/buttocks.',
-            'Shoulder Width — Measure straight across your upper back from shoulder seam to shoulder seam.',
-            'Sleeve Length — From the top outer shoulder seam down to your wrist bone.',
-            'Dress / Kemis Length — Stand straight and measure from the top of your shoulder down to the floor (or desired hemline).',
+            'Shoulder Width — Measure straight across the back from one shoulder point to the other.',
+            'Bust — Wrap the tape around the fullest part of the bust, keeping it level across the back.',
+            'Waist — Measure around the natural waist, usually the narrowest point above the navel.',
+            'Sleeve Length — Measure from the shoulder point down to the wrist.',
+            'Dress / Kemis Length — Measure from the top of the shoulder down to the desired hemline.',
           ];
 
-    return Container(
+    return MudayGlassSurface(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.1)),
-      ),
+      borderRadius: 20,
+      blur: 16,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.72 : 0.84,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -939,18 +935,19 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 22,
-                    height: 22,
+                    width: 24,
+                    height: 24,
                     alignment: Alignment.center,
-                    margin: const EdgeInsets.only(top: 2, right: 10),
+                    margin: const EdgeInsets.only(top: 1, right: 10),
                     decoration: BoxDecoration(
-                      color: AppDesignSystem.warmGold,
+                      color: AppDesignSystem.primary,
                       shape: BoxShape.circle,
+                      border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.45)),
                     ),
                     child: Text(
-                      '${index + 1}',
+                      isMale ? '${index + 1}' : '${index + 1}',
                       style: TextStyle(
-                        color: AppDesignSystem.heading,
+                        color: AppDesignSystem.onPrimary,
                         fontWeight: FontWeight.w800,
                         fontSize: 11,
                       ),
@@ -1000,4 +997,33 @@ class _SizeGuideScreenState extends ConsumerState<SizeGuideScreen> {
       ),
     );
   }
+}
+
+
+class _SizeGuideGenderHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _SizeGuideGenderHeaderDelegate({
+    required this.child,
+    required this.height,
+  });
+
+  final Widget child;
+  final double height;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.94),
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _SizeGuideGenderHeaderDelegate oldDelegate) =>
+      oldDelegate.height != height || oldDelegate.child != child;
 }
