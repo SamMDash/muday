@@ -1134,9 +1134,9 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
     final appBarShrinkOffset = shrinkOffset.clamp(0.0, appBarCollapseRange);
 
     return Material(
-      // Keep the pinned home header fully opaque so scrolling catalogue
-      // content passes behind it instead of showing through the toolbar.
-      color: AppDesignSystem.background,
+      // Keep the pinned header opaque: catalogue content scrolls behind it
+      // and is concealed by the same solid surface used by the profile header.
+      color: AppDesignSystem.surface,
       clipBehavior: Clip.hardEdge,
       child: Column(
         children: [
