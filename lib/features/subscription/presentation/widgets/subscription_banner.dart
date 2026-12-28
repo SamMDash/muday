@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/products/services/product_service.dart';
@@ -716,53 +717,107 @@ class SubscriptionPromptBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDesignSystem.spaceMD,
-            vertical: AppDesignSystem.spaceSM,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.6),
-            border: Border(
-              top: BorderSide(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                width: 1.5,
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.lock_outline, size: 20, color: AppDesignSystem.warmBrown),
-              SizedBox(width: AppDesignSystem.spaceSM),
-              Expanded(
-                child: Text(
-                  message ?? 'Preview mode • Become a Member to unlock full access',
-                  style: AppDesignSystem.bodyMedium.copyWith(
-                    color: AppDesignSystem.warmBrown,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              if (showActions)
-                FilledButton(
-                  onPressed: onJoinTap ?? () => context.push('/registration-fee'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppDesignSystem.warmBrown,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppDesignSystem.spaceMD,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppDesignSystem.spaceMD,
+        AppDesignSystem.spaceSM,
+        AppDesignSystem.spaceMD,
+        AppDesignSystem.spaceSM,
+      ),
+      child: MudayGlassSurface(
+        borderRadius: 18,
+        blur: 16,
+        padding: EdgeInsets.all(AppDesignSystem.spaceMD),
+        shadow: true,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final messageStyle = AppDesignSystem.bodyMedium.copyWith(
+              color: isDark
+                  ? AppDesignSystem.darkOnSurface
+                  : AppDesignSystem.onSurface,
+              fontWeight: FontWeight.w600,
+              height: 1.3,
+            );
+            final lockIcon = Icon(
+              Icons.lock_outline_rounded,
+              size: 20,
+              color: AppDesignSystem.primary,
+            );
+            final action = showActions
+                ? FilledButton(
+                    onPressed: onJoinTap ??
+                        () => context.push('/registration-fee'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppDesignSystem.primary,
+                      foregroundColor: AppDesignSystem.onPrimary,
+                      elevation: 0,
+                      minimumSize: const Size(0, 42),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.spaceMD,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13),
+                      ),
                     ),
+                    child: const Text(
+                      'Become a member',
+                      maxLines: 1,
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  )
+                : const SizedBox.shrink();
+
+            final previewCopy = Text(
+              message ??
+                  'Preview mode. Become a member to unlock the full Muday experience.',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: messageStyle,
+            );
+
+            // On narrow phones, place the CTA on its own row. This prevents
+            // the copy and button from competing for the same horizontal space.
+            if (constraints.maxWidth < 360) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: lockIcon,
+                      ),
+                      SizedBox(width: AppDesignSystem.spaceSM),
+                      Expanded(child: previewCopy),
+                    ],
                   ),
-                  child: Text(
-                    'Join - \$9.99/Year',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-            ],
-          ),
+                  if (showActions) ...[
+                    SizedBox(height: AppDesignSystem.spaceSM),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: action,
+                    ),
+                  ],
+                ],
+              );
+            }
+
+            return Row(
+              children: [
+                lockIcon,
+                SizedBox(width: AppDesignSystem.spaceSM),
+                Expanded(child: previewCopy),
+                if (showActions) ...[
+                  SizedBox(width: AppDesignSystem.spaceSM),
+                  action,
+                ],
+              ],
+            );
+          },
         ),
       ),
     );
