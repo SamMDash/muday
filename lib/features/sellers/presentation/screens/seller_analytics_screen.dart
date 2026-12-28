@@ -32,7 +32,15 @@ class SellerAnalyticsScreen extends ConsumerWidget {
     }
     if (authState.user?.isSeller != true) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Sales & analytics')),
+        appBar: AppBar(
+            flexibleSpace: MudayGlassSurface(
+              borderRadius: 0,
+              blur: 18,
+              tintOpacity: 0.42,
+              borderOpacity: 0.22,
+              shadow: false,
+              child: const SizedBox.expand(),
+            ),title: const Text('Sales & analytics')),
         body: const Center(
           child: Padding(
             padding: EdgeInsets.all(24),
