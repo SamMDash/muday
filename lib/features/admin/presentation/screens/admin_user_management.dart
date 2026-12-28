@@ -169,15 +169,17 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
 
     if (authState.isLoading) {
       return Scaffold(
-        backgroundColor: AppDesignSystem.backgroundVariant,
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
             'User Management',
             style: AppDesignSystem.headlineMedium,
           ),
-          backgroundColor: AppDesignSystem.surface,
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
           foregroundColor: AppDesignSystem.onSurface,
           elevation: 0,
+          scrolledUnderElevation: 0,
         ),
         body: const Center(
           child: Column(
@@ -200,7 +202,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: _buildAppBar(context),
       body: SafeArea(child: WebLayout.constrain(_buildBody(context))),
     );
@@ -214,7 +216,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
           filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.96),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.38),
               border: Border(
                 bottom: BorderSide(
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
