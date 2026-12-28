@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../core/design/muday_brand_tokens.dart';
+import '../../../../core/design/muday_glass_surface.dart';
 
 /// Professional search bar widget with suggestions
 class SearchBarWidget extends StatefulWidget {
@@ -52,57 +53,76 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
 
     return Column(
       children: [
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            color: searchTint.withValues(alpha: isDark ? 0.13 : 0.12),
-          ),
-          child: TextField(
-            controller: widget.controller,
-            focusNode: _focusNode,
-            decoration: InputDecoration(
-              hintText: widget.hintText,
-              hintStyle: AppDesignSystem.bodyMedium.copyWith(
-                color: AppDesignSystem.onSurfaceVariant,
+        MudayGlassSurface(
+          borderRadius: 30,
+          blur: 22,
+          tintOpacity: isDark ? 0.76 : 0.88,
+          shadow: true,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          child: SizedBox(
+            height: 54,
+            child: TextField(
+              controller: widget.controller,
+              focusNode: _focusNode,
+              textAlignVertical: TextAlignVertical.center,
+              decoration: InputDecoration(
+                hintText: widget.hintText,
+                hintStyle: AppDesignSystem.bodyMedium.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.82),
+                  fontWeight: FontWeight.w500,
+                ),
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.only(left: 8, right: 4),
+                  child: Icon(
+                    Icons.search_rounded,
+                    color: AppDesignSystem.warmGold,
+                    size: 24,
+                  ),
+                ),
+                prefixIconConstraints: const BoxConstraints(minWidth: 48),
+                suffixIcon: widget.controller.text.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          widget.controller.clear();
+                          setState(() {
+                            _showSuggestions = false;
+                          });
+                          widget.onSubmitted('');
+                        },
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          size: 20,
+                        ),
+                      )
+                    : null,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              prefixIcon: Icon(
-                Icons.search,
-                color: AppDesignSystem.onSurfaceVariant,
-                size: AppDesignSystem.iconSizeMD,
+              style: AppDesignSystem.bodyMedium.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
               ),
-              suffixIcon: widget.controller.text.isNotEmpty
-                  ? IconButton(
-                      onPressed: () {
-                        widget.controller.clear();
-                        widget.onSubmitted('');
-                      },
-                      icon: Icon(
-                        Icons.clear,
-                        color: AppDesignSystem.onSurfaceVariant,
-                        size: AppDesignSystem.iconSizeSM,
-                      ),
-                    )
-                  : null,
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) {
+                _focusNode.unfocus();
+                widget.onSubmitted(value.trim());
+              },
+              onChanged: (value) {
+                setState(() {
+                  _showSuggestions =
+                      _focusNode.hasFocus &&
+                      widget.suggestions.isNotEmpty &&
+                      value.isNotEmpty;
+                });
+              },
             ),
-            style: AppDesignSystem.bodyMedium,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (value) {
-              _focusNode.unfocus();
-              widget.onSubmitted(value.trim());
-            },
-            onChanged: (value) {
-              setState(() {
-                _showSuggestions =
-                    _focusNode.hasFocus &&
-                    widget.suggestions.isNotEmpty &&
-                    value.isNotEmpty;
-              });
-            },
           ),
         ),
 
