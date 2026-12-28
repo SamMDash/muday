@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../../../core/design/app_design_system.dart';
+import '../../../../core/design/muday_glass_surface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -948,16 +949,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             ],
           ),
           body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppDesignSystem.surfaceContainerHigh.withValues(alpha: 0.65),
-                  AppDesignSystem.surface,
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
+            decoration: BoxDecoration(color: AppDesignSystem.surface.withValues(alpha: 0.30)),
             child: Form(
               key: _formKey,
               child: SingleChildScrollView(
@@ -1358,7 +1350,35 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   Widget _buildPricingSection() {
-    return TweenAnimationBuilder<double>(
+    return MudayGlassSurface(
+      borderRadius: 22,
+      blur: 16,
+      tintOpacity: 0.72,
+      borderOpacity: 0.48,
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: TweenAnimationBuilder<double>(return MudayGlassSurface(
+      borderRadius: 22,
+      blur: 16,
+      tintOpacity: 0.72,
+      borderOpacity: 0.48,
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: TweenAnimationBuilder<double>(return MudayGlassSurface(
+      borderRadius: 22,
+      blur: 16,
+      tintOpacity: 0.72,
+      borderOpacity: 0.48,
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: TweenAnimationBuilder<double>(return MudayGlassSurface(
+      borderRadius: 22,
+      blur: 16,
+      tintOpacity: 0.72,
+      borderOpacity: 0.48,
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: TweenAnimationBuilder<double>(return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
@@ -1518,7 +1538,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           ),
         );
       },
+    )
     );
+    );
+    );
+    );;
   }
 
   Widget _buildBasicInfoSection() {
