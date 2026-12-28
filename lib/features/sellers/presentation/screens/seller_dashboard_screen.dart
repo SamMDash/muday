@@ -71,7 +71,7 @@ class SellerDashboardScreen extends ConsumerWidget {
     final ratingStr = ratingVal is num && ratingVal > 0 ? ratingVal.toStringAsFixed(1) : '—';
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
             flexibleSpace: MudayGlassSurface(
               borderRadius: 0,
@@ -81,9 +81,10 @@ class SellerDashboardScreen extends ConsumerWidget {
               shadow: false,
               child: const SizedBox.expand(),
             ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         titleSpacing: 20,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
