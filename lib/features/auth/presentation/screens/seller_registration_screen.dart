@@ -641,7 +641,7 @@ class _SellerRegistrationScreenState
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         flexibleSpace: MudayGlassSurface(borderRadius: 0, blur: 18, tintOpacity: 0.42, borderOpacity: 0.22, shadow: false, child: const SizedBox.expand()),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(widget.isAdminCreated ? 'Create seller account' : 'Become a seller', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
