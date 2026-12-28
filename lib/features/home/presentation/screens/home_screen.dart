@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -479,23 +481,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               // header sliver. This avoids grouping multiple pinned slivers
               // inside SliverOverlapAbsorber while preserving both behaviours.
               return [
-                // Keep the mobile header pinned in the foreground without
-                // reserving its height in the inner scroll view. This lets
-                // catalogue content travel underneath the header.
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _MobileHomeHeaderDelegate(
-                    tabController: _tabController,
-                    onTabChanged: (index) {
-                      ref
-                          .read(selectedSecondaryCategoryProvider.notifier)
-                          .clearSelection();
-                      ref
-                          .read(selectedTertiaryCategoryProvider.notifier)
-                          .clearSelection();
-                    },
-                    onNotificationTap: () => context.push('/notifications'),
-                    isScrolled: innerBoxIsScrolled,
+                SliverOverlapAbsorber(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                  sliver: SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _MobileHomeHeaderDelegate(
+                      tabController: _tabController,
+                      onTabChanged: (index) {
+                        ref
+                            .read(selectedSecondaryCategoryProvider.notifier)
+                            .clearSelection();
+                        ref
+                            .read(selectedTertiaryCategoryProvider.notifier)
+                            .clearSelection();
+                      },
+                      onNotificationTap: () => context.push('/notifications'),
+                      isScrolled: innerBoxIsScrolled,
+                    ),
                   ),
                 ),
               ];
@@ -698,13 +700,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Remove the separate scroll controller to work with NestedScrollView
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              // Desktop/web headers reserve their overlap. On mobile, the
-              // pinned home header overlays this scroll view intentionally.
-              if (!isMobile)
-                SliverOverlapInjector(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(scrollContext),
-                ),
-
+              // Earlier editorial sections scroll behind the glass header.
+              // Inject the overlap immediately before the pinned subcategory
+              // navigation so that feature remains fixed below the main header.
               // Main Content Sections
               SliverToBoxAdapter(
                 child: WebLayout.isDesktopWeb(context)
@@ -892,6 +890,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
               // Keep the Shop the Latest subcategory navigation below the
               // pinned main category navigation while products scroll.
+              SliverOverlapInjector(
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(scrollContext),
+              ),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _StickyCatalogNavigationDelegate(
@@ -1134,12 +1135,25 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
     final appBarCollapseRange = appBar.maxExtent - appBar.minExtent;
     final appBarShrinkOffset = shrinkOffset.clamp(0.0, appBarCollapseRange);
 
-    return Material(
-      // Preserve the existing Home header treatment; only its scroll layering
-      // changes so the catalogue moves behind the pinned header.
-      color: Colors.transparent,
-      clipBehavior: Clip.hardEdge,
-      child: Column(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final glassTint = isDark
+        ? MudayBrandTokens.darkSurface
+        : MudayBrandTokens.porcelain;
+
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: glassTint.withValues(alpha: isDark ? 0.52 : 0.48),
+            border: Border(
+              bottom: BorderSide(
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.30),
+                width: 0.7,
+              ),
+            ),
+          ),
+          child: Column(
         children: [
           SizedBox(
             height: appBar.maxExtent - appBarShrinkOffset,
@@ -1152,7 +1166,7 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
               onTabChanged: onTabChanged,
             ),
           ),
-        ],
+        ),
       ),
     );
   }
