@@ -140,7 +140,7 @@ class AdminToolsScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
