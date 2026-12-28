@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../core/design/app_design_system.dart';
-import '../../../../core/design/muday_brand_tokens.dart';
 import '../../../../core/design/muday_glass_surface.dart';
 
 /// Professional search bar widget with suggestions
@@ -46,11 +45,6 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final searchTint = isDark
-        ? MudayBrandTokens.champagne
-        : MudayBrandTokens.antiqueGold;
-
     return Column(
       children: [
         MudayGlassSurface(
