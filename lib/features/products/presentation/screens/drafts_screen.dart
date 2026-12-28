@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/product_draft_service.dart';
 import 'package:intl/intl.dart';
@@ -118,6 +119,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
     return Scaffold(
       backgroundColor: AppDesignSystem.background,
       appBar: AppBar(
+        flexibleSpace: MudayGlassSurface(borderRadius: 0, blur: 18, tintOpacity: 0.42, borderOpacity: 0.22, shadow: false, child: const SizedBox.expand()),
         backgroundColor: AppDesignSystem.surface,
         foregroundColor: AppDesignSystem.heading,
         elevation: 0,
@@ -188,7 +190,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 0,
-      color: AppDesignSystem.surface,
+      color: AppDesignSystem.surface.withValues(alpha: 0.68),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: AppDesignSystem.outlineVariant.withValues(alpha: 0.55)),
