@@ -220,7 +220,7 @@ class AdminToolsScreen extends ConsumerWidget {
     return MudayGlassSurface(
       borderRadius: 0,
       blur: 14,
-      tintOpacity: 0.38,
+      tintOpacity: 0.0,
       borderOpacity: 0.18,
       shadow: false,
       child: AppBar(
