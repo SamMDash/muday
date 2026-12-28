@@ -216,7 +216,7 @@ class _AdminUserManagementState extends ConsumerState<AdminUserManagement> {
           filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.38),
+              color: Colors.transparent,
               border: Border(
                 bottom: BorderSide(
                   color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
