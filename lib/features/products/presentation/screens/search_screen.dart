@@ -10,6 +10,7 @@ import 'package:zemen/features/products/presentation/screens/product_detail_scre
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/shared/constants/catalog_taxonomy.dart';
 import 'package:zemen/core/design/app_design_system.dart';
+import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/shared/utils/image_url_resolver.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -541,96 +542,89 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         ? product.category
         : product.brand;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppDesignSystem.warmGold.withValues(alpha: 0.18),
-        ),
-      ),
+    return MudayGlassSurface(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(10),
+      borderRadius: 20,
+      blur: 20,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.54 : 0.70,
+      borderOpacity: 0.38,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: () => _openProduct(product),
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: SizedBox(
-                    width: 76,
-                    height: 76,
-                    child: imageUrl.isEmpty
-                        ? ColoredBox(
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  width: 88,
+                  height: 92,
+                  child: imageUrl.isEmpty
+                      ? ColoredBox(
+                          color: AppDesignSystem.surfaceVariant,
+                          child: Icon(Icons.shopping_bag_outlined, color: AppDesignSystem.warmGold),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: normalizeImageUrlForDisplay(imageUrl),
+                          fit: BoxFit.cover,
+                          errorWidget: (context, url, error) => ColoredBox(
                             color: AppDesignSystem.surfaceVariant,
-                            child: Icon(Icons.shopping_bag_outlined),
-                          )
-                        : CachedNetworkImage(
-                            imageUrl: normalizeImageUrlForDisplay(imageUrl),
-                            fit: BoxFit.cover,
-                            errorWidget: (context, url, error) =>
-                                ColoredBox(
-                                  color: AppDesignSystem.surfaceVariant,
-                                  child: Icon(Icons.broken_image_outlined),
-                                ),
+                            child: Icon(Icons.broken_image_outlined, color: AppDesignSystem.warmGold),
                           ),
-                  ),
+                        ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        product.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppDesignSystem.titleSmall.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: AppDesignSystem.heading,
-                        ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.titleSmall.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppDesignSystem.heading,
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        category,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppDesignSystem.labelSmall.copyWith(
-                          color: AppDesignSystem.warmGold,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        color: AppDesignSystem.warmGold,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.35,
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        product.description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppDesignSystem.bodySmall.copyWith(
-                          color: AppDesignSystem.onSurfaceVariant,
-                        ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      product.description,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.bodySmall.copyWith(
+                        color: AppDesignSystem.onSurfaceVariant,
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        '${AppDesignSystem.getCurrencySymbol(context)}${product.price.toStringAsFixed(2)}',
-                        style: AppDesignSystem.labelLarge.copyWith(
-                          color: AppDesignSystem.heading,
-                          fontWeight: FontWeight.w900,
-                        ),
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      '${AppDesignSystem.getCurrencySymbol(context)}${product.price.toStringAsFixed(2)}',
+                      style: AppDesignSystem.labelLarge.copyWith(
+                        color: AppDesignSystem.heading,
+                        fontWeight: FontWeight.w900,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 14,
-                  color: AppDesignSystem.warmGold,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
+            ],
           ),
         ),
       ),
@@ -805,152 +799,135 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     final imageUrl = product.images.isNotEmpty ? product.images.first : null;
     final hasDiscount = (product.discount ?? 0) > 0;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesignSystem.warmGold.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surface.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.15)),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ProductDetailScreen(productId: product.id),
-                    ),
-                  );
-                },
-                child: Row(
+    return MudayGlassSurface(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(11),
+      borderRadius: 20,
+      blur: 18,
+      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.52 : 0.68,
+      borderOpacity: 0.38,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ProductDetailScreen(productId: product.id),
+              ),
+            );
+          },
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  width: 96,
+                  height: 104,
+                  child: imageUrl != null && imageUrl.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: normalizeImageUrlForDisplay(imageUrl),
+                          fit: BoxFit.cover,
+                          errorWidget: (context, url, error) => ColoredBox(
+                            color: AppDesignSystem.surfaceVariant,
+                            child: Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold),
+                          ),
+                        )
+                      : ColoredBox(
+                          color: AppDesignSystem.surfaceVariant,
+                          child: Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Image Section
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: 90,
-                        height: 90,
-                        color: AppDesignSystem.surfaceVariant,
-                        child: imageUrl != null && imageUrl.isNotEmpty
-                            ? CachedNetworkImage(
-                                imageUrl: normalizeImageUrlForDisplay(imageUrl),
-                                fit: BoxFit.cover,
-                                errorWidget: (context, url, error) => Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold),
-                              )
-                            : Icon(Icons.shopping_bag_rounded, color: AppDesignSystem.warmGold),
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.titleSmall.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppDesignSystem.heading,
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    // Info Section
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 4),
+                    Text(
+                      product.brand,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignSystem.labelSmall.copyWith(
+                        color: AppDesignSystem.warmGold,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (product.isHot || hasDiscount) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
                         children: [
-                          Text(
-                            product.name.toUpperCase(),
-                            style: AppDesignSystem.labelMedium.copyWith(
-                              fontWeight: FontWeight.w900,
-                              color: AppDesignSystem.heading,
-                              fontSize: 13,
-                              letterSpacing: 0.5,
+                          if (product.isHot)
+                            _buildResultTag(
+                              'TRENDING',
+                              AppDesignSystem.warning,
+                              Icons.trending_up_rounded,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            product.brand,
-                            style: AppDesignSystem.labelSmall.copyWith(
-                              color: AppDesignSystem.warmGold,
-                              fontWeight: FontWeight.w800,
+                          if (hasDiscount)
+                            _buildResultTag(
+                              '${product.discount}% OFF',
+                              AppDesignSystem.error,
+                              Icons.local_offer_outlined,
                             ),
-                          ),
-                          if (product.isHot) ...[
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: AppDesignSystem.warning.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.trending_up,
-                                    size: 10,
-                                    color: AppDesignSystem.warning,
-                                  ),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    'HOT',
-                                    style: AppDesignSystem.labelSmall.copyWith(
-                                      color: AppDesignSystem.warning,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Text(
-                                '${AppDesignSystem.getCurrencySymbol(context)}${product.price.toStringAsFixed(2)}',
-                                style: AppDesignSystem.titleSmall.copyWith(
-                                  color: AppDesignSystem.heading,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                              if (hasDiscount) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: AppDesignSystem.error.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    '${product.discount}% OFF',
-                                    style: AppDesignSystem.labelSmall.copyWith(
-                                      color: AppDesignSystem.error,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
                         ],
                       ),
+                    ],
+                    const SizedBox(height: 8),
+                    Text(
+                      '${AppDesignSystem.getCurrencySymbol(context)}${product.price.toStringAsFixed(2)}',
+                      style: AppDesignSystem.titleSmall.copyWith(
+                        color: AppDesignSystem.heading,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
-                    Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
                   ],
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
+            ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildResultTag(String label, Color color, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.24)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: AppDesignSystem.labelSmall.copyWith(
+              color: color,
+              fontWeight: FontWeight.w900,
+              fontSize: 9,
+              letterSpacing: 0.35,
+            ),
+          ),
+        ],
       ),
     );
   }
