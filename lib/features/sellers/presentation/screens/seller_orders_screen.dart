@@ -242,7 +242,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
             selected: selected,
             showCheckmark: false,
             selectedColor: theme.colorScheme.primaryContainer,
-            backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.54),
+            backgroundColor: Colors.transparent,
             labelStyle: TextStyle(color: selected ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurfaceVariant),
             side: BorderSide(color: selected ? theme.colorScheme.primary.withValues(alpha: 0.55) : theme.colorScheme.outlineVariant),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
