@@ -203,6 +203,14 @@ class _AdminSellerApprovalsScreenState
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
+            flexibleSpace: MudayGlassSurface(
+              borderRadius: 0,
+              blur: 18,
+              tintOpacity: 0.42,
+              borderOpacity: 0.22,
+              shadow: false,
+              child: const SizedBox.expand(),
+            ),
         backgroundColor: theme.colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -595,17 +603,18 @@ class _AdminSellerApprovalsScreenState
     final isUpdating = _updatingSellerId == application['id']?.toString();
 
     return Material(
-      color: theme.colorScheme.surface,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: () => _showApplicationDetails(context, application),
         borderRadius: BorderRadius.circular(18),
-        child: Container(
+        child: MudayGlassSurface(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
-          ),
+          borderRadius: 18,
+          blur: 14,
+          tintOpacity: 0.70,
+          borderOpacity: 0.48,
+          shadow: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
