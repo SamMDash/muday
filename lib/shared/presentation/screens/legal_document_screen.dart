@@ -26,6 +26,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
   bool _loadFailed = false;
   final ScrollController _scrollController = ScrollController();
   final Map<String, GlobalKey> _sectionKeys = {};
+  String? _selectedSection;
 
   bool get _isAbout => widget.assetPath.endsWith('about.md');
   bool get _isPrivacy => widget.assetPath.endsWith('privacy_policy.md');
@@ -269,36 +270,97 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'ON THIS PAGE',
-                style: AppDesignSystem.labelSmall.copyWith(
-                  color: AppDesignSystem.primary,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              Row(
                 children: [
-                  for (final section in sections)
-                    ActionChip(
-                      label: Text(section.title),
-                      onPressed: () => _jumpToSection(section.title),
-                      backgroundColor: isDark
-                          ? Colors.white.withValues(alpha: 0.07)
-                          : Colors.white.withValues(alpha: 0.68),
-                      side: BorderSide(
-                        color: accent.withValues(alpha: 0.28),
-                      ),
-                      labelStyle: TextStyle(
-                        color: AppDesignSystem.heading,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppDesignSystem.primary.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      Icons.format_list_bulleted_rounded,
+                      color: AppDesignSystem.primary,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'JUMP TO A SECTION',
+                          style: AppDesignSystem.labelSmall.copyWith(
+                            color: AppDesignSystem.primary,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Choose a topic to go straight to that part of the document.',
+                          style: AppDesignSystem.bodySmall.copyWith(
+                            color: AppDesignSystem.heading.withValues(alpha: 0.72),
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 13),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.07)
+                      : Colors.white.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: accent.withValues(alpha: 0.30),
+                  ),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _selectedSection,
+                    isExpanded: true,
+                    borderRadius: BorderRadius.circular(14),
+                    dropdownColor: AppDesignSystem.surface,
+                    hint: Text(
+                      'Select a section',
+                      style: AppDesignSystem.bodyMedium.copyWith(
+                        color: AppDesignSystem.heading.withValues(alpha: 0.65),
                       ),
                     ),
-                ],
+                    icon: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: AppDesignSystem.primary,
+                    ),
+                    style: AppDesignSystem.bodyMedium.copyWith(
+                      color: AppDesignSystem.heading,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    items: [
+                      for (final section in sections)
+                        DropdownMenuItem<String>(
+                          value: section.title,
+                          child: Text(
+                            section.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() => _selectedSection = value);
+                      _jumpToSection(value);
+                    },
+                  ),
+                ),
               ),
             ],
           ),
