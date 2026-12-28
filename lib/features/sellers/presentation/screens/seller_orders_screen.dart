@@ -145,7 +145,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
     final summary = summaryAsync.asData?.value;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
             child: Column(
               children: [
@@ -190,7 +190,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
       child: Container(
       padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withValues(alpha: 0.58),
+        color: theme.colorScheme.surface.withValues(alpha: 0.30),
         border: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45))),
         backgroundBlendMode: BlendMode.srcOver,
       ),
