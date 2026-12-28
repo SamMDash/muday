@@ -76,7 +76,7 @@ class SellerDashboardScreen extends ConsumerWidget {
             flexibleSpace: MudayGlassSurface(
               borderRadius: 0,
               blur: 18,
-              tintOpacity: 0.42,
+              tintOpacity: 0.0,
               borderOpacity: 0.22,
               shadow: false,
               child: const SizedBox.expand(),
