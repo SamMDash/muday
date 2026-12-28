@@ -1357,28 +1357,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       borderOpacity: 0.48,
       shadow: false,
       padding: EdgeInsets.zero,
-      child: TweenAnimationBuilder<double>(return MudayGlassSurface(
-      borderRadius: 22,
-      blur: 16,
-      tintOpacity: 0.72,
-      borderOpacity: 0.48,
-      shadow: false,
-      padding: EdgeInsets.zero,
-      child: TweenAnimationBuilder<double>(return MudayGlassSurface(
-      borderRadius: 22,
-      blur: 16,
-      tintOpacity: 0.72,
-      borderOpacity: 0.48,
-      shadow: false,
-      padding: EdgeInsets.zero,
-      child: TweenAnimationBuilder<double>(return MudayGlassSurface(
-      borderRadius: 22,
-      blur: 16,
-      tintOpacity: 0.72,
-      borderOpacity: 0.48,
-      shadow: false,
-      padding: EdgeInsets.zero,
-      child: TweenAnimationBuilder<double>(return TweenAnimationBuilder<double>(
+      child: return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
@@ -1539,14 +1518,18 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         );
       },
     )
-    );
-    );
-    );
     );;
   }
 
   Widget _buildBasicInfoSection() {
-    return TweenAnimationBuilder<double>(
+    return MudayGlassSurface(
+      borderRadius: 22,
+      blur: 16,
+      tintOpacity: 0.72,
+      borderOpacity: 0.48,
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
@@ -1711,11 +1694,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           ),
         );
       },
-    );
+    )
+    );;
   }
 
   Widget _buildImagesSection() {
-    return TweenAnimationBuilder<double>(
+    return MudayGlassSurface(
+      borderRadius: 22,
+      blur: 16,
+      tintOpacity: 0.72,
+      borderOpacity: 0.48,
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
@@ -1796,11 +1787,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           ),
         );
       },
-    );
+    )
+    );;
   }
 
   Widget _buildVariantsSection() {
-    return TweenAnimationBuilder<double>(
+    return MudayGlassSurface(
+      borderRadius: 22,
+      blur: 16,
+      tintOpacity: 0.72,
+      borderOpacity: 0.48,
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 400),
       builder: (context, value, child) {
@@ -1844,7 +1843,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           ),
         );
       },
-    );
+    )
+    );;
   }
 
   /// Build live product preview using ProductCard
