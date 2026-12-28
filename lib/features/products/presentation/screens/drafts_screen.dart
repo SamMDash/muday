@@ -119,7 +119,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        flexibleSpace: MudayGlassSurface(borderRadius: 0, blur: 18, tintOpacity: 0.42, borderOpacity: 0.22, shadow: false, child: const SizedBox.expand()),
+        flexibleSpace: MudayGlassSurface(borderRadius: 0, blur: 18, tintOpacity: 0.0, borderOpacity: 0.22, shadow: false, child: const SizedBox.expand()),
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         foregroundColor: AppDesignSystem.heading,
