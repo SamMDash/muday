@@ -268,7 +268,9 @@ class CustomSliverAppBar extends SliverPersistentHeaderDelegate {
     final border = theme.dividerColor.withValues(alpha: 0.45);
 
     return Material(
-      color: AppDesignSystem.surface,
+      // The parent pinned header supplies the translucent glass layer.
+      // Keep this inner material transparent so it cannot paint a gold block.
+      color: Colors.transparent,
       child: Column(
         children: [
           SizedBox(height: topInset),
