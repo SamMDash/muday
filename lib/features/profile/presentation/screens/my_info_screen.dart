@@ -81,15 +81,15 @@ class _MyInfoScreenState extends ConsumerState<MyInfoScreen> {
           _categories.contains(normalizedCategory) ? normalizedCategory : null;
 
       final address = _asStringMap(sellerProfile['businessAddress']);
-      _streetController.text = '${address?['street'] ?? ''}';
-      _cityController.text = '${address?['city'] ?? ''}';
-      _regionController.text = '${address?['region'] ?? ''}';
-      _businessPhoneController.text = '${address?['phone'] ?? ''}';
+      _streetController.text = '${address['street'] ?? ''}';
+      _cityController.text = '${address['city'] ?? ''}';
+      _regionController.text = '${address['region'] ?? ''}';
+      _businessPhoneController.text = '${address['phone'] ?? ''}';
 
       final social = _asStringMap(sellerProfile['socialMedia']);
-      _instagramController.text = '${social?['instagram'] ?? ''}';
-      _facebookController.text = '${social?['facebook'] ?? ''}';
-      _telegramController.text = '${social?['telegram'] ?? ''}';
+      _instagramController.text = '${social['instagram'] ?? ''}';
+      _facebookController.text = '${social['facebook'] ?? ''}';
+      _telegramController.text = '${social['telegram'] ?? ''}';
       _websiteController.text = '${sellerProfile['website'] ?? ''}';
 
       final specialties = sellerProfile['specialties'];
