@@ -655,73 +655,86 @@ class _MobileDetail extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: AppDesignSystem.background,
         extendBody: true,
-        body: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        body: Stack(
+          children: [
+            // Keep the product gallery fixed behind the scrolling details.
+            // A 4:3 viewport gives a little more vertical room than a 16:9
+            // image while BoxFit.contain preserves the complete source image.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: MediaQuery.sizeOf(context).width * 0.75,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Stack(
-                    children: [
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        height: statusBarHeight + 76,
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.black.withValues(alpha: 0.48),
-                                  Colors.black.withValues(alpha: 0.16),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
+                  _Gallery(images: images, product: product),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: statusBarHeight + 76,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.48),
+                              Colors.black.withValues(alpha: 0.16),
+                              Colors.transparent,
+                            ],
                           ),
                         ),
                       ),
-                      _Gallery(images: images, product: product),
-                      Positioned(
-                        top: statusBarHeight + 12,
-                        left: 12,
-                        child: _GlassChip(
-                          icon: Icons.arrow_back,
-                          tooltip: 'Back',
-                          onTap: onBack,
+                    ),
+                  ),
+                  Positioned(
+                    top: statusBarHeight + 12,
+                    left: 12,
+                    child: _GlassChip(
+                      icon: Icons.arrow_back,
+                      tooltip: 'Back',
+                      onTap: onBack,
+                      iconColor: AppDesignSystem.heading,
+                    ),
+                  ),
+                  Positioned(
+                    top: statusBarHeight + 12,
+                    right: 12,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _GlassChip(
+                          icon: Icons.ios_share,
+                          tooltip: 'Share',
+                          onTap: () => onShare(product),
                           iconColor: AppDesignSystem.heading,
                         ),
-                      ),
-                      Positioned(
-                        top: statusBarHeight + 12,
-                        right: 12,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _GlassChip(
-                              icon: Icons.ios_share,
-                              tooltip: 'Share',
-                              onTap: () => onShare(product),
-                              iconColor: AppDesignSystem.heading,
-                            ),
-                            const SizedBox(width: 8),
-                            _GlassChip(
-                              icon: Icons.more_vert,
-                              tooltip: 'Report',
-                              onTap: () =>
-                                  onReport(product, isLimitedAccess: false),
-                              iconColor: AppDesignSystem.heading,
-                            ),
-                          ],
+                        const SizedBox(width: 8),
+                        _GlassChip(
+                          icon: Icons.more_vert,
+                          tooltip: 'Report',
+                          onTap: () =>
+                              onReport(product, isLimitedAccess: false),
+                          iconColor: AppDesignSystem.heading,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  Transform.translate(
-                    offset: const Offset(0, -24),
+                ],
+              ),
+            ),
+            Positioned.fill(
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: MediaQuery.sizeOf(context).width * 0.75 - 24,
+                    ),
+                  ),
+                  SliverToBoxAdapter(
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppDesignSystem.surface,
@@ -738,7 +751,6 @@ class _MobileDetail extends ConsumerWidget {
                                 onOpenShop(product, isLimitedAccess: false),
                           ),
                           _HeadlineBlock(product: product),
-                          _TrustStrip(product: product),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
                             child: Row(
@@ -875,9 +887,8 @@ class _GalleryState extends State<_Gallery> {
     _controller ??= PageController();
 
     return AspectRatio(
-      // Restore the legacy edge-to-edge square hero image. It occupies the
-      // full available width instead of shrinking to the source image ratio.
-      aspectRatio: 1,
+      // Keep the entire landscape product image visible inside a 4:3 gallery.
+      aspectRatio: 4 / 3,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -906,7 +917,7 @@ class _GalleryState extends State<_Gallery> {
                           imageUrl: images[i],
                           width: double.infinity,
                           height: double.infinity,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           placeholder: (_, _) => Container(
                             color: AppDesignSystem.surfaceVariant,
                           ),
@@ -1136,90 +1147,6 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _TrustStrip extends StatelessWidget {
-  final Product product;
-
-  const _TrustStrip({required this.product});
-
-  @override
-  Widget build(BuildContext context) {
-    final inStock = product.countInStock > 0;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 16, AppDesignSystem.getResponsivePadding(context).left, 0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppDesignSystem.surface,
-          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-          border: Border.all(color: AppDesignSystem.border),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: _TrustItem(
-                icon: Icons.verified_user_outlined,
-                label: product.isVerifiedSeller ? 'Verified' : 'Seller',
-              ),
-            ),
-            Container(width: 1, height: 24, color: AppDesignSystem.border),
-            Expanded(
-              child: _TrustItem(
-                icon: Icons.inventory_2_outlined,
-                label: inStock
-                    ? '${product.countInStock} in stock'
-                    : 'Out of stock',
-                highlight: inStock ? null : AppDesignSystem.error,
-              ),
-            ),
-            Container(width: 1, height: 24, color: AppDesignSystem.border),
-            Expanded(
-              child: _TrustItem(
-                icon: Icons.chat_bubble_outline,
-                label: 'Contact seller',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TrustItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color? highlight;
-
-  const _TrustItem({
-    required this.icon,
-    required this.label,
-    this.highlight,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 16, color: highlight ?? AppDesignSystem.primary),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppDesignSystem.labelMedium.copyWith(
-              color: highlight ?? AppDesignSystem.heading,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _SellerCard extends StatelessWidget {
   final Product product;
   final VoidCallback onOpenShop;
@@ -1254,9 +1181,6 @@ class _SellerCard extends StatelessWidget {
                     Icon(Icons.verified_rounded, size: 14, color: AppDesignSystem.primary),
                   ],
                 ]),
-                const SizedBox(height: 1),
-                Text('Seller · View profile and shop',
-                  style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.onSurfaceVariant)),
               ])),
               Icon(Icons.arrow_forward_ios_rounded, size: 13, color: AppDesignSystem.onSurfaceVariant),
             ]),
@@ -2003,34 +1927,6 @@ class _DesktopBuyPanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface,
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            border: Border.all(color: AppDesignSystem.border),
-          ),
-          child: Column(
-            children: [
-              _BuyPanelRow(
-                icon: Icons.inventory_2_outlined,
-                text: inStock
-                    ? '${product.countInStock} in stock'
-                    : 'Out of stock',
-                color: inStock ? AppDesignSystem.primary : AppDesignSystem.error,
-              ),
-              if (product.isVerifiedSeller) ...[
-                const SizedBox(height: 10),
-                _BuyPanelRow(
-                  icon: Icons.verified_outlined,
-                  text: 'Verified seller',
-                  color: AppDesignSystem.primary,
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
         const _SizeGuideLink(),
         const SizedBox(height: 20),
         Row(
