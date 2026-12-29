@@ -1337,56 +1337,6 @@ class _CareBlock extends StatelessWidget {
   }
 }
 
-class _DeliveryCard extends StatelessWidget {
-  const _DeliveryCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-        border: Border.all(color: AppDesignSystem.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.local_shipping_outlined,
-              size: 20, color: AppDesignSystem.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Confirm delivery with the seller',
-                  style: AppDesignSystem.titleSmall.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignSystem.heading,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Delivery availability, timing and charges may vary by location. Contact the seller before placing your order.',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ======================================================================
-//  Sticky buy bar (phone)
-// ======================================================================
-
 class _BuyBar extends StatelessWidget {
   final VoidCallback onCall;
   final VoidCallback onChat;
