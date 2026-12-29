@@ -664,7 +664,7 @@ class _MobileDetail extends ConsumerWidget {
               top: 0,
               left: 0,
               right: 0,
-              height: MediaQuery.sizeOf(context).width * 0.75,
+              height: MediaQuery.sizeOf(context).width * 1.3,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -731,7 +731,7 @@ class _MobileDetail extends ConsumerWidget {
                 slivers: [
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: MediaQuery.sizeOf(context).width * 0.75 - 24,
+                      height: MediaQuery.sizeOf(context).width * 1.3 - 24,
                     ),
                   ),
                   SliverToBoxAdapter(
@@ -887,20 +887,33 @@ class _GalleryState extends State<_Gallery> {
     _controller ??= PageController();
 
     return AspectRatio(
-      // Keep the entire landscape product image visible inside a 4:3 gallery.
-      aspectRatio: 4 / 3,
+      // The hero is 30% taller than the former square viewport. The full
+      // source image is contained over a soft full-bleed image backdrop.
+      aspectRatio: 10 / 13,
       child: Stack(
         fit: StackFit.expand,
         children: [
           ColoredBox(
             color: AppDesignSystem.surfaceVariant,
-            child: images.isEmpty
-                ? Icon(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (images.isNotEmpty)
+                  CachedNetworkImage(
+                    imageUrl: images[_index.clamp(0, images.length - 1)],
+                    fit: BoxFit.cover,
+                  ),
+                ColoredBox(
+                  color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.28),
+                ),
+                if (images.isEmpty)
+                  Icon(
                     Icons.image_outlined,
                     size: 56,
                     color: AppDesignSystem.onSurfaceVariant,
                   )
-                : PageView.builder(
+                else
+                  PageView.builder(
                     controller: _controller,
                     itemCount: images.length,
                     onPageChanged: (i) => setState(() => _index = i),
@@ -918,20 +931,17 @@ class _GalleryState extends State<_Gallery> {
                           width: double.infinity,
                           height: double.infinity,
                           fit: BoxFit.contain,
-                          placeholder: (_, _) => Container(
-                            color: AppDesignSystem.surfaceVariant,
-                          ),
-                          errorWidget: (_, _, _) => Container(
-                            color: AppDesignSystem.surfaceVariant,
-                            child: Icon(
-                              Icons.image_not_supported_outlined,
-                              color: AppDesignSystem.onSurfaceVariant,
-                            ),
+                          placeholder: (_, _) => const SizedBox.expand(),
+                          errorWidget: (_, _, _) => Icon(
+                            Icons.image_not_supported_outlined,
+                            color: AppDesignSystem.onSurfaceVariant,
                           ),
                         ),
                       );
                     },
                   ),
+              ],
+            ),
           ),
         if (discount > 0)
           Positioned(
