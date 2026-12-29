@@ -55,7 +55,7 @@ void main() {
 
       // The section now renders an entry point that opens the full reviews
       // page instead of an inline header and write button.
-      expect(find.text('View All Reviews'), findsOneWidget);
+      expect(find.text('View all reviews'), findsOneWidget);
     },
   );
 
@@ -175,10 +175,13 @@ void _registerProductDetailLayoutTests() {
       findsOneWidget,
     );
 
+    // Delivery information was intentionally removed from product detail.
+    expect(find.text('Getting it to you'), findsNothing);
+
     for (final label in [
       'About this product',
-      'Getting it to you',
-      'View All Reviews',
+      'Not sure about your size?',
+      'View all reviews',
     ]) {
       await tester.scrollUntilVisible(
         find.text(label),
