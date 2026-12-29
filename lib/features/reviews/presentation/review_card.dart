@@ -325,11 +325,8 @@ class _ReviewCardState extends State<ReviewCard> {
     if (_review.id.isEmpty) return const SizedBox.shrink();
     final pending = _review.id.startsWith('pending_');
     final subtle = AppDesignSystem.onSurfaceVariant;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppDesignSystem.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppDesignSystem.border.withValues(alpha: .7))),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           CircleAvatar(radius: 16,
@@ -374,11 +371,11 @@ class _ReviewCardState extends State<ReviewCard> {
         Text(_review.comment, style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurface, height: 1.5)),
         if (_review.sellerReply != null && _review.sellerReply!.trim().isNotEmpty) ...[
           const SizedBox(height: 11),
-          Container(width: double.infinity, padding: const EdgeInsets.all(11),
-            decoration: BoxDecoration(color: AppDesignSystem.surfaceContainerHigh, borderRadius: BorderRadius.circular(10)),
+          Container(width: double.infinity,
+            padding: const EdgeInsets.only(left: 12, top: 3, bottom: 3),
+            decoration: BoxDecoration(border: Border(left: BorderSide(color: AppDesignSystem.primary.withValues(alpha: .65), width: 2))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('SELLER RESPONSE', style: AppDesignSystem.labelSmall.copyWith(
-                color: AppDesignSystem.primary, fontWeight: FontWeight.w700, letterSpacing: .5)),
+              Text('SELLER RESPONSE', style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.primary, fontWeight: FontWeight.w700, letterSpacing: .5)),
               const SizedBox(height: 4),
               Text(_review.sellerReply!.trim(), style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurface, height: 1.45)),
             ])),

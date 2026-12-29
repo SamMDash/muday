@@ -381,21 +381,9 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                           } catch (e) {
                             // Log error and return empty widget to prevent crash
                             AppLogger.debug('Error building review card: $e');
-                            return Card(
-                              color: AppDesignSystem.error.withValues(
-                                alpha: 0.1,
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.all(
-                                  AppDesignSystem.spaceMD,
-                                ),
-                                child: Text(
-                                  'Error loading review',
-                                  style: TextStyle(
-                                    color: AppDesignSystem.error,
-                                  ),
-                                ),
-                              ),
+                            return Padding(
+                              padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spaceSM),
+                              child: Text('Error loading review', style: TextStyle(color: AppDesignSystem.error)),
                             );
                           }
                         },

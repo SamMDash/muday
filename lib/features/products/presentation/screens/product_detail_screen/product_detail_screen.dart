@@ -828,7 +828,6 @@ class _MobileDetail extends ConsumerWidget {
                           const _SizeGuideLink(),
                           _SpecsBlock(product: product),
                           _CareBlock(product: product),
-                          const _DeliveryBlock(),
                           ReviewSection(product: product),
                           _RecommendationList(
                             productsFuture: relatedFuture,
@@ -2119,58 +2118,23 @@ class _SizeGuideLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppDesignSystem.primary.withValues(alpha: 0.075),
-      borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
       child: InkWell(
         onTap: () => context.push('/size-guide'),
-        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            border: Border.all(
-              color: AppDesignSystem.primary.withValues(alpha: 0.28),
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.straighten_outlined,
-                size: 20,
-                color: AppDesignSystem.primary,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Not sure about your size?',
-                      style: AppDesignSystem.labelLarge.copyWith(
-                        color: AppDesignSystem.heading,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'View measurement charts and save your measurements',
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 15,
-                color: AppDesignSystem.primary,
-              ),
-            ],
-          ),
+        borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(children: [
+            Icon(Icons.straighten_outlined, size: 21, color: AppDesignSystem.primary),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text('Not sure about your size?', style: AppDesignSystem.labelLarge.copyWith(color: AppDesignSystem.heading, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text('View measurement charts and save your measurements', style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant)),
+            ])),
+            Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.onSurfaceVariant),
+          ]),
         ),
       ),
     );
@@ -2516,17 +2480,13 @@ class ReviewSection extends StatelessWidget {
       Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
         child: ReviewsSection(productId: product.id, compact: true)),
       const SizedBox(height: 12),
-      Align(child: OutlinedButton.icon(
+      Align(alignment: Alignment.center, child: TextButton.icon(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => _ProductReviewsPage(productId: product.id, productName: product.name))),
         icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-        label: const Text('View All Reviews'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          side: BorderSide(color: AppDesignSystem.border),
-          foregroundColor: AppDesignSystem.heading,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-          textStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w600)),
+        label: const Text('View all reviews'),
+        style: TextButton.styleFrom(foregroundColor: AppDesignSystem.primary,
+          textStyle: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w700)),
       )),
       const SizedBox(height: 12),
     ]);
