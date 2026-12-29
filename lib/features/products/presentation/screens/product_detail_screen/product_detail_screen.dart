@@ -1337,19 +1337,6 @@ class _CareBlock extends StatelessWidget {
   }
 }
 
-class _DeliveryBlock extends StatelessWidget {
-  const _DeliveryBlock();
-
-  @override
-  Widget build(BuildContext context) {
-    return const _Section(
-      eyebrow: 'Delivery',
-      title: 'Getting it to you',
-      child: _DeliveryCard(),
-    );
-  }
-}
-
 class _DeliveryCard extends StatelessWidget {
   const _DeliveryCard();
 
