@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
 import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
+import 'package:zemen/shared/widgets/skeleton_loading.dart';
 
 class ProductListScreen extends ConsumerWidget {
   final String title;
@@ -41,7 +41,10 @@ class ProductListScreen extends ConsumerWidget {
       ),
       body:
           productState.isLoading
-              ? _ProductGridSkeleton(columnCount: _getOptimalColumnCount(context))
+              ? SkeletonLoading.productGrid(
+                  crossAxisCount: _getOptimalColumnCount(context),
+                  aspectRatio: 0.48,
+                )
               : productState.error != null
               ? Center(
                 child: Padding(
@@ -129,72 +132,3 @@ class ProductListScreen extends ConsumerWidget {
   }
 }
 
-/// Skeleton grid matching the final card layout to avoid layout shift.
-class _ProductGridSkeleton extends StatelessWidget {
-  final int columnCount;
-
-  const _ProductGridSkeleton({required this.columnCount});
-
-  @override
-  Widget build(BuildContext context) {
-    return MasonryGridView.count(
-      padding: const EdgeInsets.all(AppDesignSystem.spaceSM),
-      crossAxisCount: columnCount,
-      mainAxisSpacing: AppDesignSystem.spaceSM,
-      crossAxisSpacing: AppDesignSystem.spaceSM,
-      itemCount: columnCount * 4,
-      itemBuilder: (context, index) {
-        return Card(
-          elevation: 0,
-          color: AppDesignSystem.surface,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDesignSystem.radiusMD),
-            side: BorderSide(color: AppDesignSystem.borderLight),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppDesignSystem.surfaceContainer,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(AppDesignSystem.radiusMD),
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppDesignSystem.spaceSM),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FractionallySizedBox(
-                      widthFactor: 0.8,
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        height: 14,
-                        color: AppDesignSystem.surfaceContainer,
-                      ),
-                    ),
-                    const SizedBox(height: AppDesignSystem.spaceXS),
-                    FractionallySizedBox(
-                      widthFactor: 0.5,
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        height: 14,
-                        color: AppDesignSystem.surfaceContainer,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
