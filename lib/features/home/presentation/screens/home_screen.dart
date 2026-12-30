@@ -1192,9 +1192,6 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  bool shouldRebuild  }
-
-  @override
   bool shouldRebuild(covariant _MobileHomeHeaderDelegate oldDelegate) =>
       oldDelegate.tabController != tabController ||
       oldDelegate.onTabChanged != onTabChanged ||
