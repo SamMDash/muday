@@ -1141,34 +1141,51 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
         : MudayBrandTokens.porcelain;
 
     return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: glassTint.withValues(alpha: isDark ? 0.52 : 0.48),
-            border: Border(
-              bottom: BorderSide(
-                color: Theme.of(context).dividerColor.withValues(alpha: 0.30),
-                width: 0.7,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Keep the Ethiopian textile artwork above scrolling content but
+          // beneath the translucent glass controls. This lets the artwork
+          // remain visible while fully masking content passing behind it.
+          Image.asset(
+            isDark
+                ? 'assets/images/ethiopian_pattern_bg_dark.png'
+                : 'assets/images/ethiopian_pattern_bg.jpg',
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            gaplessPlayback: true,
+            excludeFromSemantics: true,
+          ),
+          BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: glassTint.withValues(alpha: isDark ? 0.52 : 0.48),
+                border: Border(
+                  bottom: BorderSide(
+                    color: Theme.of(context).dividerColor.withValues(alpha: 0.30),
+                    width: 0.7,
+                  ),
+                ),
+              ),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: appBar.maxExtent - appBarShrinkOffset,
+                    child: appBar.build(context, appBarShrinkOffset, overlapsContent),
+                  ),
+                  SizedBox(
+                    height: _categoryNavigationHeight,
+                    child: NavigationSection(
+                      tabController: tabController,
+                      onTabChanged: onTabChanged,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          child: Column(
-            children: [
-              SizedBox(
-                height: appBar.maxExtent - appBarShrinkOffset,
-                child: appBar.build(context, appBarShrinkOffset, overlapsContent),
-              ),
-              SizedBox(
-                height: _categoryNavigationHeight,
-                child: NavigationSection(
-                  tabController: tabController,
-                  onTabChanged: onTabChanged,
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
