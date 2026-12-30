@@ -33,6 +33,8 @@ class ProductGrid extends ConsumerWidget {
   final Function(dynamic)?
   onRemoveFavorite; // Custom remove callback for wishlist
   final VoidCallback? onRestrictedTap;
+  final bool showSellerInfo;
+  final ValueChanged<dynamic>? onProductTap;
 
   /// Creates a responsive product grid that can be reused across the app
   ///
@@ -57,6 +59,8 @@ class ProductGrid extends ConsumerWidget {
     this.heroTagPrefix,
     this.onRemoveFavorite,
     this.onRestrictedTap,
+    this.showSellerInfo = false,
+    this.onProductTap,
   });
 
   static List<String> _extractColors(dynamic product) {
@@ -202,11 +206,16 @@ class ProductGrid extends ConsumerWidget {
             numReviews: product.numReviews ?? 0,
             manufacturer: product.manufacturer,
             product: product is Product ? product : null,
+            showSellerInfo: showSellerInfo,
             discount: product.discount ?? 0.0,
             isNew: isNewItem,
             isFavorite: isInWishlist,
             heroTag: heroTag,
             onPress: () {
+              if (onProductTap != null) {
+                onProductTap!(product);
+                return;
+              }
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -344,11 +353,16 @@ class ProductGrid extends ConsumerWidget {
                   numReviews: product.numReviews ?? 0,
                   manufacturer: product.manufacturer,
                   product: product is Product ? product : null,
+                  showSellerInfo: showSellerInfo,
                   discount: product.discount ?? 0.0,
                   isNew: isNewItem,
                   isFavorite: isInWishlist,
                   heroTag: heroTag,
                   onPress: () {
+                    if (onProductTap != null) {
+                      onProductTap!(product);
+                      return;
+                    }
                     Navigator.push(
                       context,
                       MaterialPageRoute(
