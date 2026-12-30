@@ -106,6 +106,7 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
               return _ZoomableImagePage(
                 key: ValueKey('gallery_image_$index'),
                 imageUrl: url,
+                isZoomed: _isZoomed,
                 onTap: _toggleOverlays,
                 onZoomChanged: _onZoomChanged,
               );
@@ -294,11 +295,14 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
 /// Zoomable image page with InteractiveViewer supporting pinch zoom and double-tap zoom
 class _ZoomableImagePage extends StatefulWidget {
   final String imageUrl;
+  final bool isZoomed;
   final VoidCallback onTap;
   final ValueChanged<bool> onZoomChanged;
 
   const _ZoomableImagePage({
+    super.key,
     required this.imageUrl,
+    required this.isZoomed,
     required this.onTap,
     required this.onZoomChanged,
   });
@@ -379,8 +383,7 @@ class _ZoomableImagePageState extends State<_ZoomableImagePage>
           maxScale: 4.5,
           // At normal scale, leave one-finger horizontal drags to the
           // surrounding PageView. Enable panning only after zooming.
-          panEnabled:
-              _transformController.value.getMaxScaleOnAxis() > 1.05,
+          panEnabled: widget.isZoomed,
           clipBehavior: Clip.none,
           onInteractionUpdate: (_) {
             final scale = _transformController.value.getMaxScaleOnAxis();
