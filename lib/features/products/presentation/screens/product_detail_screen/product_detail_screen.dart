@@ -721,45 +721,27 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
                       ),
                     ),
                   ),
-                  Positioned(
-                    top: statusBarHeight + 12,
-                    left: 12,
-                    child: _GlassChip(
-                      icon: Icons.arrow_back,
-                      tooltip: 'Back',
-                      onTap: onBack,
-                      iconColor: AppDesignSystem.heading,
-                    ),
-                  ),
-                  Positioned(
-                    top: statusBarHeight + 12,
-                    right: 12,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _GlassChip(
-                          icon: Icons.ios_share,
-                          tooltip: 'Share',
-                          onTap: () => onShare(product),
-                          iconColor: AppDesignSystem.heading,
-                        ),
-                        const SizedBox(width: 8),
-                        _GlassChip(
-                          icon: Icons.more_vert,
-                          tooltip: 'Report',
-                          onTap: () =>
-                              onReport(product, isLimitedAccess: false),
-                          iconColor: AppDesignSystem.heading,
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
             Positioned.fill(
-              child: CustomScrollView(
-                slivers: [
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTapDown: (details) {
+                  _galleryTapPosition = details.localPosition;
+                },
+                onTap: () {
+                  final tapPosition = _galleryTapPosition;
+                  if (tapPosition == null || tapPosition.dy >= imageHeight - 24) return;
+                  FullScreenImageViewer.open(
+                    context,
+                    images: images,
+                    initialIndex: _galleryKey.currentState?.currentIndex ?? 0,
+                    title: product.name,
+                  );
+                },
+                child: CustomScrollView(
+                  slivers: [
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height: imageHeight - 24,
@@ -879,6 +861,39 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
                         ),
                       ),
                     ),
+                  ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              top: statusBarHeight + 12,
+              left: 12,
+              child: _GlassChip(
+                icon: Icons.arrow_back,
+                tooltip: 'Back',
+                onTap: onBack,
+                iconColor: AppDesignSystem.heading,
+              ),
+            ),
+            Positioned(
+              top: statusBarHeight + 12,
+              right: 12,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _GlassChip(
+                    icon: Icons.ios_share,
+                    tooltip: 'Share',
+                    onTap: () => onShare(product),
+                    iconColor: AppDesignSystem.heading,
+                  ),
+                  const SizedBox(width: 8),
+                  _GlassChip(
+                    icon: Icons.more_vert,
+                    tooltip: 'Report',
+                    onTap: () => onReport(product, isLimitedAccess: false),
+                    iconColor: AppDesignSystem.heading,
                   ),
                 ],
               ),
