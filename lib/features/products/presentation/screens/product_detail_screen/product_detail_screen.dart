@@ -970,11 +970,7 @@ class _GalleryState extends State<_Gallery> {
 
     _controller ??= PageController();
 
-    return AspectRatio(
-      // The hero is 30% taller than the former square viewport. The full
-      // source image is contained over a soft full-bleed image backdrop.
-      aspectRatio: 10 / 13,
-      child: Stack(
+    return Stack(
         fit: StackFit.expand,
         children: [
           ColoredBox(
@@ -1092,7 +1088,6 @@ class _GalleryState extends State<_Gallery> {
           ),
         ),
         ],
-      ),
     );
   }
 }
