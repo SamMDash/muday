@@ -1140,13 +1140,17 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
         ? MudayBrandTokens.darkSurface
         : MudayBrandTokens.porcelain;
 
+    final glassEdge = isDark
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.bronze;
+
     return ClipRect(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Keep the Ethiopian textile artwork above scrolling content but
-          // beneath the translucent glass controls. This lets the artwork
-          // remain visible while fully masking content passing behind it.
+          // Keep the Ethiopian artwork above scrolling content. The glass
+          // treatment below intentionally matches the Shop and Profile cards:
+          // a subtle tinted surface rather than a heavy blur or opaque fill.
           Image.asset(
             isDark
                 ? 'assets/images/ethiopian_pattern_bg_dark.png'
@@ -1156,39 +1160,39 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
             gaplessPlayback: true,
             excludeFromSemantics: true,
           ),
-          BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: glassTint.withValues(alpha: isDark ? 0.52 : 0.48),
-                border: Border(
-                  bottom: BorderSide(
-                    color: Theme.of(context).dividerColor.withValues(alpha: 0.30),
-                    width: 0.7,
-                  ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: glassTint.withValues(alpha: isDark ? 0.13 : 0.12),
+              border: Border(
+                bottom: BorderSide(
+                  color: glassEdge.withValues(alpha: 0.20),
+                  width: 1,
                 ),
               ),
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: appBar.maxExtent - appBarShrinkOffset,
-                    child: appBar.build(context, appBarShrinkOffset, overlapsContent),
+            ),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: appBar.maxExtent - appBarShrinkOffset,
+                  child: appBar.build(context, appBarShrinkOffset, overlapsContent),
+                ),
+                SizedBox(
+                  height: _categoryNavigationHeight,
+                  child: NavigationSection(
+                    tabController: tabController,
+                    onTabChanged: onTabChanged,
                   ),
-                  SizedBox(
-                    height: _categoryNavigationHeight,
-                    child: NavigationSection(
-                      tabController: tabController,
-                      onTabChanged: onTabChanged,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+
+  @override
+  bool shouldRebuild  }
 
   @override
   bool shouldRebuild(covariant _MobileHomeHeaderDelegate oldDelegate) =>
