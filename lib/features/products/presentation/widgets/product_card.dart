@@ -69,10 +69,10 @@ class ProductCard extends ConsumerStatefulWidget {
     required VoidCallback onPress,
     VoidCallback? onFavorite,
     bool isFavorite = false,
-    bool showTrustIndicators = true,
+    bool showTrustIndicators = false,
     bool showSellerInfo = false,
     String? heroTag,
-    bool isNew = false,
+    bool? isNew,
     VoidCallback? onAddToCart,
     Key? key,
   }) : this(
@@ -98,7 +98,7 @@ class ProductCard extends ConsumerStatefulWidget {
          showSellerInfo: showSellerInfo,
          onFavorite: onFavorite,
          isFavorite: isFavorite,
-         isNew: isNew,
+         isNew: isNew ?? product.isNewArrival,
          onAddToCart: onAddToCart,
        );
 
