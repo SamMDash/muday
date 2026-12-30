@@ -48,6 +48,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         children: [
           // The shared root textile stays behind the profile scroll surface.
           SafeArea(
+            bottom: false,
             child: Column(
               children: [
                 _buildAppBar(authState),
@@ -567,7 +568,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _buildAppBar(AuthState authState) {
     return AppBar(
-            backgroundColor: AppDesignSystem.background,
+            backgroundColor: Colors.transparent,
             elevation: 0,
             surfaceTintColor: Colors.transparent,
             centerTitle: false,
@@ -598,7 +599,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(12, 28, 12, 24),
+            padding: const EdgeInsets.fromLTRB(12, 28, 12, 112),
             decoration: BoxDecoration(
               color: AppDesignSystem.surface,
               borderRadius: BorderRadius.circular(24),
@@ -865,7 +866,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 112),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
