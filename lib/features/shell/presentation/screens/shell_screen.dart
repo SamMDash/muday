@@ -133,6 +133,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         selectedIndex == 0 && isPreviewAccess;
 
     return Scaffold(
+      // Let each tab's scrollable content pass beneath the floating dock.
+      // The root AppBackground remains behind the transparent page surfaces.
+      extendBody: !kIsWeb,
       body: IndexedStack(index: selectedIndex, children: _screens),
       // The application-level WebsiteFrame supplies web navigation. The
       // native app retains its own bottom tabs and contextual floating action.
