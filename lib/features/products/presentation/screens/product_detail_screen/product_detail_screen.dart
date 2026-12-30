@@ -641,6 +641,8 @@ class _MobileDetail extends ConsumerStatefulWidget {
 }
 
 class _MobileDetailState extends ConsumerState<_MobileDetail> {
+  final GlobalKey<_GalleryState> _galleryKey = GlobalKey<_GalleryState>();
+  Offset? _galleryTapPosition;
   double _imageAspectRatio = 1.0;
 
   void _updateImageAspectRatio(double ratio) {
@@ -693,6 +695,7 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
                 fit: StackFit.expand,
                 children: [
                   _Gallery(
+                    key: _galleryKey,
                     images: images,
                     product: product,
                     onAspectRatioChanged: _updateImageAspectRatio,
@@ -967,6 +970,8 @@ class _GalleryState extends State<_Gallery> {
       });
     }
   }
+
+  int get currentIndex => _index;
 
   @override
   void dispose() {
