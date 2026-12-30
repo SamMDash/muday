@@ -391,7 +391,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // can cause runtime errors in the Tab widgets.
     if (brands.isEmpty) {
       return Scaffold(
-        backgroundColor: AppDesignSystem.background,
+        backgroundColor: ResponsiveLayout.isWebPlatform()
+            ? AppDesignSystem.background
+            : Colors.transparent,
         body: SafeArea(
           child: Center(
             child: Padding(
@@ -414,7 +416,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       return _buildSkeletonContent(context, isMobile);
     }
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: ResponsiveLayout.isWebPlatform()
+            ? AppDesignSystem.background
+            : Colors.transparent,
       body: Stack(
         children: [
           // A quiet, theme-aware canvas lets authentic product photography
@@ -423,7 +427,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           // Web retains its opaque page canvas because it has no native backdrop.
           if (ResponsiveLayout.isWebPlatform())
             Positioned.fill(
-              child: ColoredBox(color: AppDesignSystem.background),
+              child: ColoredBox(
+              color: ResponsiveLayout.isWebPlatform()
+                  ? AppDesignSystem.background
+                  : Colors.transparent,
+            ),
             ),
           // Main content
           NestedScrollView(
@@ -622,7 +630,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   Widget _buildSkeletonContent(BuildContext context, bool isMobile) {
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: ResponsiveLayout.isWebPlatform()
+            ? AppDesignSystem.background
+            : Colors.transparent,
       body: SafeArea(child: SkeletonLoading.homeScreen()),
     );
   }
