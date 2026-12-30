@@ -535,97 +535,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Widget _buildSearchPreviewTile(Product product) {
-    final imageUrl = product.images.isNotEmpty ? product.images.first : '';
-    final category = product.category.trim().isNotEmpty
-        ? product.category
-        : product.brand;
-
-    return MudayGlassSurface(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(10),
-      borderRadius: 20,
-      blur: 20,
-      tintOpacity: Theme.of(context).brightness == Brightness.dark ? 0.54 : 0.70,
-      borderOpacity: 0.38,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => _openProduct(product),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: SizedBox(
-                  width: 88,
-                  height: 92,
-                  child: imageUrl.isEmpty
-                      ? ColoredBox(
-                          color: AppDesignSystem.surfaceVariant,
-                          child: Icon(Icons.shopping_bag_outlined, color: AppDesignSystem.warmGold),
-                        )
-                      : CachedNetworkImage(
-                          imageUrl: normalizeImageUrlForDisplay(imageUrl),
-                          fit: BoxFit.cover,
-                          errorWidget: (context, url, error) => ColoredBox(
-                            color: AppDesignSystem.surfaceVariant,
-                            child: Icon(Icons.broken_image_outlined, color: AppDesignSystem.warmGold),
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppDesignSystem.titleSmall.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppDesignSystem.heading,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppDesignSystem.labelSmall.copyWith(
-                        color: AppDesignSystem.warmGold,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.35,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      product.description,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      '${AppDesignSystem.getCurrencySymbol(context)}${product.price.toStringAsFixed(2)}',
-                      style: AppDesignSystem.labelLarge.copyWith(
-                        color: AppDesignSystem.heading,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppDesignSystem.warmGold),
-            ],
-          ),
-        ),
-      ),
+    return ProductCard.fromProduct(
+      product: product,
+      showTrustIndicators: false,
+      heroTag: 'search_preview_${product.id}',
+      onPress: () => _openProduct(product),
     );
   }
 
