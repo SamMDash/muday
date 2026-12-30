@@ -42,13 +42,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: ColoredBox(color: AppDesignSystem.background),
-          ),
-
+          // The shared root textile stays behind the profile scroll surface.
           SafeArea(
             child: Column(
               children: [
