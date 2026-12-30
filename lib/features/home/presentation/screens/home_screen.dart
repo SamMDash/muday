@@ -323,7 +323,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               );
             }
             return Scaffold(
-              backgroundColor: AppDesignSystem.background,
+              backgroundColor: ResponsiveLayout.isWebPlatform()
+            ? AppDesignSystem.background
+            : Colors.transparent,
               body: Center(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getHomeContentInset(context), vertical: AppDesignSystem.spaceSM),
@@ -417,9 +419,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         children: [
           // A quiet, theme-aware canvas lets authentic product photography
           // and the restrained Tibeb details carry the visual identity.
-          Positioned.fill(
-            child: ColoredBox(color: AppDesignSystem.background),
-          ),
+          // Keep the shared root textile visible beneath scrolling content.
+          // Web retains its opaque page canvas because it has no native backdrop.
+          if (ResponsiveLayout.isWebPlatform())
+            Positioned.fill(
+              child: ColoredBox(color: AppDesignSystem.background),
+            ),
           // Main content
           NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) {
