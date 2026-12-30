@@ -98,11 +98,13 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
             onPageChanged: (index) {
               setState(() {
                 _currentIndex = index;
+                _isZoomed = false;
               });
             },
             itemBuilder: (context, index) {
               final url = normalizeImageUrlForDisplay(images[index]);
               return _ZoomableImagePage(
+                key: ValueKey('gallery_image_$index'),
                 imageUrl: url,
                 onTap: _toggleOverlays,
                 onZoomChanged: _onZoomChanged,
@@ -375,6 +377,10 @@ class _ZoomableImagePageState extends State<_ZoomableImagePage>
           transformationController: _transformController,
           minScale: 1.0,
           maxScale: 4.5,
+          // At normal scale, leave one-finger horizontal drags to the
+          // surrounding PageView. Enable panning only after zooming.
+          panEnabled:
+              _transformController.value.getMaxScaleOnAxis() > 1.05,
           clipBehavior: Clip.none,
           onInteractionUpdate: (_) {
             final scale = _transformController.value.getMaxScaleOnAxis();
