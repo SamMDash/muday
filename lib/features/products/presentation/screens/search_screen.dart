@@ -689,25 +689,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     );
   }
 
-  // Search results use the same canonical product-card presentation as
-  // Shop the Latest. Search-specific behavior remains in this screen.
-  Widget _buildProductCard(Product product) {
-    return ProductCard.fromProduct(
-      product: product,
-      showTrustIndicators: false,
-      isNew: product.isNewArrival,
-      heroTag: 'search_result_${product.id}',
-      onPress: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => ProductDetailScreen(productId: product.id),
-          ),
-        );
-      },
-    );
-  }
-
   Widget _buildPopularSearches(String tabName) {
     final products = _filterProductsForTab(
       ref.read(searchProvider).allProducts,
