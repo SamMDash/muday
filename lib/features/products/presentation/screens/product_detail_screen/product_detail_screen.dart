@@ -610,7 +610,7 @@ List<MapEntry<String, String>> _specRows(Product product) {
 //  Mobile composition
 // ======================================================================
 
-class _MobileDetail extends ConsumerWidget {
+class _MobileDetail extends ConsumerStatefulWidget {
   final Product product;
   final Future<List<Product>> relatedFuture;
   final VoidCallback onBack;
@@ -637,12 +637,36 @@ class _MobileDetail extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MobileDetail> createState() => _MobileDetailState();
+}
+
+class _MobileDetailState extends ConsumerState<_MobileDetail> {
+  double _imageAspectRatio = 1.0;
+
+  void _updateImageAspectRatio(double ratio) {
+    if (!mounted || ratio <= 0 || !ratio.isFinite) return;
+    if ((_imageAspectRatio - ratio).abs() < 0.001) return;
+    setState(() => _imageAspectRatio = ratio);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final product = widget.product;
+    final relatedFuture = widget.relatedFuture;
+    final onBack = widget.onBack;
+    final onShare = widget.onShare;
+    final onToggleWishlist = widget.onToggleWishlist;
+    final onReport = widget.onReport;
+    final onAddToCart = widget.onAddToCart;
+    final onOpenShop = widget.onOpenShop;
+    final onChat = widget.onChat;
+    final onCall = widget.onCall;
     final inWishlist = ref.watch(
       wishlistProvider.select((s) => s.isInWishlist(product.id)),
     );
     final images = galleryImages(product);
     final statusBarHeight = MediaQuery.paddingOf(context).top;
+    final imageHeight = MediaQuery.sizeOf(context).width * _imageAspectRatio;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -664,11 +688,15 @@ class _MobileDetail extends ConsumerWidget {
               top: 0,
               left: 0,
               right: 0,
-              height: MediaQuery.sizeOf(context).width * 1.3,
+              height: imageHeight,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _Gallery(images: images, product: product),
+                  _Gallery(
+                    images: images,
+                    product: product,
+                    onAspectRatioChanged: _updateImageAspectRatio,
+                  ),
                   Positioned(
                     top: 0,
                     left: 0,
@@ -731,7 +759,7 @@ class _MobileDetail extends ConsumerWidget {
                 slivers: [
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: MediaQuery.sizeOf(context).width * 1.3 - 24,
+                      height: imageHeight - 24,
                     ),
                   ),
                   SliverToBoxAdapter(
@@ -742,9 +770,11 @@ class _MobileDetail extends ConsumerWidget {
                           top: Radius.circular(24),
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                           _SellerCard(
                             product: product,
                             onOpenShop: () =>
@@ -752,7 +782,7 @@ class _MobileDetail extends ConsumerWidget {
                           ),
                           _HeadlineBlock(product: product),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
+                            padding: const EdgeInsets.only(top: 18, bottom: 4),
                             child: Row(
                               children: [
                                 Expanded(
@@ -833,10 +863,11 @@ class _MobileDetail extends ConsumerWidget {
                             productsFuture: relatedFuture,
                             onOpenProduct: (p) =>
                                 context.push('/product/${p.id}'),
-                            horizontalPadding: 20,
+                            horizontalPadding: 0,
                           ),
                           const SizedBox(height: 132),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -861,8 +892,13 @@ class _MobileDetail extends ConsumerWidget {
 class _Gallery extends StatefulWidget {
   final List<String> images;
   final Product product;
+  final ValueChanged<double> onAspectRatioChanged;
 
-  const _Gallery({required this.images, required this.product});
+  const _Gallery({
+    required this.images,
+    required this.product,
+    required this.onAspectRatioChanged,
+  });
 
   @override
   State<_Gallery> createState() => _GalleryState();
@@ -871,6 +907,41 @@ class _Gallery extends StatefulWidget {
 class _GalleryState extends State<_Gallery> {
   int _index = 0;
   PageController? _controller;
+  String? _dimensionRequest;
+
+  void _loadImageAspectRatio(int index) {
+    if (index < 0 || index >= widget.images.length) return;
+    final url = widget.images[index];
+    if (_dimensionRequest == url) return;
+    _dimensionRequest = url;
+
+    final ImageProvider provider = url.startsWith('assets/')
+        ? AssetImage(url)
+        : CachedNetworkImageProvider(url);
+    final stream = provider.resolve(const ImageConfiguration());
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (info, _) {
+        stream.removeListener(listener);
+        if (!mounted || info.image.width <= 0) return;
+        widget.onAspectRatioChanged(info.image.height / info.image.width);
+      },
+      onError: (_, _) {
+        stream.removeListener(listener);
+      },
+    );
+    stream.addListener(listener);
+  }
+
+  @override
+  void didUpdateWidget(covariant _Gallery oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.images != widget.images) {
+      _dimensionRequest = null;
+      _index = 0;
+      _loadImageAspectRatio(0);
+    }
+  }
 
   @override
   void dispose() {
@@ -884,6 +955,7 @@ class _GalleryState extends State<_Gallery> {
     final discount = widget.product.discountPercentage.round();
 
     _controller ??= PageController();
+    _loadImageAspectRatio(_index);
 
     return AspectRatio(
       // The hero is 30% taller than the former square viewport. The full
@@ -915,7 +987,10 @@ class _GalleryState extends State<_Gallery> {
                   PageView.builder(
                     controller: _controller,
                     itemCount: images.length,
-                    onPageChanged: (i) => setState(() => _index = i),
+                    onPageChanged: (i) {
+                      setState(() => _index = i);
+                      _loadImageAspectRatio(i);
+                    },
                     itemBuilder: (context, i) {
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
@@ -1023,7 +1098,7 @@ class _HeadlineBlock extends StatelessWidget {
     final hasDiscount = product.discountPercentage > 0;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 16, AppDesignSystem.getResponsivePadding(context).left, 0),
+      padding: const EdgeInsets.only(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1055,7 +1130,7 @@ class _HeadlineBlock extends StatelessWidget {
           Text(
             product.name,
             style: AppDesignSystem.headlineLarge.copyWith(
-              fontSize: 24,
+              fontSize: 21,
               fontWeight: FontWeight.w700,
               color: AppDesignSystem.heading,
               height: 1.2,
@@ -1091,7 +1166,7 @@ class _HeadlineBlock extends StatelessWidget {
                   product.finalPrice,
                   sourceCurrency: product.currency,
                   style: AppDesignSystem.headlineLarge.copyWith(
-                    fontSize: 27,
+                    fontSize: 23,
                     fontWeight: FontWeight.w800,
                     color: AppDesignSystem.heading,
                   ),
@@ -1166,7 +1241,7 @@ class _SellerCard extends StatelessWidget {
     final name = product.sellerName?.trim().isNotEmpty == true ? product.sellerName!.trim() : 'Seller';
     final avatar = product.sellerAvatarUrl?.trim();
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppDesignSystem.getResponsivePadding(context).left, 16, AppDesignSystem.getResponsivePadding(context).left, 0),
+      padding: const EdgeInsets.only(top: 16),
       child: Material(
         color: AppDesignSystem.surface,
         borderRadius: BorderRadius.circular(13),
@@ -1825,7 +1900,7 @@ class _DesktopBuyPanel extends StatelessWidget {
         Text(
           product.name,
           style: AppDesignSystem.headlineLarge.copyWith(
-            fontSize: 30,
+            fontSize: 24,
             fontWeight: FontWeight.w700,
             color: AppDesignSystem.heading,
             height: 1.2,
@@ -1853,7 +1928,7 @@ class _DesktopBuyPanel extends StatelessWidget {
               product.finalPrice,
               sourceCurrency: product.currency,
               style: AppDesignSystem.headlineLarge.copyWith(
-                fontSize: 32,
+                fontSize: 26,
                 fontWeight: FontWeight.w800,
                 color: AppDesignSystem.heading,
               ),
@@ -2056,7 +2131,7 @@ class _SizeGuideLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+      padding: const EdgeInsets.only(top: 18),
       child: InkWell(
         onTap: () => context.push('/size-guide'),
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusSM),
@@ -2132,7 +2207,7 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+      padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2167,7 +2242,8 @@ class _SectionHeading extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           title,
-          style: AppDesignSystem.headlineSmall.copyWith(
+          style: AppDesignSystem.titleLarge.copyWith(
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppDesignSystem.heading,
           ),
@@ -2414,8 +2490,7 @@ class ReviewSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (product.id.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: ReviewsSection(productId: product.id, compact: true)),
+      ReviewsSection(productId: product.id, compact: true),
       const SizedBox(height: 12),
       Align(alignment: Alignment.center, child: TextButton.icon(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(
