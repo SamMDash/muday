@@ -68,11 +68,12 @@ class _CartScreenState extends ConsumerState<CartScreen>
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: Stack(
         children: [
           // Main scrollable content with pull-to-refresh
           SafeArea(
+            bottom: false,
             child: RefreshIndicator(
               onRefresh: () async {
                 await cartNotifier.fetchCart();
