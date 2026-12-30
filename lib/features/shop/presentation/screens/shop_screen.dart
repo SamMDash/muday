@@ -81,6 +81,7 @@ class ShopScreen extends ConsumerWidget {
 
           // ── Category list ─────────────────────────────────────────────────
           SafeArea(
+            bottom: false,
             child: primaryAsync.when(
               loading: () =>
                   const Center(child: CircularProgressIndicator()),
