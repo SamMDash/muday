@@ -61,7 +61,7 @@ class ShopScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppDesignSystem.background,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: AppDesignSystem.background,
         elevation: 0,
