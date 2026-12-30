@@ -8,7 +8,7 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
 import 'package:zemen/features/products/data/models/product.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
-import 'package:zemen/features/products/presentation/widgets/product_card.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/features/products/utils/product_filter.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
