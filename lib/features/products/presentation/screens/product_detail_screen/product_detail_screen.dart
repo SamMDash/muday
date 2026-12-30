@@ -760,8 +760,7 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                          _HeadlineBlock(product: product),
-                          _SellerCard(
+                          _HeadlineBlock(
                             product: product,
                             onOpenShop: () =>
                                 onOpenShop(product, isLimitedAccess: false),
@@ -1129,8 +1128,9 @@ class _GalleryState extends State<_Gallery> {
 
 class _HeadlineBlock extends StatelessWidget {
   final Product product;
+  final VoidCallback onOpenShop;
 
-  const _HeadlineBlock({required this.product});
+  const _HeadlineBlock({required this.product, required this.onOpenShop});
 
   @override
   Widget build(BuildContext context) {
@@ -1165,16 +1165,8 @@ class _HeadlineBlock extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            product.name,
-            style: AppDesignSystem.headlineLarge.copyWith(
-              fontSize: 21,
-              fontWeight: FontWeight.w700,
-              color: AppDesignSystem.heading,
-              height: 1.2,
-            ),
-          ),
+          const SizedBox(height: 12),
+          _SellerCard(product: product, onOpenShop: onOpenShop),
           const SizedBox(height: 10),
           if (product.numReviews > 0 && product.rating > 0)
             Row(
@@ -1984,15 +1976,6 @@ class _DesktopBuyPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
-          product.name,
-          style: AppDesignSystem.headlineLarge.copyWith(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: AppDesignSystem.heading,
-            height: 1.2,
-          ),
-        ),
         const SizedBox(height: 12),
         if (product.numReviews > 0 && product.rating > 0)
           Row(
