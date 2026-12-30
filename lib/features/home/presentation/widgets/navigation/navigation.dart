@@ -107,7 +107,56 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         physics: const BouncingScrollPhysics(),
-        children: widget.categories.map((category) {
+        children: [
+          // "All" is the default state: no secondary or tertiary filter.
+          Builder(
+            builder: (context) {
+              final isSelected = ref.watch(selectedSecondaryCategoryProvider) == null;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      ref.read(selectedSecondaryCategoryProvider.notifier).clearSelection();
+                      ref.read(selectedTertiaryCategoryProvider.notifier).clearSelection();
+                    },
+                    borderRadius: BorderRadius.circular(10),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? (isDark
+                                ? MudayBrandTokens.champagne.withValues(alpha: 0.13)
+                                : MudayBrandTokens.antiqueGold.withValues(alpha: 0.10))
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border(
+                          bottom: BorderSide(
+                            color: isSelected ? indicatorColor : Colors.transparent,
+                            width: 1.6,
+                          ),
+                        ),
+                      ),
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        style: AppDesignSystem.labelMedium.copyWith(
+                          color: isSelected ? selectedColor : unselectedColor,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                        child: const Text('All', maxLines: 1),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          ...widget.categories.map((category) {
           final selectedSecondaryCategory =
               ref.watch(selectedSecondaryCategoryProvider);
           final isSelected = selectedSecondaryCategory?.toLowerCase() ==
@@ -175,7 +224,8 @@ class _CatalogNavigationState extends ConsumerState<CatalogNavigation> {
               ),
             ),
           );
-        }).toList(),
+        }),
+        ],
       ),
     );
   }
