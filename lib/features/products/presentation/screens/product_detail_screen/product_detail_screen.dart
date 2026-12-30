@@ -775,12 +775,12 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                          _HeadlineBlock(product: product),
                           _SellerCard(
                             product: product,
                             onOpenShop: () =>
                                 onOpenShop(product, isLimitedAccess: false),
                           ),
-                          _HeadlineBlock(product: product),
                           Padding(
                             padding: const EdgeInsets.only(top: 18, bottom: 4),
                             child: Row(
@@ -858,6 +858,12 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
                           const _SizeGuideLink(),
                           _SpecsBlock(product: product),
                           _CareBlock(product: product),
+                          const SizedBox(height: 24),
+                          const _SectionHeading(
+                            eyebrow: 'Customer feedback',
+                            title: 'Reviews',
+                          ),
+                          const SizedBox(height: 12),
                           ReviewSection(product: product),
                           _RecommendationList(
                             productsFuture: relatedFuture,
@@ -1590,6 +1596,11 @@ class _DesktopDetail extends ConsumerWidget {
                                 product.features.isNotEmpty ||
                                 product.description.isNotEmpty)
                               _DesktopDetailsBand(product: product),
+                            const _SectionHeading(
+                              eyebrow: 'Customer feedback',
+                              title: 'Reviews',
+                            ),
+                            const SizedBox(height: 12),
                             ReviewSection(product: product),
                             _RecommendationList(
                               productsFuture: relatedFuture,
