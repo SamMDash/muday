@@ -909,6 +909,14 @@ class _GalleryState extends State<_Gallery> {
   PageController? _controller;
   String? _dimensionRequest;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadImageAspectRatio(_index);
+    });
+  }
+
   void _loadImageAspectRatio(int index) {
     if (index < 0 || index >= widget.images.length) return;
     final url = widget.images[index];
@@ -923,7 +931,11 @@ class _GalleryState extends State<_Gallery> {
     listener = ImageStreamListener(
       (info, _) {
         stream.removeListener(listener);
-        if (!mounted || info.image.width <= 0) return;
+        if (!mounted ||
+            _dimensionRequest != url ||
+            info.image.width <= 0) {
+          return;
+        }
         widget.onAspectRatioChanged(info.image.height / info.image.width);
       },
       onError: (_, _) {
@@ -939,7 +951,9 @@ class _GalleryState extends State<_Gallery> {
     if (oldWidget.images != widget.images) {
       _dimensionRequest = null;
       _index = 0;
-      _loadImageAspectRatio(0);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadImageAspectRatio(0);
+      });
     }
   }
 
@@ -955,7 +969,6 @@ class _GalleryState extends State<_Gallery> {
     final discount = widget.product.discountPercentage.round();
 
     _controller ??= PageController();
-    _loadImageAspectRatio(_index);
 
     return AspectRatio(
       // The hero is 30% taller than the former square viewport. The full
