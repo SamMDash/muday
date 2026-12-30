@@ -2338,19 +2338,6 @@ class _RecommendationList extends StatelessWidget {
           final items = snapshot.data ?? const <Product>[];
           if (items.isEmpty) return const SizedBox.shrink();
 
-          final screenWidth = MediaQuery.sizeOf(context).width;
-          final width = screenWidth < WebLayout.desktopBreakpoint &&
-                  horizontalPadding == 0
-              ? screenWidth - 40
-              : screenWidth;
-          final columns = width >= 1000
-              ? 4
-              : width >= 720
-                  ? 3
-                  : 2;
-          final cardWidth =
-              (width - horizontalPadding * 2 - (columns - 1) * 14) / columns;
-
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2359,24 +2346,13 @@ class _RecommendationList extends StatelessWidget {
                 title: 'You may also like',
               ),
               const SizedBox(height: 16),
-              SizedBox(
-                height: 320,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: items.take(10).length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) {
-                    final item = items[i];
-                    return SizedBox(
-                      width: cardWidth,
-                      child: ProductCard.fromProduct(
-                        product: item,
-                        onPress: () => onOpenProduct(item),
-                        showSellerInfo: true,
-                      ),
-                    );
-                  },
-                ),
+              ProductGrid(
+                products: items.take(10).toList(),
+                isLoading: false,
+                padding: EdgeInsets.zero,
+                heroTagPrefix: 'product_recommendations',
+                showSellerInfo: true,
+                onProductTap: (product) => onOpenProduct(product as Product),
               ),
             ],
           );
