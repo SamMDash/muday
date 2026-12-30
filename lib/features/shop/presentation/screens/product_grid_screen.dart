@@ -406,40 +406,11 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                     Expanded(
                       child: _visibleProducts.isEmpty
                           ? _buildEmptyState()
-                          : GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount:
-                                    (WebLayout.gridColumnCount(context) - 1).clamp(2, 4),
-                                crossAxisSpacing: 18,
-                                mainAxisSpacing: 24,
-                                childAspectRatio: 0.66,
-                              ),
-                              itemCount: _visibleProducts.length,
-                              itemBuilder: (context, index) {
-                                final product = _visibleProducts[index];
-                                final isFavorite = ref
-                                    .watch(wishlistProvider)
-                                    .isInWishlist(product.id);
-
-                                return ProductCard.fromProduct(
-                                  product: product,
-                                  isFavorite: isFavorite,
-                                  onPress: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => ProductDetailScreen(
-                                          productId: product.id,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                  onFavorite: () => _toggleWishlist(product),
-                                  onAddToCart: () => _addToCart(product),
-                                );
-                              },
+                          : ProductGrid(
+                              products: _visibleProducts,
+                              isLoading: false,
+                              padding: EdgeInsets.zero,
+                              heroTagPrefix: 'shop_catalog_desktop',
                             ),
                     ),
                   ],
@@ -622,42 +593,14 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
     final authState = ref.watch(authServiceProvider);
     final isRestricted =
         authState.hasLimitedAccess || authState.pendingRegistrationFee;
-    final wishlistState = ref.watch(wishlistProvider);
-    final crossAxisCount = WebLayout.gridColumnCount(context);
 
     return CustomScrollView(
       slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          sliver: SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: 14,
-              mainAxisSpacing: 18,
-              childAspectRatio: crossAxisCount >= 4 ? 0.67 : 0.62,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final product = _visibleProducts[index];
-                final isFavorite = wishlistState.isInWishlist(product.id);
-
-                return ProductCard.fromProduct(
-                  product: product,
-                  isFavorite: isFavorite,
-                  onPress: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            ProductDetailScreen(productId: product.id),
-                      ),
-                    );
-                  },
-                  onFavorite: () => _toggleWishlist(product),
-                  onAddToCart: () => _addToCart(product),
-                );
-              },
-              childCount: _visibleProducts.length,
-            ),
+        SliverToBoxAdapter(
+          child: ProductGrid(
+            products: _visibleProducts,
+            isLoading: false,
+            heroTagPrefix: 'shop_catalog',
           ),
         ),
         if (isRestricted)
