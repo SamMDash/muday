@@ -682,8 +682,8 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
         body: Stack(
           children: [
             // Keep the product gallery fixed behind the scrolling details.
-            // A 4:3 viewport gives a little more vertical room than a 16:9
-            // image while BoxFit.contain preserves the complete source image.
+            // The viewport height follows the selected source image's natural
+            // aspect ratio; its width always spans the device screen.
             Positioned(
               top: 0,
               left: 0,
@@ -2319,7 +2319,11 @@ class _RecommendationList extends StatelessWidget {
           final items = snapshot.data ?? const <Product>[];
           if (items.isEmpty) return const SizedBox.shrink();
 
-          final width = MediaQuery.sizeOf(context).width;
+          final screenWidth = MediaQuery.sizeOf(context).width;
+          final width = screenWidth < WebLayout.desktopBreakpoint &&
+                  horizontalPadding == 0
+              ? screenWidth - 40
+              : screenWidth;
           final columns = width >= 1000
               ? 4
               : width >= 720
