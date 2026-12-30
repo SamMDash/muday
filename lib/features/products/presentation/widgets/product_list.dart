@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/design/app_design_system.dart';
-import 'package:zemen/features/products/presentation/widgets/product_card.dart';
 import 'package:zemen/features/products/presentation/providers/product_provider.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
-import '../../../../core/utilities/performance_utility.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 
 class ProductListScreen extends ConsumerWidget {
   final String title;
@@ -120,49 +117,11 @@ class ProductListScreen extends ConsumerWidget {
                   ),
                 ),
               )
-              : MasonryGridView.count(
-                padding: const EdgeInsets.all(AppDesignSystem.spaceSM),
-                crossAxisCount: _getOptimalColumnCount(context),
-                mainAxisSpacing: AppDesignSystem.spaceSM,
-                crossAxisSpacing: AppDesignSystem.spaceSM,
-                itemCount: productState.products.length,
-                cacheExtent: PerformanceUtility.getOptimalCacheExtent(context),
-                itemBuilder: (context, index) {
-                  final product = productState.products[index];
-
-                  // Use RepaintBoundary for better performance
-                  return RepaintBoundary(
-                    key: ValueKey('product_${product.id}'),
-                    child: ProductCard(
-                      id: product.id,
-                      name: product.name,
-                      description: product.description,
-                      price: product.price,
-                      imageUrl:
-                          product.images.isNotEmpty ? product.images[0] : '',
-                      category: product.category,
-                      images: product.images,
-                      brand: product.brand,
-                      countInStock: product.countInStock,
-                      numReviews: product.numReviews,
-                      rating: product.rating,
-                      manufacturer: product.manufacturer,
-                      product: product,
-                      onPress: () {
-                        // Navigate to product details
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (context) =>
-                                    ProductDetailScreen(productId: product.id),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
+              : ProductGrid(
+                  products: productState.products,
+                  isLoading: false,
+                  heroTagPrefix: 'product_list_${productType}',
+                ),
     );
   }
 }
