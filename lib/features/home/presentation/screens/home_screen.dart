@@ -1163,18 +1163,8 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Keep the Ethiopian artwork above scrolling content. The glass
-          // treatment below intentionally matches the Shop and Profile cards:
-          // a subtle tinted surface rather than a heavy blur or opaque fill.
-          Image.asset(
-            isDark
-                ? 'assets/images/ethiopian_pattern_bg_dark.png'
-                : 'assets/images/ethiopian_pattern_bg.jpg',
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            gaplessPlayback: true,
-            excludeFromSemantics: true,
-          ),
+          // Keep this header transparent so the single app-wide Ethiopian
+          // background remains visible through it while content scrolls below.
           DecoratedBox(
             decoration: BoxDecoration(
               color: glassTint.withValues(alpha: isDark ? 0.13 : 0.12),
