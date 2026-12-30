@@ -1137,8 +1137,8 @@ class _MobileHomeHeaderDelegate extends SliverPersistentHeaderDelegate {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final glassTint = isDark
-        ? MudayBrandTokens.darkSurface
-        : MudayBrandTokens.porcelain;
+        ? MudayBrandTokens.champagne
+        : MudayBrandTokens.antiqueGold;
 
     final glassEdge = isDark
         ? MudayBrandTokens.champagne
