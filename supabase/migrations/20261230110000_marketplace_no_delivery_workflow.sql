@@ -67,7 +67,7 @@ $old$;
   IF position(v_old in v_def) = 0 THEN
     RAISE EXCEPTION 'Could not safely patch protect_order_insert: address block changed.';
   END IF;
-  v_def := replace(v_def, v_old, E'    v_shipping_address := ''{}''::JSONB;\n    v_zone := NULL;\n');
+  v_def := replace(v_def, v_old, '    v_shipping_address := ''{}''::JSONB;' || chr(10) || '    v_zone := NULL;' || chr(10));
   v_old := $old$    v_delivery_fee := CASE
         WHEN v_subtotal >= 5000 THEN 0
         WHEN v_zone = 'addis' THEN 150
@@ -83,7 +83,7 @@ $old$;
   IF position(v_old in v_def) = 0 THEN
     RAISE EXCEPTION 'Could not safely patch protect_order_insert: fee block changed.';
   END IF;
-  v_def := replace(v_def, v_old, E'    v_delivery_fee := 0;\n    v_shipping_address := ''{}''::JSONB;\n');
+  v_def := replace(v_def, v_old, '    v_delivery_fee := 0;' || chr(10) || '    v_shipping_address := ''{}''::JSONB;' || chr(10));
   v_def := replace(v_def, 'NEW.total_price := v_subtotal + v_delivery_fee;', 'NEW.total_price := v_subtotal;');
   EXECUTE v_def;
 END $$;
@@ -148,6 +148,25 @@ $old$;
 $new$);
   EXECUTE v_def;
 END $$;
+
+-- Partial completion of a multi-seller order is still in progress, not shipped.
+DO $
+DECLARE v_def TEXT; v_old TEXT;
+BEGIN
+  v_def := pg_get_functiondef('public.sync_order_fulfillment_progress()'::regprocedure);
+  v_old := $old$    ELSIF (v_shipped_count + v_delivered_count) > 0 THEN
+        v_new_order_status := 'shipped';
+        v_is_delivered := FALSE;
+$old$;
+  IF position(v_old in v_def) = 0 THEN
+    RAISE EXCEPTION 'Could not safely patch parent order progress aggregation.';
+  END IF;
+  v_def := replace(v_def, v_old, $new$    ELSIF (v_shipped_count + v_delivered_count) > 0 THEN
+        v_new_order_status := 'processing';
+        v_is_delivered := FALSE;
+$new$);
+  EXECUTE v_def;
+END $;
 
 COMMENT ON TABLE public.order_fulfillments IS
   'Seller order ledger for processing, completion, cancellation, direct settlement and returns. Muday does not provide physical delivery or courier services.';
