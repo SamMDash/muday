@@ -8,6 +8,7 @@ import 'package:zemen/features/products/services/product_service.dart';
 import 'package:zemen/core/utils/logger.dart';
 import 'package:zemen/features/products/presentation/screens/product_detail_screen/product_detail_screen.dart';
 import 'package:zemen/features/products/presentation/widgets/product_card.dart';
+import 'package:zemen/features/home/presentation/widgets/product_grid.dart';
 import 'package:zemen/shared/providers/navigation_providers.dart';
 import 'package:zemen/shared/constants/catalog_taxonomy.dart';
 import 'package:zemen/core/design/app_design_system.dart';
@@ -619,34 +620,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               ),
             ),
           ),
-          // Product grid (list rows on mobile, multi-column on desktop)
-          if (isDesktop)
-            SliverPadding(
+          // Use the same responsive product grid as Shop the Latest.
+          SliverToBoxAdapter(
+            child: ProductGrid(
+              products: filteredProducts,
+              isLoading: false,
               padding: EdgeInsets.symmetric(horizontal: sidePadding),
-              sliver: SliverGrid(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount:
-                      (contentWidth ~/ 320).clamp(3, WebLayout.gridColumnCount(context)),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.72,
-                ),
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final product = filteredProducts[index];
-                  return _buildProductCard(product);
-                }, childCount: filteredProducts.length),
-              ),
-            )
-          else
-            SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                final product = filteredProducts[index];
-                return Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left),
-                  child: _buildProductCard(product),
-                );
-              }, childCount: filteredProducts.length),
+              heroTagPrefix: 'search_results',
             ),
+          ),
         ],
       );
     }
@@ -692,14 +674,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ),
         ),
 
-        // Product list
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: AppDesignSystem.getResponsivePadding(context).left, vertical: 8),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              final product = filteredProducts[index];
-              return _buildProductCard(product);
-            }, childCount: filteredProducts.length),
+        // Product discovery uses the canonical Shop the Latest grid.
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: ProductGrid(
+              products: filteredProducts,
+              isLoading: false,
+              heroTagPrefix: 'search_collection',
+            ),
           ),
         ),
       ],
