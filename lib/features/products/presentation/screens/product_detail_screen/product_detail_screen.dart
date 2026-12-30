@@ -958,7 +958,12 @@ class _GalleryState extends State<_Gallery> {
       _dimensionRequest = null;
       _index = 0;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _loadImageAspectRatio(0);
+        if (!mounted) return;
+        if (_controller?.hasClients == true) {
+          _controller!.jumpToPage(0);
+        }
+        _loadImageAspectRatio(0);
+        setState(() {});
       });
     }
   }
@@ -1743,6 +1748,26 @@ class _DesktopGallery extends StatefulWidget {
 
 class _DesktopGalleryState extends State<_DesktopGallery> {
   int _index = 0;
+  late final PageController _pageController = PageController();
+
+  @override
+  void didUpdateWidget(covariant _DesktopGallery oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.images != widget.images) {
+      _index = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.jumpToPage(0);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1762,28 +1787,42 @@ class _DesktopGalleryState extends State<_DesktopGallery> {
                       child: Icon(Icons.image_outlined,
                           size: 56, color: AppDesignSystem.onSurfaceVariant),
                     )
-                  : GestureDetector(
-                      onTap: () => FullScreenImageViewer.open(
-                        context,
-                        images: images,
-                        initialIndex: _index,
-                        title: widget.product.name,
-                      ),
-                      child: ClipRRect(
-                        borderRadius:
-                            BorderRadius.circular(AppDesignSystem.radiusXL),
-                        child: CachedNetworkImage(
-                          imageUrl: images[_index.clamp(0, images.length - 1)],
-                          fit: BoxFit.cover,
-                          placeholder: (_, _) => Container(
-                            color: AppDesignSystem.surfaceVariant,
-                          ),
-                          errorWidget: (_, _, _) => Container(
-                            color: AppDesignSystem.surfaceVariant,
-                            child: Icon(Icons.image_not_supported_outlined,
-                                color: AppDesignSystem.onSurfaceVariant),
-                          ),
-                        ),
+                  : ClipRRect(
+                      borderRadius:
+                          BorderRadius.circular(AppDesignSystem.radiusXL),
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: images.length,
+                        onPageChanged: (index) {
+                          setState(() => _index = index);
+                        },
+                        itemBuilder: (context, index) {
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => FullScreenImageViewer.open(
+                              context,
+                              images: images,
+                              initialIndex: index,
+                              title: widget.product.name,
+                            ),
+                            child: CachedNetworkImage(
+                              imageUrl: images[index],
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.contain,
+                              placeholder: (_, _) => Container(
+                                color: AppDesignSystem.surfaceVariant,
+                              ),
+                              errorWidget: (_, _, _) => Container(
+                                color: AppDesignSystem.surfaceVariant,
+                                child: Icon(
+                                  Icons.image_not_supported_outlined,
+                                  color: AppDesignSystem.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
             ),
@@ -1825,7 +1864,16 @@ class _DesktopGalleryState extends State<_DesktopGallery> {
                     itemBuilder: (context, i) {
                       final active = i == _index;
                       return GestureDetector(
-                        onTap: () => setState(() => _index = i),
+                        onTap: () {
+                          setState(() => _index = i);
+                          if (_pageController.hasClients) {
+                            _pageController.animateToPage(
+                              i,
+                              duration: const Duration(milliseconds: 280),
+                              curve: Curves.easeInOut,
+                            );
+                          }
+                        },
                         child: Container(
                           width: 72,
                           decoration: BoxDecoration(
