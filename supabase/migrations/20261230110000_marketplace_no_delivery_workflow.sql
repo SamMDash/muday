@@ -150,7 +150,7 @@ $new$);
 END $$;
 
 -- Partial completion of a multi-seller order is still in progress, not shipped.
-DO $
+DO $patch$
 DECLARE v_def TEXT; v_old TEXT;
 BEGIN
   v_def := pg_get_functiondef('public.sync_order_fulfillment_progress()'::regprocedure);
@@ -166,7 +166,7 @@ $old$;
         v_is_delivered := FALSE;
 $new$);
   EXECUTE v_def;
-END $;
+END $patch$;
 
 COMMENT ON TABLE public.order_fulfillments IS
   'Seller order ledger for processing, completion, cancellation, direct settlement and returns. Muday does not provide physical delivery or courier services.';
