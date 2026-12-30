@@ -174,7 +174,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final user = authState.user;
 
     if (user?.isSeller == true || user?.isAdmin == true) {
-      return FloatingActionButton.extended(
+      return FloatingActionButton(
         onPressed: () {
           context.pushNamed('addProduct');
         },
@@ -182,26 +182,18 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         backgroundColor: AppDesignSystem.primary,
         foregroundColor: AppDesignSystem.onPrimary,
         elevation: 3,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Add product',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+        child: const Icon(Icons.add_rounded),
       );
     }
 
     if (user?.isBuyer == true) {
-      return FloatingActionButton.extended(
+      return FloatingActionButton(
         onPressed: _shareAppLink,
         tooltip: 'Share app',
         backgroundColor: AppDesignSystem.primary,
         foregroundColor: AppDesignSystem.onPrimary,
         elevation: 3,
-        icon: const Icon(Icons.share_rounded),
-        label: const Text(
-          'Share app',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+        child: const Icon(Icons.share_rounded),
       );
     }
 
