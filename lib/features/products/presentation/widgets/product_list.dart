@@ -118,10 +118,12 @@ class ProductListScreen extends ConsumerWidget {
                   ),
                 ),
               )
-              : ProductGrid(
-                  products: productState.products,
-                  isLoading: false,
-                  heroTagPrefix: 'product_list_${productType}',
+              : SingleChildScrollView(
+                  child: ProductGrid(
+                    products: productState.products,
+                    isLoading: false,
+                    heroTagPrefix: 'product_list_${productType}',
+                  ),
                 ),
     );
   }
