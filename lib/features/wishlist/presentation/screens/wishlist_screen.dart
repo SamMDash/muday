@@ -50,7 +50,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -82,7 +82,10 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
           ),
         ],
       ),
-      body: SafeArea(child: _buildBody(wishlistState)),
+      body: SafeArea(
+        bottom: false,
+        child: _buildBody(wishlistState),
+      ),
     );
   }
 
