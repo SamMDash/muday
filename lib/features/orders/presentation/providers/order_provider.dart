@@ -104,7 +104,6 @@ class OrderNotifier extends StateNotifier<OrderState> {
   Future<OrderModel?> createOrder({
     required List<Map<String, dynamic>> orderItems,
     required String paymentMethod,
-    String? shippingAddressId,
   }) async {
     if (_isCreatingOrder) return null;
     _isCreatingOrder = true;
@@ -114,7 +113,6 @@ class OrderNotifier extends StateNotifier<OrderState> {
       final order = await _orderService.createOrder(
         orderItems: orderItems,
         paymentMethod: paymentMethod,
-        shippingAddressId: shippingAddressId,
       );
 
       if (!mounted) return order;
