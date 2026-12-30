@@ -248,7 +248,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                         context,
                         icon: Icons.query_stats_rounded,
                         title: 'Sales & Analytics',
-                        subtitle: 'Review confirmed sales and fulfillment performance',
+                        subtitle: 'Review confirmed sales and order performance',
                         onTap: () {
                           context.pushNamed('sellerAnalytics');
                         },

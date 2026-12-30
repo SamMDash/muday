@@ -20,22 +20,20 @@ type Fulfillment = {
   created_at: string;
   is_paid: boolean | null;
   payment_method: string | null;
-  tracking_number: string | null;
   items: unknown;
 };
 
 const statusLabel = (status: string) => ({
   pending: 'Awaiting payment',
-  processing: 'Ready to fulfill',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
+  processing: 'In progress',
+  shipped: 'Legacy shipment',
+  delivered: 'Completed',
   cancelled: 'Cancelled',
 }[status] ?? status);
 
 const statusClass = (status: string) => ({
   pending: 'bg-warning-soft text-warning',
   processing: 'bg-accent-soft text-accent',
-  shipped: 'bg-info-soft text-info',
   delivered: 'bg-success-soft text-success',
   cancelled: 'bg-danger-soft text-danger',
 }[status] ?? 'bg-surface-variant text-muted');
@@ -50,7 +48,7 @@ export default async function SellerDashboardPage() {
     supabase.from('seller_profiles').select('shop_name, approval_status, is_verified, rating, total_sales').eq('id', user.id).maybeSingle(),
     supabase.from('products').select('id, name, price, currency, status, count_in_stock, thumbnail_url, created_at').eq('seller_id', user.id).order('created_at', { ascending: false }).limit(8),
     supabase.from('products').select('id', { count: 'exact', head: true }).eq('seller_id', user.id),
-    supabase.from('seller_order_fulfillments_view').select('fulfillment_id, order_id, fulfillment_status, subtotal, currency, created_at, is_paid, payment_method, tracking_number, items').order('created_at', { ascending: false }).limit(8),
+    supabase.from('seller_order_fulfillments_view').select('fulfillment_id, order_id, fulfillment_status, subtotal, currency, created_at, is_paid, payment_method, items').order('created_at', { ascending: false }).limit(8),
     supabase.rpc('get_seller_fulfillment_summary'),
   ]);
 
@@ -120,7 +118,7 @@ export default async function SellerDashboardPage() {
           {[
             ['Products listed', String(productCount ?? products?.length ?? 0), 'Latest 8 shown below'],
             ['Orders', String(totalOrders), 'All seller orders'],
-            ['Active fulfillment', String(activeOrders), 'Processing or shipped'],
+            ['Orders in progress', String(activeOrders), 'Accepted by the seller'],
             ['Settled sales', revenueLabel, 'Confirmed settlements and paid orders'],
           ].map(([label, value, hint]) => (
             <div key={label} className="rounded-[var(--radius)] border border-line bg-surface p-5">
@@ -169,7 +167,7 @@ export default async function SellerDashboardPage() {
             <div className="flex items-center justify-between border-b border-line-light px-5 py-4">
               <div>
                 <h2 className="font-semibold text-heading">Recent orders</h2>
-                <p className="mt-0.5 text-xs text-muted">Your seller fulfillment packages</p>
+                <p className="mt-0.5 text-xs text-muted">Your recent seller orders</p>
               </div>
               <Link href="/seller/dashboard/orders" className="text-xs font-semibold text-accent hover:underline">Manage orders</Link>
             </div>
@@ -185,7 +183,6 @@ export default async function SellerDashboardPage() {
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-ink">Order #{order.order_id.slice(0, 8).toUpperCase()}</p>
                       <p className="mt-1 text-xs text-muted">{money(Number(order.subtotal), order.currency ?? 'ETB')}</p>
-                      {order.tracking_number && <p className="mt-1 truncate text-xs text-muted-2">Tracking: {order.tracking_number}</p>}
                     </div>
                     <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusClass(order.fulfillment_status)}`}>
                       {statusLabel(order.fulfillment_status)}
@@ -198,7 +195,7 @@ export default async function SellerDashboardPage() {
         </div>
 
         <p className="mt-6 text-xs leading-5 text-muted-2">
-          This dashboard is an overview. Once your seller application is approved, you can create and manage product listings, review orders and manage fulfillment from the web portal or MUDAY app.
+          This dashboard is an overview. Once your seller application is approved, you can create and manage product listings, review and complete orders from the web portal or MUDAY app.
         </p>
       </main>
       <SiteFooter />

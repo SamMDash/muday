@@ -24,81 +24,17 @@ class OrderReviewScreen extends ConsumerStatefulWidget {
 
 class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   bool _isPlacingOrder = false;
-  bool _isLoadingAddress = true;
-  Map<String, dynamic>? _defaultAddress;
-  List<Map<String, dynamic>> _shippingAddresses = [];
-  String? _selectedAddressId;
 
   @override
   void initState() {
     super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       final cartNotifier = ref.read(cartProviderNotifier.notifier);
-      final checkoutNotifier = ref.read(checkoutProviderNotifier.notifier);
-      checkoutNotifier.calculateTax(cartNotifier.cartTotal);
-
-      try {
-        final addresses = await ref.read(orderServiceProvider).getShippingAddresses();
-        if (mounted) {
-          setState(() {
-            _shippingAddresses = addresses;
-            _defaultAddress = addresses.isEmpty ? null : addresses.first;
-            _selectedAddressId = _defaultAddress?['id']?.toString();
-            _isLoadingAddress = false;
-          });
-        }
-      } catch (_) {
-        if (mounted) setState(() => _isLoadingAddress = false);
-      }
+      ref.read(checkoutProviderNotifier.notifier).calculateTax(cartNotifier.cartTotal);
     });
   }
 
-  Widget _buildDeliveryAddressPicker() {
-    if (_isLoadingAddress) {
-      return const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator());
-    }
-    if (_shippingAddresses.isEmpty) {
-      return Text('No saved delivery address. Add one in Profile → Addresses.', style: TextStyle(color: AppDesignSystem.error, fontSize: 12));
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: PopupMenuButton<String>(
-        tooltip: 'Choose delivery address',
-        onSelected: (id) {
-          final selected = _shippingAddresses.firstWhere((address) => address['id'].toString() == id);
-          setState(() { _selectedAddressId = id; _defaultAddress = selected; });
-        },
-        itemBuilder: (context) => _shippingAddresses.map((address) {
-          final id = address['id'].toString();
-          final label = '${address['full_name']} · ${address['city']}, ${address['state']}';
-          return PopupMenuItem<String>(
-            value: id,
-            child: Row(children: [
-              if (id == _selectedAddressId) Icon(Icons.check, color: Theme.of(context).primaryColor, size: 18) else const SizedBox(width: 18),
-              const SizedBox(width: 8),
-              Flexible(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis)),
-            ]),
-          );
-        }).toList(),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.location_on_outlined, size: 16, color: Theme.of(context).primaryColor),
-          const SizedBox(width: 4),
-          Text('Change address', style: TextStyle(color: Theme.of(context).primaryColor, fontWeight: FontWeight.w600)),
-          const SizedBox(width: 4),
-          const Icon(Icons.keyboard_arrow_down, size: 18),
-        ]),
-      ),
-    );
-  }
   Future<void> _placeOrder() async {
-    if (_defaultAddress == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add a default delivery address in Profile → Addresses before placing an order.')),
-      );
-      return;
-    }
-
     setState(() {
       _isPlacingOrder = true;
     });
@@ -123,7 +59,6 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       final order = await orderNotifier.createOrder(
         orderItems: orderItems,
         paymentMethod: 'direct',
-        shippingAddressId: _selectedAddressId,
       );
 
       // Handle success
@@ -188,12 +123,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
 
     final subtotal = cartNotifier.cartTotal;
     final tax = checkoutState.taxPrice;
-    final addressText = '${_defaultAddress?['city'] ?? ''} ${_defaultAddress?['state'] ?? ''}'.toLowerCase();
-    final deliveryZone = addressText.contains('addis') ? 'addis' : 'regional';
-    final deliveryFee = _defaultAddress == null || subtotal >= 5000
-        ? 0.0
-        : deliveryZone == 'addis' ? 150.0 : 250.0;
-    final total = subtotal + tax + deliveryFee;
+    final total = subtotal + tax;
 
     // Determine source currency from first cart item, or use USD
     final sourceCurrency =
@@ -422,15 +352,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             children: [
                               Text('Payment Summary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                               const SizedBox(height: 6),
-                              Text(
-                                _isLoadingAddress
-                                    ? 'Loading your saved delivery address…'
-                                    : _defaultAddress == null
-                                        ? 'No saved delivery address. Add a default address in Profile → Addresses.'
-                                        : 'Delivering to ${_defaultAddress?['city']}, ${_defaultAddress?['state']}',
-                                style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12),
-                              ),
-                              _buildDeliveryAddressPicker(),
+                              Text('Arrange the meeting and exchange directly with the seller after placing your order.', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12)),
                               const SizedBox(height: 20),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -440,16 +362,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text('Estimated Shipping', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary)),
-                                  deliveryFee == 0
-                                      ? Text('FREE', style: TextStyle(fontWeight: FontWeight.bold, color: AppDesignSystem.success))
-                                      : PriceDisplay(deliveryFee, sourceCurrency: sourceCurrency),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
+                              
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -473,7 +386,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                               SizedBox(
                                 height: 52,
                                 child: ElevatedButton(
-                                  onPressed: _isPlacingOrder || _isLoadingAddress || _defaultAddress == null ? null : _placeOrder,
+                                  onPressed: _isPlacingOrder ? null : _placeOrder,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Theme.of(context).primaryColor,
                                     foregroundColor: AppDesignSystem.onPrimary,
@@ -639,15 +552,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(
-                            _isLoadingAddress
-                                ? 'Loading your saved delivery address…'
-                                : _defaultAddress == null
-                                    ? 'No default delivery address. Add one in Profile → Addresses before ordering.'
-                                    : 'Delivering to ${_defaultAddress?['city']}, ${_defaultAddress?['state']}',
-                            style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12),
-                          ),
-                          _buildDeliveryAddressPicker(),
+                          Text('Arrange the meeting and exchange directly with the seller after placing your order.', style: TextStyle(color: AppDesignSystem.onSurfaceSecondary, fontSize: 12)),
                           const SizedBox(height: 12),
                           Card(
                             child: Padding(
@@ -710,19 +615,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Delivery',
-                                        style: TextStyle(color: AppDesignSystem.onSurfaceSecondary),
-                                      ),
-                                      deliveryFee == 0
-                                          ? const Text('FREE')
-                                          : PriceDisplay(deliveryFee, sourceCurrency: sourceCurrency),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
+                                  
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
@@ -790,7 +683,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: _isPlacingOrder || _isLoadingAddress || _defaultAddress == null ? null : _placeOrder,
+                        onPressed: _isPlacingOrder ? null : _placeOrder,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(context).primaryColor,
                         ),

@@ -73,9 +73,9 @@ class OrderFulfillmentModel {
       case 'processing':
         return 'Processing';
       case 'shipped':
-        return 'Shipped';
+        return 'Legacy order';
       case 'delivered':
-        return 'Delivered';
+        return 'Completed';
       case 'cancelled':
         return 'Cancelled';
       default:
@@ -85,8 +85,8 @@ class OrderFulfillmentModel {
 
   bool get isTerminal => status == 'delivered' || status == 'cancelled';
   bool get canProcess => status == 'pending' && (paymentMethod == 'direct' || isPaid);
-  bool get canShip => status == 'processing';
-  bool get canDeliver => status == 'shipped';
+  bool get canShip => false;
+  bool get canDeliver => status == 'processing' || status == 'shipped';
 
   factory OrderFulfillmentModel.fromJson(Map<String, dynamic> json) {
     List<OrderFulfillmentItem> parsedItems = [];

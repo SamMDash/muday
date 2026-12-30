@@ -43,8 +43,8 @@ class OrderModel {
   String get statusText {
     switch (status.toLowerCase()) {
       case 'processing': return 'Processing';
-      case 'shipped': return 'Shipped';
-      case 'delivered': return 'Delivered';
+      case 'shipped': return 'Legacy order';
+      case 'delivered': return 'Completed';
       case 'cancelled': return 'Cancelled';
       case 'pending': return 'Pending';
       default: return status.isEmpty ? 'Pending' : status[0].toUpperCase() + status.substring(1);

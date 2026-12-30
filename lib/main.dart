@@ -64,7 +64,6 @@ import 'features/sellers/presentation/screens/seller_dashboard_screen.dart';
 import 'features/sellers/presentation/screens/seller_orders_screen.dart';
 import 'features/sellers/presentation/screens/seller_analytics_screen.dart';
 import 'features/orders/presentation/screens/order_details_screen.dart';
-import 'features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
@@ -1100,14 +1099,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final orderId = state.pathParameters['id']!;
           return OrderDetailsScreen(orderId: orderId);
-        },
-      ),
-      GoRoute(
-        path: '/orders/:id/tracking',
-        name: 'orderTracking',
-        builder: (context, state) {
-          final orderId = state.pathParameters['id']!;
-          return OrderTrackingScreen(orderId: orderId);
         },
       ),
       // Payment Methods Route

@@ -141,13 +141,6 @@ class OrderService {
         throw ApiException('Online product payments are not enabled. Choose direct seller settlement.');
       }
 
-      final address = shippingAddressId == null
-          ? await getDefaultShippingAddress(useCache: false)
-          : await _getOwnedShippingAddress(shippingAddressId, user.id);
-      if (address == null) {
-        throw ApiException('Choose a saved delivery address before placing your order.');
-      }
-
       final quantitiesByProduct = <String, int>{};
       final productIdPattern = RegExp(
         r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
@@ -190,19 +183,8 @@ class OrderService {
         );
       }
 
-      final cityAndRegion = '${address['city'] ?? ''} ${address['state'] ?? ''}'.toLowerCase();
-      final deliveryZone = cityAndRegion.contains('addis') ? 'addis' : 'regional';
-      final shippingAddress = <String, dynamic>{
-        'full_name': address['full_name'],
-        'phone_number': address['phone_number'],
-        'address_line1': address['address_line1'],
-        'address_line2': address['address_line2'],
-        'city': address['city'],
-        'state': address['state'],
-        'postal_code': address['postal_code'],
-        'country': address['country'] ?? 'Ethiopia',
-        'delivery_zone': deliveryZone,
-      };
+      const shippingAddress = <String, dynamic>{};
+      const deliveryZone = 'none';
 
       final fingerprint = orderRequestFingerprint(
         userId: user.id,
@@ -217,8 +199,8 @@ class OrderService {
         'create_order_with_inventory',
         params: {
           'p_lines': lines,
-          'p_shipping_address': shippingAddress,
-          'p_delivery_zone': deliveryZone,
+          'p_shipping_address': null,
+          'p_delivery_zone': null,
           'p_payment_method': 'direct',
           'p_idempotency_key': idempotencyKey,
         },
@@ -235,7 +217,6 @@ class OrderService {
       final order = await getOrderById(orderId);
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('pending_order_idempotency_$fingerprint');
-      _startOrderTracking(order.id);
       return order;
     } on ApiException {
       rethrow;
@@ -251,13 +232,11 @@ class OrderService {
   String _orderCreationError(String message) {
     if (message.contains('OUT_OF_STOCK')) return 'One or more products do not have enough stock.';
     if (message.contains('PRODUCT_UNAVAILABLE')) return 'One or more products are no longer available.';
-    if (message.contains('ADDRESS_REQUIRED')) return 'Add a default delivery address before placing an order.';
-    if (message.contains('MEMBERSHIP_REQUIRED')) return 'An active buyer membership is required to place orders.';
+        if (message.contains('MEMBERSHIP_REQUIRED')) return 'An active buyer membership is required to place orders.';
     if (message.contains('MIXED_CURRENCIES')) return 'Place separate orders for products priced in different currencies.';
     if (message.contains('SELF_PURCHASE_NOT_ALLOWED')) return 'You cannot order a product sold by your own account.';
-    if (message.contains('INTERNATIONAL_SHIPPING_UNAVAILABLE')) return 'Checkout currently supports delivery addresses in Ethiopia only.';
-    if (message.contains('PAYMENT_METHOD_DISABLED')) return 'Online product payments are not enabled yet.';
-    return 'We could not place the order. Review your delivery address and cart, then try again.';
+        if (message.contains('PAYMENT_METHOD_DISABLED')) return 'Online product payments are not enabled yet.';
+    return 'We could not place the order. Review your cart and try again.';
   }
 
   // Get order by ID

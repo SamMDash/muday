@@ -17,14 +17,14 @@ import {
 import { ORDER_STATUS_LABELS } from '@/lib/shop';
 import { cancelOrder, requestOrderReturn } from '../actions';
 import { canAccessFullBuyerExperience } from '@/lib/membership';
-import { CheckIcon, TruckIcon } from '@/components/icons';
+import { CheckIcon } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Order details',
   robots: { index: false, follow: false },
 };
 
-const STEP_LABELS = ['Order placed', 'Preparing', 'On the way', 'Delivered'];
+const STEP_LABELS = ['Order placed', 'Preparing', 'Completed'];
 
 export default async function OrderDetailPage({
   params,
@@ -48,7 +48,7 @@ export default async function OrderDetailPage({
   const { data: order } = await supabase
     .from('orders')
     .select(
-      'id, order_items, shipping_address, total_price, tax_price, currency, status, is_paid, payment_method, tracking_number, created_at',
+      'id, order_items, total_price, tax_price, currency, status, is_paid, payment_method, created_at',
     )
     .eq('id', id)
     .eq('user_id', user.id)
@@ -56,19 +56,11 @@ export default async function OrderDetailPage({
 
   if (!order) notFound();
 
-  const [{ data: address }, { data: fulfillments }] = await Promise.all([
-    supabase
-      .from('addresses')
-      .select('full_name, phone_number, address_line1, address_line2, city, state, postal_code, country')
-      .eq('user_id', user.id)
-      .eq('is_default', true)
-      .maybeSingle(),
-    supabase
-      .from('order_fulfillments')
-      .select('id, status, tracking_number, shipping_carrier, shipped_at, delivered_at, created_at, items, subtotal, currency')
-      .eq('order_id', order.id)
-      .order('created_at', { ascending: true }),
-  ]);
+  const { data: fulfillments } = await supabase
+    .from('order_fulfillments')
+    .select('id, status, delivered_at, created_at, items, subtotal, currency')
+    .eq('order_id', order.id)
+    .order('created_at', { ascending: true });
 
   const fulfillmentIds = (fulfillments ?? []).map((entry) => entry.id);
   const [{ data: settlements }, { data: returnCases }] = fulfillmentIds.length
@@ -83,26 +75,10 @@ export default async function OrderDetailPage({
       ])
     : [{ data: [] }, { data: [] }];
 
-  const shippingAddress = (
-    order.shipping_address && typeof order.shipping_address === 'object'
-      ? order.shipping_address
-      : address
-  ) as {
-    full_name?: string | null;
-    phone_number?: string | null;
-    address_line1?: string | null;
-    address_line2?: string | null;
-    postal_code?: string | null;
-    delivery_notes?: string | null;
-    city?: string | null;
-    state?: string | null;
-    country?: string | null;
-  } | null;
 
   const items = parseOrderItems(order.order_items);
   const subtotal = items.reduce((total, item) => total + item.price * item.qty, 0);
   const tax = Math.max(0, Number(order.tax_price ?? 0));
-  const delivery = Math.max(0, Number(order.total_price) - subtotal - tax);
   const currentStep = statusIndex(order.status);
   const cancelledOrder = order.status === 'cancelled';
 
@@ -170,7 +146,7 @@ export default async function OrderDetailPage({
                 <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
                   Progress
                 </h2>
-                <ol className="mt-5 grid grid-cols-4 gap-2">
+                <ol className="mt-5 grid grid-cols-3 gap-2">
                   {STATUS_STEPS.map((step, index) => {
                     const done = index <= currentStep;
                     return (
@@ -191,12 +167,6 @@ export default async function OrderDetailPage({
                     );
                   })}
                 </ol>
-                {order.tracking_number && (
-                  <p className="mt-5 flex items-center gap-2 text-sm text-muted">
-                    <TruckIcon className="size-4 text-accent" />
-                    Tracking: <strong className="tnum text-ink">{order.tracking_number}</strong>
-                  </p>
-                )}
               </section>
             )}
 
@@ -204,10 +174,10 @@ export default async function OrderDetailPage({
               <section className="order-packages rounded-[var(--radius)] border border-line bg-surface">
                 <div className="border-b border-line-light px-6 py-4">
                   <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
-                    Shipment tracking
+                    Order progress
                   </h2>
                   <p className="mt-1 text-xs text-muted">
-                    Pieces from different makers may arrive in separate packages.
+                    Each seller manages their own order. Arrange the exchange directly with the seller.
                   </p>
                 </div>
                 <ul className="divide-y divide-line-light">
@@ -220,10 +190,6 @@ export default async function OrderDetailPage({
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <p className="text-sm font-semibold text-heading">Package {index + 1}</p>
-                            <p className="mt-1 text-xs text-muted">
-                              {fulfillment.shipping_carrier || 'Delivery partner'}
-                              {fulfillment.tracking_number ? ` · ${fulfillment.tracking_number}` : ' · Tracking details pending'}
-                            </p>
                           </div>
                           <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase ${statusTone(fulfillment.status)}`}>
                             {ORDER_STATUS_LABELS[fulfillment.status ?? 'pending'] ?? 'Processing'}
@@ -256,7 +222,7 @@ export default async function OrderDetailPage({
                                     <input type="hidden" name="fulfillmentId" value={fulfillment.id} />
                                     <input type="hidden" name="productId" value={productId} />
                                     <div>
-                                      <p className="text-xs font-medium text-ink">{item.name || `Product ${itemIndex + 1}`} · delivered {maxQuantity}</p>
+                                      <p className="text-xs font-medium text-ink">{item.name || `Product ${itemIndex + 1}`} · ordered {maxQuantity}</p>
                                       <label className="mt-2 block text-[11px] font-semibold text-muted">Reason
                                         <input name="reason" required maxLength={2000} placeholder="Describe the issue" className="mt-1 h-9 w-full rounded-lg border border-line bg-surface px-3 text-xs font-normal text-ink" />
                                       </label>
@@ -325,12 +291,6 @@ export default async function OrderDetailPage({
                   <dt className="text-muted">Tax</dt>
                   <dd className="tnum font-medium text-ink">{money(tax, order.currency ?? 'ETB')}</dd>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted">Delivery / other charges</dt>
-                  <dd className="tnum font-medium text-ink">
-                    {delivery > 0 ? money(delivery, order.currency ?? 'ETB') : 'Not itemized'}
-                  </dd>
-                </div>
                 <div className="flex justify-between border-t border-line-light pt-3">
                   <dt className="font-semibold text-heading">Total</dt>
                   <dd className="tnum font-semibold text-heading">
@@ -343,7 +303,7 @@ export default async function OrderDetailPage({
                     {order.payment_method === 'direct'
                       ? 'Arrange with seller'
                       : order.payment_method === 'cod'
-                        ? 'Cash on delivery'
+                        ? 'Direct with seller'
                         : order.payment_method === 'bank_transfer'
                           ? 'Bank transfer'
                           : order.payment_method === 'card'
@@ -356,41 +316,16 @@ export default async function OrderDetailPage({
             </section>
 
             <section className="rounded-[var(--radius)] border border-line bg-surface p-6">
-              <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">
-                Delivering to
-              </h2>
-              {shippingAddress ? (
-                <>
-                  {!order.shipping_address && (
-                    <p className="mb-3 rounded-[var(--radius-sm)] bg-warning-soft px-3 py-2 text-xs leading-relaxed text-warning">
-                      This older order does not contain a checkout-time address snapshot. The address shown is your current saved default address.
-                    </p>
-                  )}
-                  <address className="mt-3 space-y-0.5 text-sm not-italic text-ink">
-                  <p className="font-medium">{shippingAddress.full_name}</p>
-                  <p className="text-muted">{shippingAddress.address_line1}</p>
-                  {shippingAddress.address_line2 && <p className="text-muted">{shippingAddress.address_line2}</p>}
-                  {shippingAddress.postal_code && shippingAddress.postal_code !== '0000' && <p className="text-muted">Postal code: {shippingAddress.postal_code}</p>}
-                  {shippingAddress.delivery_notes && (
-                    <p className="text-muted">Delivery note: {shippingAddress.delivery_notes}</p>
-                  )}
-                  <p className="text-muted">{shippingAddress.city}{shippingAddress.state ? `, ${shippingAddress.state}` : ''}, {shippingAddress.country || 'Ethiopia'}</p>
-                  <p className="tnum mt-1 text-muted">{shippingAddress.phone_number}</p>
-                  </address>
-                </>
-              ) : (
-                <p className="mt-3 text-sm text-muted">
-                  Delivery details are with the seller.
-                </p>
-              )}
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-heading">Exchange arrangements</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">Contact the seller to agree on the meeting and exchange details. The buyer and seller arrange the exchange independently; Muday does not provide delivery or courier services.</p>
             </section>
 
             <div className="rounded-[var(--radius)] border border-line bg-surface p-6 text-sm">
               <p className="flex items-center gap-2 text-ink">
-                <TruckIcon className="size-4 text-accent" /> Order assistance
+                <CheckIcon className="size-4 text-accent" /> Order assistance
               </p>
               <p className="mt-2 text-xs leading-relaxed text-muted">
-                Need help understanding this order or its current status? Contact the MUDAY team.
+                Need help with your order? Contact the MUDAY team.
               </p>
               <Link
                 href={`/help?order=${order.id}`}

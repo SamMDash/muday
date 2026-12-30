@@ -18,7 +18,7 @@ class SellerOrdersScreen extends ConsumerStatefulWidget {
 }
 
 class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
-  final List<String> _filterTabs = ['all', 'pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+  final List<String> _filterTabs = ['all', 'pending', 'processing', 'delivered', 'cancelled'];
 
   String _filterLabel(String filter, Map<String, dynamic>? summary) {
     switch (filter) {
@@ -30,12 +30,9 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
       case 'processing':
         final count = summary?['processing'];
         return count != null ? 'Processing ($count)' : 'Processing';
-      case 'shipped':
-        final count = summary?['shipped'];
-        return count != null ? 'Shipped ($count)' : 'Shipped';
       case 'delivered':
         final count = summary?['delivered'];
-        return count != null ? 'Delivered ($count)' : 'Delivered';
+        return count != null ? 'Completed ($count)' : 'Completed';
       case 'cancelled':
         final count = summary?['cancelled'];
         return count != null ? 'Cancelled ($count)' : 'Cancelled';
@@ -48,8 +45,6 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
     switch (status.toLowerCase()) {
       case 'delivered':
         return AppDesignSystem.success;
-      case 'shipped':
-        return AppDesignSystem.info;
       case 'processing':
         return AppDesignSystem.warning;
       case 'cancelled':
@@ -207,7 +202,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Orders & fulfillment', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.35)),
-                Text('Track, pack and dispatch customer orders', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Text('Review orders and coordinate exchanges directly with buyers', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ],
             ),
           ),
@@ -271,8 +266,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
   Widget _buildFulfillmentCard(OrderFulfillmentModel f) {
     final theme = Theme.of(context);
     final statusColor = _statusColor(f.status);
-    final shippingAddress = f.shippingAddress ?? const <String, dynamic>{};
-    final customerName = shippingAddress['full_name']?.toString() ?? f.buyerDisplayName ?? f.buyerName ?? 'Verified Customer';
+    final customerName = f.buyerDisplayName ?? f.buyerName ?? 'Verified Customer';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -312,39 +306,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('DELIVERY ADDRESS', style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.7, color: theme.colorScheme.onSurfaceVariant)),
-                    const SizedBox(height: 5),
-                    if (shippingAddress.isEmpty)
-                      Text('Delivery address unavailable. Contact the buyer before dispatch.', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error))
-                    else
-                      Text(
-                        [
-                          shippingAddress['address_line1'],
-                          shippingAddress['address_line2'],
-                          [shippingAddress['city'], shippingAddress['state'], shippingAddress['postal_code']].where((v) => v != null && v.toString().isNotEmpty).join(', '),
-                          shippingAddress['country'],
-                        ].where((v) => v != null && v.toString().isNotEmpty).join('\n'),
-                        style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
-                      ),
-                    if ((shippingAddress['phone_number'] ?? '').toString().isNotEmpty) ...[
-                      const SizedBox(height: 5),
-                      Text('Phone: ${shippingAddress['phone_number']}', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.primary)),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
+
               ...f.items.map((item) => Padding(
                 padding: const EdgeInsets.only(bottom: 9),
                 child: Row(
@@ -380,17 +342,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
               Divider(height: 18, color: theme.colorScheme.outlineVariant),
               Row(
                 children: [
-                  Expanded(
-                    child: f.trackingNumber != null && f.trackingNumber!.isNotEmpty
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(f.shippingCarrier ?? 'Courier', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                              Text(f.trackingNumber!, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700)),
-                            ],
-                          )
-                        : Text('Order total', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                  ),
+                  Expanded(child: Text('Order total', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
                   PriceDisplay(
                     f.subtotal,
                     sourceCurrency: f.currency,
@@ -432,8 +384,8 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () => _openFulfillmentDialog(f),
-                    icon: Icon(f.canProcess ? Icons.play_arrow_rounded : f.canShip ? Icons.local_shipping_outlined : Icons.check_circle_outline_rounded, size: 17),
-                    label: Text(f.canProcess ? 'Accept & start processing' : f.canShip ? 'Prepare shipment' : 'Mark as delivered'),
+                    icon: Icon(f.canProcess ? Icons.play_arrow_rounded : Icons.check_circle_outline_rounded, size: 17),
+                    label: Text(f.canProcess ? 'Accept & start processing' : 'Mark order completed'),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -449,7 +401,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
                     f.status == 'pending'
                         ? (f.paymentMethod == 'direct' ? 'Direct settlement · confirm arrangements, then accept to start processing' : f.isPaid ? 'Payment recorded · awaiting processing' : 'Waiting for payment confirmation')
                         : f.status == 'delivered'
-                            ? 'Delivered · ${f.formattedDeliveredAt}'
+                            ? 'Completed · ${f.formattedDeliveredAt}'
                             : 'Package cancelled',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.w700),
@@ -527,7 +479,7 @@ class _SellerOrdersScreenState extends ConsumerState<SellerOrdersScreen> {
   }
 }
 
-/// Modal bottom sheet for updating shipment status and tracking details
+/// Modal bottom sheet for updating seller order status
 class _FulfillmentUpdateSheet extends ConsumerStatefulWidget {
   final OrderFulfillmentModel fulfillment;
   final VoidCallback onSuccess;
@@ -543,8 +495,6 @@ class _FulfillmentUpdateSheet extends ConsumerStatefulWidget {
 
 class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet> {
   late String _selectedStatus;
-  late TextEditingController _carrierController;
-  late TextEditingController _trackingController;
   late TextEditingController _notesController;
   bool _isSaving = false;
   String? _errorMessage;
@@ -552,32 +502,17 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
   @override
   void initState() {
     super.initState();
-    _selectedStatus = widget.fulfillment.canProcess ? 'processing' : widget.fulfillment.canShip ? 'shipped' : 'delivered';
-    _carrierController = TextEditingController(text: widget.fulfillment.shippingCarrier ?? 'Ethiopian Postal Service');
-    _trackingController = TextEditingController(text: widget.fulfillment.trackingNumber ?? '');
+    _selectedStatus = widget.fulfillment.canProcess ? 'processing' : 'delivered';
     _notesController = TextEditingController(text: widget.fulfillment.fulfillmentNotes ?? '');
   }
 
   @override
   void dispose() {
-    _carrierController.dispose();
-    _trackingController.dispose();
     _notesController.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (_selectedStatus == 'shipped') {
-      if (_carrierController.text.trim().isEmpty ||
-          _trackingController.text.trim().isEmpty) {
-        setState(() {
-          _errorMessage =
-              'Enter the shipping carrier and tracking number before dispatch.';
-        });
-        return;
-      }
-    }
-
     setState(() {
       _isSaving = true;
       _errorMessage = null;
@@ -588,8 +523,6 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
       await service.updateFulfillmentStatus(
         fulfillmentId: widget.fulfillment.id,
         status: _selectedStatus,
-        shippingCarrier: _carrierController.text,
-        trackingNumber: _trackingController.text,
         notes: _notesController.text,
       );
 
@@ -643,7 +576,7 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
             ),
             const SizedBox(height: 16),
             Text(
-              'Update Shipment Fulfillment',
+              'Update Order Status',
               style: AppDesignSystem.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
                 color: AppDesignSystem.heading,
@@ -691,64 +624,31 @@ class _FulfillmentUpdateSheetState extends ConsumerState<_FulfillmentUpdateSheet
                     selectedColor: AppDesignSystem.warmGold,
                     onSelected: (_) => setState(() => _selectedStatus = 'processing'),
                   )
-                else if (widget.fulfillment.canShip) ...[
+                else if (widget.fulfillment.canDeliver) ...[
                   ChoiceChip(
-                    label: const Text('Mark as Shipped'),
-                    selected: _selectedStatus == 'shipped',
-                    selectedColor: AppDesignSystem.warmGold,
-                    onSelected: (_) => setState(() => _selectedStatus = 'shipped'),
-                  ),
-                  ChoiceChip(
-                    label: const Text('Cancel Item'),
-                    selected: _selectedStatus == 'cancelled',
-                    selectedColor: AppDesignSystem.error.withValues(alpha: 0.3),
-                    onSelected: (_) => setState(() => _selectedStatus = 'cancelled'),
-                  ),
-                ] else if (widget.fulfillment.canDeliver)
-                  ChoiceChip(
-                    label: const Text('Mark as Delivered'),
+                    label: const Text('Mark Order Completed'),
                     selected: _selectedStatus == 'delivered',
                     selectedColor: AppDesignSystem.success.withValues(alpha: 0.3),
                     onSelected: (_) => setState(() => _selectedStatus = 'delivered'),
                   ),
+                  ChoiceChip(
+                    label: const Text('Cancel Order'),
+                    selected: _selectedStatus == 'cancelled',
+                    selectedColor: AppDesignSystem.error.withValues(alpha: 0.3),
+                    onSelected: (_) => setState(() => _selectedStatus = 'cancelled'),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 16),
 
-            // Carrier input
-            if (_selectedStatus == 'shipped') ...[
-              Text('Shipping Carrier / Courier', style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _carrierController,
-                decoration: InputDecoration(
-                  hintText: 'e.g. Ethiopian Postal Service, DHL, Courier',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              Text('Tracking Number', style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _trackingController,
-                decoration: InputDecoration(
-                  hintText: 'e.g. ETH-12345678',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-              ),
-              const SizedBox(height: 14),
-            ],
-
-            Text('Fulfillment Notes (Optional)', style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.bold)),
+            Text('Order Note (Optional)', style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             TextFormField(
               controller: _notesController,
               maxLines: 2,
               decoration: InputDecoration(
-                hintText: 'e.g. Dispatched package via local express delivery',
+                hintText: 'Optional note about this order',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               ),

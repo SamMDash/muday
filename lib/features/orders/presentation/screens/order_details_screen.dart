@@ -6,7 +6,6 @@ import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:zemen/features/orders/data/models/order_fulfillment_model.dart';
 import 'package:zemen/features/orders/data/models/order_model.dart';
 import 'package:zemen/features/orders/presentation/providers/order_provider.dart';
-import 'package:zemen/features/orders/presentation/screens/order_tracking_screen.dart';
 import 'package:zemen/shared/widgets/price_display.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
@@ -409,26 +408,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_order!.trackingNumber != null || _order!.isPaid || _fulfillments.isNotEmpty)
-            SizedBox(
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => OrderTrackingScreen(orderId: widget.orderId),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.location_on_rounded, color: Colors.black87),
-                label: const Text('Track Order', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppDesignSystem.warmGold,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-            ),
           if (!_order!.isPaid)
             Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -553,25 +532,9 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Order Fulfillment',
+                    'Seller orders',
                     style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
                   ),
-                  if (_order!.isPaid || _fulfillments.isNotEmpty)
-                    TextButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => OrderTrackingScreen(orderId: widget.orderId),
-                          ),
-                        );
-                      },
-                      icon: Icon(Icons.location_on, size: 16, color: AppDesignSystem.warmGold),
-                      label: Text(
-                        'Track order',
-                        style: TextStyle(fontWeight: FontWeight.w800, color: AppDesignSystem.heading, fontSize: 13),
-                      ),
-                    ),
                 ],
               ),
               if (_fulfillments.length > 1) ...[
@@ -590,7 +553,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                 const SizedBox(height: 16),
               ],
               const SizedBox(height: 16),
-              _buildTimeline(),
+              _buildExchangeStatusCard(),
             ],
           ),
     );
@@ -625,14 +588,6 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                           color: AppDesignSystem.heading,
                         ),
                       ),
-                      if (fulfillment.shippingCarrier != null && fulfillment.trackingNumber != null)
-                        Text(
-                          '${fulfillment.shippingCarrier}: ${fulfillment.trackingNumber}',
-                          style: AppDesignSystem.labelSmall.copyWith(
-                            color: AppDesignSystem.warmGold,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
                     ],
                   ),
                 ],
@@ -663,525 +618,33 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     );
   }
 
-  Widget _buildTimeline() {
-    final hasMultiple = _fulfillments.length > 1;
-    final anyShipped = _fulfillments.any((f) => f.status == 'shipped' || f.status == 'delivered') ||
-        _order!.trackingNumber != null;
-
-    final firstFulfillment = _fulfillments.isNotEmpty ? _fulfillments.first : null;
-    final trackingDisplay = _order!.trackingNumber ?? firstFulfillment?.trackingNumber;
-    final carrierDisplay = firstFulfillment?.shippingCarrier;
-
-    String shippedSubtitle;
-    if (hasMultiple) {
-      final shippedCount = _fulfillments.where((f) => f.status == 'shipped' || f.status == 'delivered').length;
-      shippedSubtitle = anyShipped
-          ? '$shippedCount of ${_fulfillments.length} packages dispatched'
-          : (_order!.isPaid ? 'Awaiting package status updates' : 'Awaiting seller confirmation');
-    } else {
-      shippedSubtitle = trackingDisplay != null
-          ? '${carrierDisplay != null ? '$carrierDisplay: ' : ''}Tracking: $trackingDisplay'
-          : (_order!.isPaid ? 'Awaiting dispatch details' : 'Waiting for processing');
-    }
-
-    String deliveredSubtitle;
-    if (_order!.isDelivered && _order!.deliveredAt != null) {
-      deliveredSubtitle = DateFormat.yMMMd().add_jm().format(_order!.deliveredAt!);
-    } else if (hasMultiple) {
-      final deliveredCount = _fulfillments.where((f) => f.status == 'delivered').length;
-      deliveredSubtitle = deliveredCount > 0
-          ? '$deliveredCount of ${_fulfillments.length} packages delivered'
-          : 'Awaiting delivery confirmation';
-    } else {
-      deliveredSubtitle = 'Awaiting delivery confirmation';
-    }
-
-    final isProcessing = _fulfillments.any((f) =>
-            f.status == 'processing' || f.status == 'shipped' || f.status == 'delivered') ||
-        _order!.status == 'processing' ||
-        _order!.status == 'shipped' ||
-        _order!.status == 'delivered';
-
-    return Column(
-      children: [
-        _buildTimelineTile(
-          title: 'Order Placed',
-          subtitle: DateFormat.yMMMd().add_jm().format(_order!.createdAt),
-          isFirst: true,
-          isComplete: true,
-          icon: Icons.shopping_bag_outlined,
-        ),
-        _buildTimelineTile(
-          title: 'Payment Confirmed',
-          subtitle:
-              _order!.isPaid
-                  ? (_order!.paidAt != null ? DateFormat.yMMMd().add_jm().format(_order!.paidAt!) : 'Payment recorded')
-                  : 'Awaiting confirmation',
-          isComplete: _order!.isPaid,
-          icon: Icons.payment,
-        ),
-        _buildTimelineTile(
-          title: 'Processing',
-          subtitle: isProcessing
-              ? 'Preparation is recorded in the order status'
-              : (_order!.isPaid ? 'Awaiting seller preparation' : 'Awaiting seller confirmation'),
-          isComplete: isProcessing,
-          icon: Icons.inventory_2_outlined,
-        ),
-        _buildTimelineTile(
-          title: 'Shipped',
-          subtitle: shippedSubtitle,
-          isComplete: anyShipped,
-          icon: Icons.local_shipping_outlined,
-        ),
-        _buildTimelineTile(
-          title: 'Delivered',
-          subtitle: deliveredSubtitle,
-          isLast: true,
-          isComplete: _order!.isDelivered,
-          icon: Icons.check_circle_outline,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTimelineTile({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    bool isFirst = false,
-    bool isLast = false,
-    bool isComplete = false,
-  }) {
-    final textColor = isComplete ? AppDesignSystem.heading : AppDesignSystem.heading.withValues(alpha: 0.4);
-    final indicatorColor = isComplete ? AppDesignSystem.warmGold : AppDesignSystem.surfaceVariant.withValues(alpha: 0.55);
-
-    return TimelineTile(
-      alignment: TimelineAlign.start,
-      isFirst: isFirst,
-      isLast: isLast,
-      indicatorStyle: IndicatorStyle(
-        width: 32,
-        height: 32,
-        indicator: Container(
-          decoration: BoxDecoration(
-            color: indicatorColor,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isComplete ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.2),
-              width: 2,
-            ),
-            boxShadow: isComplete ? [
-              BoxShadow(
-                color: AppDesignSystem.warmGold.withValues(alpha: 0.3),
-                blurRadius: 8,
-              )
-            ] : null,
-          ),
-          child: Icon(
-            icon,
-            color: isComplete ? Colors.black87 : AppDesignSystem.heading.withValues(alpha: 0.3),
-            size: 14,
-          ),
-        ),
-      ),
-      beforeLineStyle: LineStyle(
-        color: isComplete ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.1),
-        thickness: 2,
-      ),
-      afterLineStyle: LineStyle(
-        color: isComplete && !isLast ? AppDesignSystem.warmGold : AppDesignSystem.warmGold.withValues(alpha: 0.1),
-        thickness: 2,
-      ),
-      endChild: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: AppDesignSystem.bodyMedium.copyWith(
-                fontWeight: isComplete ? FontWeight.w900 : FontWeight.w600,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: AppDesignSystem.labelSmall.copyWith(
-                color: textColor.withValues(alpha: 0.6),
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOrderItems() {
-    return MudayGlassSurface(
-      padding: const EdgeInsets.all(16.0),
-      borderRadius: 16,
-      blur: 12,
-      child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Items Summary',
-                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
-              ),
-              const SizedBox(height: 20),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _order!.orderItems.length,
-                separatorBuilder: (context, index) => Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.1),
-                itemBuilder: (context, index) {
-                  final item = _order!.orderItems[index];
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: item.image.isNotEmpty
-                              ? Image.network(
-                                  normalizeImageUrlForDisplay(item.image),
-                                  width: 64,
-                                  height: 64,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => _buildItemPlaceholder(),
-                                )
-                              : _buildItemPlaceholder(),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item.name,
-                              style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Quantity: ${item.qty}',
-                              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          PriceDisplay(
-                            item.price,
-                            sourceCurrency: _order!.currency,
-                            style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${_order!.currency} ${item.price * item.qty}',
-                            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
-    );
-  }
-
-  Widget _buildItemPlaceholder() {
+  Widget _buildExchangeStatusCard() {
+    final completed = _order!.isDelivered;
     return Container(
-      width: 64,
-      height: 64,
-      color: AppDesignSystem.surface.withValues(alpha: 0.45),
-      child: Icon(Icons.image_not_supported_rounded, color: AppDesignSystem.warmGold),
-    );
-  }
-
-  Widget _buildPaymentInfo() {
-    return MudayGlassSurface(
-      padding: const EdgeInsets.all(16.0),
-      borderRadius: 16,
-      blur: 12,
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppDesignSystem.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+      ),
       child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Financials',
-                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
-              ),
-              const SizedBox(height: 16),
-              _buildInfoRow(
-                title: 'Method',
-                value: _order!.paymentMethod.toLowerCase() == 'direct'
-                    ? 'Arrange with seller'
-                    : _order!.paymentMethod,
-                icon: _getPaymentIcon(_order!.paymentMethod),
-              ),
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                title: 'Status',
-                value: _order!.isPaid
-                    ? 'Settled'
-                    : (_order!.paymentMethod.toLowerCase() == 'direct'
-                        ? 'To be arranged directly between buyer and seller'
-                        : 'Pending'),
-                valueColor: _order!.isPaid ? Colors.green : AppDesignSystem.warmGold,
-                icon: _order!.isPaid ? Icons.verified_rounded : Icons.pending_actions_rounded,
-              ),
-            ],
-          ),
-    );
-  }
-
-  Widget _buildOrderSummary() {
-    return MudayGlassSurface(
-      padding: const EdgeInsets.all(16.0),
-      borderRadius: 16,
-      blur: 12,
-      child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Financial Summary',
-                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
-              ),
-              const SizedBox(height: 16),
-              _buildSummaryRow('Net Items', _calculateItemsTotal()),
-              _buildSummaryRow('Taxation', _order!.taxPrice),
-              Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Grand Total',
-                    style: AppDesignSystem.titleLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
-                  ),
-                  PriceDisplay(
-                    _order!.totalPrice,
-                    sourceCurrency: _order!.currency,
-                    style: AppDesignSystem.titleLarge.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: AppDesignSystem.warmGold,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-    );
-  }
-
-  Widget _buildSummaryRow(String label, double amount, {bool isFree = false}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6))),
-          isFree 
-            ? Text('Complimentary', style: AppDesignSystem.bodyMedium.copyWith(color: Colors.green, fontWeight: FontWeight.w700))
-            : PriceDisplay(
-                amount,
-                sourceCurrency: _order!.currency,
-                style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading),
-              ),
+          Text('Order status', style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w800, color: AppDesignSystem.heading)),
+          const SizedBox(height: 6),
+          Text(
+            completed
+                ? 'The seller marked this order as completed.'
+                : 'Contact the seller to arrange the exchange directly. Muday does not provide delivery or courier services.',
+            style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceSecondary),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow({
-    required String title,
-    required String value,
-    Color? valueColor,
-    bool isSelectable = false,
-    IconData? icon,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 90,
-          child: Text(
-            title,
-            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
-          ),
-        ),
-        Expanded(
-          child: Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 14, color: valueColor ?? AppDesignSystem.warmGold),
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: isSelectable
-                    ? SelectableText(
-                        value,
-                        style: AppDesignSystem.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: valueColor ?? AppDesignSystem.heading,
-                        ),
-                      )
-                    : Text(
-                        value,
-                        style: AppDesignSystem.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: valueColor ?? AppDesignSystem.heading,
-                        ),
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  IconData _getPaymentIcon(String method) {
-    final methodLower = method.toLowerCase();
-    if (methodLower.contains('card') || methodLower.contains('credit')) {
-      return Icons.credit_card;
-    } else if (methodLower.contains('paypal')) {
-      return Icons.paypal;
-    } else if (methodLower.contains('apple')) {
-      return Icons.apple;
-    } else if (methodLower.contains('google')) {
-      return Icons.g_mobiledata;
-    } else if (methodLower.contains('direct')) {
-      return Icons.handshake_outlined;
-    } else if (methodLower.contains('cash')) {
-      return Icons.money;
-    }
-    return Icons.payment;
-  }
-
-  double _calculateItemsTotal() {
-    return _order!.orderItems.fold(
-      0,
-      (sum, item) => sum + (item.price * item.qty),
-    );
-  }
-
-  Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'delivered':
-        return AppDesignSystem.success;
-      case 'shipped':
-        return AppDesignSystem.info;
-      case 'processing':
-        return AppDesignSystem.warning;
-      case 'cancelled':
-        return AppDesignSystem.error;
-      default:
-        return AppDesignSystem.onSurfaceSecondary;
-    }
-  }
-
-  Widget _buildBottomBar() {
-    // Don't show action buttons for delivered orders
-    if (_order!.isDelivered) {
-      return const SizedBox.shrink();
-    }
-
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.of(context).padding.bottom),
-          decoration: BoxDecoration(
-            color: AppDesignSystem.surface.withValues(alpha: 0.92),
-            border: Border(
-              top: BorderSide(color: AppDesignSystem.warmGold.withValues(alpha: 0.2), width: 1),
-            ),
-          ),
-          child: Row(
-            children: [
-              if (_order!.trackingNumber != null || _order!.isPaid || _fulfillments.isNotEmpty)
-                Expanded(
-                  child: Container(
-                    height: 54,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [AppDesignSystem.warmGold, AppDesignSystem.primaryVariant],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppDesignSystem.warmGold.withValues(alpha: 0.2),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => OrderTrackingScreen(orderId: widget.orderId),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.location_on_rounded, color: Colors.black87),
-                      label: const Text('Track Order'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: Colors.black87,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                    ),
-                  ),
-                ),
-              if (!_order!.isPaid)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                    child: Text(
-                      _order!.paymentMethod.toLowerCase() == 'direct'
-                          ? 'Arrange payment directly with the seller. MUDAY does not collect product payments.'
-                          : 'Payment has not yet been confirmed for this order.',
-                      textAlign: TextAlign.center,
-                      style: AppDesignSystem.bodySmall.copyWith(
-                        color: AppDesignSystem.onSurfaceSecondary,
-                      ),
-                    ),
-                  ),
-                ),
-              if (_order!.isPaid && _order!.trackingNumber == null)
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _fetchOrderDetails,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Check Progress'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppDesignSystem.heading,
-                      side: BorderSide(color: AppDesignSystem.warmGold),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildBottomBar() => const SizedBox.shrink();
 
   Widget _buildOrderNotFoundView() {
     return Center(

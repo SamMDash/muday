@@ -10,15 +10,10 @@ const fail = (message: string): never =>
 export async function updateSellerFulfillment(formData: FormData) {
   const fulfillmentId = String(formData.get('fulfillmentId') ?? '').trim();
   const status = String(formData.get('status') ?? '').trim().toLowerCase();
-  const trackingNumber = String(formData.get('trackingNumber') ?? '').trim();
-  const shippingCarrier = String(formData.get('shippingCarrier') ?? '').trim();
   const notes = String(formData.get('notes') ?? '').trim();
 
-  if (!fulfillmentId || !['processing', 'shipped', 'delivered', 'cancelled'].includes(status)) {
+  if (!fulfillmentId || !['processing', 'delivered', 'cancelled'].includes(status)) {
     return fail('Choose a valid fulfillment update.');
-  }
-  if (status === 'shipped' && (!trackingNumber || !shippingCarrier)) {
-    return fail('Enter both the delivery carrier and tracking number before marking an order as shipped.');
   }
 
   const supabase = await createClient();
@@ -43,19 +38,16 @@ export async function updateSellerFulfillment(formData: FormData) {
     status === 'processing' &&
     current === 'pending' &&
     (fulfillment.payment_method === 'direct' || fulfillment.is_paid === true);
-  const canShip = status === 'shipped' && current === 'processing';
-  const canDeliver = status === 'delivered' && current === 'shipped';
+  const canComplete = status === 'delivered' && (current === 'processing' || current === 'shipped');
   const canCancel = status === 'cancelled' && current === 'processing';
 
-  if (!canStartProcessing && !canShip && !canDeliver && !canCancel) {
+  if (!canStartProcessing && !canComplete && !canCancel) {
     return fail('This order has changed or cannot make that status transition. Refresh and try again.');
   }
 
   const { error } = await supabase.rpc('update_seller_fulfillment_status', {
     p_fulfillment_id: fulfillmentId,
     p_status: status,
-    ...(trackingNumber ? { p_tracking_number: trackingNumber } : {}),
-    ...(shippingCarrier ? { p_shipping_carrier: shippingCarrier } : {}),
     ...(notes ? { p_notes: notes } : {}),
   });
 

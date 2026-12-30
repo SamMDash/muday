@@ -29,9 +29,10 @@ export function parseOrderItems(value: unknown): OrderItemView[] {
   });
 }
 
-export const STATUS_STEPS = ['pending', 'processing', 'shipped', 'delivered'] as const;
+export const STATUS_STEPS = ['pending', 'processing', 'delivered'] as const;
 
 export function statusIndex(status: string | null | undefined) {
+  if (status === 'shipped') return 1; // Legacy status from the retired courier workflow.
   const index = STATUS_STEPS.indexOf((status ?? 'pending') as (typeof STATUS_STEPS)[number]);
   return index === -1 ? 0 : index;
 }
@@ -42,7 +43,7 @@ export function statusTone(status: string | null | undefined) {
       return 'bg-success-soft text-success';
     case 'cancelled':
       return 'bg-danger-soft text-danger';
-    case 'shipped':
+    case 'shipped': // Legacy orders remain visible without a shipping workflow.
     case 'processing':
       return 'bg-accent-soft text-accent';
     default:
