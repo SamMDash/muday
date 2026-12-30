@@ -644,6 +644,278 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     );
   }
 
+  Widget _buildOrderItems() {
+    return MudayGlassSurface(
+      padding: const EdgeInsets.all(16.0),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Items Summary',
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
+              ),
+              const SizedBox(height: 20),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _order!.orderItems.length,
+                separatorBuilder: (context, index) => Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.1),
+                itemBuilder: (context, index) {
+                  final item = _order!.orderItems[index];
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppDesignSystem.warmGold.withValues(alpha: 0.2)),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: item.image.isNotEmpty
+                              ? Image.network(
+                                  normalizeImageUrlForDisplay(item.image),
+                                  width: 64,
+                                  height: 64,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) => _buildItemPlaceholder(),
+                                )
+                              : _buildItemPlaceholder(),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.name,
+                              style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Quantity: ${item.qty}',
+                              style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          PriceDisplay(
+                            item.price,
+                            sourceCurrency: _order!.currency,
+                            style: AppDesignSystem.labelLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${_order!.currency} ${item.price * item.qty}',
+                            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.warmGold, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+    );
+  }
+
+  Widget _buildItemPlaceholder() {
+    return Container(
+      width: 64,
+      height: 64,
+      color: AppDesignSystem.surface.withValues(alpha: 0.45),
+      child: Icon(Icons.image_not_supported_rounded, color: AppDesignSystem.warmGold),
+    );
+  }
+
+  Widget _buildPaymentInfo() {
+    return MudayGlassSurface(
+      padding: const EdgeInsets.all(16.0),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Financials',
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
+              ),
+              const SizedBox(height: 16),
+              _buildInfoRow(
+                title: 'Method',
+                value: _order!.paymentMethod.toLowerCase() == 'direct'
+                    ? 'Arrange with seller'
+                    : _order!.paymentMethod,
+                icon: _getPaymentIcon(_order!.paymentMethod),
+              ),
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                title: 'Status',
+                value: _order!.isPaid
+                    ? 'Settled'
+                    : (_order!.paymentMethod.toLowerCase() == 'direct'
+                        ? 'To be arranged directly between buyer and seller'
+                        : 'Pending'),
+                valueColor: _order!.isPaid ? Colors.green : AppDesignSystem.warmGold,
+                icon: _order!.isPaid ? Icons.verified_rounded : Icons.pending_actions_rounded,
+              ),
+            ],
+          ),
+    );
+  }
+
+  Widget _buildOrderSummary() {
+    return MudayGlassSurface(
+      padding: const EdgeInsets.all(16.0),
+      borderRadius: 16,
+      blur: 12,
+      child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Financial Summary',
+                style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
+              ),
+              const SizedBox(height: 16),
+              _buildSummaryRow('Net Items', _calculateItemsTotal()),
+              _buildSummaryRow('Taxation', _order!.taxPrice),
+              Divider(height: 32, color: AppDesignSystem.warmGold, thickness: 0.2),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Grand Total',
+                    style: AppDesignSystem.titleLarge.copyWith(fontWeight: FontWeight.w900, color: AppDesignSystem.heading),
+                  ),
+                  PriceDisplay(
+                    _order!.totalPrice,
+                    sourceCurrency: _order!.currency,
+                    style: AppDesignSystem.titleLarge.copyWith(
+                      fontWeight: FontWeight.w900,
+                      color: AppDesignSystem.warmGold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+    );
+  }
+
+  Widget _buildSummaryRow(String label, double amount, {bool isFree = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: AppDesignSystem.bodyMedium.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6))),
+          isFree 
+            ? Text('Complimentary', style: AppDesignSystem.bodyMedium.copyWith(color: Colors.green, fontWeight: FontWeight.w700))
+            : PriceDisplay(
+                amount,
+                sourceCurrency: _order!.currency,
+                style: AppDesignSystem.bodyLarge.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow({
+    required String title,
+    required String value,
+    Color? valueColor,
+    bool isSelectable = false,
+    IconData? icon,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 90,
+          child: Text(
+            title,
+            style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.heading.withValues(alpha: 0.6)),
+          ),
+        ),
+        Expanded(
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 14, color: valueColor ?? AppDesignSystem.warmGold),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: isSelectable
+                    ? SelectableText(
+                        value,
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: valueColor ?? AppDesignSystem.heading,
+                        ),
+                      )
+                    : Text(
+                        value,
+                        style: AppDesignSystem.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: valueColor ?? AppDesignSystem.heading,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  IconData _getPaymentIcon(String method) {
+    final methodLower = method.toLowerCase();
+    if (methodLower.contains('card') || methodLower.contains('credit')) {
+      return Icons.credit_card;
+    } else if (methodLower.contains('paypal')) {
+      return Icons.paypal;
+    } else if (methodLower.contains('apple')) {
+      return Icons.apple;
+    } else if (methodLower.contains('google')) {
+      return Icons.g_mobiledata;
+    } else if (methodLower.contains('direct')) {
+      return Icons.handshake_outlined;
+    } else if (methodLower.contains('cash')) {
+      return Icons.money;
+    }
+    return Icons.payment;
+  }
+
+  double _calculateItemsTotal() {
+    return _order!.orderItems.fold(
+      0,
+      (sum, item) => sum + (item.price * item.qty),
+    );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'delivered':
+        return AppDesignSystem.success;
+      case 'shipped':
+        return AppDesignSystem.info;
+      case 'processing':
+        return AppDesignSystem.warning;
+      case 'cancelled':
+        return AppDesignSystem.error;
+      default:
+        return AppDesignSystem.onSurfaceSecondary;
+    }
+  }
+
   Widget _buildBottomBar() => const SizedBox.shrink();
 
   Widget _buildOrderNotFoundView() {
