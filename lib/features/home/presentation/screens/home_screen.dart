@@ -701,12 +701,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // Remove the separate scroll controller to work with NestedScrollView
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              // Desktop retains the original overlap reservation. On mobile,
-              // earlier editorial sections scroll behind the glass header.
-              if (!isMobile)
-                SliverOverlapInjector(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(scrollContext),
-                ),
+              // Reserve the complete main-header height before rendering
+              // any tab content. This keeps the first banner and every
+              // subsequent section below the header on all mobile layouts.
+              SliverOverlapInjector(
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(scrollContext),
+              ),
 
               // Main Content Sections
               SliverToBoxAdapter(
@@ -893,14 +893,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
               ),
 
-              // On mobile, reserve the main-header overlap only from this
-              // point onward. This keeps the subcategory navigation pinned
-              // immediately below the glass header without pushing the
-              // preceding editorial content out from underneath it.
-              if (isMobile)
-                SliverOverlapInjector(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(scrollContext),
-                ),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _StickyCatalogNavigationDelegate(
