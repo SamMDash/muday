@@ -118,7 +118,7 @@ void main() {
 
       // Status helpers
       expect(model.statusDisplay, equals('Processing'));
-      expect(model.canShip, isTrue);
+      expect(model.canShip, isFalse);
       expect(model.canDeliver, isFalse);
       expect(model.isTerminal, isFalse);
     });
@@ -148,7 +148,7 @@ void main() {
         createdAt: DateTime.now(),
       );
       expect(processing.statusDisplay, equals('Processing'));
-      expect(processing.canShip, isTrue);
+      expect(processing.canShip, isFalse);
       expect(processing.canDeliver, isFalse);
       expect(processing.isTerminal, isFalse);
 
@@ -161,9 +161,9 @@ void main() {
         subtotal: 0,
         createdAt: DateTime.now(),
       );
-      expect(shipped.statusDisplay, equals('Shipped'));
+      expect(shipped.statusDisplay, equals('Legacy order'));
       expect(shipped.canShip, isFalse);
-      expect(shipped.canDeliver, isTrue);
+      expect(shipped.canDeliver, isFalse);
       expect(shipped.isTerminal, isFalse);
 
       final delivered = OrderFulfillmentModel(
@@ -175,7 +175,7 @@ void main() {
         subtotal: 0,
         createdAt: DateTime.now(),
       );
-      expect(delivered.statusDisplay, equals('Delivered'));
+      expect(delivered.statusDisplay, equals('Completed'));
       expect(delivered.canShip, isFalse);
       expect(delivered.canDeliver, isFalse);
       expect(delivered.isTerminal, isTrue);
