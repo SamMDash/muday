@@ -1685,19 +1685,6 @@ class _DesktopBreadcrumb extends StatelessWidget {
               ),
             ),
           ),
-          Text('  /  ',
-              style: TextStyle(color: AppDesignSystem.onSurfaceVariant)),
-          Flexible(
-            child: Text(
-              product.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppDesignSystem.bodySmall.copyWith(
-                color: AppDesignSystem.heading,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
           const Spacer(),
           _GhostAction(
             icon: Icons.ios_share,
