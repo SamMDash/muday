@@ -142,7 +142,10 @@ void _registerProductDetailLayoutTests() {
   ) async {
     await pumpScreen(tester, const Size(390, 844));
 
-    expect(find.text('Handwoven Gabi Blanket'), findsWidgets);
+    // Product names are intentionally hidden on detail pages; the seller
+    // identity is the primary profile entry point instead.
+    expect(find.text('Bahir Dar Weavers'), findsWidgets);
+    expect(find.text('Handwoven Gabi Blanket'), findsNothing);
     expect(find.text('Add to cart'), findsOneWidget);
 
     final pageScrollable = find
@@ -200,7 +203,8 @@ void _registerProductDetailLayoutTests() {
     await pumpScreen(tester, const Size(1280, 900));
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Handwoven Gabi Blanket'), findsWidgets);
+    expect(find.text('Bahir Dar Weavers'), findsWidgets);
+    expect(find.text('Handwoven Gabi Blanket'), findsNothing);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Add to cart'), findsOneWidget);
     expect(find.text('Product details'), findsOneWidget);
