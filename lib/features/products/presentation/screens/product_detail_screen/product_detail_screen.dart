@@ -918,6 +918,7 @@ class _Gallery extends StatefulWidget {
   final ValueChanged<double> onAspectRatioChanged;
 
   const _Gallery({
+    super.key,
     required this.images,
     required this.product,
     required this.onAspectRatioChanged,
