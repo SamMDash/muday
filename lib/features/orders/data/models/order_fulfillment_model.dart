@@ -86,7 +86,8 @@ class OrderFulfillmentModel {
   bool get isTerminal => status == 'delivered' || status == 'cancelled';
   bool get canProcess => status == 'pending' && (paymentMethod == 'direct' || isPaid);
   bool get canShip => false;
-  bool get canDeliver => status == 'processing' || status == 'shipped';
+  // MUDAY does not coordinate handover or delivery; buyers and sellers meet independently.
+  bool get canDeliver => false;
 
   factory OrderFulfillmentModel.fromJson(Map<String, dynamic> json) {
     List<OrderFulfillmentItem> parsedItems = [];
