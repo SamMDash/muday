@@ -73,6 +73,9 @@ class ProductManagementService {
       'pricingStrategy': 'pricing_strategy',
       'countInStock': 'count_in_stock',
       'availabilityStatus': 'availability_status',
+      'mainCategory': 'main_category',
+      'subcategory': 'subcategory',
+      'productBrand': 'product_brand',
       'thumbnailUrl': 'thumbnail_url',
       'isNewArrival': 'is_new_arrival',
       'isBestseller': 'is_bestseller',
@@ -93,6 +96,9 @@ class ProductManagementService {
       converted[mappedKey] = value;
     });
 
+    converted['main_category'] ??= converted['brand'];
+    converted['subcategory'] ??= converted['category'];
+
     final allowedColumns = {
       'id',
       'name',
@@ -101,6 +107,9 @@ class ProductManagementService {
       'currency',
       'category',
       'brand',
+      'main_category',
+      'subcategory',
+      'product_brand',
       'manufacturer',
       'pricing_strategy',
       'section',
