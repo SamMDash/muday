@@ -321,12 +321,6 @@ class SellerListScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          if (seller.rating > 0 || seller.totalSales > 0)
-                            Row(children: [
-                              if (seller.rating > 0) ...[Icon(Icons.star_rounded, size: 14, color: AppDesignSystem.warmGold), const SizedBox(width: 3), Text(seller.rating.toStringAsFixed(1), style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w800))],
-                              const Spacer(),
-                              if (seller.totalSales > 0) Text('${seller.totalSales} sold', style: AppDesignSystem.labelSmall.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                            ]),
                           const Spacer(),
                           if (seller.specialties.isNotEmpty)
                             Text(
