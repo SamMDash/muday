@@ -4,10 +4,18 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/design/app_design_system.dart';
 
+class ProductImageEntry {
+  const ProductImageEntry.remote(this.url) : file = null;
+  const ProductImageEntry.local(this.file) : url = null;
+  final String? url;
+  final XFile? file;
+  bool get isRemote => url != null;
+}
+
 /// Enhanced image upload widget with drag-drop, reordering, and better preview
 class EnhancedImageUploader extends ConsumerStatefulWidget {
-  final List<XFile> images;
-  final Function(List<XFile>) onImagesChanged;
+  final List<ProductImageEntry> images;
+  final Function(List<ProductImageEntry>) onImagesChanged;
   final String title;
   final int maxImages;
   final bool allowMultiple;
@@ -29,7 +37,7 @@ class EnhancedImageUploader extends ConsumerStatefulWidget {
 }
 
 class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
-  late List<XFile> _images;
+  late List<ProductImageEntry> _images;
 
   @override
   void initState() {
@@ -79,7 +87,7 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
         }
         final accepted = picked.take(remaining).toList();
         setState(() {
-          _images.addAll(accepted);
+          _images.addAll(accepted.map(ProductImageEntry.local));
         });
         widget.onImagesChanged(_images);
         widget.onImagesPicked?.call(accepted);
@@ -273,8 +281,10 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
   Widget _buildImagePreview(int index, {double size = 100}) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
-      child: FutureBuilder<Uint8List>(
-        future: _images[index].readAsBytes(),
+      child: _images[index].isRemote
+          ? Image.network(_images[index].url!, width: size, height: size, fit: BoxFit.cover)
+          : FutureBuilder<Uint8List>(
+        future: _images[index].file!.readAsBytes(),
         builder: (context, snapshot) {
           if (snapshot.hasData) {
             return Image.memory(
