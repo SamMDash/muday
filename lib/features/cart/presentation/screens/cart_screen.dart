@@ -13,13 +13,11 @@ import '../../data/models/cart_item.dart';
 import '../../../wishlist/presentation/providers/wishlist_provider.dart';
 import '../../../shell/presentation/screens/tabs_screen.dart';
 import '../../services/recommendations_service.dart';
-import '../widgets/coupon_input_widget.dart';
 import '../widgets/loading_widgets.dart';
 import '../../../products/data/models/product.dart';
 import 'package:zemen/shared/widgets/product_section.dart';
 import 'package:zemen/features/cart/services/cart_validation_service.dart';
 import 'package:zemen/features/cart/presentation/widgets/cart_validation_widgets.dart';
-import 'package:zemen/shared/utils/app_snackbar.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -198,32 +196,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
     );
   }
 
-  void _handleCheckout(BuildContext context) {
-    final validationAsync = ref.read(cartValidationProvider);
-    validationAsync.when(
-      data: (result) {
-        if (result.isValid) {
-          _showSellerContactNotice(context);
-        } else {
-          AppSnackBar.showError(
-            context,
-            message:
-                'Please resolve stock warnings in your bag before checking out.',
-          );
-        }
-      },
-      loading: () {
-        AppSnackBar.showInfo(
-          context,
-          message: 'Validating stock, please wait...',
-        );
-      },
-      error: (err, stack) {
-        _showSellerContactNotice(context);
-      },
-    );
-  }
-
   Widget _buildDesktopLayout(
     BuildContext context,
     CartState cartState,
@@ -396,7 +368,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
                               const SizedBox(width: 24),
 
-                              // Right Column: Order Summary Panel
+                              // The cart is a buyer shortlist, not a checkout.
                               SizedBox(
                                 width: 360,
                                 child: MudayGlassSurface(
@@ -414,124 +386,38 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                   padding: const EdgeInsets.all(24),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Order Summary',
+                                        'Your shortlist',
                                         style: AppDesignSystem.titleMedium.copyWith(
                                           fontWeight: FontWeight.w800,
                                           color: AppDesignSystem.heading,
                                         ),
                                       ),
-                                      const SizedBox(height: 16),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            'Subtotal (${cartState.items.length} items)',
-                                            style: AppDesignSystem.bodyMedium.copyWith(
-                                              color: AppDesignSystem.onSurfaceVariant,
-                                            ),
-                                          ),
-                                          Text(
-                                            'ETB ${cartState.subtotal.toStringAsFixed(2)}',
-                                            style: AppDesignSystem.bodyMedium.copyWith(
-                                              fontWeight: FontWeight.w700,
-                                              color: AppDesignSystem.heading,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      if (cartState.discountAmount > 0) ...[
-                                        const SizedBox(height: 8),
-                                        Row(
-                                          mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              'Discount',
-                                              style: AppDesignSystem.bodyMedium.copyWith(
-                                                color: AppDesignSystem.success,
-                                              ),
-                                            ),
-                                            Text(
-                                              '-ETB ${cartState.discountAmount.toStringAsFixed(2)}',
-                                              style: AppDesignSystem.bodyMedium.copyWith(
-                                                color: AppDesignSystem.success,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        '${cartState.items.length} saved listing(s)',
+                                        style: AppDesignSystem.bodyMedium.copyWith(
+                                          color: AppDesignSystem.onSurfaceVariant,
+                                          fontWeight: FontWeight.w700,
                                         ),
-                                      ],
-                                      const SizedBox(height: 16),
-                                      Divider(
-                                        color: AppDesignSystem.heading
-                                            .withValues(alpha: 0.15),
                                       ),
                                       const SizedBox(height: 12),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            'Total',
-                                            style: AppDesignSystem.titleMedium.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                              color: AppDesignSystem.heading,
-                                            ),
-                                          ),
-                                          Text(
-                                            'ETB ${cartState.total.toStringAsFixed(2)}',
-                                            style: AppDesignSystem.titleMedium.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                              color: AppDesignSystem.heading,
-                                              fontSize: 20,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 24),
-                                      SizedBox(
-                                        height: 48,
-                                        child: ElevatedButton(
-                                          onPressed: () => _handleCheckout(context),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppDesignSystem.heading,
-                                            foregroundColor: Colors.white,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(12),
-                                            ),
-                                            elevation: 0,
-                                          ),
-                                          child: const Text(
-                                            'Proceed to Checkout',
-                                            style: TextStyle(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
+                                      Text(
+                                        'Use this list to keep track of products you are interested in. Open a listing to contact its seller directly.',
+                                        style: AppDesignSystem.bodyMedium.copyWith(
+                                          color: AppDesignSystem.onSurfaceVariant,
+                                          height: 1.5,
                                         ),
                                       ),
-                                      const SizedBox(height: 16),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.shield_outlined,
-                                            size: 16,
-                                            color: AppDesignSystem.onSurfaceVariant,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Direct contact with verified seller',
-                                            style: AppDesignSystem.bodySmall.copyWith(
-                                              color: AppDesignSystem.onSurfaceVariant,
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                        ],
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'MUDAY does not process purchases or manage exchanges. Buyers and sellers coordinate directly.',
+                                        style: AppDesignSystem.bodySmall.copyWith(
+                                          color: AppDesignSystem.onSurfaceVariant,
+                                          height: 1.45,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -614,24 +500,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
               'Explore Collection',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showSellerContactNotice(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Purchase directly from the seller'),
-        content: const Text(
-          'MUDAY does not support in-app purchases. Please contact each seller directly to confirm availability, agree on the price, arrange payment, and organize delivery.',
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Got it'),
           ),
         ],
       ),
@@ -758,9 +626,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
         // Cart items
         ...cartState.items.map<Widget>((item) => CartItemWidget(item: item)),
-
-        // Coupon input widget
-        if (cartState.items.isNotEmpty) const CouponInputWidget(),
 
         const SizedBox(height: 16),
 
