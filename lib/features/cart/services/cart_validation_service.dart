@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/utils/app_logger.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import '../data/models/cart_item.dart';
 
 final cartValidationServiceProvider = Provider<CartValidationService>((ref) {
@@ -12,6 +13,12 @@ final cartValidationProvider = FutureProvider<CartValidationResult>((ref) async 
   final cartState = ref.watch(cartProviderNotifier);
   final service = ref.watch(cartValidationServiceProvider);
   return service.validateCart(cartState.items);
+});
+
+final wishlistValidationProvider = FutureProvider<CartValidationResult>((ref) async {
+  final wishlistState = ref.watch(wishlistProvider);
+  final service = ref.watch(cartValidationServiceProvider);
+  return service.validateCart(wishlistState.items);
 });
 
 final _logger = AppLogger.getModuleLogger('CartValidationService');
