@@ -1,7 +1,7 @@
 -- MUDAY is a listing and discovery marketplace, not an order, payment,
 -- fulfilment, delivery, or return-processing platform.
 -- Preserve historical commerce tables for data retention, but disable the
--- authenticated client RPCs that create or manage product orders.
+-- client and service-side entry points for new product orders and seller fulfilment.
 -- Seller registration/membership billing is intentionally unaffected.
 
 REVOKE ALL ON FUNCTION public.create_order_with_inventory(JSONB, JSONB, TEXT, TEXT, UUID)
@@ -20,10 +20,13 @@ REVOKE ALL ON FUNCTION public.restock_received_order_return(UUID)
 
 -- Disable the legacy Stripe/product-order settlement entry points as well.
 -- These are separate from seller registration and membership billing.
+-- Keep these two entry points service-role-only so signed Stripe webhooks can
+-- reconcile legacy payments already in flight; no client can call them and no
+-- new product orders can be created.
 REVOKE ALL ON FUNCTION public.fulfill_order(UUID, TEXT, TEXT, NUMERIC, TEXT, UUID)
-  FROM PUBLIC, anon, authenticated, service_role;
+  FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.record_and_fulfill_stripe_event(TEXT, TEXT, UUID, TEXT, TEXT, NUMERIC, TEXT, UUID)
-  FROM PUBLIC, anon, authenticated, service_role;
+  FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.get_seller_fulfillment_summary()
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.is_order_seller(JSONB, UUID)
