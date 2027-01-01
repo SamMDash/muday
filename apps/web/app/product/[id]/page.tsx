@@ -71,6 +71,19 @@ export default async function ProductPage({
           ? false
           : product.count_in_stock == null || product.count_in_stock > 0;
   const onSale = product.is_on_sale || (product.discount ?? 0) > 0;
+  const rawSellerPhone = seller?.business_address?.phone;
+  const sellerPhoneDigits =
+    typeof rawSellerPhone === 'string'
+      ? rawSellerPhone.replace(/[^0-9]/g, '').replace(/^00/, '')
+      : '';
+  const sellerWhatsAppPhone =
+    sellerPhoneDigits.startsWith('251')
+      ? sellerPhoneDigits
+      : sellerPhoneDigits.startsWith('0') && sellerPhoneDigits.length === 10
+        ? `251${sellerPhoneDigits.slice(1)}`
+        : sellerPhoneDigits.startsWith('9') && sellerPhoneDigits.length === 9
+          ? `251${sellerPhoneDigits}`
+          : sellerPhoneDigits;
 
   const specs: Array<[string, string]> = [
     ['Category', prettify(product.brand)],
@@ -160,6 +173,24 @@ export default async function ProductPage({
                 </span>
                 <ArrowIcon className="size-3.5 text-muted" />
               </Link>
+            )}
+            {sellerPhoneDigits && (
+              <div className="mb-5 flex flex-wrap gap-2" aria-label="Contact seller">
+                <a
+                  href={`tel:+${sellerWhatsAppPhone}`}
+                  className="inline-flex min-h-10 items-center justify-center rounded-full border border-line px-4 text-xs font-semibold text-heading transition-colors hover:border-accent hover:text-accent"
+                >
+                  Call seller
+                </a>
+                <a
+                  href={`https://wa.me/${sellerWhatsAppPhone}?text=${encodeURIComponent(`Hello, I am interested in ${product.name} on MUDAY.`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#25D366] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  WhatsApp seller
+                </a>
+              </div>
             )}
             {product.brand && (
               <p className="product-detail-brand text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
@@ -271,9 +302,6 @@ export default async function ProductPage({
             )}
 
 
-            <p className="product-detail-note mt-6 text-sm text-muted">
-              Delivery options and timing can be confirmed with the seller.
-            </p>
 
             <p className="mt-4 text-xs text-muted">
               Not sure of your size?{' '}
