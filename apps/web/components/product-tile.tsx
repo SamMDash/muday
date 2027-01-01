@@ -83,6 +83,7 @@ export function ProductTile({ product, tall = false }: { product: ProductCard; t
           <p className="tnum text-sm font-semibold text-heading">
             {money(product.price, product.currency)}
           </p>
+          {product.pricing_strategy === 'negotiable' && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent">Negotiable</span>}
           {product.rating ? (
             <span className="flex items-center gap-1 text-[11px] text-muted-2">
               <StarIcon className="size-3 text-gold" />
