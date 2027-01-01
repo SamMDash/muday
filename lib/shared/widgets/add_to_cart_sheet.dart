@@ -94,7 +94,9 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       category: prod.category ?? '',
       brand: prod.brand ?? '',
       images: prod.images ?? [],
-      countInStock: prod.countInStock ?? 0,
+      countInStock: prod.countInStock ?? -1,
+      availabilityStatus: prod.availabilityStatus ??
+          ((prod.countInStock ?? 0) > 0 ? 'available' : 'out_of_stock'),
       rating: (prod.rating ?? 0.0) is int
           ? (prod.rating as int).toDouble()
           : prod.rating ?? 0.0,
@@ -299,7 +301,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                 ),
                 IconButton(
                   icon: Icon(Icons.add),
-                  onPressed: selectedQuantity < (fullProduct?.countInStock ?? 10)
+                  onPressed: selectedQuantity < _maxSelectableQuantity
                       ? () => setState(() => selectedQuantity++)
                       : null,
                 ),
@@ -368,8 +370,13 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
     );
   }
 
+  int get _maxSelectableQuantity {
+    final stock = fullProduct?.countInStock ?? -1;
+    return stock > 0 ? stock : 99;
+  }
+
   bool _canAddToCart() {
-    return selectedQuantity > 0 && (fullProduct?.countInStock ?? 1) > 0;
+    return selectedQuantity > 0 && (fullProduct?.isInStock ?? false);
   }
 
   void _addToCart() {
