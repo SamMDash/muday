@@ -166,7 +166,7 @@ export default async function SellerProductsPage({
                     maxFileSizeMb={3}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-3">
-                    <p className="text-xs text-muted-2">{product.availability_status === 'sold' ? 'Sold' : product.availability_status === 'out_of_stock' || Number(product.count_in_stock) === 0 ? 'Out of stock' : product.availability_status === 'limited' ? `Limited · ${product.count_in_stock} available` : 'Available'} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
+                    <p className="text-xs text-muted-2">{product.availability_status === 'sold' ? 'Sold' : (product.availability_status ?? (product.count_in_stock === null || Number(product.count_in_stock) > 0 ? 'available' : 'out_of_stock')) === 'out_of_stock' ? 'Out of stock' : product.availability_status === 'limited' ? `Limited · ${product.count_in_stock} available` : 'Available'} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
                     <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Save product</button>
                   </div>
                 </form>
