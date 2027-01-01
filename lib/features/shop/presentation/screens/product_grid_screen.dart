@@ -145,7 +145,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
         filtered = filtered.where((p) => p.isNewArrival).toList();
         break;
       case _BrowseView.inStock:
-        filtered = filtered.where((p) => p.countInStock > 0).toList();
+        filtered = filtered.where((p) => p.isInStock).toList();
         break;
     }
 
