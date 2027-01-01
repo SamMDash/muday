@@ -326,16 +326,18 @@ class CartNotifier extends StateNotifier<CartState> {
     final currentIndex = state.items.indexWhere((item) => item.productId == productId);
     if (currentIndex < 0) return;
     final currentItem = state.items[currentIndex];
+    var availableStock = currentItem.countInStock;
     if (quantity > currentItem.quantity) {
       final live = await _validationService.validateItem(currentItem);
       if (live.isListingUnavailable || live.isOutOfStock) {
         state = state.copyWith(error: 'This listing is no longer available. You can keep or remove it from your selection.');
         return;
       }
+      availableStock = live.availableStock;
     }
     final validationError = CartQuantityPolicy.validate(
       quantity: quantity,
-      availableStock: currentItem.countInStock,
+      availableStock: availableStock,
       allowZero: true,
     );
     if (validationError != null) {
@@ -388,11 +390,11 @@ class CartNotifier extends StateNotifier<CartState> {
     final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
     final incrementError = CartQuantityPolicy.validate(
       quantity: item.quantity,
-      availableStock: item.countInStock,
+      availableStock: live.availableStock,
     );
     final validationError = incrementError ?? CartQuantityPolicy.validate(
       quantity: existingQuantity + item.quantity,
-      availableStock: item.countInStock,
+      availableStock: live.availableStock,
     );
     if (validationError != null) {
       state = state.copyWith(error: validationError);
