@@ -123,7 +123,8 @@ export default async function CreateSellerProductPage({
                   <input name="price" type="number" required min="0.01" step="0.01" placeholder="0.00" className={fieldClass} />
                 </label>
                 <label className={labelClass}>Currency <span className="text-danger">*</span>
-                  <select name="currency" defaultValue="ETB" className={fieldClass}><option value="ETB">ETB · Ethiopian Birr</option><option value="USD">USD · US Dollar</option></select>
+                  <select name="currency" defaultValue="ETB" className={fieldClass}><option value="ETB">ETB · Ethiopian Birr</option><option value="USD">USD · US Dollar</option>
+                        <option value="EUR">EUR · Euro</option></select>
                 </label>
                 <label className={labelClass}>Availability <span className="text-danger">*</span>
                   <select name="availabilityStatus" defaultValue="available" className={fieldClass}>
