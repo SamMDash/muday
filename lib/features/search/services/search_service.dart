@@ -229,7 +229,10 @@ class SearchService {
   Future<FilterOptions> getFilterOptions() async {
     try {
       // Get all products to extract filter options
-      final result = await _productService.fetchProducts(limit: 1000);
+      final result = await _productService.fetchProducts(
+        filter: ProductFilter(status: 'approved'),
+        limit: 1000,
+      );
       final products =
           (result['products'] as List<dynamic>?)
               ?.map((item) {
