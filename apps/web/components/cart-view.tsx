@@ -138,33 +138,19 @@ export function CartView() {
 
         <aside className="cart-summary lg:sticky lg:top-36 lg:self-start">
           <div className="cart-summary__card rounded-[var(--radius)] border border-line bg-surface p-5">
-            <h2 className="font-display text-xl tracking-tight text-heading">
-              Summary
-            </h2>
-            <dl className="mt-4 space-y-3 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted">Subtotal</dt>
-                <dd className="tnum font-medium text-ink">{money(subtotal, currency)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted">Delivery</dt>
-                <dd className="text-ink">Calculated at checkout</dd>
-              </div>
-              <div className="flex justify-between border-t border-line-light pt-3">
-                <dt className="font-semibold text-heading">Items subtotal</dt>
-                <dd className="tnum font-semibold text-heading">{money(subtotal, currency)}</dd>
-              </div>
-            </dl>
-
-            <Link
-              href="/checkout"
-              className="cart-checkout-button mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent hover:bg-accent-hover"
-            >
-              Continue to checkout <ArrowIcon className="size-4" />
-            </Link>
-            <p className="mt-3 text-center text-xs leading-relaxed text-muted-2">
-              Delivery charges are calculated from your delivery area at checkout. Pay by cash on delivery or bank transfer.
+            <h2 className="font-display text-xl tracking-tight text-heading">Your shortlist</h2>
+            <p className="mt-3 text-sm leading-6 text-muted">
+              This bag keeps the pieces you are interested in together. It is not an order or checkout.
             </p>
+            <div className="mt-5 border-t border-line-light pt-4">
+              <p className="text-sm font-semibold text-heading">Arrange directly with each seller</p>
+              <p className="mt-2 text-xs leading-5 text-muted">
+                Open a product to contact its seller, confirm availability and agree on the price, payment and exchange independently.
+              </p>
+            </div>
+            <Link href="/products" className="mt-5 flex h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent">
+              Continue exploring
+            </Link>
           </div>
         </aside>
       </div>
