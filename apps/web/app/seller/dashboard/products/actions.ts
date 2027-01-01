@@ -96,6 +96,7 @@ export async function updateSellerProduct(formData: FormData) {
       product_brand: productBrand || null,
       price,
       currency,
+      pricing_strategy: pricingStrategy,
       availability_status: availabilityStatus,
       count_in_stock: availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold' ? 0 : stock,
       images,
