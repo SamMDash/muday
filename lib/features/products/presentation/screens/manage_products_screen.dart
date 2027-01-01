@@ -185,7 +185,8 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
       final success = await notifier.deleteProduct(productId);
       if (success && mounted) {
         setState(() {
-          _products.removeWhere((p) => p.id == productId);
+          _allProducts.removeWhere((product) => product.id == productId);
+          _products = _applyFilters();
           _isLoading = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
