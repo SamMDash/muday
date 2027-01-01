@@ -291,7 +291,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Review your orders and update your account details in one place.',                            style: AppDesignSystem.bodyMedium.copyWith(
+                            'Manage your account, saved pieces and conversations with sellers in one place.',                            style: AppDesignSystem.bodyMedium.copyWith(
                               color: AppDesignSystem.onSurfaceSecondary,
                               height: 1.45,
                             ),
@@ -495,7 +495,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'View past orders, track purchases, and manage your account details.',              textAlign: TextAlign.center,
+              'Save the pieces you love, discover sellers and manage your account details.',              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
                 color: AppDesignSystem.onSurfaceSecondary,
@@ -632,7 +632,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Sign in to keep your favourite pieces close, follow your orders and stay connected with the sellers you love.',
+                  'Sign in to save your favourite pieces and contact independent sellers directly.',
                   style: AppDesignSystem.bodyMedium.copyWith(
                     color: AppDesignSystem.onSurfaceSecondary,
                     height: 1.5,
