@@ -89,7 +89,6 @@ export default async function ProductPage({
     ['Category', prettify(product.brand)],
     ['Subcategory', prettify(product.category)],
     ['Material', prettify(product.material)],
-    ['Manufacturer', product.manufacturer ?? ''],
     ['SKU', product.sku ?? ''],
   ].filter(([, value]) => Boolean(value)) as Array<[string, string]>;
 
@@ -100,7 +99,7 @@ export default async function ProductPage({
     description: product.description ?? undefined,
     image: gallery.slice(0, 4),
     sku: product.sku ?? product.id,
-    brand: { '@type': 'Brand', name: product.manufacturer ?? prettify(product.brand) },
+    ...(product.product_brand ? { brand: { '@type': 'Brand', name: product.product_brand } } : {}),
     ...(product.rating && product.num_reviews
       ? {
           aggregateRating: {
