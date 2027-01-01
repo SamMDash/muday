@@ -30,6 +30,7 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductCard[]> {
     .from('products')
     .select(CARD_FIELDS)
     .eq('status', 'approved')
+    .eq('listing_state', 'active')
     .order('created_at', { ascending: false })
     .limit(limit);
 
@@ -47,6 +48,7 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
     // brand holds the primary category; category holds the subcategory.
     .select('brand')
     .eq('status', 'approved')
+    .eq('listing_state', 'active')
     .limit(1000);
 
   if (error) {
@@ -107,6 +109,7 @@ export async function getProducts(options: {
     .from('products')
     .select(CARD_FIELDS, { count: 'exact' })
     .eq('status', 'approved')
+    .eq('listing_state', 'active')
     .range(from, from + PAGE_SIZE - 1);
 
   switch (options.sort) {
@@ -169,6 +172,7 @@ export async function getProduct(idOrSlug: string): Promise<ProductDetail | null
     .select(`${CARD_FIELDS},${DETAIL_FIELDS}`)
     .eq(isUuid ? 'id' : 'slug', idOrSlug)
     .eq('status', 'approved')
+    .eq('listing_state', 'active')
     .maybeSingle();
 
   if (error) {
@@ -187,6 +191,7 @@ export async function getRelatedProducts(
     .from('products')
     .select(CARD_FIELDS)
     .eq('status', 'approved')
+    .eq('listing_state', 'active')
     .neq('id', product.id)
     .limit(limit);
 
