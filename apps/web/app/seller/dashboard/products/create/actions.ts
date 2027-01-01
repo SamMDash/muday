@@ -31,7 +31,8 @@ function makeSlug(value: string) {
 export async function createSellerProduct(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim();
-  const specifications = String(formData.get('specifications') ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 30);
+  const specificationsRaw = String(formData.get('specifications') ?? '').trim();
+  const specifications = specificationsRaw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const mainCategory = String(formData.get('mainCategory') ?? '').trim();
   const subcategory = String(formData.get('subcategory') ?? '').trim().toUpperCase();
   const productBrand = String(formData.get('productBrand') ?? '').trim();
@@ -45,20 +46,22 @@ export async function createSellerProduct(formData: FormData) {
   const price = Number(priceRaw);
   const stock = stockRaw === '' ? null : Number(stockRaw);
 
-  if (!name || name.length > 160 || description.length < 20 || description.length > 5000) {
-    fail('Enter a product name and a description between 20 and 5,000 characters.');
+  if (name.length < 3 || name.length > 160 || description.length < 20 || description.length > 2000) {
+    fail('Enter a product name (3–160 characters) and a description between 20 and 2,000 characters.');
   }
   if (!CATEGORIES.some((item) => item.code === mainCategory)) fail('Choose a valid product category.');
   const validSubcategories = PRODUCT_SUBCATEGORIES[mainCategory as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
   if (!validSubcategories.some((value) => value === subcategory)) {
     fail('Choose a subcategory that belongs to the selected main category.');
   }
-  if (!priceRaw || !Number.isFinite(price) || price <= 0) fail('Enter a valid price greater than zero.');
+  if (!priceRaw || !Number.isFinite(price) || price <= 0 || price > 999999999.99 || !/^\\d+(?:\\.\\d{1,2})?$/.test(priceRaw)) fail('Enter a valid price with up to two decimal places.');
   if (!['available', 'limited', 'out_of_stock', 'sold'].includes(availabilityStatus)) fail('Choose a valid availability status.');
   if (availabilityStatus === 'limited' && (!stockRaw || !Number.isSafeInteger(stock) || Number(stock) <= 0)) fail('Enter a positive whole-number quantity for a limited-quantity listing.');
   if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) fail('For Available, leave quantity blank or enter a positive whole number.');
   if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) fail('Do not enter a quantity for an out-of-stock or sold listing.');
   if (!['ETB', 'USD', 'EUR'].includes(currency)) fail('Choose ETB, USD or EUR as the product currency.');
+  if (specificationsRaw.length > 1500 || specifications.length > 30) fail('Keep specifications within 1,500 characters and 30 lines.');
+  if (productBrand.length > 120 || manufacturer.length > 120 || sku.length > 80) fail('Product brand and manufacturer must be 120 characters or fewer; SKU must be 80 characters or fewer.');
   if (imageUrls.length < 1 || imageUrls.length > 8 || imageUrls.some((url) => !isCloudinaryImageUrl(url))) {
     fail('Add between one and eight product photos using the MUDAY image uploader.');
   }
