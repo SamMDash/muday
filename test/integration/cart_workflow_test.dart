@@ -231,7 +231,7 @@ void main() {
       // Verify validation banner is displayed
       expect(find.byType(CartValidationBanner), findsOneWidget);
       expect(
-        find.textContaining('2 item(s) in your bag are out of stock or have insufficient stock'),
+        find.textContaining('2 listing(s) are unavailable or have insufficient stock'),
         findsOneWidget,
       );
 
@@ -241,7 +241,7 @@ void main() {
       expect(find.text('ONLY 3 LEFT IN STOCK (REQUESTED: 5)'), findsOneWidget);
     });
 
-    testWidgets('Checkout is blocked and clicking checkout shows error snackbar when warnings exist', (
+    testWidgets('Cart remains a shortlist without a checkout action when warnings exist', (
       WidgetTester tester,
     ) async {
       final dbResponses = {
@@ -282,13 +282,13 @@ void main() {
       // In-app checkout was removed: the sticky bar explains that buyers
       // contact each seller directly instead of offering a checkout button.
       expect(
-        find.textContaining('No in-app checkout'),
+        find.textContaining('Your shortlist is not an order'),
         findsOneWidget,
       );
       expect(find.text('Proceed to Checkout'), findsNothing);
     });
 
-    testWidgets('Auto-Adjust Quantities fixes stock issues and allows checkout to succeed', (
+    testWidgets('Auto-Adjust Quantities resolves stale stock warnings in the shortlist', (
       WidgetTester tester,
     ) async {
       final dbResponses = {
