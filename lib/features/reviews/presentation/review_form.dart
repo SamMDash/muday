@@ -203,6 +203,11 @@ class ReviewFormState extends State<ReviewForm> {
     return Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(_isEditing ? 'Edit your review' : 'Write a review',
         style: AppDesignSystem.titleMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading)),
+      const SizedBox(height: 5),
+      Text(
+        'Reviews are community-submitted and are not verified purchases. Share an honest account of your experience with this product.',
+        style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant, height: 1.4),
+      ),
       const SizedBox(height: 13),
       Text('Your rating', style: AppDesignSystem.labelMedium.copyWith(
         color: AppDesignSystem.onSurfaceVariant, fontWeight: FontWeight.w600)),
