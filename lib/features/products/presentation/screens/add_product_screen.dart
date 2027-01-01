@@ -71,7 +71,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   String _selectedAvailabilityStatus = 'available';
 
   // Non-attribute product properties (managed locally)
-  final List<XFile> _selectedImages = [];
+  final List<ProductImageEntry> _selectedImages = [];
 
   // Product classification toggles
   bool _isNewArrival = true; // default true for convenience
@@ -162,8 +162,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _skuController.text = product.sku ?? '';
         _manufacturerController.text = product.manufacturer;
         _productBrandController.text = product.productBrand ?? '';
-        // For images: we'll need to handle existing images later
-        // For now, just mark as loading complete
+        _selectedImages
+          ..clear()
+          ..addAll(product.images.where((url) => url.trim().isNotEmpty).map(ProductImageEntry.remote));
         _isPublishing = false;
       });
     } catch (e) {
@@ -1987,7 +1988,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 double.tryParse(_discountController.text) ?? 0.0,
             stockCount: int.tryParse(_stockController.text) ?? -1,
             availabilityStatus: _selectedAvailabilityStatus,
-            images: _selectedImages,
+            images: _selectedImages.where((item) => !item.isRemote).map((item) => item.file!).toList(),
             isFullScreen: false,
             currency: _selectedCurrency,
           ),
@@ -2282,6 +2283,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       }
       try {
         for (var i = 0; i < _selectedImages.length; i++) {
+          if (_selectedImages[i].isRemote) {
+            imageUrls.add(_selectedImages[i].url!);
+            continue;
+          }
           if (mounted) {
             setState(() {
               _publishingStatusText =
@@ -2289,7 +2294,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             });
           }
           final imageUrl = await managementService.uploadProductImageFromXFile(
-            _selectedImages[i],
+            _selectedImages[i].file!,
           );
           imageUrls.add(imageUrl);
         }
@@ -2356,9 +2361,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'status': 'pending',
       }..removeWhere((key, value) => value == null);
 
-      final product = await ref
-          .read(productManagementProvider.notifier)
-          .addProduct(productData);
+      final notifier = ref.read(productManagementProvider.notifier);
+      final product = widget.productId == null
+          ? await notifier.addProduct(productData)
+          : await notifier.updateProduct(widget.productId!, productData);
 
       if (product == null) {
         final errorMsg =
