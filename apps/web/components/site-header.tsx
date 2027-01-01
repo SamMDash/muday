@@ -29,7 +29,6 @@ export function SiteHeader({ userEmail }: Props) {
             Ethiopian style, thoughtfully brought together.
           </p>
           <nav aria-label="Customer service" className="hidden items-center gap-5 sm:flex">
-            <Link href="/orders" className="site-utility-link">Track order</Link>
             <Link href="/seller" className="site-utility-link">Sell on MUDAY</Link>
             <Link href="/help" className="site-utility-link">Help</Link>
           </nav>
