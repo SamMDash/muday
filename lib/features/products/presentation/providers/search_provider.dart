@@ -100,7 +100,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
       _localCatalogueSubscription = localStream.listen((products) {
         if (!_isCurrent(generation) || products.isEmpty) return;
         final approved = products
-            .where((product) => product.status.toLowerCase() == 'approved')
+            .where((product) =>
+                product.status.toLowerCase() == 'approved' &&
+                product.listingState.toLowerCase() == 'active')
             .toList(growable: false);
         if (approved.isNotEmpty) {
           _setProducts(approved, isLoading: state.isLoading);
@@ -147,6 +149,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
   }
 
   void _setProducts(List<Product> products, {required bool isLoading}) {
+    products = products.where((product) =>
+        product.status.toLowerCase() == 'approved' &&
+        product.listingState.toLowerCase() == 'active').toList(growable: false);
     final availableFilters = {
       'categories': ProductFilter.getUniqueCategories(products),
       'brands': ProductFilter.getUniqueBrands(products),
@@ -284,6 +289,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
   }
 
   void setProducts(List<Product> products) {
+    products = products.where((product) =>
+        product.status.toLowerCase() == 'approved' &&
+        product.listingState.toLowerCase() == 'active').toList(growable: false);
     // Calculate available filter options
     final availableFilters = {
       'categories': ProductFilter.getUniqueCategories(products),
