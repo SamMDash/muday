@@ -1,7 +1,7 @@
 # Privacy Policy — MUDAY
 
 **Effective Date**: August 30, 2026  
-**Last Updated**: December 23, 2026
+**Last Updated**: January 1, 2027
 
 ---
 
@@ -21,7 +21,7 @@ When you create an account, register as a seller or buyer, or update your profil
 - Email address
 - Phone number (optional)
 - Profile picture / avatar (optional)
-- Shipping and delivery addresses (for product orders)
+- Seller business/contact information and any location details users choose to share directly with one another
 
 ### 2.2 Account & Usage Data
 We automatically collect certain technical and usage information:
@@ -39,7 +39,8 @@ If you register as a seller, we collect:
 
 ### 2.4 Payment & Transaction Information
 - **Memberships & Digital Subscriptions**: Processed directly and securely through Apple In-App Purchases (iOS) or Google Play Billing (Android). We receive receipt verification data but never store your credit card or banking details.
-- **Physical Marketplace Orders**: MUDAY does not currently process card payments through Stripe or Telebirr for physical goods. Order, delivery and relevant communication details may be shared with the seller so the buyer and seller can coordinate fulfillment and any payment arrangements described in the marketplace.
+- **Product Listings and Independent Exchanges**: MUDAY does not create or manage product orders, process product payments, collect delivery addresses for product fulfilment, or arrange delivery or handover. Buyers and sellers may choose to share contact or meeting-location details directly through their communications. MUDAY does not hold or transfer product-payment details.
+- **Legacy Records**: Historical order, fulfilment, payment-reconciliation or delivery records created by earlier platform features may remain in restricted records for security, legal, audit or dispute-resolution purposes.
 
 ---
 
@@ -47,8 +48,9 @@ If you register as a seller, we collect:
 
 We use the information we collect to:
 - Create, authenticate, and maintain your account
-- Facilitate communication and transactions between buyers and sellers
-- Process orders and calculate shipping/delivery estimates
+- Help buyers discover listings and communicate with independent sellers
+- Maintain saved shortlist and wishlist features
+- Support seller verification and listing moderation
 - Manage membership benefits and access controls
 - Maintain platform security, prevent fraud, and enforce our Terms of Service
 - Provide customer support and respond to user requests
@@ -59,7 +61,7 @@ We use the information we collect to:
 ## 4. How We Share Information
 
 We **never sell** your personal information. We only share information in the following limited circumstances:
-- **Between Buyers and Sellers**: Relevant order and delivery information is shared between the parties to fulfill transactions and communicate via in-app chat.
+- **Between Buyers and Sellers**: Users may choose to share profile, contact, product and meeting-arrangement information through direct communications. MUDAY does not distribute delivery instructions or manage product fulfilment.
 - **Service Providers**: Trusted third-party vendors who provide infrastructure, cloud hosting, analytics, customer support, membership receipt verification and other services needed to operate the platform.
 - **Legal Compliance**: When required by law, regulation, subpoena, or lawful government request, or to protect the safety and property of our users.
 
