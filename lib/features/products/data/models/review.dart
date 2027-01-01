@@ -39,7 +39,8 @@ class Review {
   /// Whether the current user marked this review as helpful
   final bool isHelpful;
 
-  /// Whether the reviewer has purchased the product (verified purchase)
+  /// Legacy database compatibility only. MUDAY does not verify product purchases,
+  /// so this value must never be used as a public trust indicator.
   final bool isVerifiedPurchase;
 
   /// Constructor
