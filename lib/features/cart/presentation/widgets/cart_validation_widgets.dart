@@ -88,8 +88,8 @@ class CartValidationBanner extends StatelessWidget {
     final count = validationResult.invalidItems.length;
     
     final message = hasOutOfStock
-        ? '$count item(s) in your bag are out of stock or have insufficient stock. Please adjust before checkout.'
-        : 'Some items in your bag exceed available stock. Adjust quantities to proceed.';
+        ? '$count listing(s) are unavailable or have insufficient stock. Adjust the quantity or remove unavailable listings, then confirm availability with the seller.'
+        : 'Some listings exceed their currently reported stock. Adjust the quantities or confirm availability directly with the sellers.';
 
     return Container(
       margin: const EdgeInsets.all(16),
