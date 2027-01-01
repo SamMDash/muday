@@ -10,6 +10,7 @@ import '../../../../core/sync/sync_manager.dart';
 import '../../../../core/sync/local_outbox_processor.dart';
 import '../../utils/cart_storage.dart';
 import '../../services/cart_service.dart';
+import '../../services/cart_validation_service.dart';
 import '../../utils/cart_quantity_policy.dart';
 import '../../utils/coupon_redemption_policy.dart';
 
@@ -89,6 +90,7 @@ class CartNotifier extends StateNotifier<CartState> {
 
   final Ref _ref;
   final CartService _cartService;
+  final CartValidationService _validationService = CartValidationService();
   String? get _currentUserId => Supabase.instance.client.auth.currentUser?.id;
 
   String? _requireAuthenticatedOwner() {
@@ -248,6 +250,11 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> addItem(Product product, {int quantity = 1}) async {
     final ownerUserId = _requireAuthenticatedOwner();
     if (ownerUserId == null) return;
+    if (product.status.toLowerCase() != 'approved' ||
+        product.listingState.toLowerCase() != 'active') {
+      state = state.copyWith(error: 'This listing is not currently available.');
+      return;
+    }
     final existingIndex = state.items.indexWhere((item) => item.productId == product.id);
     final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
     final incrementError = CartQuantityPolicy.validate(
@@ -319,6 +326,13 @@ class CartNotifier extends StateNotifier<CartState> {
     final currentIndex = state.items.indexWhere((item) => item.productId == productId);
     if (currentIndex < 0) return;
     final currentItem = state.items[currentIndex];
+    if (quantity > currentItem.quantity) {
+      final live = await _validationService.validateItem(currentItem);
+      if (live.isListingUnavailable || live.isOutOfStock) {
+        state = state.copyWith(error: 'This listing is no longer available. You can keep or remove it from your selection.');
+        return;
+      }
+    }
     final validationError = CartQuantityPolicy.validate(
       quantity: quantity,
       availableStock: currentItem.countInStock,
@@ -365,6 +379,11 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> addToCart(CartItem item) async {
     final ownerUserId = _requireAuthenticatedOwner();
     if (ownerUserId == null) return;
+    final live = await _validationService.validateItem(item);
+    if (live.isListingUnavailable || live.isOutOfStock) {
+      state = state.copyWith(error: 'This saved listing is no longer available and cannot be added to your cart selection.');
+      return;
+    }
     final existingIndex = state.items.indexWhere((i) => i.productId == item.productId);
     final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
     final incrementError = CartQuantityPolicy.validate(
