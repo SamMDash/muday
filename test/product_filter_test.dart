@@ -75,6 +75,35 @@ void main() {
       expect(matches, isTrue);
     });
 
+
+    test('preserves listing visibility independently from moderation status', () {
+      final approved = Product.fromJson({
+        '_id': 'prod-active',
+        'name': 'Visibility test',
+        'description': 'A product used to test listing visibility.',
+        'price': 100,
+        'status': 'approved',
+        'listing_state': 'active',
+      });
+      final paused = Product.fromJson({
+        '_id': 'prod-paused',
+        'name': 'Paused product',
+        'description': 'A product used to test paused visibility.',
+        'price': 100,
+        'status': 'approved',
+        'listing_state': 'paused',
+      });
+      final pending = paused.copyWith(status: 'pending');
+
+      expect(approved.status, 'approved');
+      expect(approved.listingState, 'active');
+      expect(paused.status, 'approved');
+      expect(paused.listingState, 'paused');
+      expect(pending.status, 'pending');
+      expect(pending.listingState, 'paused');
+      expect(paused.copyWith(listingState: 'active').listingState, 'active');
+    });
+
     test('captures product motion media fields without breaking image-only products', () {
       final product = Product.fromJson({
         '_id': 'prod-video',
