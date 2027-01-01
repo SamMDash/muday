@@ -18,20 +18,24 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
 
   final List<Map<String, String>> _faqs = [
     {
-      'q': 'How can I learn about an item’s materials and craftsmanship?',
-      'a': 'Review the individual product description and seller information. Materials, construction methods and origin can vary between listings.',
+      'q': 'How does MUDAY work?',
+      'a': 'MUDAY helps buyers discover products and connect with independent sellers. Save listings in your bag or wishlist, then contact sellers directly to discuss the item.',
     },
     {
-      'q': 'Can I request a different size or custom measurements?',
-      'a': 'Check the product listing and size guide first. If the listing provides a seller contact option, confirm sizing and customization details before placing your order.',
+      'q': 'Does MUDAY process product payments or provide delivery?',
+      'a': 'No. MUDAY does not manage product orders, payments, delivery, handovers or returns. Buyers and sellers agree on payment and exchange arrangements independently.',
     },
     {
-      'q': 'Which payment methods are available?',
-      'a': 'The payment options shown during checkout are the options currently available for that order. Availability can vary by checkout channel.',
+      'q': 'How can I confirm a product is available?',
+      'a': 'Open the listing and contact the seller using the available chat, phone or WhatsApp options. Confirm availability and product details before arranging an exchange.',
     },
     {
-      'q': 'How do returns and exchanges work?',
-      'a': 'Review the current Terms of Service and any product-specific conditions before ordering. If an order has an issue, start with the order details in your account.',
+      'q': 'Can I negotiate the asking price?',
+      'a': 'If a listing is marked Negotiable, contact the seller to discuss and agree on the final price.',
+    },
+    {
+      'q': 'Are product reviews verified purchases?',
+      'a': 'Reviews are community-submitted feedback. MUDAY does not verify purchases made outside the platform. A Verified Seller badge indicates seller verification only.',
     },
   ];
 
@@ -87,7 +91,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        'Find guidance about products, sizing, orders and checkout.',
+                                        'Find guidance about product listings, seller communication and independent exchanges.',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 14,
@@ -118,7 +122,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                             style: TextStyle(color: AppDesignSystem.heading),
                                             cursorColor: AppDesignSystem.primary,
                                             decoration: InputDecoration(
-                                              hintText: 'Search for questions, delivery, sizes, artisan inquiries...',
+                                              hintText: 'Search product questions, seller contact, sizing and exchange guidance...',
                                               hintStyle: TextStyle(
                                                 color: AppDesignSystem.heading.withValues(alpha: 0.58),
                                               ),
