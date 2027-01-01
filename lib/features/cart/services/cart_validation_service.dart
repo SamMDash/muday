@@ -27,6 +27,9 @@ class CartItemValidationResult {
   /// Listing is hidden from buyers or no longer exists.
   final bool isListingUnavailable;
 
+  /// False when live validation failed and only cached inventory was available.
+  final bool isVerified;
+
   /// Whether the requested quantity exceeds available stock.
   bool get isOutOfStock => availableStock == 0;
 
@@ -34,7 +37,7 @@ class CartItemValidationResult {
   bool get exceedsStock => availableStock > 0 && item.quantity > availableStock;
 
   /// True when the listing is available and any declared quantity is respected.
-  bool get isValid => !isListingUnavailable && availableStock != 0 &&
+  bool get isValid => isVerified && !isListingUnavailable && availableStock != 0 &&
       (availableStock < 0 || item.quantity <= availableStock);
 
   bool get isUnavailable => isListingUnavailable || isOutOfStock;
@@ -46,6 +49,7 @@ class CartItemValidationResult {
     required this.item,
     required this.availableStock,
     this.isListingUnavailable = false,
+    this.isVerified = true,
   });
 }
 
@@ -144,6 +148,7 @@ class CartValidationService {
         return CartItemValidationResult(
           item: item,
           availableStock: item.countInStock,
+          isVerified: false,
         );
       }).toList();
 
