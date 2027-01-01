@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SellerImageUploader } from '@/components/seller-image-uploader';
+import { SellerProductDeleteButton } from '@/components/seller-product-delete-button';
 import { CATEGORIES, PRODUCT_SUBCATEGORIES, money } from '@/lib/catalogue';
 import { setSellerProductListingState, updateSellerProduct } from './actions';
 
@@ -27,7 +28,7 @@ const statusClass = (status: string) => ({
 export default async function SellerProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; updated?: string; created?: string }>;
+  searchParams: Promise<{ error?: string; updated?: string; created?: string; deleted?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -65,6 +66,7 @@ export default async function SellerProductsPage({
 
         {params.updated && <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">Product details saved successfully.</p>}
         {params.created && <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">Your product was submitted for review. It will appear in the public catalogue after approval.</p>}
+        {params.deleted && <p role="status" className="mt-6 rounded-[var(--radius-sm)] bg-success-soft px-4 py-3 text-sm text-success">The listing was deleted.</p>}
         {params.error && <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">{params.error}</p>}
         {error && <p role="alert" className="mt-6 rounded-[var(--radius-sm)] bg-danger-soft px-4 py-3 text-sm text-danger">Your products could not be loaded. Refresh the page or contact seller support.</p>}
 
@@ -100,6 +102,7 @@ export default async function SellerProductsPage({
                         </button>
                       </form>
                     )}
+                    <SellerProductDeleteButton productId={product.id} productName={product.name} />
                   </div>
                 </div>
                 <form action={updateSellerProduct} className="space-y-4">
