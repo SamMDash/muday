@@ -404,7 +404,7 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                       ),
                                       const SizedBox(height: 12),
                                       Text(
-                                        'Use this list to keep track of products you are interested in. Open a listing to contact its seller directly.',
+                                        'Use this list to keep track of products you are interested in. Use the product listing to contact its seller directly.',
                                         style: AppDesignSystem.bodyMedium.copyWith(
                                           color: AppDesignSystem.onSurfaceVariant,
                                           height: 1.5,
