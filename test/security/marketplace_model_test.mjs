@@ -18,6 +18,12 @@ const sellerDashboard = read('apps/web/app/seller/dashboard/page.tsx');
 const flutterDashboard = read('lib/features/sellers/presentation/screens/seller_dashboard_screen.dart');
 const flutterRoutes = read('lib/main.dart');
 const wishlist = read('apps/web/components/wishlist-view.tsx');
+const footer = read('apps/web/components/site-footer.tsx');
+const mobileMenu = read('apps/web/components/mobile-menu.tsx');
+const help = read('apps/web/app/help/page.tsx');
+const terms = read('apps/web/content/terms_of_service.md');
+const privacy = read('apps/web/content/privacy_policy.md');
+const flutterHelp = read('lib/features/help/presentation/screens/help_center_screen.dart');
 
 test('product checkout is hard-disabled while signed legacy webhooks remain supported', () => {
   assert.match(stripe, /if \(!isWebhookRequest\)/);
@@ -58,4 +64,18 @@ test('cart remains a shortlist and wishlist remains available without checkout o
   assert.match(cart, /contact its seller/);
   assert.doesNotMatch(cart, /href="\\/checkout"|Continue to checkout|Delivery charges|Items subtotal/);
   assert.match(wishlist, /wishlist/);
+});
+
+
+test('help, navigation and legal disclosures describe the independent-exchange model', () => {
+  assert.doesNotMatch(footer, /Track an order|Delivery &amp; returns|order history/);
+  assert.doesNotMatch(mobileMenu, /My orders|Free delivery/);
+  assert.match(help, /contact the seller/i);
+  assert.match(help, /does not process product payments/i);
+  assert.doesNotMatch(help, /shown during checkout|order history/);
+  assert.match(terms, /No Managed Product Transactions/);
+  assert.doesNotMatch(terms, /order-management tools|order-specific instructions/);
+  assert.doesNotMatch(privacy, /Shipping and delivery addresses|calculate shipping\/delivery estimates/);
+  assert.match(privacy, /Legacy Records/);
+  assert.doesNotMatch(flutterHelp, /options shown during checkout|order details in your account/);
 });
