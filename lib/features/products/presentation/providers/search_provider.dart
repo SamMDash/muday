@@ -104,9 +104,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
                 product.status.toLowerCase() == 'approved' &&
                 product.listingState.toLowerCase() == 'active')
             .toList(growable: false);
-        if (approved.isNotEmpty) {
-          _setProducts(approved, isLoading: state.isLoading);
-        }
+        // Publish empty results too: if every cached listing was paused or
+        // rejected, retaining the previous result set would leak stale cards.
+        _setProducts(approved, isLoading: state.isLoading);
       });
     } catch (_) {
       // The one-shot cache read below remains the fallback if streams fail.
@@ -121,9 +121,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
         limit: 5000,
       );
       if (!_isCurrent(generation)) return;
-      if (cached.isNotEmpty) {
-        _setProducts(cached, isLoading: true);
-      }
+      _setProducts(cached, isLoading: true);
     } catch (_) {
       // Continue to remote reconciliation; a cold local cache is expected.
     }
