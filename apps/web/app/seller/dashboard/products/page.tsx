@@ -43,7 +43,7 @@ export default async function SellerProductsPage({
 
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, name, description, brand, category, main_category, subcategory, product_brand, manufacturer, specifications, price, currency, status, listing_state, availability_status, count_in_stock, images, created_at')
+    .select('id, name, description, brand, category, main_category, subcategory, product_brand, specifications, price, currency, status, listing_state, availability_status, count_in_stock, images, created_at')
     .eq('seller_id', user.id)
     .order('created_at', { ascending: false })
     .limit(100);
@@ -130,9 +130,6 @@ export default async function SellerProductsPage({
                     </label>
                     <label className="text-xs font-semibold text-muted">Product brand (optional)
                       <input name="productBrand" maxLength={120} defaultValue={product.product_brand ?? ''} placeholder="Actual product or brand name" className={fieldClass} />
-                    </label>
-                    <label className="text-xs font-semibold text-muted">Maker / manufacturer
-                      <input name="manufacturer" maxLength={120} defaultValue={product.manufacturer ?? ''} className={fieldClass} />
                     </label>
                     <label className="text-xs font-semibold text-muted">Price
                       <input name="price" type="number" required min="0.01" max="999999999.99" step="0.01" defaultValue={Number(product.price)} className={`tnum ${fieldClass}`} />
