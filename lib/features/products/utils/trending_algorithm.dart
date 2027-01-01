@@ -176,8 +176,22 @@ class TrendingAlgorithm {
   }) {
     if (products.isEmpty) return [];
 
-    // Optional category filter
-    List<T> candidates = products;
+    // Never allow a hidden or unapproved listing into a public trending set.
+    List<T> candidates = products.where((item) {
+      if (item is Product) {
+        return item.status.toLowerCase() == 'approved' &&
+            item.listingState.toLowerCase() == 'active';
+      }
+      if (item is Map) {
+        final status = item['status']?.toString() ?? 'approved';
+        final listingState = item['listingState']?.toString() ??
+            item['listing_state']?.toString() ?? 'active';
+        return status.toLowerCase() == 'approved' &&
+            listingState.toLowerCase() == 'active';
+      }
+      return true;
+    }).toList();
+    if (candidates.isEmpty) return [];
     if (category != null && category.trim().isNotEmpty) {
       final String filter = category.trim().toLowerCase();
       candidates = products.where((item) {
