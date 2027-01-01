@@ -2490,15 +2490,13 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   }
 
   bool _isProductValid() {
-    // Basic required fields
+    // Use the same field rules as the visible form validators.
     final hasBasicInfo =
-        _nameController.text.isNotEmpty &&
-        _descriptionController.text.isNotEmpty;
+        ProductFormValidators.validateProductName(_nameController.text) == null &&
+        ProductFormValidators.validateDescription(_descriptionController.text) == null;
 
-    // Price validation
     final hasValidPrice =
-        _priceController.text.isNotEmpty &&
-        double.tryParse(_priceController.text) != null;
+        ProductFormValidators.validatePrice(_priceController.text) == null;
 
     final hasValidAvailability =
         _selectedAvailabilityStatus != 'limited' ||
