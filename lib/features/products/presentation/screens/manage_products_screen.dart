@@ -152,6 +152,30 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
     }
   }
 
+  Future<void> _toggleListingVisibility(Product product) async {
+    final nextState = product.listingState == 'paused' ? 'active' : 'paused';
+    final notifier = ref.read(productManagementProvider.notifier);
+    final updated = await notifier.setListingState(product.id, nextState);
+    if (!mounted) return;
+    if (updated == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ref.read(productManagementProvider).errorMessage ?? 'Could not update listing visibility.'),
+          backgroundColor: AppDesignSystem.error,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      final index = _allProducts.indexWhere((item) => item.id == product.id);
+      if (index != -1) _allProducts[index] = updated;
+      _products = _applyFilters();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(nextState == 'paused' ? 'Listing paused and hidden from buyers.' : 'Listing reactivated.')),
+    );
+  }
+
   Future<void> _deleteProduct(String productId) async {
     try {
       setState(() {
@@ -826,7 +850,9 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
                                     Icon(statusIcon, color: statusColor, size: 13),
                                     const SizedBox(width: 4),
                                     Text(
-                                      mappedStatus.toUpperCase(),
+                                      product.listingState == 'paused' && mappedStatus == 'approved'
+                                          ? 'APPROVED · PAUSED'
+                                          : mappedStatus.toUpperCase(),
                                       style: TextStyle(color: statusColor, fontSize: 9, fontWeight: FontWeight.w800),
                                     ),
                                   ],
@@ -899,6 +925,16 @@ class _ManageProductsScreenState extends ConsumerState<ManageProductsScreen> {
             context.pushNamed('editProduct', pathParameters: {'id': product.id});
           },
         ),
+        if (!isAdmin && mappedStatus == 'approved')
+          IconButton(
+            icon: Icon(
+              product.listingState == 'paused' ? Icons.play_circle_outline_rounded : Icons.pause_circle_outline_rounded,
+              color: AppDesignSystem.primary,
+              size: 24,
+            ),
+            tooltip: product.listingState == 'paused' ? 'Reactivate listing' : 'Pause listing',
+            onPressed: () => _toggleListingVisibility(product),
+          ),
         IconButton(
           icon: Icon(Icons.delete, color: AppDesignSystem.error, size: 24),
           tooltip: 'Delete',
