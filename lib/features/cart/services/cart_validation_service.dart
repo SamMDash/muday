@@ -24,6 +24,9 @@ class CartItemValidationResult {
   /// Available stock at time of validation.
   final int availableStock;
 
+  /// Listing is hidden from buyers or no longer exists.
+  final bool isListingUnavailable;
+
   /// Whether the requested quantity exceeds available stock.
   bool get isOutOfStock => availableStock == 0;
 
