@@ -111,7 +111,6 @@ class ProductManagementService {
       'main_category',
       'subcategory',
       'product_brand',
-      'manufacturer',
       'pricing_strategy',
       'section',
       'material',
