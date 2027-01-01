@@ -208,6 +208,7 @@ class CartItemWidget extends ConsumerWidget {
       orElse: () => null,
     );
     final listingUnavailable = liveValidation?.isUnavailable ?? false;
+    final canIncrease = liveValidation?.isVerified == true && !listingUnavailable;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -249,7 +250,7 @@ class CartItemWidget extends ConsumerWidget {
                 tooltip: 'Increase quantity',
                 onTap: () => cartNotifier.increaseQuantity(item.productId),
                 isPrimary: true,
-                enabled: !listingUnavailable,
+                enabled: canIncrease,
               ),
             ],
           ),
