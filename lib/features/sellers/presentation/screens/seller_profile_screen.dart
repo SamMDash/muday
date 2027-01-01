@@ -775,10 +775,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
   }
 
   Widget _buildContactInfo(BuildContext context, SellerItem seller) {
-    // The public seller view intentionally excludes account email and phone
-    // PII. Only show a phone number when the seller explicitly published one
-    // in their business contact details.
-    final businessPhone = (seller.businessAddress['phone'] ?? seller.phone).trim();
+    // Only expose a phone number explicitly published in business contact
+    // details. Never fall back to the account-level profile phone.
+    final businessPhone = (seller.businessAddress['phone'] ?? '').trim();
     if (businessPhone.isEmpty) return const SizedBox.shrink();
 
     return ClipRRect(
@@ -810,6 +809,13 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                 title: 'Business phone',
                 value: businessPhone,
                 onTap: () => _callPhone(businessPhone),
+              ),
+              const SizedBox(height: 12),
+              _buildContactRow(
+                icon: Icons.chat_outlined,
+                title: 'WhatsApp',
+                value: 'Message the shop on WhatsApp',
+                onTap: () => _openWhatsApp(businessPhone),
               ),
             ],
           ),
@@ -1029,10 +1035,47 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
     return parts.isNotEmpty ? parts.join(', ') : seller.businessLocation;
   }
 
+  String _normalizeBusinessPhone(String phone) {
+    final trimmed = phone.trim();
+    final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.startsWith('00')) return digits.substring(2);
+    if (digits.startsWith('251')) return digits;
+    if (digits.startsWith('0') && digits.length == 10) {
+      return '251${digits.substring(1)}';
+    }
+    if (digits.startsWith('9') && digits.length == 9) {
+      return '251$digits';
+    }
+    return digits;
+  }
+
   Future<void> _callPhone(String phone) async {
-    final uri = Uri.parse('tel:$phone');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+    final normalized = _normalizeBusinessPhone(phone);
+    if (normalized.isEmpty) return;
+    final uri = Uri(scheme: 'tel', path: '+$normalized');
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the phone app')),
+      );
+    }
+  }
+
+  Future<void> _openWhatsApp(String phone) async {
+    final normalized = _normalizeBusinessPhone(phone);
+    if (normalized.isEmpty) return;
+    final uri = Uri.parse('https://wa.me/$normalized');
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open WhatsApp')),
+      );
     }
   }
 
