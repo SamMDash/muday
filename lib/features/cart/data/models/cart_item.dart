@@ -127,7 +127,7 @@ class CartItem {
     List<String> color = [];
     List<String> images = [];
     String brand = '';
-    int countInStock = 0;
+    int countInStock = -1;
     int numReviews = 0;
     double rating = 0.0;
     String manufacturer = '';
@@ -137,7 +137,7 @@ class CartItem {
 
     // If product is a Map (full object), extract all the data from it
     if (productData is Map<String, dynamic>) {
-      productId = productData['_id'] ?? '';
+      productId = (productData['_id'] ?? productData['id'] ?? '').toString();
       name = productData['name'] ?? '';
       price = _toDouble(productData['price']);
       currency = productData['currency'] ?? 'ETB'; // Extract currency
@@ -159,7 +159,10 @@ class CartItem {
       }
 
       brand = productData['brand'] ?? '';
-      countInStock = _toInt(productData['countInStock']);
+      countInStock = _resolveStock(
+        productData['countInStock'] ?? productData['count_in_stock'],
+        productData['availabilityStatus'] ?? productData['availability_status'],
+      );
       numReviews = _toInt(productData['numReviews']);
       rating = _toDouble(productData['rating']);
       manufacturer = productData['manufacturer'] ?? '';
@@ -195,7 +198,10 @@ class CartItem {
       }
 
       brand = json['brand'] ?? '';
-      countInStock = _toInt(json['countInStock']);
+      countInStock = _resolveStock(
+        json['countInStock'] ?? json['count_in_stock'],
+        json['availabilityStatus'] ?? json['availability_status'],
+      );
       numReviews = _toInt(json['numReviews']);
       rating = _toDouble(json['rating']);
       manufacturer = json['manufacturer'] ?? '';
@@ -227,6 +233,15 @@ class CartItem {
 
   // Getter properties for compatibility with ProductGrid
   List<String> get colors => color; // Alias for compatibility
+
+  // Missing stock is unknown (-1), not zero. Explicit unavailable statuses
+  // and an explicit zero quantity are treated as unavailable.
+  static int _resolveStock(dynamic rawStock, dynamic rawAvailability) {
+    final status = rawAvailability?.toString().trim().toLowerCase();
+    if (status == 'out_of_stock' || status == 'sold') return 0;
+    if (rawStock == null) return status == 'limited' ? 0 : -1;
+    return _toInt(rawStock);
+  }
 
   // Helper methods to safely convert values
   static int _toInt(dynamic value) {
