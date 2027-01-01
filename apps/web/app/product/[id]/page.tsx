@@ -88,6 +88,7 @@ export default async function ProductPage({
   const specs: Array<[string, string]> = [
     ['Category', prettify(product.brand)],
     ['Subcategory', prettify(product.category)],
+    ['Brand', product.product_brand ?? ''],
     ['Material', prettify(product.material)],
     ['SKU', product.sku ?? ''],
   ].filter(([, value]) => Boolean(value)) as Array<[string, string]>;
@@ -212,6 +213,7 @@ export default async function ProductPage({
               <p className="product-detail-price tnum font-display text-[27px] leading-none text-heading">
                 {money(product.price, product.currency)}
               </p>
+              {product.pricing_strategy === 'negotiable' && <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">Negotiable</span>}
               {onSale && product.discount ? (
                 <span className="tnum rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger">
                   −{product.discount}% this week
