@@ -197,7 +197,7 @@ class ProductCardState extends ConsumerState<ProductCard>
       score += 6.0;
     }
 
-    if (widget.countInStock <= 5) {
+    if (widget.countInStock > 0 && widget.countInStock <= 5) {
       score += 6.0;
     }
 
