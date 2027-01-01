@@ -172,11 +172,6 @@ class ProductManagementService {
       // from the product form.
       preparedData.remove('id');
       preparedData.remove('rejection_reason');
-      if (!isAdmin && ['approved', 'rejected'].contains(existingProduct['status'])) {
-        // Seller edits must return moderated listings to the review queue.
-        preparedData['status'] = 'pending';
-        preparedData['rejection_reason'] = null;
-      }
       preparedData.remove('created_at');
       preparedData.remove('updated_at');
 
@@ -206,8 +201,14 @@ class ProductManagementService {
       // authorized workflows; ordinary seller edits cannot change them.
       preparedData.remove('id');
       preparedData.remove('seller_id');
-      preparedData.remove('status');
-      preparedData.remove('rejection_reason');
+      if (!isAdmin && ['approved', 'rejected'].contains(existingProduct['status'])) {
+        // Seller edits must return moderated listings to the review queue.
+        preparedData['status'] = 'pending';
+        preparedData['rejection_reason'] = null;
+      } else {
+        preparedData.remove('status');
+        preparedData.remove('rejection_reason');
+      }
       preparedData.remove('created_at');
       preparedData.remove('updated_at');
 
