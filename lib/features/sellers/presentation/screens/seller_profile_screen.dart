@@ -1,7 +1,7 @@
 import 'dart:async';
-import '../widgets/trust_indicators.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../widgets/trust_indicators.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zemen/core/database/local_entity_providers.dart';
 import 'package:go_router/go_router.dart';
@@ -20,7 +20,7 @@ import 'package:zemen/features/moderation/presentation/widgets/block_user_dialog
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 
-/// Enhanced Seller Profile Screen with comprehensive trust indicators
+/// Seller profile with public business details and seller contact actions
 class SellerProfileScreen extends ConsumerStatefulWidget {
   final String sellerId;
 
