@@ -24,7 +24,8 @@ export async function updateSellerProduct(formData: FormData) {
   const productId = String(formData.get('productId') ?? '').trim();
   const name = String(formData.get('name') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim();
-  const specifications = String(formData.get('specifications') ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 30);
+  const specificationsRaw = String(formData.get('specifications') ?? '').trim();
+  const specifications = specificationsRaw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const mainCategory = String(formData.get('mainCategory') ?? '').trim();
   const subcategory = String(formData.get('subcategory') ?? '').trim().toUpperCase();
   const productBrand = String(formData.get('productBrand') ?? '').trim();
@@ -38,19 +39,21 @@ export async function updateSellerProduct(formData: FormData) {
   const newImages = formData.getAll('imageUrls').map(String).filter(Boolean);
   const removeImages = new Set(formData.getAll('removeImages').map(String));
 
-  if (!productId || !name || name.length > 200) return fail('Enter a product name of up to 200 characters.');
-  if (description.length < 20 || description.length > 5000) return fail('The product description must be between 20 and 5,000 characters.');
+  if (!productId || name.length < 3 || name.length > 160) return fail('Enter a product name between 3 and 160 characters.');
+  if (description.length < 20 || description.length > 2000) return fail('The product description must be between 20 and 2,000 characters.');
   if (!CATEGORIES.some((item) => item.code === mainCategory)) return fail('Choose a valid product category.');
   const validSubcategories = PRODUCT_SUBCATEGORIES[mainCategory as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
   if (!validSubcategories.some((value) => value === subcategory)) {
     return fail('Choose a subcategory that belongs to the selected main category.');
   }
-  if (!priceRaw || !Number.isFinite(price) || price <= 0) return fail('Enter a valid price greater than zero.');
+  if (!priceRaw || !Number.isFinite(price) || price <= 0 || price > 999999999.99 || !/^\\d+(?:\\.\\d{1,2})?$/.test(priceRaw)) return fail('Enter a valid price with up to two decimal places.');
   if (!['available', 'limited', 'out_of_stock', 'sold'].includes(availabilityStatus)) return fail('Choose a valid availability status.');
   if (availabilityStatus === 'limited' && (!stockRaw || !Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('Enter a positive whole-number quantity for a limited-quantity listing.');
   if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('For Available, leave quantity blank or enter a positive whole number.');
   if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) return fail('Do not enter a quantity for an out-of-stock or sold listing.');
   if (!['ETB', 'USD', 'EUR'].includes(currency)) return fail('Choose ETB, USD or EUR as the product currency.');
+  if (specificationsRaw.length > 1500 || specifications.length > 30) return fail('Keep specifications within 1,500 characters and 30 lines.');
+  if (productBrand.length > 120 || manufacturer.length > 120) return fail('Product brand and manufacturer must be 120 characters or fewer.');
   if (newImages.length > 8 || newImages.some((url) => !isCloudinaryImageUrl(url))) {
     return fail('Add up to eight new product photos using the MUDAY image uploader.');
   }
