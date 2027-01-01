@@ -1583,7 +1583,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     helperText: 'Use a clear name customers can recognize',
                     prefixIcon: const Icon(Icons.label_outline),
                     keyboardType: TextInputType.text,
-                    maxLength: 200,
+                    maxLength: 160,
                     textCapitalization: TextCapitalization.sentences,
                     validator: ProductFormValidators.validateProductName,
                     required: true,
