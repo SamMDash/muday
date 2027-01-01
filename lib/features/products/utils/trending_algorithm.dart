@@ -42,6 +42,8 @@ class TrendingAlgorithm {
 
     // Direct Product model evaluation
     if (item is Product) {
+      if (item.status.toLowerCase() != 'approved' ||
+          item.listingState.toLowerCase() != 'active') return 0.0;
       return item.trendingScore;
     }
 
@@ -56,6 +58,7 @@ class TrendingAlgorithm {
     bool isVerifiedSeller = false;
     DateTime? createdAt;
     String status = 'approved';
+    String listingState = 'active';
 
     try {
       if (item is Map<String, dynamic>) {
@@ -68,6 +71,8 @@ class TrendingAlgorithm {
         countInStock = (item['countInStock'] as num?)?.toInt() ?? 10;
         isVerifiedSeller = item['isVerifiedSeller'] == true;
         status = item['status']?.toString() ?? 'approved';
+        listingState = item['listingState']?.toString() ??
+            item['listing_state']?.toString() ?? 'active';
         if (item['createdAt'] != null) {
           createdAt = DateTime.tryParse(item['createdAt'].toString());
         }
@@ -107,7 +112,8 @@ class TrendingAlgorithm {
     } catch (_) {}
 
     // Availability Gate
-    if (status.isNotEmpty && status.toLowerCase() != 'approved') return 0.0;
+    if (status.toLowerCase() != 'approved' ||
+        listingState.toLowerCase() != 'active') return 0.0;
     if (countInStock == 0) return 0.0;
 
     // 1. Bayesian Weighted Quality
