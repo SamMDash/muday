@@ -66,6 +66,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   // Pricing properties
   String _selectedCurrency = 'ETB';
   String _selectedPricingStrategy = 'fixed';
+  String _selectedAvailabilityStatus = 'available';
 
   // Non-attribute product properties (managed locally)
   final List<XFile> _selectedImages = [];
@@ -146,7 +147,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _descriptionController.text = product.description;
         _priceController.text = product.price.toString();
         _stockController.text =
-            product.countInStock.toString(); // product uses countInStock
+            product.countInStock < 0 ? '' : product.countInStock.toString();
+        _selectedAvailabilityStatus = product.availabilityStatus;
         _selectedCurrency = product.currency;
         _selectedBrand = product.brand;
         _selectedCategory = product.category;
@@ -415,6 +417,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       }
       _skuController.text = draft.sku ?? '';
       _stockController.text = draft.stock ?? '';
+      _selectedAvailabilityStatus = draft.availabilityStatus;
       _discountController.text = draft.discount ?? '';
       _isNewArrival = draft.isNewArrival;
       _isBestseller = draft.isBestseller;
@@ -468,6 +471,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
               : null,
       sku: _skuController.text.isNotEmpty ? _skuController.text : null,
       stock: _stockController.text.isNotEmpty ? _stockController.text : null,
+      availabilityStatus: _selectedAvailabilityStatus,
       discount:
           _discountController.text.isNotEmpty ? _discountController.text : null,
       isNewArrival: _isNewArrival,
@@ -1430,19 +1434,55 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                     required: true,
                   ),
                   const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedAvailabilityStatus,
+                    decoration: const InputDecoration(
+                      labelText: 'Availability',
+                      helperText: 'Tell buyers whether the item is currently available.',
+                      prefixIcon: Icon(Icons.inventory_2_outlined),
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'available', child: Text('Available')),
+                      DropdownMenuItem(value: 'limited', child: Text('Limited quantity')),
+                      DropdownMenuItem(value: 'out_of_stock', child: Text('Out of stock')),
+                      DropdownMenuItem(value: 'sold', child: Text('Sold')),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() {
+                        _selectedAvailabilityStatus = value;
+                        if (value == 'out_of_stock' || value == 'sold') {
+                          _stockController.clear();
+                        }
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16),
                   _buildResponsiveFormPair(
                     first: EnhancedTextFormField(
                       controller: _stockController,
-                      label: 'Stock Quantity',
-                      hint: 'e.g. 10',
-                      helperText: ProductFormValidators.getValidationHint(
-                        'stock',
-                      ),
-                      prefixIcon: const Icon(Icons.inventory_2_outlined),
+                      label: 'Quantity available',
+                      hint: 'Optional, e.g. 10',
+                      helperText: _selectedAvailabilityStatus == 'limited'
+                          ? 'Enter the number of items available.'
+                          : 'Leave blank if you do not want to specify an exact quantity.',
+                      prefixIcon: const Icon(Icons.numbers_outlined),
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      validator: ProductFormValidators.validateStock,
-                      required: true,
+                      validator: (value) {
+                        if (_selectedAvailabilityStatus == 'limited' &&
+                            (value == null || value.trim().isEmpty)) {
+                          return 'Enter the limited quantity available';
+                        }
+                        return ProductFormValidators.validateStock(value);
+                      },
+                      required: _selectedAvailabilityStatus == 'limited',
+                      readOnly: _selectedAvailabilityStatus == 'out_of_stock' ||
+                          _selectedAvailabilityStatus == 'sold',
                     ),
                     second: EnhancedTextFormField(
                       controller: _discountController,
@@ -2241,9 +2281,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       // originalPrice removed; pricing handled via 'price' and 'discount'
 
       final parsedStock =
-          _stockController.text.isNotEmpty
-              ? int.tryParse(_stockController.text) ?? 0
-              : 0;
+          _stockController.text.trim().isNotEmpty
+              ? int.tryParse(_stockController.text.trim())
+              : null;
 
       final productData = {
         'name': _nameController.text.trim(),
@@ -2258,6 +2298,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 : _manufacturerController.text.trim(),
         'category': selectedCategory,
         'countInStock': parsedStock,
+        'availabilityStatus': _selectedAvailabilityStatus,
         'discount':
             _discountController.text.isNotEmpty
                 ? double.parse(_discountController.text)
@@ -2397,6 +2438,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _priceController.text.isNotEmpty &&
         double.tryParse(_priceController.text) != null;
 
+    final hasValidAvailability =
+        _selectedAvailabilityStatus != 'limited' ||
+        (_stockController.text.trim().isNotEmpty &&
+            (int.tryParse(_stockController.text.trim()) ?? 0) > 0);
+
     // Brand and category validation
     final hasBrand = _effectiveBrand() != null;
     final hasCategory = _effectiveCategory() != null;
@@ -2406,6 +2452,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     return hasBasicInfo &&
         hasValidPrice &&
+        hasValidAvailability &&
         hasBrand &&
         hasCategory &&
         hasImages;
