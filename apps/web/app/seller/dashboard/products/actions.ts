@@ -50,7 +50,7 @@ export async function updateSellerProduct(formData: FormData) {
   if (availabilityStatus === 'limited' && (!stockRaw || !Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('Enter a positive whole-number quantity for a limited-quantity listing.');
   if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('For Available, leave quantity blank or enter a positive whole number.');
   if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) return fail('Do not enter a quantity for an out-of-stock or sold listing.');
-  if (!['ETB', 'USD'].includes(currency)) return fail('Choose ETB or USD as the product currency.');
+  if (!['ETB', 'USD', 'EUR'].includes(currency)) return fail('Choose ETB, USD or EUR as the product currency.');
   if (newImages.length > 8 || newImages.some((url) => !isCloudinaryImageUrl(url))) {
     return fail('Add up to eight new product photos using the MUDAY image uploader.');
   }
