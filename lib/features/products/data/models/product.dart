@@ -12,8 +12,11 @@ class Product {
   final String description;
   final double price;
   final String currency; // Currency code (e.g., 'USD', 'ETB', 'EUR')
-  final String category; // Unified category name from the catalog structure
-  final String brand;
+  final String category; // Legacy subcategory field
+  final String brand; // Legacy main-category field
+  final String mainCategory;
+  final String subcategory;
+  final String? productBrand;
   final String manufacturer; // Manufacturer name
   final String pricingStrategy; // Pricing strategy: fixed/dynamic/negotiable
   final String section; // Section within the category
@@ -270,6 +273,9 @@ class Product {
     this.currency = 'ETB', // Default to ETB (Ethiopian Birr)
     required this.category,
     required this.brand,
+    String? mainCategory,
+    String? subcategory,
+    this.productBrand,
     this.manufacturer = '',
     this.pricingStrategy = 'fixed',
     this.section = '',
@@ -309,7 +315,8 @@ class Product {
     this.sellerName,
     this.sellerAvatarUrl,
     this.isVerifiedSeller = false,
-  });
+  }) : mainCategory = mainCategory ?? brand,
+       subcategory = subcategory ?? category;
 
   /// Creates a Product instance from a JSON map
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -380,8 +387,11 @@ class Product {
         currency:
             json['currency']?.toString() ??
             'ETB', // Default to ETB if not provided
-        category: json['category']?.toString() ?? '',
-        brand: json['brand']?.toString() ?? '',
+        category: (json['subcategory'] ?? json['category'])?.toString() ?? '',
+        brand: (json['main_category'] ?? json['brand'])?.toString() ?? '',
+        mainCategory: (json['main_category'] ?? json['brand'])?.toString() ?? '',
+        subcategory: (json['subcategory'] ?? json['category'])?.toString() ?? '',
+        productBrand: json['product_brand']?.toString(),
         manufacturer: json['manufacturer']?.toString() ?? '',
         pricingStrategy: (json['pricingStrategy'] ?? json['pricing_strategy'])?.toString() ?? 'fixed',
         section: json['section']?.toString() ?? '',
@@ -496,6 +506,9 @@ class Product {
       'originalPrice': originalPrice,
       'category': category,
       'brand': brand,
+      'mainCategory': mainCategory,
+      'subcategory': subcategory,
+      'productBrand': productBrand,
       'manufacturer': manufacturer,
       'pricingStrategy': pricingStrategy,
       'section': section,
