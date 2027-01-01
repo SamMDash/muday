@@ -120,7 +120,7 @@ export default async function SellerProductsPage({
                       <input name="manufacturer" maxLength={120} defaultValue={product.manufacturer ?? ''} className={fieldClass} />
                     </label>
                     <label className="text-xs font-semibold text-muted">Price
-                      <input name="price" type="number" required min="0.01" step="0.01" defaultValue={Number(product.price)} className={`tnum ${fieldClass}`} />
+                      <input name="price" type="number" required min="0.01" max="999999999.99" step="0.01" defaultValue={Number(product.price)} className={`tnum ${fieldClass}`} />
                     </label>
                     <label className="text-xs font-semibold text-muted">Currency
                       <select name="currency" defaultValue={product.currency ?? 'ETB'} className={fieldClass}>
