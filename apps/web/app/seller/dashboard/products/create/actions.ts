@@ -36,7 +36,6 @@ export async function createSellerProduct(formData: FormData) {
   const mainCategory = String(formData.get('mainCategory') ?? '').trim();
   const subcategory = String(formData.get('subcategory') ?? '').trim().toUpperCase();
   const productBrand = String(formData.get('productBrand') ?? '').trim();
-  const manufacturer = String(formData.get('manufacturer') ?? '').trim();
   const priceRaw = String(formData.get('price') ?? '').trim();
   const stockRaw = String(formData.get('stock') ?? '').trim();
   const availabilityStatus = String(formData.get('availabilityStatus') ?? 'available').trim();
@@ -61,7 +60,7 @@ export async function createSellerProduct(formData: FormData) {
   if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) fail('Do not enter a quantity for an out-of-stock or sold listing.');
   if (!['ETB', 'USD', 'EUR'].includes(currency)) fail('Choose ETB, USD or EUR as the product currency.');
   if (specificationsRaw.length > 1500 || specifications.length > 30) fail('Keep specifications within 1,500 characters and 30 lines.');
-  if (productBrand.length > 120 || manufacturer.length > 120 || sku.length > 80) fail('Product brand and manufacturer must be 120 characters or fewer; SKU must be 80 characters or fewer.');
+  if (productBrand.length > 120 || sku.length > 80) fail('Product brand must be 120 characters or fewer; SKU must be 80 characters or fewer.');
   if (imageUrls.length < 1 || imageUrls.length > 8 || imageUrls.some((url) => !isCloudinaryImageUrl(url))) {
     fail('Add between one and eight product photos using the MUDAY image uploader.');
   }
@@ -90,7 +89,6 @@ export async function createSellerProduct(formData: FormData) {
     main_category: mainCategory,
     subcategory,
     product_brand: productBrand || null,
-    manufacturer: manufacturer || null,
     availability_status: availabilityStatus,
     count_in_stock: availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold' ? 0 : stock,
     images: imageUrls,
@@ -99,7 +97,7 @@ export async function createSellerProduct(formData: FormData) {
     seller_id: user.id,
     slug,
     sku: sku || null,
-    is_new_arrival: true,
+    is_new_arrival: false,
     is_bestseller: false,
     is_on_sale: false,
     rating: 0,
