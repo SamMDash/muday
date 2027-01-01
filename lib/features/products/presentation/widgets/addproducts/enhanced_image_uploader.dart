@@ -18,7 +18,7 @@ class EnhancedImageUploader extends ConsumerStatefulWidget {
     required this.images,
     required this.onImagesChanged,
     this.title = 'Product Images',
-    this.maxImages = 10,
+    this.maxImages = 8,
     this.allowMultiple = true,
     this.onImagesPicked,
   });
@@ -70,13 +70,19 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
       }
 
       if (picked.isNotEmpty) {
+        final remaining = widget.maxImages - _images.length;
+        if (remaining <= 0) return;
+        if (picked.length > remaining && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('You can add only $remaining more photo(s). The product limit is ${widget.maxImages}.')),
+          );
+        }
+        final accepted = picked.take(remaining).toList();
         setState(() {
-          // Add only up to maxImages
-          final remaining = widget.maxImages - _images.length;
-          _images.addAll(picked.take(remaining));
+          _images.addAll(accepted);
         });
         widget.onImagesChanged(_images);
-        widget.onImagesPicked?.call(picked);
+        widget.onImagesPicked?.call(accepted);
       }
     } catch (e) {
       if (mounted) {
