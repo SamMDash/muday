@@ -641,7 +641,10 @@ class ProductService {
   Future<Map<String, dynamic>> searchProductsAdvanced(
     ProductFilter filter,
   ) async {
-    return await fetchProducts(filter: filter);
+    // This service powers buyer-facing search, not seller moderation views.
+    return await fetchProducts(
+      filter: filter.copyWith(status: 'approved'),
+    );
   }
 
   /// Fetch products with parameters object (preferred method)
