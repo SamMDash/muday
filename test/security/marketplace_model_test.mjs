@@ -50,10 +50,10 @@ test('database migration disables order creation, settlement and fulfilment writ
 });
 
 test('web buyer and seller transaction routes no longer render order workflows', () => {
-  assert.match(checkoutRoute, /redirect\('\/cart'\)/);
-  assert.match(buyerOrdersRoute, /redirect\\('\\/cart'\\)/);
-  assert.match(sellerOrdersRoute, /redirect\('\/seller\/dashboard'\)/);
-  assert.match(sellerAnalyticsRoute, /redirect\\('\\/seller\\/dashboard'\\)/);
+  assert.ok(checkoutRoute.includes("redirect('/cart')"));
+  assert.ok(buyerOrdersRoute.includes("redirect('/cart')"));
+  assert.ok(sellerOrdersRoute.includes("redirect('/seller/dashboard')"));
+  assert.ok(sellerAnalyticsRoute.includes("redirect('/seller/dashboard')"));
   assert.doesNotMatch(sellerDashboard, /total_orders|revenue_by_currency|fulfillment/);
   assert.doesNotMatch(flutterDashboard, /sellerFulfillmentSummaryProvider|View Orders|Sales & Analytics/);
   assert.ok(flutterRoutes.includes("GoRoute(path: '/orders', redirect: (context, state) => '/cart')"));
