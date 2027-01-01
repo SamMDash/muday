@@ -173,6 +173,7 @@ class ProductManagementService {
       // Server-managed identity, moderation and timestamps are never accepted
       // from the product form.
       preparedData.remove('id');
+      preparedData.remove('listing_state');
       preparedData.remove('rejection_reason');
       preparedData.remove('created_at');
       preparedData.remove('updated_at');
