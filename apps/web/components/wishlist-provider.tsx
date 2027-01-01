@@ -17,6 +17,7 @@ export type WishLine = {
   currency: string;
   image: string | null;
   addedAt: number;
+  availability?: 'unknown' | 'active' | 'out_of_stock' | 'unavailable';
 };
 
 type WishlistContextValue = {
@@ -65,7 +66,8 @@ function isValidWishLine(value: unknown): value is WishLine {
     typeof line.price === 'number' && Number.isFinite(line.price) && line.price >= 0 &&
     typeof line.currency === 'string' && /^[A-Z]{3}$/.test(line.currency) &&
     isSafeWishlistImage(line.image) &&
-    typeof line.addedAt === 'number' && Number.isFinite(line.addedAt) && line.addedAt >= 0;
+    typeof line.addedAt === 'number' && Number.isFinite(line.addedAt) && line.addedAt >= 0 &&
+    (line.availability === undefined || ['unknown', 'active', 'out_of_stock', 'unavailable'].includes(line.availability));
 }
 
 function readStored(): WishLine[] {
@@ -84,10 +86,37 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<WishLine[]>([]);
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    setItems(readStored());
-    setReady(true);
+  const refreshAvailability = useCallback(async (saved: WishLine[]) => {
+    if (saved.length === 0) return;
+    const ids = [...new Set(saved.map((line) => line.id))];
+    try {
+      const response = await fetch(`/api/products/availability?ids=${encodeURIComponent(ids.join(','))}`, { cache: 'no-store' });
+      if (!response.ok) return;
+      const payload = await response.json() as { listings?: Array<{ id: string; status: string; listingState: string; availabilityStatus: string | null; countInStock: number | null }> };
+      const byId = new Map((payload.listings ?? []).map((listing) => [listing.id, listing]));
+      setItems((current) => current.map((line) => {
+        const listing = byId.get(line.id);
+        const availability = !listing || listing.status !== 'approved' || listing.listingState !== 'active'
+          ? 'unavailable'
+          : listing.availabilityStatus === 'sold' || listing.availabilityStatus === 'out_of_stock' || listing.countInStock === 0
+            ? 'out_of_stock'
+            : 'active';
+        return line.availability === availability ? line : { ...line, availability };
+      }));
+    } catch {
+      // Keep saved items intact when the availability service is unreachable.
+    }
   }, []);
+
+  useEffect(() => {
+    const saved = readStored();
+    setItems(saved);
+    setReady(true);
+    void refreshAvailability(saved);
+    const onFocus = () => void refreshAvailability(readStored());
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refreshAvailability]);
 
   useEffect(() => {
     if (!ready) return;
@@ -113,7 +142,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     setItems((current) =>
       current.some((item) => item.id === line.id)
         ? current.filter((item) => item.id !== line.id)
-        : [{ ...line, addedAt: Date.now() }, ...current],
+        : [{ ...line, addedAt: Date.now(), availability: 'active' }, ...current],
     );
   }, []);
 
