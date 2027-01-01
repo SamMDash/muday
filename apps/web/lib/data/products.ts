@@ -14,6 +14,7 @@ export type ProductCard = {
   rating: number | null;
   num_reviews: number | null;
   count_in_stock: number | null;
+  availability_status: string | null;
   is_new_arrival: boolean | null;
   is_on_sale: boolean | null;
   discount: number | null;
@@ -21,7 +22,7 @@ export type ProductCard = {
 };
 
 const CARD_FIELDS =
-  'id,name,slug,price,currency,category,brand,images,thumbnail_url,rating,num_reviews,count_in_stock,is_new_arrival,is_on_sale,discount,created_at';
+  'id,name,slug,price,currency,category,brand,images,thumbnail_url,rating,num_reviews,count_in_stock,availability_status,is_new_arrival,is_on_sale,discount,created_at';
 
 export async function getFeaturedProducts(limit = 8): Promise<ProductCard[]> {
   const supabase = await createClient();
@@ -123,7 +124,11 @@ export async function getProducts(options: {
   }
 
   if (options.categoryCode) builder = builder.eq('brand', options.categoryCode);
-  if (options.inStock) builder = builder.gt('count_in_stock', 0);
+  if (options.inStock) {
+    builder = builder.or(
+      'availability_status.eq.available,and(availability_status.eq.limited,count_in_stock.gt.0)',
+    );
+  }
   if (options.minPrice != null) builder = builder.gte('price', options.minPrice);
   if (options.maxPrice != null) builder = builder.lt('price', options.maxPrice);
   if (options.query) {
