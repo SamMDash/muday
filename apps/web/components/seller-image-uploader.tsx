@@ -86,6 +86,15 @@ export function SellerImageUploader({
     setUrls((current) => current.filter((item) => item !== url));
     setError('');
   }
+  function moveImage(index: number, direction: -1 | 1) {
+    setUrls((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const reordered = [...current];
+      [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+      return reordered;
+    });
+  }
 
   return (
     <div>
@@ -99,10 +108,15 @@ export function SellerImageUploader({
 
       {urls.length > 0 && (
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {urls.map((url) => (
+          {urls.map((url, index) => (
             <div key={url} className="relative overflow-hidden rounded-xl border border-line bg-surface-variant">
-              <img src={url} alt="Uploaded shop or product photo" className="aspect-[4/3] w-full object-cover" />
-              <button type="button" onClick={() => removeImage(url)} disabled={uploading} aria-label="Remove uploaded photo" className="absolute right-2 top-2 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white hover:bg-black disabled:opacity-50">Remove</button>
+              <img src={url} alt={`Product photo ${index + 1}`} className="aspect-[4/3] w-full object-cover" />
+              <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-1 text-xs font-semibold text-white">{index === 0 ? 'Main photo' : `Photo ${index + 1}`}</span>
+              <div className="absolute bottom-2 right-2 flex gap-1">
+                <button type="button" onClick={() => moveImage(index, -1)} disabled={uploading || index === 0} aria-label={`Move photo ${index + 1} earlier`} className="rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40">↑</button>
+                <button type="button" onClick={() => moveImage(index, 1)} disabled={uploading || index === urls.length - 1} aria-label={`Move photo ${index + 1} later`} className="rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40">↓</button>
+                <button type="button" onClick={() => removeImage(url)} disabled={uploading} aria-label={`Remove photo ${index + 1}`} className="rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white hover:bg-black disabled:opacity-50">Remove</button>
+              </div>
             </div>
           ))}
         </div>
