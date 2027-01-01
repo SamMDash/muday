@@ -24,10 +24,11 @@ class CartQuantityPolicy {
       return 'You can add at most $maximumPerProduct of one product.';
     }
     if (quantity == 0) return null;
-    if (availableStock <= 0) {
+    if (availableStock == 0) {
       return 'This product is currently out of stock.';
     }
-    if (quantity > availableStock) {
+    // Negative stock means the seller has not declared an exact quantity.
+    if (availableStock > 0 && quantity > availableStock) {
       return 'Only $availableStock item(s) are currently available.';
     }
     return null;
