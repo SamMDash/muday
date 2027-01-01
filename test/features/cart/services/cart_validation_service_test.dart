@@ -72,7 +72,7 @@ void main() {
       // Mock db returns 10 items in stock for prod-1
       final mockClient = FakeSupabaseClient({
         'products': [
-          {'id': 'prod-1', 'count_in_stock': 10}
+          {'id': 'prod-1', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 10}
         ]
       });
       final service = CartValidationService(client: mockClient);
@@ -92,7 +92,7 @@ void main() {
       // Mock db returns 3 items in stock for prod-2
       final mockClient = FakeSupabaseClient({
         'products': [
-          {'id': 'prod-2', 'count_in_stock': 3}
+          {'id': 'prod-2', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 3}
         ]
       });
       final service = CartValidationService(client: mockClient);
@@ -129,7 +129,7 @@ void main() {
       );
       final mockClient = FakeSupabaseClient({
         'products': [
-          {'id': 'prod-4', 'count_in_stock': null, 'availability_status': 'available'}
+          {'id': 'prod-4', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': null, 'availability_status': 'available'}
         ]
       });
       final service = CartValidationService(client: mockClient);
@@ -143,7 +143,7 @@ void main() {
       // Mock db returns 0 items in stock for prod-3
       final mockClient = FakeSupabaseClient({
         'products': [
-          {'id': 'prod-3', 'count_in_stock': 0}
+          {'id': 'prod-3', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 0}
         ]
       });
       final service = CartValidationService(client: mockClient);
@@ -164,9 +164,9 @@ void main() {
     test('Combined validation with multiple items', () async {
       final mockClient = FakeSupabaseClient({
         'products': [
-          {'id': 'prod-1', 'count_in_stock': 10},
-          {'id': 'prod-2', 'count_in_stock': 3},
-          {'id': 'prod-3', 'count_in_stock': 0},
+          {'id': 'prod-1', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 10},
+          {'id': 'prod-2', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 3},
+          {'id': 'prod-3', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 0},
         ]
       });
       final service = CartValidationService(client: mockClient);
@@ -181,6 +181,34 @@ void main() {
       expect(result.invalidItems.length, 2);
       expect(result.outOfStockItems.length, 1);
       expect(result.exceededStockItems.length, 1);
+    });
+
+    test('marks paused or moderated listings as unavailable', () async {
+      final mockClient = FakeSupabaseClient({
+        'products': [
+          {
+            'id': 'prod-1',
+            'status': 'approved',
+            'listing_state': 'paused',
+            'count_in_stock': 10,
+          },
+        ],
+      });
+      final service = CartValidationService(client: mockClient);
+
+      final result = await service.validateItem(itemSufficient);
+      expect(result.isListingUnavailable, isTrue);
+      expect(result.isValid, isFalse);
+      expect(result.isUnavailable, isTrue);
+    });
+
+    test('treats a product hidden by public RLS or deleted as unavailable', () async {
+      final mockClient = FakeSupabaseClient({'products': <Map<String, dynamic>>[]});
+      final service = CartValidationService(client: mockClient);
+
+      final result = await service.validateItem(itemSufficient);
+      expect(result.isListingUnavailable, isTrue);
+      expect(result.isValid, isFalse);
     });
 
     test('Graceful fallback to cached countInStock on network/db error', () async {
@@ -211,7 +239,7 @@ void main() {
     test('validateItem helper method', () async {
       final mockClient = FakeSupabaseClient({
         'products': [
-          {'id': 'prod-1', 'count_in_stock': 10}
+          {'id': 'prod-1', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 10}
         ]
       });
       final service = CartValidationService(client: mockClient);
@@ -224,8 +252,8 @@ void main() {
     test('canCheckout helper method returns true only when all items are valid', () async {
       final mockClient = FakeSupabaseClient({
         'products': [
-          {'id': 'prod-1', 'count_in_stock': 10},
-          {'id': 'prod-2', 'count_in_stock': 3},
+          {'id': 'prod-1', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 10},
+          {'id': 'prod-2', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 3},
         ]
       });
       final service = CartValidationService(client: mockClient);
