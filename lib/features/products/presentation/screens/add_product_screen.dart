@@ -95,16 +95,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Initialize draft ID
     _draftId = const Uuid().v4();
 
-    // Auth restoration can finish after this screen is created. Populate the
-    // seller-owned fields as soon as that state becomes available.
-    ref.listenManual<AuthState>(authServiceProvider, (_, next) {
-      if (next.user != null) {
-        _syncSellerOwnedFields();
-      }
-    });
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _syncSellerOwnedFields();
       // Check if we're editing an existing product
       if (widget.productId != null) {
         _loadExistingProduct(widget.productId!);
@@ -117,40 +108,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Initialize auto-save functionality
     _initializeAutoSave();
-  }
-
-  /// Products created from this form are always attributed to the signed-in
-  /// seller. Prefer the seller's business name, then fall back to their public
-  /// account name when a business name has not been configured.
-  String _currentSellerName() {
-    final user = ref.read(authServiceProvider).user;
-    if (user == null) return '';
-
-    final sellerProfile = user.sellerProfile;
-    final businessName =
-        (sellerProfile?['businessName'] ?? sellerProfile?['shopName'])
-            ?.toString()
-            .trim();
-    if (businessName != null && businessName.isNotEmpty) {
-      return businessName;
-    }
-
-    if (user.displayName.trim().isNotEmpty) return user.displayName.trim();
-    if (user.name.trim().isNotEmpty) return user.name.trim();
-    return user.email.split('@').first.trim();
-  }
-
-  /// Keep the manufacturer defaulted to the authenticated seller while
-  /// leaving the product title for the seller to enter.
-  void _syncSellerOwnedFields() {
-    if (widget.productId != null) return;
-
-    final sellerName = _currentSellerName();
-    if (sellerName.isEmpty) return;
-
-    if (_manufacturerController.text.trim().isEmpty) {
-      _manufacturerController.text = sellerName;
-    }
   }
 
   Future<void> _loadExistingProduct(String productId) async {
@@ -446,17 +403,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     setState(() {
       _draftId = draft.id;
-      // Older drafts may contain the seller name because an earlier form
-      // version incorrectly used it as the product title. Do not restore that
-      // value as a title; preserve genuine product names from newer drafts.
-      final sellerName = _currentSellerName();
-      final draftName = draft.name.trim();
-      _nameController.text =
-          draftName.isNotEmpty && draftName != sellerName ? draftName : '';
-      _manufacturerController.text =
-          draft.manufacturer?.trim().isNotEmpty == true
-              ? draft.manufacturer!.trim()
-              : sellerName;
+      _nameController.text = draft.name.trim();
+      _manufacturerController.text = draft.manufacturer?.trim() ?? '';
       _descriptionController.text = draft.description;
       _priceController.text = draft.price ?? '';
       if (normalizedDraftBrand.isNotEmpty &&
@@ -495,8 +443,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   ProductDraft _createDraftFromCurrentState() {
     // Calculate completion percentage
     var completedFields = 0;
-    const totalRequiredFields =
-        6; // name, desc, price, brand, category, manufacturer
+    const totalRequiredFields = 5; // name, description, price, category, subcategory
 
     if (_nameController.text.isNotEmpty) completedFields++;
     if (_descriptionController.text.isNotEmpty) completedFields++;
@@ -505,7 +452,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       completedFields++;
     }
     if (_effectiveCategory() != null) completedFields++;
-    if (_manufacturerController.text.trim().isNotEmpty) completedFields++;
 
     final completionPercentage = (completedFields / totalRequiredFields * 100)
         .clamp(0.0, 100.0);
@@ -573,7 +519,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Step 0: Basic Information
     if (_nameController.text.isNotEmpty &&
-        _manufacturerController.text.trim().isNotEmpty &&
         _descriptionController.text.isNotEmpty &&
         _effectiveBrand() != null &&
         _effectiveCategory() != null) {
@@ -603,7 +548,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     switch (step) {
       case 0: // Basic Information
         return _nameController.text.isNotEmpty &&
-            _manufacturerController.text.trim().isNotEmpty &&
             _descriptionController.text.isNotEmpty &&
             _effectiveBrand() != null &&
             _effectiveCategory() != null;
@@ -1979,7 +1923,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   Widget _buildValidationStatusCard() {
     final hasBasicInfo =
         _nameController.text.isNotEmpty &&
-        _manufacturerController.text.trim().isNotEmpty &&
         _descriptionController.text.isNotEmpty;
     final hasValidPrice =
         _priceController.text.isNotEmpty &&
@@ -2052,7 +1995,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           _buildValidationItem(
             'Basic Information',
             hasBasicInfo,
-            'Seller name and description required',
+            'Product name and description required',
             step: 0,
           ),
           _buildValidationItem(
@@ -2199,20 +2142,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       AppLogger.debug('🚀 _submitProduct called');
     }
 
-    // Do this immediately before validation and posting so the hidden
-    // manufacturer value cannot become stale while the form is open.
-    _syncSellerOwnedFields();
-
-    if (widget.productId == null && _manufacturerController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Your seller profile is still loading. Please try again.'),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
-
     if (!_formKey.currentState!.validate()) {
       if (kDebugMode) {
         AppLogger.debug('❌ Form validation failed');
@@ -2323,7 +2252,10 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'currency': _selectedCurrency,
         'pricingStrategy': _selectedPricingStrategy,
         'brand': selectedBrand,
-        'manufacturer': _manufacturerController.text.trim(),
+        'manufacturer':
+            _manufacturerController.text.trim().isEmpty
+                ? null
+                : _manufacturerController.text.trim(),
         'category': selectedCategory,
         'countInStock': parsedStock,
         'discount':
@@ -2451,7 +2383,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isOnSale = false;
       _selectedImages.clear();
     });
-    _syncSellerOwnedFields();
     _loadBrandCategoryOptions();
   }
 
@@ -2459,7 +2390,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     // Basic required fields
     final hasBasicInfo =
         _nameController.text.isNotEmpty &&
-        _manufacturerController.text.trim().isNotEmpty &&
         _descriptionController.text.isNotEmpty;
 
     // Price validation
