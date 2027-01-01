@@ -24,6 +24,8 @@ const help = read('apps/web/app/help/page.tsx');
 const terms = read('apps/web/content/terms_of_service.md');
 const privacy = read('apps/web/content/privacy_policy.md');
 const flutterHelp = read('lib/features/help/presentation/screens/help_center_screen.dart');
+const flutterCart = read('lib/features/cart/presentation/screens/cart_screen.dart');
+const flutterWishlist = read('lib/features/wishlist/presentation/screens/wishlist_screen.dart');
 
 test('product checkout is hard-disabled while signed legacy webhooks remain supported', () => {
   assert.match(stripe, /if \(!isWebhookRequest\)/);
@@ -64,6 +66,8 @@ test('cart remains a shortlist and wishlist remains available without checkout o
   assert.match(cart, /contact its seller/);
   assert.doesNotMatch(cart, /href="\/checkout"|Continue to checkout|Delivery charges|Items subtotal/);
   assert.match(wishlist, /wishlist/);
+  assert.match(flutterCart, /Your shortlist/);
+  assert.doesNotMatch(flutterWishlist, /moving them to bag requires payment/i);
 });
 
 
