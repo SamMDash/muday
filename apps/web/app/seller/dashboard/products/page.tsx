@@ -41,7 +41,7 @@ export default async function SellerProductsPage({
 
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, name, description, brand, category, main_category, subcategory, product_brand, manufacturer, price, currency, status, count_in_stock, images, created_at')
+    .select('id, name, description, brand, category, main_category, subcategory, product_brand, manufacturer, specifications, price, currency, status, count_in_stock, images, created_at')
     .eq('seller_id', user.id)
     .order('created_at', { ascending: false })
     .limit(100);
