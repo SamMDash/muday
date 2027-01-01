@@ -137,7 +137,7 @@ export default async function SellerProductsPage({
                       </select>
                     </label>
                     <label className="text-xs font-semibold text-muted">Exact quantity (optional)
-                      <input name="stock" type="number" min="1" step="1" defaultValue={product.count_in_stock ?? ''} placeholder="Leave blank if unspecified" className={`tnum ${fieldClass}`} />
+                      <input name="stock" type="number" min="1" step="1" defaultValue={product.availability_status === 'out_of_stock' || product.availability_status === 'sold' ? '' : product.count_in_stock ?? ''} placeholder="Leave blank if unspecified" className={`tnum ${fieldClass}`} />
                       <span className="mt-1 block text-xs font-normal text-muted">Required for Limited quantity. Leave blank for Available when you do not track an exact count.</span>
                     </label>
                   </div>
