@@ -341,11 +341,6 @@ class _ReviewCardState extends State<ReviewCard> {
             Text(_review.userName, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: AppDesignSystem.labelMedium.copyWith(fontWeight: FontWeight.w700, color: AppDesignSystem.heading)),
             Row(children: [
-              if (widget.showVerifiedBadge && _review.isVerifiedPurchase == true) ...[
-                Icon(Icons.verified_rounded, size: 12, color: AppDesignSystem.primary),
-                const SizedBox(width: 3),
-                Text('Verified purchase', style: AppDesignSystem.labelSmall.copyWith(color: subtle)),
-              ],
               if (pending) Text('Pending upload', style: AppDesignSystem.labelSmall.copyWith(color: AppDesignSystem.primary)),
             ]),
           ])),
@@ -417,19 +412,17 @@ class _ReviewCardState extends State<ReviewCard> {
   }
 }
 
-/// A compact review summary widget with trust indicators.
+/// A compact summary of community-submitted product ratings.
 class ReviewSummary extends StatelessWidget {
   final double averageRating;
   final int totalReviews;
   final Map<int, int> ratingDistribution;
-  final double verifiedPurchasePercentage;
 
   const ReviewSummary({
     super.key,
     required this.averageRating,
     required this.totalReviews,
     required this.ratingDistribution,
-    this.verifiedPurchasePercentage = 0.85,
   });
 
   @override
@@ -494,30 +487,6 @@ class ReviewSummary extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          SizedBox(height: AppDesignSystem.spaceMD),
-          Container(
-            padding: EdgeInsets.all(AppDesignSystem.spaceSM),
-            decoration: BoxDecoration(
-              color: AppDesignSystem.surfaceVariant.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(AppDesignSystem.space2),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.verified_outlined,
-                  size: AppDesignSystem.iconSizeSM,
-                  color: AppDesignSystem.onSurfaceVariant,
-                ),
-                SizedBox(width: AppDesignSystem.spaceXS),
-                Text(
-                  '${(verifiedPurchasePercentage * 100).toStringAsFixed(0)}% verified purchases',
-                  style: AppDesignSystem.bodySmall.copyWith(
-                    color: AppDesignSystem.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),
