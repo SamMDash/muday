@@ -105,7 +105,7 @@ class CartValidationService {
             availability == 'out_of_stock' || availability == 'sold'
                 ? 0
                 : rawStock == null
-                    ? -1
+                    ? (availability == 'limited' ? 0 : -1)
                     : (rawStock as num).toInt();
         if (id.isNotEmpty) stockMap[id] = stock;
       }
