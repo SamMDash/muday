@@ -329,6 +329,10 @@ class CartNotifier extends StateNotifier<CartState> {
     var availableStock = currentItem.countInStock;
     if (quantity > currentItem.quantity) {
       final live = await _validationService.validateItem(currentItem);
+      if (!live.isVerified) {
+        state = state.copyWith(error: 'Reconnect to verify this listing before increasing its quantity.');
+        return;
+      }
       if (live.isListingUnavailable || live.isOutOfStock) {
         state = state.copyWith(error: 'This listing is no longer available. You can keep or remove it from your selection.');
         return;
@@ -382,6 +386,10 @@ class CartNotifier extends StateNotifier<CartState> {
     final ownerUserId = _requireAuthenticatedOwner();
     if (ownerUserId == null) return false;
     final live = await _validationService.validateItem(item);
+    if (!live.isVerified) {
+      state = state.copyWith(error: 'Reconnect to verify this listing before adding it to your selection.');
+      return false;
+    }
     if (live.isListingUnavailable || live.isOutOfStock) {
       state = state.copyWith(error: 'This saved listing is no longer available and cannot be added to your cart selection.');
       return false;
