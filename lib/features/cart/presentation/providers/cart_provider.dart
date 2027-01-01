@@ -378,13 +378,13 @@ class CartNotifier extends StateNotifier<CartState> {
   }
 
   /// Add item to cart (compatibility alias for CartItem)
-  Future<void> addToCart(CartItem item) async {
+  Future<bool> addToCart(CartItem item) async {
     final ownerUserId = _requireAuthenticatedOwner();
-    if (ownerUserId == null) return;
+    if (ownerUserId == null) return false;
     final live = await _validationService.validateItem(item);
     if (live.isListingUnavailable || live.isOutOfStock) {
       state = state.copyWith(error: 'This saved listing is no longer available and cannot be added to your cart selection.');
-      return;
+      return false;
     }
     final existingIndex = state.items.indexWhere((i) => i.productId == item.productId);
     final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
@@ -398,7 +398,7 @@ class CartNotifier extends StateNotifier<CartState> {
     );
     if (validationError != null) {
       state = state.copyWith(error: validationError);
-      return;
+      return false;
     }
 
     final updatedItems = List<CartItem>.from(state.items);
@@ -414,6 +414,7 @@ class CartNotifier extends StateNotifier<CartState> {
 
     state = state.copyWith(items: updatedItems);
     await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId, queueSync: true);
+    return true;
   }
 
   /// Clear cart
