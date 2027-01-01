@@ -54,7 +54,7 @@ export async function createSellerProduct(formData: FormData) {
   if (!validSubcategories.some((value) => value === subcategory)) {
     fail('Choose a subcategory that belongs to the selected main category.');
   }
-  if (!priceRaw || !Number.isFinite(price) || price <= 0 || price > 999999999.99 || !/^\\d+(?:\\.\\d{1,2})?$/.test(priceRaw)) fail('Enter a valid price with up to two decimal places.');
+  if (!priceRaw || !Number.isFinite(price) || price <= 0 || price > 999999999.99 || !/^\d+(?:\.\d{1,2})?$/.test(priceRaw)) fail('Enter a valid price with up to two decimal places.');
   if (!['available', 'limited', 'out_of_stock', 'sold'].includes(availabilityStatus)) fail('Choose a valid availability status.');
   if (availabilityStatus === 'limited' && (!stockRaw || !Number.isSafeInteger(stock) || Number(stock) <= 0)) fail('Enter a positive whole-number quantity for a limited-quantity listing.');
   if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) fail('For Available, leave quantity blank or enter a positive whole number.');
