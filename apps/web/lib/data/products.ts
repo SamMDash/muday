@@ -9,6 +9,8 @@ export type ProductCard = {
   currency: string;
   category: string | null;
   brand: string | null;
+  main_category: string | null;
+  subcategory: string | null;
   product_brand: string | null;
   pricing_strategy: string | null;
   images: string[] | null;
@@ -24,7 +26,7 @@ export type ProductCard = {
 };
 
 const CARD_FIELDS =
-  'id,name,slug,price,currency,category,brand,product_brand,pricing_strategy,images,thumbnail_url,rating,num_reviews,count_in_stock,availability_status,is_new_arrival,is_on_sale,discount,created_at';
+  'id,name,slug,price,currency,category,brand,main_category,subcategory,product_brand,pricing_strategy,images,thumbnail_url,rating,num_reviews,count_in_stock,availability_status,is_new_arrival,is_on_sale,discount,created_at';
 
 export async function getFeaturedProducts(limit = 8): Promise<ProductCard[]> {
   const supabase = await createClient();
@@ -47,8 +49,7 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('products')
-    // brand holds the primary category; category holds the subcategory.
-    .select('brand')
+    .select('main_category')
     .eq('status', 'approved')
     .eq('listing_state', 'active')
     .limit(1000);
@@ -59,7 +60,7 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   }
 
   return (data ?? []).reduce<Record<string, number>>((acc, row) => {
-    const key = (row.brand as string | null) ?? 'OTHERS';
+    const key = (row.main_category as string | null) ?? 'OTHERS';
     acc[key] = (acc[key] ?? 0) + 1;
     return acc;
   }, {});
@@ -127,7 +128,7 @@ export async function getProducts(options: {
       builder = builder.order('created_at', { ascending: false });
   }
 
-  if (options.categoryCode) builder = builder.eq('brand', options.categoryCode);
+  if (options.categoryCode) builder = builder.eq('main_category', options.categoryCode);
   if (options.inStock) {
     builder = builder.or(
       'and(availability_status.eq.available,or(count_in_stock.is.null,count_in_stock.gt.0)),and(availability_status.eq.limited,count_in_stock.gt.0)',
@@ -184,7 +185,7 @@ export async function getProduct(idOrSlug: string): Promise<ProductDetail | null
 }
 
 export async function getRelatedProducts(
-  product: Pick<ProductDetail, 'id' | 'brand'>,
+  product: Pick<ProductDetail, 'id' | 'main_category' | 'brand'>,
   limit = 4,
 ): Promise<ProductCard[]> {
   const supabase = await createClient();
@@ -196,7 +197,8 @@ export async function getRelatedProducts(
     .neq('id', product.id)
     .limit(limit);
 
-  if (product.brand) builder = builder.eq('brand', product.brand);
+  const mainCategory = product.main_category ?? product.brand;
+  if (mainCategory) builder = builder.eq('main_category', mainCategory);
 
   const { data, error } = await builder;
   if (error) return [];
