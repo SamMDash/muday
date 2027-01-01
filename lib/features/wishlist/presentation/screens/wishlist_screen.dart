@@ -6,6 +6,7 @@ import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/cart/services/cart_validation_service.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -672,16 +673,29 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
 
     if (items.isEmpty) return;
 
+    final validationService = ref.read(cartValidationServiceProvider);
+    var moved = 0;
+    var keptUnavailable = 0;
+
     for (final item in items) {
+      final validation = await validationService.validateItem(item);
+      if (validation.isListingUnavailable || validation.isOutOfStock) {
+        keptUnavailable++;
+        continue;
+      }
       await cartNotifier.addToCart(item.copyWith(quantity: 1));
       await notifier.removeFromWishlist(item.productId);
+      moved++;
     }
 
     if (!mounted) return;
+    final message = keptUnavailable > 0
+        ? '$moved item(s) moved. $keptUnavailable unavailable listing(s) remain saved in your wishlist.'
+        : '$moved item(s) moved to your selection.';
     AppSnackBar.show(
       context,
-      message: '${items.length} item(s) moved to bag',
-      duration: const Duration(seconds: 2),
+      message: message,
+      duration: const Duration(seconds: 3),
     );
   }
 
