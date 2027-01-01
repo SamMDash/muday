@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zemen/core/design/app_design_system.dart';
 import 'package:zemen/core/design/muday_brand_tokens.dart';
 
-/// Non-interactive notice explaining the current seller-contact cart flow.
+/// Non-interactive notice explaining the shortlist and direct seller exchange.
 class StickyCheckoutBar extends StatelessWidget {
   const StickyCheckoutBar({super.key});
 
@@ -31,7 +31,7 @@ class StickyCheckoutBar extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'No in-app checkout. Contact each seller directly to agree on payment and delivery.',
+                        'Your shortlist is not an order. Contact each seller directly to confirm availability and agree on the exchange.',
                         style: AppDesignSystem.bodySmall.copyWith(
                           color: textColor,
                           fontWeight: FontWeight.w700,
