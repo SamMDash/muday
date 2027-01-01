@@ -8,14 +8,13 @@ export type ReviewView = {
   comment: string;
   created_at: string;
   seller_reply: string | null;
-  is_verified_purchase: boolean | null;
 };
 
 export async function getProductReviews(productId: string): Promise<ReviewView[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('reviews')
-    .select('id,user_name,rating,title,comment,created_at,seller_reply,is_verified_purchase')
+    .select('id,user_name,rating,title,comment,created_at,seller_reply')
     .eq('product_id', productId)
     .order('created_at', { ascending: false })
     .limit(20);
@@ -38,13 +37,3 @@ export function reviewBreakdown(reviews: ReviewView[]) {
   return { counts, total, average };
 }
 
-export async function hasPurchased(productId: string, userId: string) {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from('orders')
-    .select('id')
-    .eq('user_id', userId)
-    .contains('order_items', [{ id: productId }])
-    .limit(1);
-  return (data?.length ?? 0) > 0;
-}
