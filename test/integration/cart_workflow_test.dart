@@ -228,9 +228,9 @@ void main() {
       // prod-outofstock has 0 stock (requested is 1)
       final dbResponses = {
         'products': [
-          {'id': 'prod-sufficient', 'count_in_stock': 10},
-          {'id': 'prod-exceeded', 'count_in_stock': 3},
-          {'id': 'prod-outofstock', 'count_in_stock': 0},
+          {'id': 'prod-sufficient', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 10},
+          {'id': 'prod-exceeded', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 3},
+          {'id': 'prod-outofstock', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 0},
         ]
       };
 
@@ -274,7 +274,7 @@ void main() {
       // Verify validation banner is displayed
       expect(find.byType(CartValidationBanner), findsOneWidget);
       expect(
-        find.textContaining('2 listing(s) are unavailable or have insufficient stock'),
+        find.textContaining('Some saved listings exceed their currently reported stock'),
         findsOneWidget,
       );
 
@@ -289,8 +289,8 @@ void main() {
     ) async {
       final dbResponses = {
         'products': [
-          {'id': 'prod-sufficient', 'count_in_stock': 10},
-          {'id': 'prod-exceeded', 'count_in_stock': 3},
+          {'id': 'prod-sufficient', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 10},
+          {'id': 'prod-exceeded', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 3},
         ]
       };
 
@@ -336,9 +336,9 @@ void main() {
     ) async {
       final dbResponses = {
         'products': [
-          {'id': 'prod-sufficient', 'count_in_stock': 10},
-          {'id': 'prod-exceeded', 'count_in_stock': 3},
-          {'id': 'prod-outofstock', 'count_in_stock': 0},
+          {'id': 'prod-sufficient', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 10},
+          {'id': 'prod-exceeded', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 3},
+          {'id': 'prod-outofstock', 'status': 'approved', 'listing_state': 'active', 'count_in_stock': 0},
         ]
       };
 
