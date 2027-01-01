@@ -69,8 +69,11 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
         return bViewed.compareTo(aViewed);
       });
     return sorted
-        .take(_maxItems)
         .map((row) => Product.fromJson(row.payload))
+        .where((product) =>
+            product.status.toLowerCase() == 'approved' &&
+            product.listingState.toLowerCase() == 'active')
+        .take(_maxItems)
         .toList(growable: false);
   }
 
@@ -127,7 +130,9 @@ class RecentlyViewedNotifier extends StateNotifier<RecentlyViewedState> {
   }
 
   Future<void> addProduct(Product product) async {
-    if (kIsWeb) return;
+    if (kIsWeb ||
+        product.status.toLowerCase() != 'approved' ||
+        product.listingState.toLowerCase() != 'active') return;
     final owner = _activeOwner;
     if (owner == null) return;
     final generation = _generation;
