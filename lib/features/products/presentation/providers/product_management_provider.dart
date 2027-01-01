@@ -170,6 +170,32 @@ class ProductManagementNotifier
     }
   }
 
+  /// Pause or reactivate a seller-owned listing without changing moderation or stock.
+  Future<Product?> setListingState(String productId, String listingState) async {
+    state = state.copyWith(
+      state: ProductManagementState.loading,
+      errorMessage: null,
+    );
+    try {
+      final product = await _productService.setListingState(productId, listingState);
+      final updatedProducts = state.managedProducts
+          .map((item) => item.id == productId ? product : item)
+          .toList();
+      state = state.copyWith(
+        state: ProductManagementState.success,
+        managedProducts: updatedProducts,
+      );
+      return product;
+    } catch (e) {
+      logger.e('Error changing listing visibility: $e');
+      state = state.copyWith(
+        state: ProductManagementState.error,
+        errorMessage: e.toString(),
+      );
+      return null;
+    }
+  }
+
   /// Update product status (approve/reject)
   Future<Product?> updateProductStatus(
     String productId,
