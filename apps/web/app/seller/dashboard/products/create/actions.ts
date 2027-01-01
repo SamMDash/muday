@@ -38,11 +38,12 @@ export async function createSellerProduct(formData: FormData) {
   const manufacturer = String(formData.get('manufacturer') ?? '').trim();
   const priceRaw = String(formData.get('price') ?? '').trim();
   const stockRaw = String(formData.get('stock') ?? '').trim();
+  const availabilityStatus = String(formData.get('availabilityStatus') ?? 'available').trim();
   const currency = String(formData.get('currency') ?? 'ETB').trim().toUpperCase();
   const sku = String(formData.get('sku') ?? '').trim();
   const imageUrls = formData.getAll('imageUrls').map(String).filter(Boolean);
   const price = Number(priceRaw);
-  const stock = Number(stockRaw);
+  const stock = stockRaw === '' ? null : Number(stockRaw);
 
   if (!name || name.length > 160 || description.length < 20 || description.length > 5000) {
     fail('Enter a product name and a description between 20 and 5,000 characters.');
@@ -53,7 +54,10 @@ export async function createSellerProduct(formData: FormData) {
     fail('Choose a subcategory that belongs to the selected main category.');
   }
   if (!priceRaw || !Number.isFinite(price) || price <= 0) fail('Enter a valid price greater than zero.');
-  if (!stockRaw || !Number.isSafeInteger(stock) || stock < 0) fail('Stock must be a whole number equal to or greater than zero.');
+  if (!['available', 'limited', 'out_of_stock', 'sold'].includes(availabilityStatus)) fail('Choose a valid availability status.');
+  if (availabilityStatus === 'limited' && (!stockRaw || !Number.isSafeInteger(stock) || Number(stock) <= 0)) fail('Enter a positive whole-number quantity for a limited-quantity listing.');
+  if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) fail('For Available, leave quantity blank or enter a positive whole number.');
+  if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) fail('Do not enter a quantity for an out-of-stock or sold listing.');
   if (!['ETB', 'USD'].includes(currency)) fail('Choose ETB or USD as the product currency.');
   if (imageUrls.length < 1 || imageUrls.length > 8 || imageUrls.some((url) => !isCloudinaryImageUrl(url))) {
     fail('Add between one and eight product photos using the MUDAY image uploader.');
@@ -84,7 +88,8 @@ export async function createSellerProduct(formData: FormData) {
     subcategory,
     product_brand: productBrand || null,
     manufacturer: manufacturer || null,
-    count_in_stock: stock,
+    availability_status: availabilityStatus,
+    count_in_stock: availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold' ? 0 : stock,
     images: imageUrls,
     thumbnail_url: imageUrls[0],
     status: 'pending',
