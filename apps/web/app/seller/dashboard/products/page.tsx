@@ -41,7 +41,7 @@ export default async function SellerProductsPage({
 
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, name, description, brand, category, main_category, subcategory, product_brand, manufacturer, specifications, price, currency, status, count_in_stock, images, created_at')
+    .select('id, name, description, brand, category, main_category, subcategory, product_brand, manufacturer, specifications, price, currency, status, availability_status, count_in_stock, images, created_at')
     .eq('seller_id', user.id)
     .order('created_at', { ascending: false })
     .limit(100);
@@ -119,11 +119,26 @@ export default async function SellerProductsPage({
                     <label className="text-xs font-semibold text-muted">Maker / manufacturer
                       <input name="manufacturer" maxLength={120} defaultValue={product.manufacturer ?? ''} className={fieldClass} />
                     </label>
-                    <label className="text-xs font-semibold text-muted">Price ({product.currency ?? 'ETB'})
+                    <label className="text-xs font-semibold text-muted">Price
                       <input name="price" type="number" required min="0.01" step="0.01" defaultValue={Number(product.price)} className={`tnum ${fieldClass}`} />
                     </label>
-                    <label className="text-xs font-semibold text-muted">Available stock
-                      <input name="stock" type="number" required min="0" step="1" defaultValue={product.count_in_stock ?? 0} className={`tnum ${fieldClass}`} />
+                    <label className="text-xs font-semibold text-muted">Currency
+                      <select name="currency" defaultValue={product.currency ?? 'ETB'} className={fieldClass}>
+                        <option value="ETB">ETB · Ethiopian Birr</option>
+                        <option value="USD">USD · US Dollar</option>
+                      </select>
+                    </label>
+                    <label className="text-xs font-semibold text-muted">Availability
+                      <select name="availabilityStatus" defaultValue={product.availability_status ?? (product.count_in_stock === null ? 'available' : Number(product.count_in_stock) > 0 ? 'available' : 'out_of_stock')} className={fieldClass}>
+                        <option value="available">Available</option>
+                        <option value="limited">Limited quantity</option>
+                        <option value="out_of_stock">Out of stock</option>
+                        <option value="sold">Sold</option>
+                      </select>
+                    </label>
+                    <label className="text-xs font-semibold text-muted">Exact quantity (optional)
+                      <input name="stock" type="number" min="1" step="1" defaultValue={product.count_in_stock ?? ''} placeholder="Leave blank if unspecified" className={`tnum ${fieldClass}`} />
+                      <span className="mt-1 block text-xs font-normal text-muted">Required for Limited quantity. Leave blank for Available when you do not track an exact count.</span>
                     </label>
                   </div>
                   {Array.isArray(product.images) && product.images.length > 0 && (
@@ -151,7 +166,7 @@ export default async function SellerProductsPage({
                     maxFileSizeMb={3}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-3">
-                    <p className="text-xs text-muted-2">{Number(product.count_in_stock ?? 0) === 0 ? 'Out of stock' : `${Number(product.count_in_stock)} available`} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
+                    <p className="text-xs text-muted-2">{product.availability_status === 'sold' ? 'Sold' : product.availability_status === 'out_of_stock' || Number(product.count_in_stock) === 0 ? 'Out of stock' : product.availability_status === 'limited' ? `Limited · ${product.count_in_stock} available` : 'Available'} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
                     <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Save product</button>
                   </div>
                 </form>
