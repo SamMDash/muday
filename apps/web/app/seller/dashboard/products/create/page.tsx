@@ -85,14 +85,17 @@ export default async function CreateSellerProductPage({
                   <span className="mt-1.5 block text-xs font-normal text-muted">Be specific. Helpful descriptions reduce uncertainty before purchase.</span>
                 </label>
                 <label className={labelClass}>Main category <span className="text-danger">*</span>
-                  <select name="brand" required defaultValue="" className={fieldClass}>
+                  <select name="mainCategory" required defaultValue="" className={fieldClass}>
                     <option value="" disabled>Select a category</option>
                     {CATEGORIES.map((category) => <option key={category.code} value={category.code}>{category.label}</option>)}
                   </select>
                 </label>
                 <label className={labelClass}>Subcategory <span className="text-danger">*</span>
-                  <input name="category" required list="muday-product-subcategories" maxLength={80} placeholder="Choose or enter a subcategory" className={fieldClass} />
+                  <input name="subcategory" required list="muday-product-subcategories" maxLength={80} placeholder="Choose or enter a subcategory" className={fieldClass} />
                   <datalist id="muday-product-subcategories">{Object.values(PRODUCT_SUBCATEGORIES).flat().map((item) => <option key={item} value={item} />)}</datalist>
+                </label>
+                <label className={labelClass}>Product brand <span className="font-normal text-muted">(optional)</span>
+                  <input name="productBrand" maxLength={120} placeholder="Actual product or brand name" className={fieldClass} />
                 </label>
                 <label className={labelClass}>Maker / manufacturer <span className="font-normal text-muted">(optional)</span>
                   <input name="manufacturer" maxLength={120} placeholder="Your shop or maker name" className={fieldClass} />
