@@ -159,3 +159,31 @@ export async function setSellerProductListingState(formData: FormData) {
   revalidatePath(`/product/${productId}`);
   redirect('/seller/dashboard/products?updated=1');
 }
+
+/** Delete a seller-owned listing, including paused and moderated listings. */
+export async function deleteSellerProduct(formData: FormData) {
+  const productId = String(formData.get('productId') ?? '').trim();
+  if (!productId) return fail('A product ID is required.');
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=%2Fseller%2Fdashboard%2Fproducts');
+
+  const { data: deleted, error } = await supabase
+    .from('products')
+    .delete()
+    .eq('id', productId)
+    .eq('seller_id', user.id)
+    .select('id')
+    .maybeSingle();
+
+  if (error || !deleted) {
+    return fail('The listing could not be deleted. It may no longer exist or you may not have permission.');
+  }
+
+  revalidatePath('/seller/dashboard');
+  revalidatePath('/seller/dashboard/products');
+  revalidatePath('/products');
+  revalidatePath('/product/' + productId);
+  redirect('/seller/dashboard/products?deleted=1');
+}
