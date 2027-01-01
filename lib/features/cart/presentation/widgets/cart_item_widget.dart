@@ -199,9 +199,12 @@ class CartItemWidget extends ConsumerWidget {
     BuildContext context,
   ) {
     final liveValidation = ref.watch(cartValidationProvider).maybeWhen(
-      data: (result) => result.itemResults.where(
-        (entry) => entry.item.productId == item.productId,
-      ).firstOrNull,
+      data: (result) {
+        final matches = result.itemResults.where(
+          (entry) => entry.item.productId == item.productId,
+        ).toList();
+        return matches.isEmpty ? null : matches.first;
+      },
       orElse: () => null,
     );
     final listingUnavailable = liveValidation?.isUnavailable ?? false;
