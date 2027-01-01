@@ -31,6 +31,7 @@ function makeSlug(value: string) {
 export async function createSellerProduct(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim();
+  const specifications = String(formData.get('specifications') ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 30);
   const mainCategory = String(formData.get('mainCategory') ?? '').trim();
   const subcategory = String(formData.get('subcategory') ?? '').trim().toUpperCase();
   const productBrand = String(formData.get('productBrand') ?? '').trim();
@@ -74,6 +75,7 @@ export async function createSellerProduct(formData: FormData) {
   const { data: product, error } = await supabase.from('products').insert({
     name,
     description,
+    specifications,
     price,
     currency,
     brand: mainCategory,
