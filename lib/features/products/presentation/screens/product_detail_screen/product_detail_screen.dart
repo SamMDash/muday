@@ -807,7 +807,7 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
                                   child: SizedBox(
                                     height: 46,
                                     child: ElevatedButton.icon(
-                                      onPressed: product.countInStock > 0
+                                      onPressed: product.isInStock
                                           ? () => onAddToCart(
                                               product,
                                               isLimitedAccess: false,
@@ -1933,7 +1933,7 @@ class _DesktopBuyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inStock = product.countInStock > 0;
+    final inStock = product.isInStock;
     final hasDiscount = product.discountPercentage > 0;
 
     return Container(
