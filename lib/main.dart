@@ -39,7 +39,6 @@ import 'features/moderation/presentation/screens/blocked_accounts_screen.dart';
 import 'features/profile/presentation/screens/size_guide_screen.dart'; // Added import for SizeGuideScreen
 import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
 import 'features/profile/presentation/screens/payment_methods_screen.dart';
-import 'features/orders/presentation/screens/order_history_screen.dart';
 import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
 import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/profile/presentation/screens/admin_tools_screen.dart'; // Added import for AdminToolsScreen
@@ -61,9 +60,7 @@ import 'shared/presentation/screens/legal_document_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
 import 'features/sellers/presentation/screens/seller_dashboard_screen.dart';
-import 'features/sellers/presentation/screens/seller_orders_screen.dart';
 import 'features/sellers/presentation/screens/seller_analytics_screen.dart';
-import 'features/orders/presentation/screens/order_details_screen.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
@@ -979,12 +976,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'sellerDashboard',
         builder: (context, state) => const SellerDashboardScreen(),
       ),
-      // Seller Orders & Fulfillment Route
-      GoRoute(
-        path: '/seller/orders',
-        name: 'sellerOrders',
-        builder: (context, state) => const SellerOrdersScreen(),
-      ),
+      // Product exchange is arranged independently; there is no seller order workflow.
+      GoRoute(path: '/seller/orders', redirect: (context, state) => '/seller/dashboard'),
       GoRoute(
         path: '/seller/analytics',
         name: 'sellerAnalytics',
@@ -1087,20 +1080,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'giftCards',
         builder: (context, state) => const GiftCardsScreen(),
       ),
-      // Orders History Route
-      GoRoute(
-        path: '/orders',
-        name: 'orders',
-        builder: (context, state) => const OrderHistoryScreen(),
-      ),
-      GoRoute(
-        path: '/orders/:id',
-        name: 'orderDetails',
-        builder: (context, state) {
-          final orderId = state.pathParameters['id']!;
-          return OrderDetailsScreen(orderId: orderId);
-        },
-      ),
+      // Legacy order URLs return to the retained buyer shortlist.
+      GoRoute(path: '/orders', redirect: (context, state) => '/cart'),
+      GoRoute(path: '/orders/:id', redirect: (context, state) => '/cart'),
       // Payment Methods Route
       GoRoute(
         path: '/payment-methods',
