@@ -227,10 +227,12 @@ void main() {
       expect(result.exceededStockItems.length, 1);
       
       final prod1Result = result.itemResults.firstWhere((r) => r.item.productId == 'prod-1');
-      expect(prod1Result.isValid, isTrue);
+      expect(prod1Result.isVerified, isFalse);
+      expect(prod1Result.isValid, isFalse);
       expect(prod1Result.availableStock, 10);
 
       final prod2Result = result.itemResults.firstWhere((r) => r.item.productId == 'prod-2');
+      expect(prod2Result.isVerified, isFalse);
       expect(prod2Result.isValid, isFalse);
       expect(prod2Result.exceedsStock, isTrue);
       expect(prod2Result.availableStock, 2);
