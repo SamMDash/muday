@@ -588,19 +588,35 @@ List<String> galleryImages(Product product) {
 /// "key: value" rows from the raw specification strings.
 List<MapEntry<String, String>> _specRows(Product product) {
   final rows = <MapEntry<String, String>>[];
+
+  void addRow(String label, String? value) {
+    final cleanValue = value?.trim() ?? '';
+    if (cleanValue.isEmpty ||
+        rows.any((row) => row.key.toLowerCase() == label.toLowerCase())) {
+      return;
+    }
+    rows.add(MapEntry(label, cleanValue));
+  }
+
+  // Canonical, optional product attributes appear before seller-entered specs.
+  addRow('Brand', product.productBrand);
+  addRow('Material', product.material);
+  addRow('Style', product.style);
+  if (product.occasion.isNotEmpty) {
+    addRow('Occasion', product.occasion.join(', '));
+  }
+
   for (final raw in product.specifications) {
     final text = raw.trim();
     if (text.isEmpty) continue;
     final separator = text.indexOf(':');
     if (separator > 0) {
-      rows.add(
-        MapEntry(
-          text.substring(0, separator).trim(),
-          text.substring(separator + 1).trim(),
-        ),
+      addRow(
+        text.substring(0, separator).trim(),
+        text.substring(separator + 1).trim(),
       );
     } else {
-      rows.add(MapEntry('Detail', text));
+      addRow('Detail', text);
     }
   }
   return rows;
