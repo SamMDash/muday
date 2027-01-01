@@ -33,6 +33,7 @@ export async function updateSellerProduct(formData: FormData) {
   const priceRaw = String(formData.get('price') ?? '').trim();
   const stockRaw = String(formData.get('stock') ?? '').trim();
   const availabilityStatus = String(formData.get('availabilityStatus') ?? 'available').trim();
+  const listingState = String(formData.get('listingState') ?? 'active').trim();
   const currency = String(formData.get('currency') ?? 'ETB').trim().toUpperCase();
   const price = Number(priceRaw);
   const stock = stockRaw === '' ? null : Number(stockRaw);
@@ -48,6 +49,7 @@ export async function updateSellerProduct(formData: FormData) {
   }
   if (!priceRaw || !Number.isFinite(price) || price <= 0 || price > 999999999.99 || !/^\d+(?:\.\d{1,2})?$/.test(priceRaw)) return fail('Enter a valid price with up to two decimal places.');
   if (!['available', 'limited', 'out_of_stock', 'sold'].includes(availabilityStatus)) return fail('Choose a valid availability status.');
+  if (!['active', 'paused'].includes(listingState)) return fail('Choose a valid listing visibility state.');
   if (availabilityStatus === 'limited' && (!stockRaw || !Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('Enter a positive whole-number quantity for a limited-quantity listing.');
   if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('For Available, leave quantity blank or enter a positive whole number.');
   if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) return fail('Do not enter a quantity for an out-of-stock or sold listing.');
@@ -64,7 +66,7 @@ export async function updateSellerProduct(formData: FormData) {
 
   const { data: ownedProduct, error: lookupError } = await supabase
     .from('products')
-    .select('id, images, status')
+    .select('id, images, status, listing_state')
     .eq('id', productId)
     .eq('seller_id', user.id)
     .maybeSingle();
@@ -97,6 +99,7 @@ export async function updateSellerProduct(formData: FormData) {
       price,
       currency,
       availability_status: availabilityStatus,
+      listing_state: listingState,
       count_in_stock: availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold' ? 0 : stock,
       images,
       thumbnail_url: images[0],
