@@ -280,8 +280,8 @@ void main() {
 
       // Verify individual stock warning messages
       expect(find.byType(CartItemStockWarning), findsNWidgets(3));
-      expect(find.text('OUT OF STOCK'), findsOneWidget);
-      expect(find.text('ONLY 3 LEFT IN STOCK (REQUESTED: 5)'), findsOneWidget);
+      expect(find.text('SOLD OR OUT OF STOCK'), findsOneWidget);
+      expect(find.text('ONLY 3 LEFT IN STOCK (SAVED: 5)'), findsOneWidget);
     });
 
     testWidgets('Cart remains a shortlist without a checkout action when warnings exist', (
@@ -393,7 +393,7 @@ void main() {
 
       // With in-app checkout removed, the sticky contact-sellers bar remains
       // and no checkout navigation happens.
-      expect(find.textContaining('No in-app checkout'), findsOneWidget);
+      expect(find.textContaining('Your shortlist is not an order'), findsOneWidget);
       expect(find.text('Payment Screen'), findsNothing);
     });
   });
