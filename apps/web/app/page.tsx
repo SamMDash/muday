@@ -9,7 +9,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SectionHeading } from '@/components/section-heading';
 import { ProductTile } from '@/components/product-tile';
-import { ArrowIcon, StarIcon } from '@/components/icons';
+import { ArrowIcon } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'MUDAY — Ethiopian craft, thoughtfully found',
@@ -315,14 +315,7 @@ export default async function HomePage() {
                           </p>
                         )}
                         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                          {seller.rating && seller.rating > 0 ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-ink">
-                              <StarIcon className="size-3.5 text-gold" />
-                              {Number(seller.rating).toFixed(1)}
-                            </span>
-                          ) : (
-                            <span className="text-[10px] text-muted">Discover this shop</span>
-                          )}
+                          <span className="text-[10px] text-muted">Discover this shop</span>
                           <span className="text-[11px] font-semibold text-accent">
                             Visit shop <span aria-hidden="true">→</span>
                           </span>
