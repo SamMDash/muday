@@ -33,7 +33,6 @@ export async function updateSellerProduct(formData: FormData) {
   const priceRaw = String(formData.get('price') ?? '').trim();
   const stockRaw = String(formData.get('stock') ?? '').trim();
   const availabilityStatus = String(formData.get('availabilityStatus') ?? 'available').trim();
-  const listingState = String(formData.get('listingState') ?? 'active').trim();
   const currency = String(formData.get('currency') ?? 'ETB').trim().toUpperCase();
   const price = Number(priceRaw);
   const stock = stockRaw === '' ? null : Number(stockRaw);
@@ -49,7 +48,6 @@ export async function updateSellerProduct(formData: FormData) {
   }
   if (!priceRaw || !Number.isFinite(price) || price <= 0 || price > 999999999.99 || !/^\d+(?:\.\d{1,2})?$/.test(priceRaw)) return fail('Enter a valid price with up to two decimal places.');
   if (!['available', 'limited', 'out_of_stock', 'sold'].includes(availabilityStatus)) return fail('Choose a valid availability status.');
-  if (!['active', 'paused'].includes(listingState)) return fail('Choose a valid listing visibility state.');
   if (availabilityStatus === 'limited' && (!stockRaw || !Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('Enter a positive whole-number quantity for a limited-quantity listing.');
   if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('For Available, leave quantity blank or enter a positive whole number.');
   if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) return fail('Do not enter a quantity for an out-of-stock or sold listing.');
@@ -99,7 +97,6 @@ export async function updateSellerProduct(formData: FormData) {
       price,
       currency,
       availability_status: availabilityStatus,
-      listing_state: listingState,
       count_in_stock: availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold' ? 0 : stock,
       images,
       thumbnail_url: images[0],
@@ -111,6 +108,49 @@ export async function updateSellerProduct(formData: FormData) {
     .eq('seller_id', user.id);
 
   if (error) return fail('The product could not be updated. Please check the details and try again.');
+
+  revalidatePath('/seller/dashboard');
+  revalidatePath('/seller/dashboard/products');
+  revalidatePath('/products');
+  redirect('/seller/dashboard/products?updated=1');
+}
+
+/**
+ * Pause or reactivate an approved seller listing without changing its
+ * moderation status, product details, or inventory.
+ */
+export async function setSellerProductListingState(formData: FormData) {
+  const productId = String(formData.get('productId') ?? '').trim();
+  const listingState = String(formData.get('listingState') ?? '').trim();
+  if (!productId || !['active', 'paused'].includes(listingState)) {
+    return fail('Choose a valid listing visibility action.');
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login?next=%2Fseller%2Fdashboard%2Fproducts');
+
+  const { data: ownedProduct, error: lookupError } = await supabase
+    .from('products')
+    .select('id, status')
+    .eq('id', productId)
+    .eq('seller_id', user.id)
+    .maybeSingle();
+
+  if (lookupError || !ownedProduct) {
+    return fail('That product could not be found in your seller account.');
+  }
+  if (ownedProduct.status !== 'approved') {
+    return fail('Only approved listings can be paused or reactivated.');
+  }
+
+  const { error } = await supabase
+    .from('products')
+    .update({ listing_state: listingState })
+    .eq('id', productId)
+    .eq('seller_id', user.id);
+
+  if (error) return fail('Listing visibility could not be updated. Please try again.');
 
   revalidatePath('/seller/dashboard');
   revalidatePath('/seller/dashboard/products');
