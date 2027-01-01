@@ -6,27 +6,27 @@ import '../../../../../core/design/app_design_system.dart';
 class ProductFormValidators {
   /// Validates product name
   static String? validateProductName(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return 'Product name is required';
     }
-    if (value.length < 3) {
+    if (value.trim().length < 3) {
       return 'Product name must be at least 3 characters';
     }
-    if (value.length > 200) {
-      return 'Product name must not exceed 200 characters';
+    if (value.trim().length > 160) {
+      return 'Product name must not exceed 160 characters';
     }
     return null;
   }
 
   /// Validates product description
   static String? validateDescription(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return 'Description is required';
     }
-    if (value.length < 10) {
-      return 'Description must be at least 10 characters';
+    if (value.trim().length < 20) {
+      return 'Description must be at least 20 characters';
     }
-    if (value.length > 2000) {
+    if (value.trim().length > 2000) {
       return 'Description must not exceed 2000 characters';
     }
     return null;
@@ -34,12 +34,12 @@ class ProductFormValidators {
 
   /// Validates product price
   static String? validatePrice(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return 'Price is required';
     }
     try {
-      final price = double.parse(value);
-      if (price <= 0) {
+      final price = double.parse(value.trim());
+      if (!price.isFinite || price <= 0) {
         return 'Price must be greater than 0';
       }
       if (price > 999999999.99) {
@@ -138,7 +138,7 @@ class ProductFormValidators {
       case 'name':
         return 'Name should be clear and descriptive (3-200 chars)';
       case 'description':
-        return 'Describe your product details (10-2000 chars)';
+        return 'Describe your product details (20-2000 chars)';
       case 'price':
         return 'Set a competitive price';
       case 'discount':
