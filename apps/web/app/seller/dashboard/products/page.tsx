@@ -41,7 +41,7 @@ export default async function SellerProductsPage({
 
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, name, description, brand, category, manufacturer, price, currency, status, count_in_stock, images, created_at')
+    .select('id, name, description, brand, category, main_category, subcategory, product_brand, manufacturer, price, currency, status, count_in_stock, images, created_at')
     .eq('seller_id', user.id)
     .order('created_at', { ascending: false })
     .limit(100);
@@ -100,14 +100,17 @@ export default async function SellerProductsPage({
                       <textarea name="description" required minLength={20} maxLength={5000} rows={4} defaultValue={product.description ?? ''} className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-normal text-ink outline-none focus:border-accent" />
                     </label>
                     <label className="text-xs font-semibold text-muted">Main category
-                      <select name="brand" required defaultValue={product.brand ?? ''} className={fieldClass}>
+                      <select name="mainCategory" required defaultValue={product.main_category ?? product.brand ?? ''} className={fieldClass}>
                         <option value="" disabled>Select category</option>
                         {CATEGORIES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
                       </select>
                     </label>
                     <label className="text-xs font-semibold text-muted">Subcategory
-                      <input name="category" required list={`product-subcategories-${product.id}`} defaultValue={product.category ?? ''} className={fieldClass} />
+                      <input name="subcategory" required list={`product-subcategories-${product.id}`} defaultValue={product.subcategory ?? product.category ?? ''} className={fieldClass} />
                       <datalist id={`product-subcategories-${product.id}`}>{Object.values(PRODUCT_SUBCATEGORIES).flat().map((item) => <option key={item} value={item} />)}</datalist>
+                    </label>
+                    <label className="text-xs font-semibold text-muted">Product brand (optional)
+                      <input name="productBrand" maxLength={120} defaultValue={product.product_brand ?? ''} placeholder="Actual product or brand name" className={fieldClass} />
                     </label>
                     <label className="text-xs font-semibold text-muted">Maker / manufacturer
                       <input name="manufacturer" maxLength={120} defaultValue={product.manufacturer ?? ''} className={fieldClass} />
