@@ -110,6 +110,35 @@ void main() {
       expect(first.suggestedQuantity, 3);
     });
 
+    test('allows a listing with available status and unspecified quantity', () async {
+      final item = CartItem(
+        id: 'item-4',
+        productId: 'prod-4',
+        name: 'Handmade basket',
+        price: 500,
+        quantity: 3,
+        imageUrl: '',
+        description: '',
+        category: '',
+        color: const [],
+        images: const [],
+        brand: '',
+        countInStock: -1,
+        numReviews: 0,
+        rating: 0,
+      );
+      final mockClient = FakeSupabaseClient({
+        'products': [
+          {'id': 'prod-4', 'count_in_stock': null, 'availability_status': 'available'}
+        ]
+      });
+      final service = CartValidationService(client: mockClient);
+
+      final result = await service.validateCart([item]);
+      expect(result.isValid, isTrue);
+      expect(result.itemResults.single.availableStock, -1);
+    });
+
     test('Out of stock validation', () async {
       // Mock db returns 0 items in stock for prod-3
       final mockClient = FakeSupabaseClient({
