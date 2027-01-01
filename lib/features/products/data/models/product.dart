@@ -27,7 +27,9 @@ class Product {
   final List<String> motionMedia;
   final String? videoUrl;
   final String? gifUrl;
+  /// -1 means the seller has not specified an exact quantity.
   final int countInStock;
+  final String availabilityStatus;
   final double rating;
   final int numReviews;
   final List<String> tags; // NEW: Product tags for search and categorization
@@ -72,7 +74,7 @@ class Product {
   /// volume, bestseller status, recency, promotions, and stock pressure.
   double get hotScore {
     if (status.toLowerCase() != 'approved') return 0.0;
-    if (countInStock == 0) return 0.0;
+    if (!isInStock) return 0.0;
 
     double score = 0.0;
 
@@ -138,7 +140,7 @@ class Product {
   /// promotional discount impact, stock urgency, and time-decay freshness.
   double get trendingScore {
     if (status.isNotEmpty && status.toLowerCase() != 'approved') return 0.0;
-    if (countInStock == 0) return 0.0;
+    if (!isInStock) return 0.0;
 
     // 1. Bayesian weighted rating
     const double priorRating = 4.0;
@@ -247,7 +249,8 @@ class Product {
           : price;
 
   /// Returns true if the product is in stock
-  bool get isInStock => countInStock > 0;
+  bool get isInStock =>
+      availabilityStatus == 'available' || availabilityStatus == 'limited';
 
   Product({
     required this.id,
@@ -271,6 +274,7 @@ class Product {
     this.videoUrl,
     this.gifUrl,
     required this.countInStock,
+    this.availabilityStatus = 'available',
     required this.rating,
     required this.numReviews,
     this.tags = const [],
@@ -339,6 +343,12 @@ class Product {
                   ? Map<String, dynamic>.from(socialMedia)
                   : null);
 
+      final rawStock = json['countInStock'] ?? json['count_in_stock'];
+      final rawAvailability =
+          json['availabilityStatus'] ?? json['availability_status'];
+      final parsedAvailability = rawAvailability?.toString() ??
+          ((_toInt(rawStock) > 0) ? 'available' : 'out_of_stock');
+
       // Robust ID parsing
       String id = '';
       final rawId = json['_id'] ?? json['id'] ?? json['sId'];
@@ -375,7 +385,13 @@ class Product {
         motionMedia: parsedMotionMedia,
         videoUrl: parsedVideoUrl,
         gifUrl: parsedGifUrl,
-        countInStock: _toInt(json['countInStock'] ?? json['count_in_stock']),
+        countInStock:
+            rawStock == null &&
+                    (parsedAvailability == 'available' ||
+                        parsedAvailability == 'limited')
+                ? -1
+                : _toInt(rawStock),
+        availabilityStatus: parsedAvailability,
         rating: _toDouble(json['rating']),
         numReviews: _toInt(json['numReviews'] ?? json['num_reviews']),
         tags: _toStringList(json['tags']),
@@ -483,7 +499,8 @@ class Product {
       'motionMedia': motionMedia,
       'videoUrl': videoUrl,
       'gifUrl': gifUrl,
-      'countInStock': countInStock,
+      'countInStock': countInStock < 0 ? null : countInStock,
+      'availabilityStatus': availabilityStatus,
       'rating': rating,
       'numReviews': numReviews,
       'tags': tags,
@@ -521,6 +538,7 @@ class Product {
     String? section,
     List<String>? images,
     int? countInStock,
+    String? availabilityStatus,
     double? rating,
     int? numReviews,
     String? manufacturer,
@@ -563,6 +581,7 @@ class Product {
       section: section ?? this.section,
       images: images ?? this.images,
       countInStock: countInStock ?? this.countInStock,
+      availabilityStatus: availabilityStatus ?? this.availabilityStatus,
       rating: rating ?? this.rating,
       numReviews: numReviews ?? this.numReviews,
       manufacturer: manufacturer ?? this.manufacturer,
