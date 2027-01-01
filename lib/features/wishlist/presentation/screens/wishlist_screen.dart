@@ -6,6 +6,8 @@ import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
+import 'package:zemen/features/cart/services/cart_validation_service.dart';
+import 'package:zemen/features/cart/presentation/widgets/cart_validation_widgets.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -90,6 +92,12 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
   }
 
   Widget _buildDesktopWishlist(WishlistState wishlistState) {
+    final availabilityNotice = ref.watch(wishlistValidationProvider).maybeWhen(
+      data: (result) => result.isValid
+          ? null
+          : CartValidationBanner(validationResult: result),
+      orElse: () => null,
+    );
     final authState = ref.watch(authServiceProvider);
     final isPreview =
         !authState.isAuthenticated ||
@@ -191,6 +199,16 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
               ),
             ),
           ),
+          if (availabilityNotice != null)
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: WebLayout.contentMaxWidth),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: availabilityNotice,
+                ),
+              ),
+            ),
           Divider(
             color: AppDesignSystem.heading.withValues(alpha: 0.15),
             height: 1,
@@ -466,6 +484,12 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
   }
 
   Widget _buildWishlistContent(WishlistState wishlistState) {
+    final availabilityNotice = ref.watch(wishlistValidationProvider).maybeWhen(
+      data: (result) => result.isValid
+          ? null
+          : CartValidationBanner(validationResult: result),
+      orElse: () => null,
+    );
     // Check preview mode
     final authState = ref.watch(authServiceProvider);
     final isPreview =
@@ -484,6 +508,8 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
       color: AppDesignSystem.primary,
       child: CustomScrollView(
         slivers: [
+          if (availabilityNotice != null)
+            SliverToBoxAdapter(child: availabilityNotice),
           if (authState.hasLimitedAccess)
             SliverToBoxAdapter(
               child: Padding(
