@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { safeInternalPath } from '../../apps/web/lib/safe-redirect.ts';
 
-test('safeInternalPath preserves a valid local checkout destination', () => {
-  assert.equal(safeInternalPath('/checkout?step=delivery'), '/checkout?step=delivery');
+test('safeInternalPath preserves a valid local marketplace shortlist destination', () => {
+  assert.equal(safeInternalPath('/cart?view=shortlist'), '/cart?view=shortlist');
 });
 
 test('safeInternalPath rejects protocol-relative external destinations', () => {
