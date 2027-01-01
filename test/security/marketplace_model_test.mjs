@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (path) => readFileSync(join(root, path), 'utf8');
+
+const migration = read('supabase/migrations/20270101170000_disable_product_order_workflow.sql');
+const stripe = read('supabase/functions/stripe-payment/index.ts');
+const cart = read('apps/web/components/cart-view.tsx');
+const checkoutRoute = read('apps/web/app/checkout/page.tsx');
+const buyerOrdersRoute = read('apps/web/app/orders/page.tsx');
+const sellerOrdersRoute = read('apps/web/app/seller/dashboard/orders/page.tsx');
+const sellerAnalyticsRoute = read('apps/web/app/seller/dashboard/analytics/page.tsx');
+const sellerDashboard = read('apps/web/app/seller/dashboard/page.tsx');
+const flutterDashboard = read('lib/features/sellers/presentation/screens/seller_dashboard_screen.dart');
+const flutterRoutes = read('lib/main.dart');
+const wishlist = read('apps/web/components/wishlist-view.tsx');
+
+ test('product checkout is hard-disabled while signed legacy webhooks remain supported', () => {
+  assert.match(stripe, /if \(!isWebhookRequest\)/);
+  assert.match(stripe, /PRODUCT_PAYMENTS_DISABLED/);
+  assert.doesNotMatch(stripe, /PRODUCT_PAYMENTS_ENABLED/);
+  assert.match(stripe, /stripe-signature/);
+});
+
+test('database migration disables order creation, settlement and fulfilment write paths', () => {
+  for (const fn of [
+    'create_order_with_inventory',
+    'update_seller_fulfillment_status',
+    'confirm_direct_settlement',
+    'request_order_return',
+    'review_order_return',
+    'restock_received_order_return',
+  ]) assert.match(migration, new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn}\\(`));
+  assert.match(migration, /DROP POLICY IF EXISTS "Users can insert their own orders"/);
+  assert.match(migration, /DROP POLICY IF EXISTS "Users and admins can update orders"/);
+  assert.match(migration, /DROP POLICY IF EXISTS "Sellers can update own fulfillments"/);
+  assert.match(migration, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\\.orders/);
+  assert.match(migration, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\\.order_fulfillments/);
+  assert.match(migration, /record_and_fulfill_stripe_event[\\s\\S]*FROM PUBLIC, anon, authenticated;/);
+});
+
+test('web buyer and seller transaction routes no longer render order workflows', () => {
+  assert.match(checkoutRoute, /redirect\\('\\/cart'\\)/);
+  assert.match(buyerOrdersRoute, /redirect\\('\\/cart'\\)/);
+  assert.match(sellerOrdersRoute, /redirect\\('\\/seller\\/dashboard'\\)/);
+  assert.match(sellerAnalyticsRoute, /redirect\\('\\/seller\\/dashboard'\\)/);
+  assert.doesNotMatch(sellerDashboard, /total_orders|revenue_by_currency|fulfillment/);
+  assert.doesNotMatch(flutterDashboard, /sellerFulfillmentSummaryProvider|View Orders|Sales & Analytics/);
+  assert.match(flutterRoutes, /path: '\\/orders',[\\s\\S]*redirect: \(context, state\) => '\\/cart'/);
+});
+
+test('cart remains a shortlist and wishlist remains available without checkout or delivery totals', () => {
+  assert.match(cart, /Your shortlist/);
+  assert.match(cart, /contact its seller/);
+  assert.doesNotMatch(cart, /href="\\/checkout"|Continue to checkout|Delivery charges|Items subtotal/);
+  assert.match(wishlist, /wishlist/);
+});
