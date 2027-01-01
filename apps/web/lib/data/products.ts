@@ -9,6 +9,8 @@ export type ProductCard = {
   currency: string;
   category: string | null;
   brand: string | null;
+  product_brand: string | null;
+  pricing_strategy: string | null;
   images: string[] | null;
   thumbnail_url: string | null;
   rating: number | null;
@@ -22,7 +24,7 @@ export type ProductCard = {
 };
 
 const CARD_FIELDS =
-  'id,name,slug,price,currency,category,brand,images,thumbnail_url,rating,num_reviews,count_in_stock,availability_status,is_new_arrival,is_on_sale,discount,created_at';
+  'id,name,slug,price,currency,category,brand,product_brand,pricing_strategy,images,thumbnail_url,rating,num_reviews,count_in_stock,availability_status,is_new_arrival,is_on_sale,discount,created_at';
 
 export async function getFeaturedProducts(limit = 8): Promise<ProductCard[]> {
   const supabase = await createClient();
@@ -77,7 +79,6 @@ export type ProductDetail = ProductCard & {
   seller_id: string | null;
   material: string | null;
   style: string | null;
-  manufacturer: string | null;
   sku: string | null;
   specifications: string[] | null;
   care_instructions: string[] | null;
@@ -86,7 +87,7 @@ export type ProductDetail = ProductCard & {
 };
 
 const DETAIL_FIELDS =
-  'description,seller_id,material,style,manufacturer,sku,specifications,care_instructions,features,tags';
+  'description,seller_id,material,style,sku,specifications,care_instructions,features,tags';
 
 const PAGE_SIZE = 24;
 
