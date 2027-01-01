@@ -433,6 +433,33 @@ class CartNotifier extends StateNotifier<CartState> {
     return true;
   }
 
+
+  /// Replace the saved cart snapshot after validating its current listing.
+  Future<bool> updateCartItem(CartItem item) async {
+    final ownerUserId = _requireAuthenticatedOwner();
+    if (ownerUserId == null) return false;
+    final live = await _validationService.validateItem(item);
+    if (!live.isVerified || live.isListingUnavailable || live.isOutOfStock) {
+      state = state.copyWith(error: 'This listing cannot be updated because its current availability could not be confirmed.');
+      return false;
+    }
+    final validationError = CartQuantityPolicy.validate(
+      quantity: item.quantity,
+      availableStock: live.availableStock,
+    );
+    if (validationError != null) {
+      state = state.copyWith(error: validationError);
+      return false;
+    }
+    final index = state.items.indexWhere((entry) => entry.productId == item.productId);
+    if (index < 0) return false;
+    final updatedItems = List<CartItem>.from(state.items);
+    updatedItems[index] = item.copyWith(countInStock: live.availableStock);
+    state = state.copyWith(items: updatedItems);
+    await CartStorage.saveLocalCart(updatedItems, userId: ownerUserId, queueSync: true);
+    return true;
+  }
+
   /// Clear cart
   Future<void> clearCart() async {
     final ownerUserId = _requireAuthenticatedOwner();
