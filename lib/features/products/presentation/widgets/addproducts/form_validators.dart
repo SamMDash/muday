@@ -53,9 +53,8 @@ class ProductFormValidators {
 
   /// Validates stock quantity
   static String? validateStock(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Stock quantity is required';
-    }
+    // Exact quantity is optional; availability is managed separately.
+    if (value == null || value.trim().isEmpty) return null;
     try {
       final stock = int.parse(value);
       if (stock < 0) {
