@@ -73,6 +73,7 @@ class ProductManagementService {
       'pricingStrategy': 'pricing_strategy',
       'countInStock': 'count_in_stock',
       'availabilityStatus': 'availability_status',
+      'listingState': 'listing_state',
       'mainCategory': 'main_category',
       'subcategory': 'subcategory',
       'productBrand': 'product_brand',
@@ -123,6 +124,7 @@ class ProductManagementService {
       'thumbnail_url',
       'count_in_stock',
       'availability_status',
+      'listing_state',
       'rating',
       'num_reviews',
       'tags',
@@ -201,6 +203,9 @@ class ProductManagementService {
       // authorized workflows; ordinary seller edits cannot change them.
       preparedData.remove('id');
       preparedData.remove('seller_id');
+      // Listing visibility has its own dedicated action; product edits must not
+      // silently pause or reactivate a listing.
+      preparedData.remove('listing_state');
       if (!isAdmin && ['approved', 'rejected'].contains(existingProduct['status'])) {
         // Seller edits must return moderated listings to the review queue.
         preparedData['status'] = 'pending';
@@ -236,7 +241,11 @@ class ProductManagementService {
     if (!{'active', 'paused'}.contains(listingState)) {
       throw ArgumentError.value(listingState, 'listingState', 'Unsupported listing state');
     }
-    await _ensureCanManageProduct(productId);
+    final existingProduct = await _ensureCanManageProduct(productId);
+    final isAdmin = await _isCurrentUserAdmin();
+    if (!isAdmin && existingProduct['status'] != 'approved') {
+      throw StateError('Only approved listings can be paused or reactivated.');
+    }
     final response = await _client
         .from('products')
         .update({
