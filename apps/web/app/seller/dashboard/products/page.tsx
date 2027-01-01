@@ -21,6 +21,7 @@ const statusClass = (status: string) => ({
   rejected: 'bg-danger-soft text-danger',
   pending: 'bg-warning-soft text-warning',
   inactive: 'bg-surface-variant text-muted',
+  paused: 'bg-surface-variant text-muted',
 }[status] ?? 'bg-surface-variant text-muted');
 
 export default async function SellerProductsPage({
@@ -41,7 +42,7 @@ export default async function SellerProductsPage({
 
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, name, description, brand, category, main_category, subcategory, product_brand, manufacturer, specifications, price, currency, status, availability_status, count_in_stock, images, created_at')
+    .select('id, name, description, brand, category, main_category, subcategory, product_brand, manufacturer, specifications, price, currency, status, listing_state, availability_status, count_in_stock, images, created_at')
     .eq('seller_id', user.id)
     .order('created_at', { ascending: false })
     .limit(100);
@@ -129,6 +130,12 @@ export default async function SellerProductsPage({
                         <option value="EUR">EUR · Euro</option>
                       </select>
                     </label>
+                    <label className="text-xs font-semibold text-muted">Listing visibility
+                      <select name="listingState" defaultValue={product.listing_state ?? 'active'} className={fieldClass}>
+                        <option value="active">Active · visible after approval</option>
+                        <option value="paused">Paused · hidden from buyers</option>
+                      </select>
+                    </label>
                     <label className="text-xs font-semibold text-muted">Availability
                       <select name="availabilityStatus" defaultValue={product.availability_status ?? (product.count_in_stock === null ? 'available' : Number(product.count_in_stock) > 0 ? 'available' : 'out_of_stock')} className={fieldClass}>
                         <option value="available">Available</option>
@@ -167,7 +174,7 @@ export default async function SellerProductsPage({
                     maxFileSizeMb={3}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-3">
-                    <p className="text-xs text-muted-2">{product.availability_status === 'sold' ? 'Sold' : (product.availability_status ?? (product.count_in_stock === null || Number(product.count_in_stock) > 0 ? 'available' : 'out_of_stock')) === 'out_of_stock' ? 'Out of stock' : product.availability_status === 'limited' ? `Limited · ${product.count_in_stock} available` : 'Available'} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
+                    <p className="text-xs text-muted-2">{product.availability_status === 'sold' ? 'Sold' : (product.availability_status ?? (product.count_in_stock === null || Number(product.count_in_stock) > 0 ? 'available' : 'out_of_stock')) === 'out_of_stock' ? 'Out of stock' : product.availability_status === 'limited' ? `Limited · ${product.count_in_stock} available` : 'Available'} · {(product.listing_state ?? 'active') === 'paused' ? 'Paused' : 'Active'} · {money(Number(product.price), product.currency ?? 'ETB')}</p>
                     <button type="submit" className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Save product</button>
                   </div>
                 </form>
@@ -175,7 +182,7 @@ export default async function SellerProductsPage({
             ))}
           </div>
         )}
-        <p className="mt-6 text-xs leading-5 text-muted-2">All changes to product information and photos are saved to your seller-owned listing. Approval status is controlled separately and cannot be changed from this screen.</p>
+        <p className="mt-6 text-xs leading-5 text-muted-2">All changes to product information and photos are saved to your seller-owned listing. Approval status is controlled separately. Pausing hides an approved listing without changing its review status or stock.</p>
       </main>
       <SiteFooter />
     </>
