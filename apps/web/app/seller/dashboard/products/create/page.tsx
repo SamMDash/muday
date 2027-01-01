@@ -101,9 +101,6 @@ export default async function CreateSellerProductPage({
                 <label className={labelClass}>Product brand <span className="font-normal text-muted">(optional)</span>
                   <input name="productBrand" maxLength={120} placeholder="Actual product or brand name" className={fieldClass} />
                 </label>
-                <label className={labelClass}>Maker / manufacturer <span className="font-normal text-muted">(optional)</span>
-                  <input name="manufacturer" maxLength={120} placeholder="Your shop or maker name" className={fieldClass} />
-                </label>
                 <label className={labelClass}>SKU <span className="font-normal text-muted">(optional)</span>
                   <input name="sku" maxLength={80} placeholder="Your internal product code" className={fieldClass} />
                 </label>
