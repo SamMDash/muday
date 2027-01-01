@@ -5,7 +5,8 @@ ALTER TABLE public.products
 
 UPDATE public.products
 SET availability_status = CASE
-  WHEN count_in_stock IS NULL OR count_in_stock <= 0 THEN 'out_of_stock'
+  WHEN count_in_stock IS NULL THEN 'available'
+  WHEN count_in_stock <= 0 THEN 'out_of_stock'
   ELSE 'available'
 END;
 
