@@ -152,6 +152,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _stockController.text =
             product.countInStock < 0 ? '' : product.countInStock.toString();
         _selectedAvailabilityStatus = product.availabilityStatus;
+        _selectedPricingStrategy = product.pricingStrategy == 'negotiable' ? 'negotiable' : 'fixed';
         _selectedCurrency = product.currency;
         _selectedBrand = product.brand;
         _selectedCategory = product.category;
@@ -1404,10 +1405,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         DropdownMenuItem(
                           value: 'fixed',
                           child: Text('Fixed Price'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'dynamic',
-                          child: Text('Dynamic Pricing'),
                         ),
                         DropdownMenuItem(
                           value: 'negotiable',
