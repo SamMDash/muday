@@ -40,6 +40,9 @@ export function ReviewsSection({
             <p className="mt-1 text-xs text-muted">
               {total === 0 ? 'No customer reviews yet' : total + (total === 1 ? ' customer review' : ' customer reviews')}
             </p>
+            <p className="mt-1 max-w-xl text-[11px] leading-relaxed text-muted-2">
+              Reviews are shared by community members. MUDAY does not verify purchases or transactions.
+            </p>
           </div>
           {compact && (
             <Link href={'/product/' + slug + '/reviews'} className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent">
@@ -116,7 +119,7 @@ export function ReviewsSection({
                         </span>
                         <div className="min-w-0">
                           <p className="truncate text-[13px] font-semibold text-ink">{review.user_name}</p>
-                          <p className="text-[10px] text-muted-2">{formatDate(review.created_at)}{review.is_verified_purchase ? ' · Verified purchase' : ''}</p>
+                          <p className="text-[10px] text-muted-2">{formatDate(review.created_at)}</p>
                         </div>
                       </div>
                       <Stars value={review.rating} className="size-3" />
