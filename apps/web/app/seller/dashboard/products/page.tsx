@@ -6,7 +6,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SellerImageUploader } from '@/components/seller-image-uploader';
 import { CATEGORIES, PRODUCT_SUBCATEGORIES, money } from '@/lib/catalogue';
-import { updateSellerProduct } from './actions';
+import { setSellerProductListingState, updateSellerProduct } from './actions';
 
 export const metadata: Metadata = {
   title: 'Manage seller products',
@@ -89,7 +89,18 @@ export default async function SellerProductsPage({
                     <h2 className="font-semibold text-heading">{product.name}</h2>
                     <p className="mt-1 text-xs text-muted">Product ID · {product.id.slice(0, 8).toUpperCase()}</p>
                   </div>
-                  <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase ${statusClass(product.status === 'approved' && product.listing_state === 'paused' ? 'paused' : product.status ?? 'pending')}`}>{product.status === 'approved' && product.listing_state === 'paused' ? 'approved · paused' : product.status ?? 'pending'}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase ${statusClass(product.status === 'approved' && product.listing_state === 'paused' ? 'paused' : product.status ?? 'pending')}`}>{product.status === 'approved' && product.listing_state === 'paused' ? 'approved · paused' : product.status ?? 'pending'}</span>
+                    {product.status === 'approved' && (
+                      <form action={setSellerProductListingState}>
+                        <input type="hidden" name="productId" value={product.id} />
+                        <input type="hidden" name="listingState" value={product.listing_state === 'paused' ? 'active' : 'paused'} />
+                        <button type="submit" className="inline-flex h-8 items-center rounded-full border border-line px-3 text-xs font-semibold text-heading transition-colors hover:border-accent hover:text-accent">
+                          {product.listing_state === 'paused' ? 'Reactivate listing' : 'Pause listing'}
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 </div>
                 <form action={updateSellerProduct} className="space-y-4">
                   <input type="hidden" name="productId" value={product.id} />
@@ -128,12 +139,6 @@ export default async function SellerProductsPage({
                         <option value="ETB">ETB · Ethiopian Birr</option>
                         <option value="USD">USD · US Dollar</option>
                         <option value="EUR">EUR · Euro</option>
-                      </select>
-                    </label>
-                    <label className="text-xs font-semibold text-muted">Listing visibility
-                      <select name="listingState" defaultValue={product.listing_state ?? 'active'} className={fieldClass}>
-                        <option value="active">Active · visible after approval</option>
-                        <option value="paused">Paused · hidden from buyers</option>
                       </select>
                     </label>
                     <label className="text-xs font-semibold text-muted">Availability
@@ -182,7 +187,7 @@ export default async function SellerProductsPage({
             ))}
           </div>
         )}
-        <p className="mt-6 text-xs leading-5 text-muted-2">All changes to product information and photos are saved to your seller-owned listing. Approval status is controlled separately. Pausing hides an approved listing without changing its review status or stock.</p>
+        <p className="mt-6 text-xs leading-5 text-muted-2">All changes to product information and photos are saved to your seller-owned listing. Approval status is controlled separately. Use Pause listing or Reactivate listing to change visibility without changing review status or stock.</p>
       </main>
       <SiteFooter />
     </>
