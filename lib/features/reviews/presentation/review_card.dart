@@ -23,7 +23,6 @@ class ReviewCard extends StatefulWidget {
   final VoidCallback? onReviewDeleted;
 
   // Enhanced options
-  final bool showVerifiedBadge;
   final bool showHelpfulButtons;
   final Future<Map<String, String>?> Function()? headersProvider;
   final VoidCallback? onActionComplete;
@@ -36,7 +35,6 @@ class ReviewCard extends StatefulWidget {
     this.authToken,
     this.onReviewEdited,
     this.onReviewDeleted,
-    this.showVerifiedBadge = true,
     this.showHelpfulButtons = true,
     this.headersProvider,
     this.onActionComplete,
