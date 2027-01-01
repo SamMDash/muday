@@ -45,6 +45,19 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
     return (b.created_at ?? '').localeCompare(a.created_at ?? '');
   });
   const hasFilters = Boolean(q.trim() || category || sort !== 'newest');
+  const rawBusinessPhone = seller.business_address?.phone;
+  const businessPhoneDigits =
+    typeof rawBusinessPhone === 'string'
+      ? rawBusinessPhone.replace(/[^0-9]/g, '').replace(/^00/, '')
+      : '';
+  const businessWhatsAppPhone =
+    businessPhoneDigits.startsWith('251')
+      ? businessPhoneDigits
+      : businessPhoneDigits.startsWith('0') && businessPhoneDigits.length === 10
+        ? `251${businessPhoneDigits.slice(1)}`
+        : businessPhoneDigits.startsWith('9') && businessPhoneDigits.length === 9
+          ? `251${businessPhoneDigits}`
+          : businessPhoneDigits;
 
   return (
     <>
@@ -118,6 +131,25 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
           <p className="mt-7 max-w-3xl text-[15px] leading-7 text-muted">
             {seller.business_description}
           </p>
+        )}
+
+        {businessPhoneDigits && (
+          <section className="mt-6 flex flex-wrap items-center gap-3" aria-label="Contact shop">
+            <a
+              href={`tel:+${businessWhatsAppPhone}`}
+              className="inline-flex min-h-10 items-center justify-center rounded-full border border-line px-5 text-xs font-semibold text-heading transition-colors hover:border-accent hover:text-accent"
+            >
+              Call shop
+            </a>
+            <a
+              href={`https://wa.me/${businessWhatsAppPhone}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#25D366] px-5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+            >
+              WhatsApp shop
+            </a>
+          </section>
         )}
 
         <section className="mt-9 sm:mt-10" aria-labelledby="shop-products">
