@@ -94,6 +94,10 @@ export default async function CreateSellerProductPage({
                   <input name="subcategory" required list="muday-product-subcategories" maxLength={80} placeholder="Choose or enter a subcategory" className={fieldClass} />
                   <datalist id="muday-product-subcategories">{Object.values(PRODUCT_SUBCATEGORIES).flat().map((item) => <option key={item} value={item} />)}</datalist>
                 </label>
+                <label className={`${labelClass} sm:col-span-2`}>Product specifications <span className="font-normal text-muted">(optional)</span>
+                  <textarea name="specifications" rows={4} maxLength={1500} placeholder="Size: M&#10;Colour: Black&#10;Material: Cotton" className={fieldClass} />
+                  <span className="text-xs font-normal text-muted">One key: value detail per line. Add only attributes relevant to this product.</span>
+                </label>
                 <label className={labelClass}>Product brand <span className="font-normal text-muted">(optional)</span>
                   <input name="productBrand" maxLength={120} placeholder="Actual product or brand name" className={fieldClass} />
                 </label>
