@@ -1242,13 +1242,10 @@ class _HeadlineBlock extends StatelessWidget {
               ],
             ],
           ),
-          if (product.pricingStrategy == 'negotiable' ||
-              product.pricingStrategy == 'dynamic') ...[
+          if (product.pricingStrategy == 'negotiable') ...[
             const SizedBox(height: 8),
             Text(
-              product.pricingStrategy == 'negotiable'
-                  ? 'Price is negotiable — chat with the seller.'
-                  : 'Live price — moves with the market.',
+              'Price is negotiable — contact the seller to discuss.',
               style: AppDesignSystem.bodySmall.copyWith(
                 color: AppDesignSystem.onSurfaceVariant,
               ),
