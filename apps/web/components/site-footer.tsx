@@ -36,10 +36,9 @@ export function SiteFooter() {
             Help
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm text-muted">
-            <li><Link href="/orders" className="transition-colors hover:text-accent">Track an order</Link></li>
-            <li><Link href="/help" className="transition-colors hover:text-accent">Delivery &amp; returns</Link></li>
+            <li><Link href="/help" className="transition-colors hover:text-accent">Marketplace help</Link></li>
             <li><Link href="/size-guide" className="transition-colors hover:text-accent">Size guide</Link></li>
-            <li><Link href="/help#contact" className="transition-colors hover:text-accent">Contact us</Link></li>
+            <li><Link href="/help#contact-sellers" className="transition-colors hover:text-accent">Contact a seller</Link></li>
             <li><Link href="/sellers" className="transition-colors hover:text-accent">Our makers</Link></li>
           </ul>
         </nav>
@@ -49,7 +48,7 @@ export function SiteFooter() {
             Save what you love
           </h2>
           <p className="mt-4 text-sm text-muted">
-Create an account to manage your bag, wishlist and order history.
+Create an account to save your shortlist, wishlist and favourite sellers.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
