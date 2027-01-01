@@ -1,9 +1,16 @@
 -- Product listings support an asking price that is either fixed or negotiable.
 -- Dynamic pricing is not part of the independent buyer-seller marketplace.
 UPDATE public.products
-SET pricing_strategy = 'fixed'
-WHERE pricing_strategy IS NULL
-   OR LOWER(BTRIM(pricing_strategy)) NOT IN ('fixed', 'negotiable');
+SET pricing_strategy = CASE
+  WHEN LOWER(BTRIM(COALESCE(pricing_strategy, ''))) = 'negotiable'
+    THEN 'negotiable'
+  ELSE 'fixed'
+END
+WHERE pricing_strategy IS DISTINCT FROM CASE
+  WHEN LOWER(BTRIM(COALESCE(pricing_strategy, ''))) = 'negotiable'
+    THEN 'negotiable'
+  ELSE 'fixed'
+END;
 
 ALTER TABLE public.products
   ALTER COLUMN pricing_strategy SET DEFAULT 'fixed';
