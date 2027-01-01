@@ -253,7 +253,7 @@ class Product {
 
   /// Returns true if the product is in stock
   bool get isInStock =>
-      availabilityStatus == 'available' ||
+      (availabilityStatus == 'available' && countInStock != 0) ||
       (availabilityStatus == 'limited' && countInStock > 0);
 
   String get availabilityLabel {
@@ -364,7 +364,7 @@ class Product {
       final rawAvailability =
           json['availabilityStatus'] ?? json['availability_status'];
       final parsedAvailability = rawAvailability?.toString() ??
-          ((_toInt(rawStock) > 0) ? 'available' : 'out_of_stock');
+          (rawStock == null || _toInt(rawStock) > 0 ? 'available' : 'out_of_stock');
 
       // Robust ID parsing
       String id = '';
