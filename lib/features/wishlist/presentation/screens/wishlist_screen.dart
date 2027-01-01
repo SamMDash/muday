@@ -6,7 +6,6 @@ import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
 import 'package:zemen/shared/utils/share_helper.dart';
 import 'package:zemen/shared/utils/app_snackbar.dart';
 import 'package:zemen/features/cart/presentation/providers/cart_provider.dart';
-import 'package:zemen/features/cart/services/cart_validation_service.dart';
 import 'package:zemen/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:zemen/features/shell/presentation/screens/tabs_screen.dart';
 import 'package:zemen/features/cart/data/models/cart_item.dart';
@@ -673,17 +672,15 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
 
     if (items.isEmpty) return;
 
-    final validationService = ref.read(cartValidationServiceProvider);
     var moved = 0;
     var keptUnavailable = 0;
 
     for (final item in items) {
-      final validation = await validationService.validateItem(item);
-      if (validation.isListingUnavailable || validation.isOutOfStock) {
+      final added = await cartNotifier.addToCart(item.copyWith(quantity: 1));
+      if (!added) {
         keptUnavailable++;
         continue;
       }
-      await cartNotifier.addToCart(item.copyWith(quantity: 1));
       await notifier.removeFromWishlist(item.productId);
       moved++;
     }
