@@ -38,12 +38,9 @@ import 'features/profile/presentation/screens/settings_screen.dart'; // Added im
 import 'features/moderation/presentation/screens/blocked_accounts_screen.dart';
 import 'features/profile/presentation/screens/size_guide_screen.dart'; // Added import for SizeGuideScreen
 import 'features/profile/presentation/screens/my_info_screen.dart'; // Added import for MyInfoScreen
-import 'features/profile/presentation/screens/payment_methods_screen.dart';
 import 'features/profile/presentation/screens/reset_password_screen.dart'; // Added import for ResetPasswordScreen
-import 'features/profile/presentation/screens/add_new_address_screen.dart'; // Added import for AddNewAddressScreen
 import 'features/profile/presentation/screens/admin_tools_screen.dart'; // Added import for AdminToolsScreen
 import 'features/profile/presentation/screens/account_deletion_confirmation_screen.dart';
-import 'features/profile/presentation/screens/saved_addresses_screen.dart'; // Added import for SavedAddressesScreen
 import 'features/products/utils/product_notification_helper.dart'; // Added for notifications
 import 'dart:developer';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
@@ -1036,11 +1033,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: '/add-new-address',
-        name: 'addNewAddress',
-        builder: (context, state) => const AddNewAddressScreen(),
-      ),
-      GoRoute(
         path: '/country-region',
         name: 'countryRegion',
         builder: (context, state) => const CountryRegionScreen(),
@@ -1050,12 +1042,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'adminTools',
         builder: (context, state) => const AdminToolsScreen(),
       ),
-      // Saved Addresses Route
-      GoRoute(
-        path: '/addresses',
-        name: 'addresses',
-        builder: (context, state) => const SavedAddressesScreen(),
-      ),
+      // Legacy delivery-address and product-payment routes return to the account.
+      GoRoute(path: '/addresses', redirect: (context, state) => '/profile'),
+      GoRoute(path: '/saved-addresses', redirect: (context, state) => '/profile'),
+      GoRoute(path: '/add-new-address', redirect: (context, state) => '/profile'),
+      GoRoute(path: '/payment-methods', redirect: (context, state) => '/profile'),
       // Notifications Route
       GoRoute(
         path: '/notifications',
@@ -1083,18 +1074,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Legacy order URLs return to the retained buyer shortlist.
       GoRoute(path: '/orders', redirect: (context, state) => '/cart'),
       GoRoute(path: '/orders/:id', redirect: (context, state) => '/cart'),
-      // Payment Methods Route
-      GoRoute(
-        path: '/payment-methods',
-        name: 'paymentMethods',
-        builder: (context, state) => const PaymentMethodsScreen(),
-      ),
-      // Saved Addresses Route Alias
-      GoRoute(
-        path: '/saved-addresses',
-        name: 'savedAddresses',
-        builder: (context, state) => const SavedAddressesScreen(),
-      ),
       // Help Center Route
       GoRoute(
         path: '/help-center',
