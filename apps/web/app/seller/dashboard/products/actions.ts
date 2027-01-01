@@ -31,8 +31,10 @@ export async function updateSellerProduct(formData: FormData) {
   const manufacturer = String(formData.get('manufacturer') ?? '').trim();
   const priceRaw = String(formData.get('price') ?? '').trim();
   const stockRaw = String(formData.get('stock') ?? '').trim();
+  const availabilityStatus = String(formData.get('availabilityStatus') ?? 'available').trim();
+  const currency = String(formData.get('currency') ?? 'ETB').trim().toUpperCase();
   const price = Number(priceRaw);
-  const stock = Number(stockRaw);
+  const stock = stockRaw === '' ? null : Number(stockRaw);
   const newImages = formData.getAll('imageUrls').map(String).filter(Boolean);
   const removeImages = new Set(formData.getAll('removeImages').map(String));
 
@@ -44,9 +46,11 @@ export async function updateSellerProduct(formData: FormData) {
     return fail('Choose a subcategory that belongs to the selected main category.');
   }
   if (!priceRaw || !Number.isFinite(price) || price <= 0) return fail('Enter a valid price greater than zero.');
-  if (!stockRaw || !Number.isSafeInteger(stock) || stock < 0) {
-    return fail('Stock must be a whole number equal to or greater than zero.');
-  }
+  if (!['available', 'limited', 'out_of_stock', 'sold'].includes(availabilityStatus)) return fail('Choose a valid availability status.');
+  if (availabilityStatus === 'limited' && (!stockRaw || !Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('Enter a positive whole-number quantity for a limited-quantity listing.');
+  if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) return fail('For Available, leave quantity blank or enter a positive whole number.');
+  if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) return fail('Do not enter a quantity for an out-of-stock or sold listing.');
+  if (!['ETB', 'USD'].includes(currency)) return fail('Choose ETB or USD as the product currency.');
   if (newImages.length > 8 || newImages.some((url) => !isCloudinaryImageUrl(url))) {
     return fail('Add up to eight new product photos using the MUDAY image uploader.');
   }
@@ -88,7 +92,9 @@ export async function updateSellerProduct(formData: FormData) {
       product_brand: productBrand || null,
       manufacturer: manufacturer || null,
       price,
-      count_in_stock: stock,
+      currency,
+      availability_status: availabilityStatus,
+      count_in_stock: availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold' ? 0 : stock,
       images,
       thumbnail_url: images[0],
       ...(ownedProduct.status === 'approved' || ownedProduct.status === 'rejected'
