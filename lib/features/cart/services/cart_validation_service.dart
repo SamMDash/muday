@@ -25,16 +25,17 @@ class CartItemValidationResult {
   final int availableStock;
 
   /// Whether the requested quantity exceeds available stock.
-  bool get isOutOfStock => availableStock <= 0;
+  bool get isOutOfStock => availableStock == 0;
 
-  /// Whether the item quantity exceeds what's available (but not zero stock).
-  bool get exceedsStock => !isOutOfStock && item.quantity > availableStock;
+  /// Unknown quantity (-1) is still available; only positive counts are capped.
+  bool get exceedsStock => availableStock > 0 && item.quantity > availableStock;
 
-  /// True when the item can be added to an order as-is.
-  bool get isValid => item.quantity <= availableStock && availableStock > 0;
+  /// True when the listing is available and any declared quantity is respected.
+  bool get isValid => availableStock != 0 &&
+      (availableStock < 0 || item.quantity <= availableStock);
 
-  /// Suggested quantity capped to available stock.
-  int get suggestedQuantity => availableStock < 0 ? 0 : availableStock;
+  /// Suggested quantity uses the normal cart cap when exact stock is unknown.
+  int get suggestedQuantity => availableStock < 0 ? 99 : availableStock;
 
   const CartItemValidationResult({
     required this.item,
@@ -91,14 +92,21 @@ class CartValidationService {
 
       final response = await _client
           .from('products')
-          .select('id, count_in_stock')
+          .select('id, count_in_stock, availability_status')
           .inFilter('id', productIds);
 
       // Build a map: productId → availableStock
       final stockMap = <String, int>{};
       for (final row in (response as List<dynamic>)) {
         final id = row['id']?.toString() ?? '';
-        final stock = (row['count_in_stock'] as num?)?.toInt() ?? 0;
+        final availability = row['availability_status']?.toString();
+        final rawStock = row['count_in_stock'];
+        final stock =
+            availability == 'out_of_stock' || availability == 'sold'
+                ? 0
+                : rawStock == null
+                    ? -1
+                    : (rawStock as num).toInt();
         if (id.isNotEmpty) stockMap[id] = stock;
       }
 
