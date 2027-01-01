@@ -12,7 +12,6 @@ import 'package:zemen/features/auth/services/auth_service.dart';
 import 'package:zemen/shared/widgets/login_promotional_sheet.dart';
 import '../../../../core/design/app_design_system.dart';
 import '../../../../shared/services/seller_service.dart';
-import '../widgets/trust_indicators.dart';
 import '../../../home/presentation/widgets/product_grid.dart';
 import 'package:zemen/features/moderation/data/models/report_model.dart';
 import 'package:zemen/features/moderation/presentation/widgets/report_content_dialog.dart';
@@ -573,12 +572,6 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (seller.rating > 0) ...[
-                              Icon(Icons.star_rounded, size: 16, color: AppDesignSystem.warmGold),
-                              Text(seller.rating.toStringAsFixed(1), style: AppDesignSystem.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppDesignSystem.heading)),
-                            ],
-                            if (seller.totalSales > 0)
-                              Text('${seller.totalSales} sales', style: AppDesignSystem.bodySmall.copyWith(color: AppDesignSystem.onSurfaceVariant)),
                             if (seller.registrationType == 'self-registered' &&
                                 seller.approvalStatus != 'approved')
                               Container(
@@ -650,21 +643,9 @@ class _SellerProfileScreenState extends ConsumerState<SellerProfileScreen> {
 
               const SizedBox(height: 20),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: TrustIndicators(
-                      isVerified: seller.isVerified,
-                      rating: seller.rating,
-                      reviewCount: 0,
-                      completedOrders: seller.totalSales,
-                      yearsInBusiness: seller.establishedYear > 0 ? DateTime.now().year - seller.establishedYear : 0,
-                      showDetailed: false,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildActionButtons(context, seller),
-                ],
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _buildActionButtons(context, seller),
               ),
             ],
           ),
