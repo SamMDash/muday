@@ -19,5 +19,4 @@ export 'buttons/scroll_to_top_button.dart';
 export 'headers/personalized_header.dart';
 export 'sections/flash_sales_section.dart';
 export 'sections/category_spotlight_section.dart';
-export 'sections/social_proof_section.dart';
 export 'sections/recommendations_section.dart';
