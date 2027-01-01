@@ -1455,6 +1455,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                       if (value == null) return;
                       setState(() {
                         _selectedAvailabilityStatus = value;
+                        _hasUnsavedChanges = true;
                         if (value == 'out_of_stock' || value == 'sold') {
                           _stockController.clear();
                         }
@@ -1949,7 +1950,8 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             basePrice: double.tryParse(_priceController.text) ?? 0.0,
             discountPercentage:
                 double.tryParse(_discountController.text) ?? 0.0,
-            stockCount: int.tryParse(_stockController.text) ?? 0,
+            stockCount: int.tryParse(_stockController.text) ?? -1,
+            availabilityStatus: _selectedAvailabilityStatus,
             images: _selectedImages,
             isFullScreen: false,
             currency: _selectedCurrency,
@@ -2422,6 +2424,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _isNewArrival = true;
       _isBestseller = false;
       _isOnSale = false;
+      _selectedAvailabilityStatus = 'available';
       _selectedImages.clear();
     });
     _loadBrandCategoryOptions();
