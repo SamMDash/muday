@@ -42,7 +42,8 @@ class Product {
   final bool isNewArrival;
   final bool isBestseller;
   final bool isOnSale;
-  final String status; // Product approval status
+  final String status; // Product moderation status
+  final String listingState; // Seller-controlled public visibility: active or paused
   final String? sellerId; // Seller who created the product
   final String? sellerPhone; // Seller phone number for direct contact
   final String? sellerWebsite;
@@ -301,6 +302,7 @@ class Product {
     required this.reviews,
     this.thumbnailUrl,
     required this.status,
+    this.listingState = 'active',
     this.sellerId,
     this.sellerPhone,
     this.sellerWebsite,
@@ -430,7 +432,8 @@ class Product {
         isNewArrival: json['isNewArrival'] ?? json['is_new_arrival'] ?? false,
         isBestseller: json['isBestseller'] ?? json['is_bestseller'] ?? false,
         isOnSale: json['isOnSale'] ?? json['is_on_sale'] ?? false,
-        status: json['status']?.toString() ?? 'active',
+        status: json['status']?.toString() ?? 'pending',
+        listingState: json['listing_state']?.toString() ?? 'active',
         sellerId:
             json['sellerId']?.toString() ??
             json['seller_id']?.toString() ??
@@ -537,6 +540,7 @@ class Product {
       'isBestseller': isBestseller,
       'isOnSale': isOnSale,
       'status': status,
+      'listing_state': listingState,
       'sellerId': sellerId,
       'sellerName': sellerName,
       'sellerAvatarUrl': sellerAvatarUrl,
@@ -587,6 +591,7 @@ class Product {
     String? thumbnailUrl,
     bool? isNew,
     String? status,
+    String? listingState,
     String? sellerId,
     String? sellerPhone,
     String? sellerAvatarUrl,
@@ -633,6 +638,7 @@ class Product {
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       isNewArrival: isNew ?? isNewArrival,
       status: status ?? this.status,
+      listingState: listingState ?? this.listingState,
       sellerId: sellerId ?? this.sellerId,
       sellerPhone: sellerPhone ?? this.sellerPhone,
       sellerWebsite: sellerWebsite ?? this.sellerWebsite,
