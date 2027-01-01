@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zemen/core/design/muday_glass_surface.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design/app_design_system.dart';
@@ -42,7 +41,6 @@ class SellerDashboardScreen extends ConsumerWidget {
               ? AppDesignSystem.error
               : AppDesignSystem.warning);
 
-    const listingAccessLabel = 'Manage listings';
 
     return Scaffold(
       backgroundColor: Colors.transparent,
