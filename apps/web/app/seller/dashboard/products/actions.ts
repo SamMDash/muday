@@ -29,7 +29,6 @@ export async function updateSellerProduct(formData: FormData) {
   const mainCategory = String(formData.get('mainCategory') ?? '').trim();
   const subcategory = String(formData.get('subcategory') ?? '').trim().toUpperCase();
   const productBrand = String(formData.get('productBrand') ?? '').trim();
-  const manufacturer = String(formData.get('manufacturer') ?? '').trim();
   const priceRaw = String(formData.get('price') ?? '').trim();
   const stockRaw = String(formData.get('stock') ?? '').trim();
   const availabilityStatus = String(formData.get('availabilityStatus') ?? 'available').trim();
@@ -53,7 +52,7 @@ export async function updateSellerProduct(formData: FormData) {
   if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) return fail('Do not enter a quantity for an out-of-stock or sold listing.');
   if (!['ETB', 'USD', 'EUR'].includes(currency)) return fail('Choose ETB, USD or EUR as the product currency.');
   if (specificationsRaw.length > 1500 || specifications.length > 30) return fail('Keep specifications within 1,500 characters and 30 lines.');
-  if (productBrand.length > 120 || manufacturer.length > 120) return fail('Product brand and manufacturer must be 120 characters or fewer.');
+  if (productBrand.length > 120) return fail('Product brand must be 120 characters or fewer.');
   if (newImages.length > 8 || newImages.some((url) => !isCloudinaryImageUrl(url))) {
     return fail('Add up to eight new product photos using the MUDAY image uploader.');
   }
@@ -93,7 +92,6 @@ export async function updateSellerProduct(formData: FormData) {
       main_category: mainCategory,
       subcategory,
       product_brand: productBrand || null,
-      manufacturer: manufacturer || null,
       price,
       currency,
       availability_status: availabilityStatus,
