@@ -8,8 +8,6 @@ export type SellerPreview = {
   name: string;
   photo_url: string | null;
   logo_url: string | null;
-  rating: number | null;
-  total_sales: number | null;
   is_verified: boolean | null;
   specialties: string[] | null;
   business_description: string | null;
@@ -19,7 +17,7 @@ export type SellerPreview = {
 };
 
 const SELLER_FIELDS =
-  'id,shop_name,business_category,logo_url,rating,total_sales,is_verified,specialties,business_description,established_year,followers_count,business_address';
+  'id,shop_name,business_category,logo_url,is_verified,specialties,business_description,established_year,followers_count,business_address';
 
 export async function getSellers(limit = 24): Promise<SellerPreview[]> {
   const supabase = await createClient();
@@ -27,7 +25,7 @@ export async function getSellers(limit = 24): Promise<SellerPreview[]> {
     .from('seller_profiles')
     .select(SELLER_FIELDS)
     .eq('approval_status', 'approved')
-    .order('rating', { ascending: false })
+    .order('established_year', { ascending: false, nullsFirst: false })
     .limit(limit);
 
   if (error) {
