@@ -15,10 +15,11 @@ export type SellerPreview = {
   business_description: string | null;
   established_year: number | null;
   followers_count: number | null;
+  business_address: Record<string, unknown> | null;
 };
 
 const SELLER_FIELDS =
-  'id,shop_name,business_category,logo_url,rating,total_sales,is_verified,specialties,business_description,established_year,followers_count';
+  'id,shop_name,business_category,logo_url,rating,total_sales,is_verified,specialties,business_description,established_year,followers_count,business_address';
 
 export async function getSellers(limit = 24): Promise<SellerPreview[]> {
   const supabase = await createClient();
