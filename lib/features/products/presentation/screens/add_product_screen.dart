@@ -35,6 +35,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _specificationsController = TextEditingController();
   final _priceController = TextEditingController();
   final _stockController = TextEditingController();
   final _styleController = TextEditingController();
@@ -146,6 +147,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       setState(() {
         _nameController.text = product.name;
         _descriptionController.text = product.description;
+        _specificationsController.text = product.specifications.join('\n');
         _priceController.text = product.price.toString();
         _stockController.text =
             product.countInStock < 0 ? '' : product.countInStock.toString();
@@ -194,6 +196,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
     final controllers = [
       _nameController,
       _descriptionController,
+      _specificationsController,
       _priceController,
       _stockController,
       _skuController,
@@ -411,6 +414,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _nameController.text = draft.name.trim();
       _manufacturerController.text = draft.manufacturer?.trim() ?? '';
       _descriptionController.text = draft.description;
+      _specificationsController.text = draft.specifications.join('\n');
       _priceController.text = draft.price ?? '';
       if (normalizedDraftBrand.isNotEmpty &&
           _availableBrands.contains(normalizedDraftBrand)) {
@@ -466,6 +470,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       id: _draftId ?? const Uuid().v4(),
       name: _nameController.text,
       description: _descriptionController.text,
+      specifications: _specificationsController.text.split('\n').map((line) => line.trim()).where((line) => line.isNotEmpty).toList(),
       price: _priceController.text.isNotEmpty ? _priceController.text : null,
       brand: _selectedBrand,
       manufacturer:
@@ -1681,6 +1686,19 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   const SizedBox(height: 16),
 
+                  EnhancedTextFormField(
+                    controller: _specificationsController,
+                    label: 'Product specifications (optional)',
+                    hint: 'Size: M; Colour: Black; Material: Cotton',
+                    helperText: 'One key: value detail per line. Add only attributes relevant to this product.',
+                    prefixIcon: const Icon(Icons.tune_outlined),
+                    keyboardType: TextInputType.multiline,
+                    minLines: 3,
+                    maxLines: 6,
+                    maxLength: 1500,
+                    textCapitalization: TextCapitalization.sentences,
+                  ),
+                  const SizedBox(height: 16),
                   // Description
                   EnhancedTextFormField(
                     controller: _descriptionController,
@@ -2306,6 +2324,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       final productData = {
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
+        'specifications': _specificationsController.text.split('\n').map((line) => line.trim()).where((line) => line.isNotEmpty).toList(),
         'price': double.parse(_priceController.text),
         'currency': _selectedCurrency,
         'pricingStrategy': _selectedPricingStrategy,
