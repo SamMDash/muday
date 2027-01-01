@@ -37,7 +37,8 @@ class ProductFormValidators {
     if (value == null || value.trim().isEmpty) {
       return 'Price is required';
     }
-    if (!RegExp(r'^\\d+(?:\\.\\d{1,2})?
+    try {
+      final price = double.parse(value.trim());
       if (!price.isFinite || price <= 0) {
         return 'Price must be greater than 0';
       }
