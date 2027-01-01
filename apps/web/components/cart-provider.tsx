@@ -17,6 +17,7 @@ export type CartLine = {
   currency: string;
   image: string | null;
   quantity: number;
+  availability?: 'unknown' | 'active' | 'out_of_stock' | 'unavailable';
 };
 
 type CartContextValue = {
@@ -67,7 +68,8 @@ function isValidLine(value: unknown): value is CartLine {
     typeof line.price === 'number' && Number.isFinite(line.price) && line.price >= 0 &&
     typeof line.currency === 'string' && /^[A-Z]{3}$/.test(line.currency) &&
     isSafeProductImage(line.image) &&
-    Number.isInteger(line.quantity) && (line.quantity as number) >= 1 && (line.quantity as number) <= 99;
+    Number.isInteger(line.quantity) && (line.quantity as number) >= 1 && (line.quantity as number) <= 99 &&
+    (line.availability === undefined || ['unknown', 'active', 'out_of_stock', 'unavailable'].includes(line.availability));
 }
 
 function read(): CartLine[] {
@@ -85,10 +87,37 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    setLines(read());
-    setReady(true);
+  const refreshAvailability = useCallback(async (saved: CartLine[]) => {
+    if (saved.length === 0) return;
+    const ids = [...new Set(saved.map((line) => line.id))];
+    try {
+      const response = await fetch(`/api/products/availability?ids=${encodeURIComponent(ids.join(','))}`, { cache: 'no-store' });
+      if (!response.ok) return;
+      const payload = await response.json() as { listings?: Array<{ id: string; status: string; listingState: string; availabilityStatus: string | null; countInStock: number | null }> };
+      const byId = new Map((payload.listings ?? []).map((listing) => [listing.id, listing]));
+      setLines((current) => current.map((line) => {
+        const listing = byId.get(line.id);
+        const availability = !listing || listing.status !== 'approved' || listing.listingState !== 'active'
+          ? 'unavailable'
+          : listing.availabilityStatus === 'sold' || listing.availabilityStatus === 'out_of_stock' || listing.countInStock === 0
+            ? 'out_of_stock'
+            : 'active';
+        return line.availability === availability ? line : { ...line, availability };
+      }));
+    } catch {
+      // Preserve saved selections if availability cannot be checked temporarily.
+    }
   }, []);
+
+  useEffect(() => {
+    const saved = read();
+    setLines(saved);
+    setReady(true);
+    void refreshAvailability(saved);
+    const onFocus = () => void refreshAvailability(read());
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refreshAvailability]);
 
   useEffect(() => {
     if (!ready) return;
@@ -114,7 +143,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               : item,
           );
         }
-        return [...current, { ...line, quantity: requestedQuantity }];
+        return [...current, { ...line, quantity: requestedQuantity, availability: 'active' }];
       });
     },
     [],
@@ -126,7 +155,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       quantity <= 0
         ? current.filter((item) => item.id !== id)
         : current.map((item) =>
-            item.id === id ? { ...item, quantity: Math.min(99, quantity) } : item,
+            item.id === id && quantity > item.quantity && item.availability !== 'active'
+            ? item
+            : item.id === id ? { ...item, quantity: Math.min(99, quantity) } : item,
           ),
     );
   }, []);
