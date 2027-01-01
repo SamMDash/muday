@@ -155,6 +155,14 @@ class ApiService {
     }
   }
 
+  // Public marketplace surfaces may only expose approved, active listings.
+  bool _isPublicCatalogueProduct(Product product) =>
+      product.status.toLowerCase() == 'approved' &&
+      product.listingState.toLowerCase() == 'active';
+
+  List<Product> _publicCatalogueProducts(Iterable<Product> products) =>
+      products.where(_isPublicCatalogueProduct).toList(growable: false);
+
   // Product-specific API methods
 
   /// Method to get products with pagination and caching
@@ -182,7 +190,7 @@ class ApiService {
         options: const CacheRetrievalOptions(logExpiration: false),
       );
       if (cachedProducts != null) {
-        return cachedProducts;
+        return _publicCatalogueProducts(cachedProducts);
       }
     }
 
@@ -211,8 +219,9 @@ class ApiService {
       }
 
       try {
-        final products =
-            productsList.map((product) => Product.fromJson(product)).toList();
+        final products = _publicCatalogueProducts(
+          productsList.map((product) => Product.fromJson(product)),
+        );
 
         // Save to cache using the unified CacheService
         if (useCache) {
@@ -240,7 +249,7 @@ class ApiService {
         );
 
         if (expiredCachedProducts != null) {
-          return expiredCachedProducts;
+          return _publicCatalogueProducts(expiredCachedProducts);
         }
       }
 
@@ -264,7 +273,7 @@ class ApiService {
         fromJson: Product.fromJson,
       );
 
-      if (cachedProduct != null) {
+      if (cachedProduct != null && _isPublicCatalogueProduct(cachedProduct)) {
         return cachedProduct;
       }
     }
@@ -277,6 +286,9 @@ class ApiService {
 
       try {
         final product = Product.fromJson(response.data);
+        if (!_isPublicCatalogueProduct(product)) {
+          throw StateError('This listing is no longer available.');
+        }
 
         // Save to cache using the unified CacheService
         if (useCache) {
@@ -301,7 +313,8 @@ class ApiService {
           options: const CacheRetrievalOptions(ignoreExpiration: true),
         );
 
-        if (expiredCachedProduct != null) {
+        if (expiredCachedProduct != null &&
+            _isPublicCatalogueProduct(expiredCachedProduct)) {
           return expiredCachedProduct;
         }
       }
