@@ -7,7 +7,6 @@ import '../../../../core/design/muday_glass_surface.dart';
 import '../../../auth/services/auth_service.dart';
 import 'package:zemen/core/web/web_layout_utils.dart';
 import 'package:zemen/features/shell/presentation/widgets/web_footer.dart';
-import 'package:zemen/features/sellers/presentation/providers/seller_fulfillment_provider.dart';
 
 /// Seller Dashboard Screen
 /// Main dashboard for sellers to manage their business
@@ -43,32 +42,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               ? AppDesignSystem.error
               : AppDesignSystem.warning);
 
-    final summaryAsync = ref.watch(sellerFulfillmentSummaryProvider);
-    final summary = summaryAsync.asData?.value;
-    final ordersCountStr = summaryAsync.isLoading || summary == null || summary['total_orders'] == null
-        ? '—'
-        : summary['total_orders'].toString();
-    final rawRevenueByCurrency = summary?['revenue_by_currency'];
-    final revenueEntries = rawRevenueByCurrency is Map
-        ? rawRevenueByCurrency.entries
-            .where((entry) => entry.value is num && (entry.value as num) > 0)
-            .toList()
-        : <MapEntry<dynamic, dynamic>>[];
-    revenueEntries.sort((a, b) {
-      final aCurrency = a.key.toString().toUpperCase();
-      final bCurrency = b.key.toString().toUpperCase();
-      if (aCurrency == 'ETB') return -1;
-      if (bCurrency == 'ETB') return 1;
-      return aCurrency.compareTo(bCurrency);
-    });
-    final salesStr = summaryAsync.isLoading || summary == null
-        ? '—'
-        : revenueEntries.isEmpty
-            ? '—'
-            : '${revenueEntries.first.key} ${(revenueEntries.first.value as num).toStringAsFixed(0)}'
-                '${revenueEntries.length > 1 ? ' +${revenueEntries.length - 1} more' : ''}';
-    final ratingVal = sellerProfile?['rating'];
-    final ratingStr = ratingVal is num && ratingVal > 0 ? ratingVal.toStringAsFixed(1) : '—';
+    const listingAccessLabel = 'Manage listings';
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -147,7 +121,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                           Expanded(
                             child: _buildStatCard(
                               context,
-                              icon: Icons.shopping_bag_outlined,
+                              icon: Icons.storefront_outlined,
                               label: 'Store status',
                               value: isVerified ? 'Live' : 'Setup',
                               color: AppDesignSystem.primary,
@@ -157,34 +131,10 @@ class SellerDashboardScreen extends ConsumerWidget {
                           Expanded(
                             child: _buildStatCard(
                               context,
-                              icon: Icons.shopping_cart_outlined,
-                              label: 'Orders',
-                              value: ordersCountStr,
+                              icon: Icons.inventory_2_outlined,
+                              label: 'Listing access',
+                              value: isVerified ? 'Enabled' : 'Pending',
                               color: AppDesignSystem.success,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: AppDesignSystem.spaceMD),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildStatCard(
-                              context,
-                              icon: Icons.star_outline,
-                              label: 'Rating',
-                              value: ratingStr,
-                              color: AppDesignSystem.warning,
-                            ),
-                          ),
-                          SizedBox(width: AppDesignSystem.spaceMD),
-                          Expanded(
-                            child: _buildStatCard(
-                              context,
-                              icon: Icons.monetization_on_outlined,
-                              label: 'Sales',
-                              value: salesStr,
-                              color: AppDesignSystem.info,
                             ),
                           ),
                         ],
@@ -231,26 +181,6 @@ class SellerDashboardScreen extends ConsumerWidget {
                         subtitle: isVerified ? 'View and edit your product listings' : 'Review your existing listings and moderation status',
                         onTap: () {
                           context.pushNamed('manageProducts');
-                        },
-                      ),
-                      SizedBox(height: AppDesignSystem.spaceSM),
-                      _buildQuickActionCard(
-                        context,
-                        icon: Icons.receipt_long_outlined,
-                        title: 'View Orders',
-                        subtitle: 'Check and process customer orders',
-                        onTap: () {
-                          context.pushNamed('sellerOrders');
-                        },
-                      ),
-                      SizedBox(height: AppDesignSystem.spaceSM),
-                      _buildQuickActionCard(
-                        context,
-                        icon: Icons.query_stats_rounded,
-                        title: 'Sales & Analytics',
-                        subtitle: 'Review confirmed sales and order performance',
-                        onTap: () {
-                          context.pushNamed('sellerAnalytics');
                         },
                       ),
                       SizedBox(height: AppDesignSystem.spaceSM),
