@@ -86,8 +86,8 @@ export default async function ProductPage({
           : sellerPhoneDigits;
 
   const specs: Array<[string, string]> = [
-    ['Category', prettify(product.brand)],
-    ['Subcategory', prettify(product.category)],
+    ['Category', prettify(product.main_category ?? product.brand)],
+    ['Subcategory', prettify(product.subcategory ?? product.category)],
     ['Brand', product.product_brand ?? ''],
     ['Material', prettify(product.material)],
     ['SKU', product.sku ?? ''],
@@ -137,10 +137,10 @@ export default async function ProductPage({
             <Link href="/" className="hover:text-accent">Home</Link>
             <span aria-hidden>/</span>
             <Link href="/products" className="hover:text-accent">Products</Link>
-            {product.brand && (
+            {(product.main_category ?? product.brand) && (
               <>
                 <span aria-hidden>/</span>
-                <span>{prettify(product.brand)}</span>
+                <span>{prettify(product.main_category ?? product.brand)}</span>
               </>
             )}
             <span aria-hidden>/</span>
