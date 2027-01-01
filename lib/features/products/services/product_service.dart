@@ -204,9 +204,14 @@ class ProductService {
 
       if (_currentUserId != requestUserId) return [];
       final List<dynamic> data = response;
-      final products = data.map((json) => Product.fromJson(json)).toList();
+      final products = data
+          .map((json) => Product.fromJson(json))
+          .where((product) =>
+              product.status.toLowerCase() == 'approved' &&
+              product.listingState.toLowerCase() == 'active')
+          .toList(growable: false);
 
-      // Commit the remote page to SQLite before exposing it to consumers.
+      // Commit only public, active catalogue items to SQLite before exposing them.
       await _repository.syncProducts(products, expectedUserId: requestUserId);
       if (_currentUserId != requestUserId) return [];
       return products;
@@ -222,6 +227,7 @@ class ProductService {
         }
         final pageItems = filterAndPageCachedProducts(
           cached,
+          filter: ProductFilter(status: 'approved'),
           page: page,
           limit: limit,
         );
@@ -659,7 +665,9 @@ class ProductService {
       if (_currentUserId != requestUserId) {
         throw StateError('The authenticated account changed while loading the product.');
       }
-      if (cached != null) {
+      if (cached != null &&
+          cached.status.toLowerCase() == 'approved' &&
+          cached.listingState.toLowerCase() == 'active') {
         unawaited(_refreshCachedProductById(id, requestUserId));
         return cached;
       }
@@ -678,7 +686,13 @@ class ProductService {
   Future<Product> _fetchProductByIdRemote(String id, String requestUserId) async {
     try {
       final response =
-          await _client.from('products').select('*').eq('id', id).single();
+          await _client
+              .from('products')
+              .select('*')
+              .eq('id', id)
+              .eq('status', 'approved')
+              .eq('listing_state', 'active')
+              .single();
       if (_currentUserId != requestUserId) {
         throw StateError('The authenticated account changed while loading the product.');
       }
@@ -704,6 +718,10 @@ class ProductService {
         throw StateError('The authenticated account changed while loading the product.');
       }
       final product = Product.fromJson(productJson);
+      if (product.status.toLowerCase() != 'approved' ||
+          product.listingState.toLowerCase() != 'active') {
+        throw StateError('This listing is no longer available.');
+      }
       await _repository.syncProducts([product], expectedUserId: requestUserId);
       return product;
     } catch (e) {
@@ -715,7 +733,10 @@ class ProductService {
         id,
         expectedUserId: requestUserId,
       );
-      if (_currentUserId == requestUserId && cached != null) return cached;
+      if (_currentUserId == requestUserId &&
+          cached != null &&
+          cached.status.toLowerCase() == 'approved' &&
+          cached.listingState.toLowerCase() == 'active') return cached;
       rethrow;
     }
   }
@@ -724,7 +745,7 @@ class ProductService {
   Future<List<Product>> fetchOnSaleProducts({int limit = 10}) async {
     try {
       final result = await fetchProducts(
-        filter: ProductFilter(onSaleOnly: true),
+        filter: ProductFilter(onSaleOnly: true, status: 'approved'),
         limit: limit,
       );
       return (result['products'] as List<Product>);
@@ -752,7 +773,7 @@ class ProductService {
       if (_currentUserId != requestUserId) return [];
       logger.w('fetchTrendingProducts failed, falling back to cache: $e');
       try {
-        final cached = await getCachedProducts();
+        final cached = await getCachedProducts(filter: ProductFilter(status: 'approved'));
         if (_currentUserId != requestUserId) return [];
         return TrendingAlgorithm.rankTrending(
           cached,
@@ -772,7 +793,7 @@ class ProductService {
     int limit = 20,
   }) async {
     final result = await fetchProducts(
-      filter: ProductFilter(categoryIds: [categoryId]),
+      filter: ProductFilter(categoryIds: [categoryId], status: 'approved'),
       page: page,
       limit: limit,
     );
