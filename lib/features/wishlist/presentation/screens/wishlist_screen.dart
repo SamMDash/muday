@@ -687,7 +687,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
 
     if (!mounted) return;
     final message = keptUnavailable > 0
-        ? '$moved item(s) moved. $keptUnavailable unavailable listing(s) remain saved in your wishlist.'
+        ? '$moved item(s) moved. $keptUnavailable item(s) could not be moved and remain saved in your wishlist.'
         : '$moved item(s) moved to your selection.';
     AppSnackBar.show(
       context,
