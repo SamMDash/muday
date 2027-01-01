@@ -258,7 +258,10 @@ class Product {
 
   String get availabilityLabel {
     if (availabilityStatus == 'sold') return 'Sold';
-    if (availabilityStatus == 'out_of_stock') return 'Out of stock';
+    if (availabilityStatus == 'out_of_stock' ||
+        (availabilityStatus == 'available' && countInStock == 0)) {
+      return 'Out of stock';
+    }
     if (availabilityStatus == 'limited') {
       return countInStock > 0 ? 'Limited quantity · $countInStock available' : 'Limited quantity';
     }
