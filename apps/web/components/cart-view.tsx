@@ -8,7 +8,7 @@ import { useWishlist } from '@/components/wishlist-provider';
 import { ArrowIcon } from '@/components/icons';
 
 export function CartView() {
-  const { lines, count, subtotal, currency, setQuantity, remove, ready } = useCart();
+  const { lines, count, setQuantity, remove, ready } = useCart();
   const { has: isWishlisted, toggle: toggleWishlist } = useWishlist();
 
   if (!ready) {
