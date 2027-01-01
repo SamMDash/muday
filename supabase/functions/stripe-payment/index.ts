@@ -30,12 +30,7 @@ serve(async (req) => {
     // Signed webhooks are still allowed through so existing transactions can
     // be reconciled if the feature is disabled after launch.
     const isWebhookRequest = req.headers.has("stripe-signature");
-    const productPaymentsEnabled =
-      Deno.env.get("PRODUCT_PAYMENTS_ENABLED")?.trim().toLowerCase() === "true";
-    const stripeEnabled =
-      Deno.env.get("STRIPE_ENABLED")?.trim().toLowerCase() === "true";
-
-    if (!isWebhookRequest && (!productPaymentsEnabled || !stripeEnabled)) {
+    if (!isWebhookRequest) {
       return jsonResponse({
         error: "Online product payments are currently disabled.",
         code: "PRODUCT_PAYMENTS_DISABLED",
