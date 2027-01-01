@@ -1,6 +1,6 @@
 # Terms of Service — MUDAY
 
-**Last Updated**: December 23, 2026  
+**Last Updated**: January 1, 2027  
 **Effective Date**: August 30, 2026
 
 ---
@@ -13,10 +13,11 @@ Welcome to **MUDAY** ("we," "our," or "us"). By creating an account, downloading
 
 ## 2. Description of the Platform
 
-MUDAY is a multi-vendor e-commerce marketplace platform that connects Ethiopian artisans, designers, sellers, and creators with buyers worldwide. 
+MUDAY is a product-listing and discovery marketplace that connects Ethiopian artisans, designers, independent sellers, and creators with buyers.
 
-- **Our Services Include**: Providing product listing catalog tools, search and discovery features, buyer-seller messaging, order management, and digital marketplace infrastructure.
-- **Transactions**: Sellers are independent third parties responsible for product quality, inventory and fulfillment. MUDAY currently provides discovery, communication and order-management tools but does not process card payments through Stripe or Telebirr for physical marketplace goods. Buyers and sellers must follow the payment and fulfillment instructions presented for their order.
+- **Our Services Include**: Product listings, seller profiles, search and discovery, buyer-seller communication, and buyer tools such as a saved shortlist (bag) and wishlist.
+- **Independent Exchanges**: Sellers are independent third parties responsible for their products, descriptions, availability and asking prices. Buyers and sellers contact one another and independently agree on product details, final price, payment method, exchange location and timing.
+- **No Managed Product Transactions**: MUDAY does not act as the seller, create or manage product orders, collect or transfer product payments, provide delivery or courier services, arrange handovers, or process product returns and refunds. Adding a product to the bag or wishlist does not create an order, reserve stock or trigger payment. MUDAY provides the platform for discovery and communication; it is not a party to the sale between users.
 
 ---
 
@@ -43,7 +44,7 @@ MUDAY may offer an optional paid membership that unlocks additional marketplace 
 - You can manage or cancel your subscription at any time through your Apple ID Subscriptions settings (iOS) or Google Play Subscriptions settings (Android).
 
 ### 4.3 Refund Policy
-Refund requests for in-app memberships are handled under the applicable Apple App Store or Google Play refund policies. MUDAY does not currently collect card payments for physical marketplace goods; buyers should follow the order-specific instructions shown in the marketplace and contact the seller about product or fulfillment concerns. Contact MUDAY support if you need help using the platform.
+Refund requests for in-app memberships are handled under the applicable Apple App Store or Google Play refund policies. MUDAY does not collect or manage payments for products listed on the marketplace and does not operate a product-order, delivery, return or refund process. Buyers and sellers must resolve product payment, exchange, return and refund arrangements directly with one another. MUDAY may review reports about misuse of the platform, but does not guarantee the outcome of an independent exchange.
 
 ---
 
