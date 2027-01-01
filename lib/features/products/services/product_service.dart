@@ -199,6 +199,8 @@ class ProductService {
       final response = await _client
           .from('products')
           .select('*')
+          .eq('status', 'approved')
+          .eq('listing_state', 'active')
           .range(from, to)
           .order('created_at', ascending: false);
 
