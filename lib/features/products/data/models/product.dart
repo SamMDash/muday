@@ -109,7 +109,7 @@ class Product {
       score += 6.0;
     }
 
-    if (countInStock <= 5) {
+    if (countInStock > 0 && countInStock <= 5) {
       score += 6.0;
     }
 
@@ -250,7 +250,8 @@ class Product {
 
   /// Returns true if the product is in stock
   bool get isInStock =>
-      availabilityStatus == 'available' || availabilityStatus == 'limited';
+      availabilityStatus == 'available' ||
+      (availabilityStatus == 'limited' && countInStock > 0);
 
   Product({
     required this.id,
