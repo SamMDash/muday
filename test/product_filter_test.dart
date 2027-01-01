@@ -83,7 +83,7 @@ void main() {
         'description': 'A product used to test listing visibility.',
         'price': 100,
         'status': 'approved',
-        'listing_state': 'active',
+        'listingState': 'active',
       });
       final paused = Product.fromJson({
         '_id': 'prod-paused',
