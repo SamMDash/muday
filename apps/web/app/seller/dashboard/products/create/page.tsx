@@ -125,8 +125,17 @@ export default async function CreateSellerProductPage({
                 <label className={labelClass}>Currency <span className="text-danger">*</span>
                   <select name="currency" defaultValue="ETB" className={fieldClass}><option value="ETB">ETB · Ethiopian Birr</option><option value="USD">USD · US Dollar</option></select>
                 </label>
-                <label className={labelClass}>Available stock <span className="text-danger">*</span>
-                  <input name="stock" type="number" required min="0" step="1" defaultValue="1" className={fieldClass} />
+                <label className={labelClass}>Availability <span className="text-danger">*</span>
+                  <select name="availabilityStatus" defaultValue="available" className={fieldClass}>
+                    <option value="available">Available</option>
+                    <option value="limited">Limited quantity</option>
+                    <option value="out_of_stock">Out of stock</option>
+                    <option value="sold">Sold</option>
+                  </select>
+                </label>
+                <label className={labelClass}>Exact quantity (optional)
+                  <input name="stock" type="number" min="1" step="1" placeholder="Leave blank if unspecified" className={fieldClass} />
+                  <span className="mt-1 block text-xs font-normal text-muted">Required for Limited quantity. Leave blank for Available when you do not track an exact count.</span>
                 </label>
               </div>
             </section>
