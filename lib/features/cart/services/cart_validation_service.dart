@@ -31,8 +31,10 @@ class CartItemValidationResult {
   bool get exceedsStock => availableStock > 0 && item.quantity > availableStock;
 
   /// True when the listing is available and any declared quantity is respected.
-  bool get isValid => availableStock != 0 &&
+  bool get isValid => !isListingUnavailable && availableStock != 0 &&
       (availableStock < 0 || item.quantity <= availableStock);
+
+  bool get isUnavailable => isListingUnavailable || isOutOfStock;
 
   /// Suggested quantity uses the normal cart cap when exact stock is unknown.
   int get suggestedQuantity => availableStock < 0 ? 99 : availableStock;
@@ -40,6 +42,7 @@ class CartItemValidationResult {
   const CartItemValidationResult({
     required this.item,
     required this.availableStock,
+    this.isListingUnavailable = false,
   });
 }
 
@@ -51,9 +54,9 @@ class CartValidationResult {
   /// Whether ALL items are valid.
   bool get isValid => itemResults.every((r) => r.isValid);
 
-  /// Items that are completely out of stock.
+  /// Items that are sold, out of stock, hidden, or deleted.
   List<CartItemValidationResult> get outOfStockItems =>
-      itemResults.where((r) => r.isOutOfStock).toList();
+      itemResults.where((r) => r.isUnavailable).toList();
 
   /// Items where the requested quantity exceeds available stock.
   List<CartItemValidationResult> get exceededStockItems =>
@@ -92,27 +95,41 @@ class CartValidationService {
 
       final response = await _client
           .from('products')
-          .select('id, count_in_stock, availability_status')
+          .select('id, status, listing_state, count_in_stock, availability_status')
           .inFilter('id', productIds);
 
-      // Build a map: productId → availableStock
-      final stockMap = <String, int>{};
+      // Keep the full row so listing visibility and stock are validated
+      // together. RLS hides paused/pending/rejected/deleted rows from buyers.
+      final productMap = <String, Map<String, dynamic>>{};
       for (final row in (response as List<dynamic>)) {
         final id = row['id']?.toString() ?? '';
-        final availability = row['availability_status']?.toString();
-        final rawStock = row['count_in_stock'];
-        final stock =
-            availability == 'out_of_stock' || availability == 'sold'
-                ? 0
-                : rawStock == null
-                    ? (availability == 'limited' ? 0 : -1)
-                    : (rawStock as num).toInt();
-        if (id.isNotEmpty) stockMap[id] = stock;
+        if (id.isNotEmpty) productMap[id] = Map<String, dynamic>.from(row);
       }
 
       final itemResults = cartItems.map((item) {
-        final stock = stockMap[item.productId] ?? item.countInStock;
-        return CartItemValidationResult(item: item, availableStock: stock);
+        final row = productMap[item.productId];
+        if (row == null) {
+          return CartItemValidationResult(
+            item: item,
+            availableStock: 0,
+            isListingUnavailable: true,
+          );
+        }
+        final status = row['status']?.toString().toLowerCase();
+        final listingState = row['listing_state']?.toString().toLowerCase();
+        final hidden = status != 'approved' || listingState != 'active';
+        final availability = row['availability_status']?.toString();
+        final rawStock = row['count_in_stock'];
+        final stock = availability == 'out_of_stock' || availability == 'sold'
+            ? 0
+            : rawStock == null
+                ? (availability == 'limited' ? 0 : -1)
+                : (rawStock as num).toInt();
+        return CartItemValidationResult(
+          item: item,
+          availableStock: hidden ? 0 : stock,
+          isListingUnavailable: hidden,
+        );
       }).toList();
 
       return CartValidationResult(itemResults: itemResults);
@@ -137,9 +154,8 @@ class CartValidationService {
     return result.itemResults.first;
   }
 
-  /// Returns `true` if the cart can proceed to checkout (all items in stock
-  /// and within their available quantities).
-  Future<bool> canCheckout(List<CartItem> cartItems) async {
+  /// Returns true when every saved listing is currently visible and its declared stock is respected.
+  Future<bool> canUseAsAvailableSelection(List<CartItem> cartItems) async {
     final result = await validateCart(cartItems);
     return result.isValid;
   }
