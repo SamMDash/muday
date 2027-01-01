@@ -253,6 +253,15 @@ class Product {
       availabilityStatus == 'available' ||
       (availabilityStatus == 'limited' && countInStock > 0);
 
+  String get availabilityLabel {
+    if (availabilityStatus == 'sold') return 'Sold';
+    if (availabilityStatus == 'out_of_stock') return 'Out of stock';
+    if (availabilityStatus == 'limited') {
+      return countInStock > 0 ? 'Limited quantity · $countInStock available' : 'Limited quantity';
+    }
+    return 'Available';
+  }
+
   Product({
     required this.id,
     required this.name,
