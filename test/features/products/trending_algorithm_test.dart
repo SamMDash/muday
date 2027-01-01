@@ -75,6 +75,57 @@ void main() {
       expect(ranked.first.id, equals('trending'));
     });
 
+    test('Excludes paused listings from trending results', () {
+      final active = Product(
+        id: 'active',
+        name: 'Active product',
+        description: 'Visible',
+        price: 20,
+        category: 'Clothing',
+        brand: 'Muday',
+        images: const [],
+        rating: 4,
+        numReviews: 10,
+        reviews: const [],
+        countInStock: 5,
+        status: 'approved',
+      );
+      final paused = Product(
+        id: 'paused',
+        name: 'Paused product',
+        description: 'Hidden',
+        price: 20,
+        category: 'Clothing',
+        brand: 'Muday',
+        images: const [],
+        rating: 5,
+        numReviews: 100,
+        reviews: const [],
+        countInStock: 5,
+        status: 'approved',
+        listingState: 'paused',
+      );
+      final pending = Product(
+        id: 'pending',
+        name: 'Pending product',
+        description: 'Awaiting moderation',
+        price: 20,
+        category: 'Clothing',
+        brand: 'Muday',
+        images: const [],
+        rating: 5,
+        numReviews: 100,
+        reviews: const [],
+        countInStock: 5,
+        status: 'pending',
+      );
+
+      final ranked = TrendingAlgorithm.rankTrending([active, paused, pending]);
+      expect(ranked.map((product) => product.id), ['active']);
+      expect(TrendingAlgorithm.calculateScore(paused), 0);
+      expect(TrendingAlgorithm.calculateScore(pending), 0);
+    });
+
     test('Handles out-of-stock items properly', () {
       final outOfStockProduct = Product(
         id: 'oos',
