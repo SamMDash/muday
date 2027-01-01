@@ -40,6 +40,7 @@ export async function createSellerProduct(formData: FormData) {
   const stockRaw = String(formData.get('stock') ?? '').trim();
   const availabilityStatus = String(formData.get('availabilityStatus') ?? 'available').trim();
   const currency = String(formData.get('currency') ?? 'ETB').trim().toUpperCase();
+  const pricingStrategy = String(formData.get('pricingStrategy') ?? 'fixed').trim();
   const sku = String(formData.get('sku') ?? '').trim();
   const imageUrls = formData.getAll('imageUrls').map(String).filter(Boolean);
   const price = Number(priceRaw);
@@ -59,6 +60,7 @@ export async function createSellerProduct(formData: FormData) {
   if (availabilityStatus === 'available' && stockRaw && (!Number.isSafeInteger(stock) || Number(stock) <= 0)) fail('For Available, leave quantity blank or enter a positive whole number.');
   if ((availabilityStatus === 'out_of_stock' || availabilityStatus === 'sold') && stockRaw) fail('Do not enter a quantity for an out-of-stock or sold listing.');
   if (!['ETB', 'USD', 'EUR'].includes(currency)) fail('Choose ETB, USD or EUR as the product currency.');
+  if (!['fixed', 'negotiable'].includes(pricingStrategy)) fail('Choose a valid price arrangement.');
   if (specificationsRaw.length > 1500 || specifications.length > 30) fail('Keep specifications within 1,500 characters and 30 lines.');
   if (productBrand.length > 120 || sku.length > 80) fail('Product brand must be 120 characters or fewer; SKU must be 80 characters or fewer.');
   if (imageUrls.length < 1 || imageUrls.length > 8 || imageUrls.some((url) => !isCloudinaryImageUrl(url))) {
@@ -84,6 +86,7 @@ export async function createSellerProduct(formData: FormData) {
     specifications,
     price,
     currency,
+    pricing_strategy: pricingStrategy,
     brand: mainCategory,
     category: subcategory,
     main_category: mainCategory,
