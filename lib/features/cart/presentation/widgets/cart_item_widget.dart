@@ -816,7 +816,7 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                   child: ElevatedButton(
                     onPressed:
                         selectedQuantity > 0
-                            ? () {
+                            ? () async {
                               final cartNotifier = ref.read(
                                 cartProviderNotifier.notifier,
                               );
@@ -824,10 +824,17 @@ class _EditItemSheetState extends ConsumerState<_EditItemSheet> {
                                 color: [selectedColor],
                                 quantity: selectedQuantity,
                               );
-                              cartNotifier.removeFromCart(
-                                widget.item.productId,
-                              );
-                              cartNotifier.addToCart(updatedItem);
+                              final updated = await cartNotifier.updateCartItem(updatedItem);
+                              if (!mounted) return;
+                              if (!updated) {
+                                AppSnackBar.show(
+                                  context,
+                                  message: 'This listing could not be verified. Your saved item was not changed.',
+                                  backgroundColor: AppDesignSystem.error,
+                                  duration: const Duration(seconds: 3),
+                                );
+                                return;
+                              }
                               Navigator.pop(context);
                               AppSnackBar.show(
                                 context,
