@@ -30,7 +30,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
 
   // Filter options
   bool _verifiedOnly = false;
-  SortOption _sortBy = SortOption.rating;
+  SortOption _sortBy = SortOption.newest;
 
   static final List<String> _supportedCategories =
       SellerService.supportedCategories;
@@ -107,12 +107,6 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
 
       // Apply sorting
       switch (_sortBy) {
-        case SortOption.rating:
-          filtered.sort((a, b) => b.rating.compareTo(a.rating));
-          break;
-        case SortOption.sales:
-          filtered.sort((a, b) => b.totalSales.compareTo(a.totalSales));
-          break;
         case SortOption.name:
           filtered.sort((a, b) => a.businessName.compareTo(b.businessName));
           break;
@@ -389,10 +383,6 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
 
   String _getSortLabel() {
     switch (_sortBy) {
-      case SortOption.rating:
-        return 'Top Rated';
-      case SortOption.sales:
-        return 'Best Sellers';
       case SortOption.name:
         return 'A-Z';
       case SortOption.newest:
@@ -442,10 +432,6 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
 
   String _getSortOptionLabel(SortOption option) {
     switch (option) {
-      case SortOption.rating:
-        return 'Top Rated';
-      case SortOption.sales:
-        return 'Best Sellers';
       case SortOption.name:
         return 'Name (A-Z)';
       case SortOption.newest:
@@ -737,24 +723,7 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
                                 ),
                               ],
                               const Spacer(),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  if (seller.totalSales > 0)
-                                    Text('${seller.totalSales} sales', style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                                  if (seller.rating > 0)
-                                    Row(
-                                      children: [
-                                        Icon(Icons.star_rounded, size: 14, color: AppDesignSystem.warmGold),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          seller.rating.toStringAsFixed(1),
-                                          style: AppDesignSystem.labelSmall.copyWith(fontWeight: FontWeight.w800),
-                                        ),
-                                      ],
-                                    ),
-                                ],
-                              ),
+
                             ],
                           ),
                         ),
@@ -771,4 +740,4 @@ class _AllSellersScreenState extends ConsumerState<AllSellersScreen> {
   }
 }
 
-enum SortOption { rating, sales, name, newest }
+enum SortOption { name, newest }
