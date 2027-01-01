@@ -71,6 +71,16 @@ export function CartView() {
                   </p>
                 </div>
 
+                {line.availability === 'unavailable' || line.availability === 'out_of_stock' ? (
+                  <p className="text-xs font-medium text-danger" role="status">
+                    {line.availability === 'unavailable'
+                      ? 'This listing is paused, under review, or no longer available. Your saved item is kept here.'
+                      : 'This listing is sold or out of stock. Your saved item is kept here.'}
+                  </p>
+                ) : line.availability === 'unknown' || !line.availability ? (
+                  <p className="text-xs text-muted" role="status">Checking current listing availability…</p>
+                ) : null}
+
                 <div className="mt-auto flex items-center gap-3">
                   <div className="cart-quantity flex h-10 items-center rounded-full border border-line" aria-label={`Quantity for ${line.name}`}>
                     <button
@@ -86,7 +96,8 @@ export function CartView() {
                       type="button"
                       onClick={() => setQuantity(line.id, line.quantity + 1)}
                       aria-label={`Increase quantity of ${line.name}`}
-                      className="grid size-10 place-items-center rounded-full text-ink hover:bg-surface-variant"
+                      disabled={line.availability !== 'active'}
+                      className="grid size-10 place-items-center rounded-full text-ink hover:bg-surface-variant disabled:cursor-not-allowed disabled:opacity-35"
                     >
                       +
                     </button>
