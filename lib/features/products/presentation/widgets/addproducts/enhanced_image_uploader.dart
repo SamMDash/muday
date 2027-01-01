@@ -313,24 +313,34 @@ class _EnhancedImageUploaderState extends ConsumerState<EnhancedImageUploader> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Image preview
-            FutureBuilder<Uint8List>(
-              future: _images[index].readAsBytes(),
-              builder: (context, snapshot) {
-                if (snapshot.hasData) {
-                  return Image.memory(snapshot.data!, fit: BoxFit.cover);
-                } else if (snapshot.hasError) {
+            // Image preview supports both saved remote photos and new local files.
+            if (_images[index].isRemote)
+              Image.network(
+                _images[index].url!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  color: AppDesignSystem.surfaceContainerHigh,
+                  child: const Center(child: Icon(Icons.error_outline)),
+                ),
+              )
+            else
+              FutureBuilder<Uint8List>(
+                future: _images[index].file!.readAsBytes(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasData) {
+                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
+                  } else if (snapshot.hasError) {
+                    return Container(
+                      color: AppDesignSystem.surfaceContainerHigh,
+                      child: const Center(child: Icon(Icons.error_outline)),
+                    );
+                  }
                   return Container(
-                    color: AppDesignSystem.surfaceContainerHigh,
-                    child: const Center(child: Icon(Icons.error_outline)),
+                    color: AppDesignSystem.surfaceContainer,
+                    child: const Center(child: CircularProgressIndicator()),
                   );
-                }
-                return Container(
-                  color: AppDesignSystem.surfaceContainer,
-                  child: const Center(child: CircularProgressIndicator()),
-                );
-              },
-            ),
+                },
+              ),
 
             // Overlay with controls
             Container(
