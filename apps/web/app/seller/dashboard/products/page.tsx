@@ -126,6 +126,7 @@ export default async function SellerProductsPage({
                       <select name="currency" defaultValue={product.currency ?? 'ETB'} className={fieldClass}>
                         <option value="ETB">ETB · Ethiopian Birr</option>
                         <option value="USD">USD · US Dollar</option>
+                        <option value="EUR">EUR · Euro</option>
                       </select>
                     </label>
                     <label className="text-xs font-semibold text-muted">Availability
