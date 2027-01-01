@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { hasPurchased } from '@/lib/data/reviews';
 
 export async function submitReview(formData: FormData) {
   const productId = String(formData.get('productId') ?? '').trim();
@@ -40,8 +39,6 @@ export async function submitReview(formData: FormData) {
     .eq('id', user.id)
     .maybeSingle();
 
-  const verified = await hasPurchased(productId, user.id);
-
   const { error } = await supabase.from('reviews').upsert(
     {
       product_id: productId,
@@ -50,7 +47,6 @@ export async function submitReview(formData: FormData) {
       rating,
       title,
       comment,
-      is_verified_purchase: verified,
     },
     { onConflict: 'product_id,user_id' },
   );
