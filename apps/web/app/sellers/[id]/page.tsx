@@ -7,7 +7,6 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { ProductTile } from '@/components/product-tile';
 import { getViewer } from '@/lib/auth';
-import { StarIcon } from '@/components/icons';
 
 export async function generateMetadata({
   params,
@@ -101,12 +100,6 @@ export default async function SellerPage({ params, searchParams }: { params: Pro
                 )}
               </div>
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                {seller.rating ? (
-                  <span className="flex items-center gap-1">
-                    <StarIcon className="size-3.5 text-gold" />
-                    <span className="tnum font-medium text-ink">{Number(seller.rating).toFixed(1)}</span>
-                  </span>
-                ) : null}
                 {seller.established_year && <span>Since {seller.established_year}</span>}
                 <span>{products.length} {products.length === 1 ? 'piece' : 'pieces'}</span>
               </p>
