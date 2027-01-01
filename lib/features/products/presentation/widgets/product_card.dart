@@ -217,9 +217,6 @@ class ProductCardState extends ConsumerState<ProductCard>
     final sellerName = widget.product?.sellerName?.trim();
     if (sellerName != null && sellerName.isNotEmpty) return sellerName;
 
-    final manufacturer = widget.manufacturer.trim();
-    if (manufacturer.isNotEmpty) return manufacturer;
-
     return 'Seller';
   }
 
