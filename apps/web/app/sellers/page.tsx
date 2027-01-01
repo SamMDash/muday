@@ -6,7 +6,6 @@ import { getSellers } from '@/lib/data/sellers';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { getViewer } from '@/lib/auth';
-import { StarIcon } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Discover shops',
@@ -18,7 +17,7 @@ export default async function SellersPage({
 }: {
   searchParams: Promise<{ shop?: string; q?: string; category?: string; verified?: string; sort?: string }>;
 }) {
-  const { shop, q = '', category = '', verified = '', sort = 'rating' } = await searchParams;
+  const { shop, q = '', category = '', verified = '', sort = 'newest' } = await searchParams;
   if (shop) redirect(`/sellers/${shop}`);
 
   const [user, allSellers] = await Promise.all([getViewer(), getSellers(100)]);
@@ -36,11 +35,10 @@ export default async function SellersPage({
   const sorted = [...filtered].sort((a, b) => {
     if (sort === 'name') return a.shop_name.localeCompare(b.shop_name);
     if (sort === 'newest') return (b.established_year ?? 0) - (a.established_year ?? 0);
-    if (sort === 'sales') return (b.total_sales ?? 0) - (a.total_sales ?? 0);
-    return (b.rating ?? 0) - (a.rating ?? 0);
+    return (b.established_year ?? 0) - (a.established_year ?? 0);
   });
   const hasFilters = Boolean(query || category || verified === 'true');
-  const featured = !hasFilters && sort === 'rating' ? sorted[0] : undefined;
+  const featured = !hasFilters && sort === 'newest' ? sorted[0] : undefined;
   const visibleSellers = featured ? sorted.slice(1) : sorted;
 
   return (
@@ -73,15 +71,8 @@ export default async function SellersPage({
               <span className="mt-1 block font-display text-2xl leading-tight text-heading group-hover:text-accent">
                 {featured.shop_name}
               </span>
-              <span className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
-                {featured.rating ? (
-                  <>
-                    <StarIcon className="size-3 text-gold" />
-                    <span className="tnum">{Number(featured.rating).toFixed(1)}</span>
-                    <span>·</span>
-                  </>
-                ) : null}
-                {featured.specialties?.[0] ? <span>· {featured.specialties[0]}</span> : null}
+              <span className="mt-1.5 block text-xs text-muted">
+                {featured.specialties?.[0] ?? featured.business_category ?? 'Independent shop'}
               </span>
             </span>
             <span className="inline-flex h-11 items-center rounded-full border border-line bg-surface-variant px-5 text-sm font-semibold text-heading transition-colors group-hover:border-accent group-hover:text-accent">
@@ -105,10 +96,8 @@ export default async function SellersPage({
           <label className="block">
             <span className="mb-1.5 block text-[11px] font-semibold text-muted">Sort by</span>
             <select name="sort" defaultValue={sort} className="h-11 w-full rounded-full border border-line bg-bg px-4 text-sm text-ink outline-none focus:border-accent">
-              <option value="rating">Top rated</option>
-              <option value="sales">Best selling</option>
-              <option value="name">Shop name</option>
               <option value="newest">Established recently</option>
+              <option value="name">Shop name</option>
             </select>
           </label>
           <div className="flex h-11 items-center gap-2">
@@ -173,16 +162,7 @@ export default async function SellersPage({
                       {seller.is_verified && (
                         <span className="mt-1 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-accent">Verified</span>
                       )}
-                      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                        {seller.rating ? (
-                          <>
-                            <StarIcon className="size-3 text-gold" />
-                            <span className="tnum">{Number(seller.rating).toFixed(1)}</span>
-                            <span>·</span>
-                          </>
-                        ) : null}
 
-                      </p>
                     </div>
                   </div>
 
