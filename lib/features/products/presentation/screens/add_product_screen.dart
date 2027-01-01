@@ -2352,10 +2352,6 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'productBrand': _productBrandController.text.trim().isEmpty
             ? null
             : _productBrandController.text.trim(),
-        'manufacturer':
-            _manufacturerController.text.trim().isEmpty
-                ? null
-                : _manufacturerController.text.trim(),
         'category': selectedCategory,
         'countInStock': parsedStock,
         'availabilityStatus': _selectedAvailabilityStatus,
