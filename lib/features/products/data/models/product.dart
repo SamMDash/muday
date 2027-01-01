@@ -18,6 +18,7 @@ class Product {
   final String subcategory;
   final String? productBrand;
   @Deprecated('Legacy listing field; use productBrand for an actual product brand.')
+  @Deprecated('Legacy listing field; use productBrand for an actual product brand.')
   final String manufacturer;
   final String pricingStrategy; // Pricing strategy: fixed/dynamic/negotiable
   final String section; // Section within the category
