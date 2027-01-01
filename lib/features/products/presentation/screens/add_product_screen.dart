@@ -45,6 +45,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
   // Enhanced product information controllers
   final _manufacturerController = TextEditingController();
+  final _productBrandController = TextEditingController();
 
   // Advanced pricing controllers (kept for draft compatibility)
   final _wholeSalePriceController = TextEditingController();
@@ -158,6 +159,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         _discountController.text = product.discountPercentage.toString();
         _skuController.text = product.sku ?? '';
         _manufacturerController.text = product.manufacturer;
+        _productBrandController.text = product.productBrand ?? '';
         // For images: we'll need to handle existing images later
         // For now, just mark as loading complete
         _isPublishing = false;
@@ -196,6 +198,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _stockController,
       _skuController,
       _manufacturerController,
+      _productBrandController,
       _wholeSalePriceController,
       _bulkPrice1Controller,
       _bulkQuantity1Controller,
@@ -812,6 +815,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
 
     // Enhanced product information controllers
     _manufacturerController.dispose();
+    _productBrandController.dispose();
     _stockController.dispose();
 
     // Advanced pricing controllers
@@ -1665,6 +1669,18 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                   ),
                   const SizedBox(height: 16),
 
+                  EnhancedTextFormField(
+                    controller: _productBrandController,
+                    label: 'Product brand (optional)',
+                    hint: 'Enter the actual brand name, if applicable',
+                    helperText: 'Leave blank for handmade, unbranded, or locally made products.',
+                    prefixIcon: const Icon(Icons.sell_outlined),
+                    keyboardType: TextInputType.text,
+                    maxLength: 120,
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  const SizedBox(height: 16),
+
                   // Description
                   EnhancedTextFormField(
                     controller: _descriptionController,
@@ -2294,6 +2310,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
         'currency': _selectedCurrency,
         'pricingStrategy': _selectedPricingStrategy,
         'brand': selectedBrand,
+        'mainCategory': selectedBrand,
+        'subcategory': selectedCategory,
+        'productBrand': _productBrandController.text.trim().isEmpty
+            ? null
+            : _productBrandController.text.trim(),
         'manufacturer':
             _manufacturerController.text.trim().isEmpty
                 ? null
