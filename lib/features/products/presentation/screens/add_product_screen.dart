@@ -1807,7 +1807,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                         _updateFormProgress();
                       });
                     },
-                    maxImages: 10,
+                    maxImages: 8,
                     title: 'Product Photos',
                   ),
                 ],
