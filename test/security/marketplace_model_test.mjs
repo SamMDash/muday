@@ -44,15 +44,15 @@ test('database migration disables order creation, settlement and fulfilment writ
   assert.match(migration, /DROP POLICY IF EXISTS "Users can insert their own orders"/);
   assert.match(migration, /DROP POLICY IF EXISTS "Users and admins can update orders"/);
   assert.match(migration, /DROP POLICY IF EXISTS "Sellers can update own fulfillments"/);
-  assert.match(migration, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\\.orders/);
-  assert.match(migration, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\\.order_fulfillments/);
-  assert.match(migration, /record_and_fulfill_stripe_event[\\s\\S]*FROM PUBLIC, anon, authenticated;/);
+  assert.match(migration, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.orders/);
+  assert.match(migration, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.order_fulfillments/);
+  assert.match(migration, /record_and_fulfill_stripe_event[\s\S]*FROM PUBLIC, anon, authenticated;/);
 });
 
 test('web buyer and seller transaction routes no longer render order workflows', () => {
-  assert.match(checkoutRoute, /redirect\\('\\/cart'\\)/);
+  assert.match(checkoutRoute, /redirect\('\/cart'\)/);
   assert.match(buyerOrdersRoute, /redirect\\('\\/cart'\\)/);
-  assert.match(sellerOrdersRoute, /redirect\\('\\/seller\\/dashboard'\\)/);
+  assert.match(sellerOrdersRoute, /redirect\('\/seller\/dashboard'\)/);
   assert.match(sellerAnalyticsRoute, /redirect\\('\\/seller\\/dashboard'\\)/);
   assert.doesNotMatch(sellerDashboard, /total_orders|revenue_by_currency|fulfillment/);
   assert.doesNotMatch(flutterDashboard, /sellerFulfillmentSummaryProvider|View Orders|Sales & Analytics/);
@@ -62,7 +62,7 @@ test('web buyer and seller transaction routes no longer render order workflows',
 test('cart remains a shortlist and wishlist remains available without checkout or delivery totals', () => {
   assert.match(cart, /Your shortlist/);
   assert.match(cart, /contact its seller/);
-  assert.doesNotMatch(cart, /href="\\/checkout"|Continue to checkout|Delivery charges|Items subtotal/);
+  assert.doesNotMatch(cart, /href="\/checkout"|Continue to checkout|Delivery charges|Items subtotal/);
   assert.match(wishlist, /wishlist/);
 });
 
