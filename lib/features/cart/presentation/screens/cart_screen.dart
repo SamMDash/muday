@@ -326,7 +326,6 @@ class _CartScreenState extends ConsumerState<CartScreen>
                                             ),
 
                                             const SizedBox(height: 16),
-                                            const CouponInputWidget(),
                                             const SizedBox(height: 24),
 
                                       // Tab bar and recommendations
