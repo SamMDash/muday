@@ -5,7 +5,7 @@
 -- Seller registration/membership billing is intentionally unaffected.
 
 REVOKE ALL ON FUNCTION public.create_order_with_inventory(JSONB, JSONB, TEXT, TEXT, UUID)
-  FROM PUBLIC, anon, authenticated;
+  FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.update_seller_fulfillment_status(UUID, TEXT, TEXT, TEXT, TEXT)
   FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.confirm_direct_settlement(UUID, TEXT, TEXT, TEXT)
@@ -16,6 +16,21 @@ REVOKE ALL ON FUNCTION public.review_order_return(UUID, TEXT, TEXT)
   FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.restock_received_order_return(UUID)
   FROM PUBLIC, anon, authenticated;
+
+-- The legacy RLS policies also allowed direct client writes that bypassed the
+-- RPC boundary. Keep historical SELECT access, but close all direct write paths.
+DROP POLICY IF EXISTS "Users can insert their own orders" ON public.orders;
+DROP POLICY IF EXISTS "Users and admins can update orders" ON public.orders;
+DROP POLICY IF EXISTS "Sellers can update own fulfillments" ON public.order_fulfillments;
+
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.orders
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.order_fulfillments
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.direct_settlement_confirmations
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE INSERT, UPDATE, DELETE ON TABLE public.order_returns
+  FROM PUBLIC, anon, authenticated, service_role;
 
 COMMENT ON TABLE public.orders IS
   'Legacy historical order records retained for compatibility. New product orders are disabled; buyers and sellers arrange exchange independently.';
