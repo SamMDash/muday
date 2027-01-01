@@ -112,6 +112,7 @@ export async function updateSellerProduct(formData: FormData) {
   revalidatePath('/seller/dashboard');
   revalidatePath('/seller/dashboard/products');
   revalidatePath('/products');
+  revalidatePath(`/product/${productId}`);
   redirect('/seller/dashboard/products?updated=1');
 }
 
@@ -146,7 +147,7 @@ export async function setSellerProductListingState(formData: FormData) {
 
   const { error } = await supabase
     .from('products')
-    .update({ listing_state: listingState })
+    .update({ listing_state: listingState, updated_at: new Date().toISOString() })
     .eq('id', productId)
     .eq('seller_id', user.id);
 
@@ -155,5 +156,6 @@ export async function setSellerProductListingState(formData: FormData) {
   revalidatePath('/seller/dashboard');
   revalidatePath('/seller/dashboard/products');
   revalidatePath('/products');
+  revalidatePath(`/product/${productId}`);
   redirect('/seller/dashboard/products?updated=1');
 }
