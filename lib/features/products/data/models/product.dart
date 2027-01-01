@@ -433,7 +433,7 @@ class Product {
         isBestseller: json['isBestseller'] ?? json['is_bestseller'] ?? false,
         isOnSale: json['isOnSale'] ?? json['is_on_sale'] ?? false,
         status: json['status']?.toString() ?? 'pending',
-        listingState: json['listing_state']?.toString() ?? 'active',
+        listingState: (json['listingState'] ?? json['listing_state'])?.toString() ?? 'active',
         sellerId:
             json['sellerId']?.toString() ??
             json['seller_id']?.toString() ??
