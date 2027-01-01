@@ -839,7 +839,29 @@ class _MobileDetailState extends ConsumerState<_MobileDetail> {
                             ),
                           ),
                           _AboutBlock(product: product),
-                          const _SizeGuideLink(),
+                          Row(
+          children: [
+            Icon(
+              product.isInStock ? Icons.check_circle_outline : Icons.info_outline,
+              size: 16,
+              color: product.isInStock
+                  ? AppDesignSystem.success
+                  : AppDesignSystem.error,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              product.availabilityLabel,
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: product.isInStock
+                    ? AppDesignSystem.success
+                    : AppDesignSystem.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const _SizeGuideLink(),
                           _SpecsBlock(product: product),
                           _CareBlock(product: product),
                           const SizedBox(height: 24),
@@ -2006,6 +2028,28 @@ class _DesktopBuyPanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
+        Row(
+          children: [
+            Icon(
+              product.isInStock ? Icons.check_circle_outline : Icons.info_outline,
+              size: 16,
+              color: product.isInStock
+                  ? AppDesignSystem.success
+                  : AppDesignSystem.error,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              product.availabilityLabel,
+              style: AppDesignSystem.bodySmall.copyWith(
+                color: product.isInStock
+                    ? AppDesignSystem.success
+                    : AppDesignSystem.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
         const _SizeGuideLink(),
         const SizedBox(height: 20),
         Row(
