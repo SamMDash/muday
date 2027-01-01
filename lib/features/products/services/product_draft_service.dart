@@ -142,6 +142,7 @@ class ProductDraft {
   final String id;
   final String name;
   final String description;
+  final List<String> specifications;
   final String? price;
   final String? brand;
   final String? manufacturer;
@@ -163,6 +164,7 @@ class ProductDraft {
     required this.id,
     required this.name,
     required this.description,
+    this.specifications = const [],
     this.price,
     this.brand,
     this.manufacturer,
@@ -187,6 +189,7 @@ class ProductDraft {
       'id': id,
       'name': name,
       'description': description,
+      'specifications': specifications,
       'price': price,
       'brand': brand,
       'manufacturer': manufacturer,
@@ -211,6 +214,7 @@ class ProductDraft {
       id: json['id'] as String,
       name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
+      specifications: (json['specifications'] as List<dynamic>?)?.map((v) => v.toString()).toList() ?? [],
       price: json['price'] as String?,
       brand: json['brand'] as String?,
       manufacturer: json['manufacturer'] as String?,
@@ -238,6 +242,7 @@ class ProductDraft {
   ProductDraft copyWith({
     String? name,
     String? description,
+    List<String>? specifications,
     String? price,
     String? brand,
     String? manufacturer,
@@ -258,6 +263,7 @@ class ProductDraft {
       id: id,
       name: name ?? this.name,
       description: description ?? this.description,
+      specifications: specifications ?? this.specifications,
       price: price ?? this.price,
       brand: brand ?? this.brand,
       manufacturer: manufacturer ?? this.manufacturer,
