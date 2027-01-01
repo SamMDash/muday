@@ -159,4 +159,8 @@ class CartValidationService {
     final result = await validateCart(cartItems);
     return result.isValid;
   }
+
+  @Deprecated('Use canUseAsAvailableSelection; MUDAY does not process checkout.')
+  Future<bool> canCheckout(List<CartItem> cartItems) =>
+      canUseAsAvailableSelection(cartItems);
 }
