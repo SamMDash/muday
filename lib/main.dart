@@ -57,7 +57,6 @@ import 'shared/presentation/screens/legal_document_screen.dart';
 import 'features/sellers/presentation/screens/seller_profile_screen.dart';
 import 'features/sellers/presentation/screens/all_sellers_screen.dart';
 import 'features/sellers/presentation/screens/seller_dashboard_screen.dart';
-import 'features/sellers/presentation/screens/seller_analytics_screen.dart';
 import 'package:zemen/app/config/config.dart';
 import 'package:zemen/core/persistence/image_cache_manager.dart';
 import 'package:zemen/core/services/cache/cache_service.dart';
@@ -975,11 +974,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Product exchange is arranged independently; there is no seller order workflow.
       GoRoute(path: '/seller/orders', redirect: (context, state) => '/seller/dashboard'),
-      GoRoute(
-        path: '/seller/analytics',
-        name: 'sellerAnalytics',
-        builder: (context, state) => const SellerAnalyticsScreen(),
-      ),
+      // Product sales analytics are not part of MUDAY's marketplace model.
+      GoRoute(path: '/seller/analytics', redirect: (context, state) => '/seller/dashboard'),
       // Product Management Routes
       GoRoute(
         path: '/manage/products',
