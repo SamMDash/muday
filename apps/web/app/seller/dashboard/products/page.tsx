@@ -89,7 +89,7 @@ export default async function SellerProductsPage({
                     <h2 className="font-semibold text-heading">{product.name}</h2>
                     <p className="mt-1 text-xs text-muted">Product ID · {product.id.slice(0, 8).toUpperCase()}</p>
                   </div>
-                  <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase ${statusClass(product.status ?? 'pending')}`}>{product.status ?? 'pending'}</span>
+                  <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase ${statusClass(product.status ?? 'pending')}`}>{product.status === 'approved' && product.listing_state === 'paused' ? 'approved · paused' : product.status ?? 'pending'}</span>
                 </div>
                 <form action={updateSellerProduct} className="space-y-4">
                   <input type="hidden" name="productId" value={product.id} />
