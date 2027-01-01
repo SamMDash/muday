@@ -57,8 +57,8 @@ class ProductFormValidators {
     if (value == null || value.trim().isEmpty) return null;
     try {
       final stock = int.parse(value);
-      if (stock < 0) {
-        return 'Stock cannot be negative';
+      if (stock <= 0) {
+        return 'Enter a quantity above zero, or choose Out of stock';
       }
       return null;
     } catch (e) {
