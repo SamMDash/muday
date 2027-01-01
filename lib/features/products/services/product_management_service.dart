@@ -41,7 +41,7 @@ class ProductManagementService {
     return profile != null && profile['role'] == 'admin';
   }
 
-  Future<void> _ensureCanManageProduct(String productId) async {
+  Future<Map<String, dynamic>> _ensureCanManageProduct(String productId) async {
     final user = _client.auth.currentUser;
     if (user == null) {
       throw Exception('Not authenticated');
@@ -49,7 +49,7 @@ class ProductManagementService {
 
     final product = await _client
         .from('products')
-        .select('seller_id')
+        .select('seller_id, status, listing_state')
         .eq('id', productId)
         .maybeSingle();
 
@@ -58,9 +58,9 @@ class ProductManagementService {
     }
 
     final sellerId = product['seller_id'] as String?;
-    if (sellerId == user.id) return;
+    if (sellerId == user.id) return Map<String, dynamic>.from(product);
 
-    if (await _isCurrentUserAdmin()) return;
+    if (await _isCurrentUserAdmin()) return Map<String, dynamic>.from(product);
 
     throw Exception('You can only manage your own products');
   }
@@ -172,6 +172,11 @@ class ProductManagementService {
       // from the product form.
       preparedData.remove('id');
       preparedData.remove('rejection_reason');
+      if (!isAdmin && ['approved', 'rejected'].contains(existingProduct['status'])) {
+        // Seller edits must return moderated listings to the review queue.
+        preparedData['status'] = 'pending';
+        preparedData['rejection_reason'] = null;
+      }
       preparedData.remove('created_at');
       preparedData.remove('updated_at');
 
@@ -194,7 +199,8 @@ class ProductManagementService {
     Map<String, dynamic> productData,
   ) async {
     try {
-      await _ensureCanManageProduct(productId);
+      final existingProduct = await _ensureCanManageProduct(productId);
+      final isAdmin = await _isCurrentUserAdmin();
       final preparedData = _prepareProductData(productData);
       // Moderation and ownership fields are changed only through dedicated,
       // authorized workflows; ordinary seller edits cannot change them.
@@ -222,6 +228,24 @@ class ProductManagementService {
       logger.e('Update product error in Supabase: $e');
       rethrow;
     }
+  }
+
+  /// Pause or reactivate a seller-owned listing without changing its moderation state or stock.
+  Future<Product> setListingState(String productId, String listingState) async {
+    if (!{'active', 'paused'}.contains(listingState)) {
+      throw ArgumentError.value(listingState, 'listingState', 'Unsupported listing state');
+    }
+    await _ensureCanManageProduct(productId);
+    final response = await _client
+        .from('products')
+        .update({
+          'listing_state': listingState,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('id', productId)
+        .select()
+        .single();
+    return Product.fromJson(response);
   }
 
   /// Delete a product
