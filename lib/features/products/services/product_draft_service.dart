@@ -147,6 +147,7 @@ class ProductDraft {
   final String? manufacturer;
   final String? sku;
   final String? stock;
+  final String availabilityStatus;
   final String? discount;
   final String pricingStrategy;
   final bool isNewArrival;
@@ -167,6 +168,7 @@ class ProductDraft {
     this.manufacturer,
     this.sku,
     this.stock,
+    this.availabilityStatus = 'available',
     this.discount,
     this.pricingStrategy = 'fixed',
     this.isNewArrival = true,
@@ -190,6 +192,7 @@ class ProductDraft {
       'manufacturer': manufacturer,
       'sku': sku,
       'stock': stock,
+      'availabilityStatus': availabilityStatus,
       'discount': discount,
       'pricingStrategy': pricingStrategy,
       'isNewArrival': isNewArrival,
@@ -213,6 +216,7 @@ class ProductDraft {
       manufacturer: json['manufacturer'] as String?,
       sku: json['sku'] as String?,
       stock: json['stock'] as String?,
+      availabilityStatus: json['availabilityStatus'] as String? ?? 'available',
       discount: json['discount'] as String?,
       pricingStrategy: json['pricingStrategy'] as String? ?? 'fixed',
       isNewArrival: json['isNewArrival'] as bool? ?? true,
@@ -239,6 +243,7 @@ class ProductDraft {
     String? manufacturer,
     String? sku,
     String? stock,
+    String? availabilityStatus,
     String? discount,
     String? pricingStrategy,
     bool? isNewArrival,
@@ -258,6 +263,7 @@ class ProductDraft {
       manufacturer: manufacturer ?? this.manufacturer,
       sku: sku ?? this.sku,
       stock: stock ?? this.stock,
+      availabilityStatus: availabilityStatus ?? this.availabilityStatus,
       discount: discount ?? this.discount,
       pricingStrategy: pricingStrategy ?? this.pricingStrategy,
       isNewArrival: isNewArrival ?? this.isNewArrival,
