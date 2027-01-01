@@ -474,6 +474,17 @@ class ProductCardState extends ConsumerState<ProductCard>
                   child: _buildBadge('HOT', AppDesignSystem.warning),
                 ),
               if (widget.isNew) _buildBadge('NEW', AppDesignSystem.primary),
+              if (widget.product != null && !widget.product!.isInStock)
+                _buildBadge(
+                  widget.product!.availabilityStatus == 'sold'
+                      ? 'SOLD'
+                      : 'OUT OF STOCK',
+                  AppDesignSystem.error,
+                ),
+              if (widget.product != null &&
+                  widget.product!.availabilityStatus == 'limited' &&
+                  widget.product!.countInStock > 0)
+                _buildBadge('LIMITED STOCK', AppDesignSystem.warning),
             ],
           ),
         ),
@@ -561,7 +572,8 @@ class ProductCardState extends ConsumerState<ProductCard>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (widget.onAddToCart != null)
+              if (widget.onAddToCart != null &&
+                  (widget.product?.isInStock ?? true))
                 _buildActionButton(
                   icon: Icons.shopping_bag_outlined,
                   onPressed: widget.onAddToCart,
