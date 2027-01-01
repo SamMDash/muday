@@ -127,6 +127,8 @@ class ProductService {
       if (filter.onSaleOnly == true && !product.isOnSale && (product.discount ?? 0) <= 0) return false;
       if (filter.status != null && filter.status!.isNotEmpty &&
           product.status.toLowerCase() != filter.status!.toLowerCase()) return false;
+      if (filter.status?.toLowerCase() == 'approved' &&
+          product.listingState.toLowerCase() != 'active') return false;
       return true;
     }).toList();
 
@@ -173,7 +175,9 @@ class ProductService {
       }
       final pageProducts = result['products'] as List<Product>;
       approved.addAll(
-        pageProducts.where((product) => product.status.toLowerCase() == 'approved'),
+        pageProducts.where((product) =>
+            product.status.toLowerCase() == 'approved' &&
+            product.listingState.toLowerCase() == 'active'),
       );
       totalPages = (result['pages'] as num?)?.toInt() ?? page;
       page++;
@@ -271,6 +275,9 @@ class ProductService {
         }
         if (filter.status != null && filter.status!.isNotEmpty) {
           query = query.eq('status', filter.status!);
+          if (filter.status!.toLowerCase() == 'approved') {
+            query = query.eq('listing_state', 'active');
+          }
         }
         if (filter.minPrice != null) {
           query = query.gte('price', filter.minPrice!);
