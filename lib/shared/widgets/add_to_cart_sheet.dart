@@ -319,12 +319,12 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
                   height: 50,
                   child: ElevatedButton(
                     onPressed: _canAddToCart()
-                        ? () {
+                        ? () async {
                             if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
                               showRegistrationFeeModalSheet(context);
                               return;
                             }
-                            _addToCart();
+                            await _addToCart();
                           }
                         : null,
                     style: ElevatedButton.styleFrom(
@@ -379,7 +379,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
     return selectedQuantity > 0 && (fullProduct?.isInStock ?? false);
   }
 
-  void _addToCart() {
+  Future<void> _addToCart() async {
     final authState = ref.read(authServiceProvider);
     if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
       showRegistrationFeeModalSheet(context);
@@ -409,11 +409,21 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       isNew: prod.isNewArrival,
     );
 
-    cartNotifier.addToCart(cartItem);
+    final added = await cartNotifier.addToCart(cartItem);
+    if (!mounted) return;
+    if (!added) {
+      AppSnackBar.show(
+        context,
+        message: 'This listing is no longer available. It has not been added.',
+        backgroundColor: AppDesignSystem.error,
+        duration: const Duration(seconds: 3),
+      );
+      return;
+    }
     Navigator.pop(context);
     AppSnackBar.show(
       context,
-      message: 'Added to cart',
+      message: 'Added to your selection',
       duration: const Duration(seconds: 2),
     );
   }
