@@ -62,7 +62,14 @@ export default async function ProductPage({
   const images = (product.images ?? []).filter(Boolean);
   const cover = productImage(product);
   const gallery = cover && !images.includes(cover) ? [cover, ...images] : images;
-  const inStock = (product.count_in_stock ?? 0) > 0;
+  const inStock =
+    product.availability_status === 'available'
+      ? product.count_in_stock !== 0
+      : product.availability_status === 'limited'
+        ? (product.count_in_stock ?? 0) > 0
+        : product.availability_status
+          ? false
+          : product.count_in_stock == null || product.count_in_stock > 0;
   const onSale = product.is_on_sale || (product.discount ?? 0) > 0;
 
   const specs: Array<[string, string]> = [
