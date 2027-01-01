@@ -13,25 +13,27 @@ class CartItemStockWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (validationResult == null || validationResult!.isValid) {
+    if (validationResult == null || (validationResult!.isValid && validationResult!.isVerified)) {
       return const SizedBox.shrink();
     }
 
     final isUnavailable = validationResult!.isListingUnavailable;
     final isOutOfStock = validationResult!.isOutOfStock;
-    final text = isUnavailable
-        ? 'LISTING NO LONGER AVAILABLE — IT MAY BE PAUSED, UNDER REVIEW, OR REMOVED'
-        : isOutOfStock
-            ? 'SOLD OR OUT OF STOCK'
-            : 'ONLY ${validationResult!.availableStock} LEFT IN STOCK (SAVED: ${validationResult!.item.quantity})';
+    final text = !validationResult!.isVerified
+        ? 'CURRENT LISTING STATUS COULD NOT BE VERIFIED — RETRY WHEN ONLINE'
+        : isUnavailable
+            ? 'LISTING NO LONGER AVAILABLE — IT MAY BE PAUSED, UNDER REVIEW, OR REMOVED'
+            : isOutOfStock
+                ? 'SOLD OR OUT OF STOCK'
+                : 'ONLY ${validationResult!.availableStock} LEFT IN STOCK (SAVED: ${validationResult!.item.quantity})';
 
-    final textColor = validationResult!.isUnavailable
+    final textColor = validationResult!.isUnavailable && validationResult!.isVerified
         ? AppDesignSystem.error
         : AppDesignSystem.warning;
-    final containerColor = validationResult!.isUnavailable
+    final containerColor = validationResult!.isUnavailable && validationResult!.isVerified
         ? AppDesignSystem.errorContainer.withValues(alpha: 0.8)
         : AppDesignSystem.warningContainer.withValues(alpha: 0.8);
-    final icon = validationResult!.isUnavailable
+    final icon = validationResult!.isUnavailable && validationResult!.isVerified
         ? Icons.error_outline_rounded
         : Icons.warning_amber_rounded;
 
@@ -94,9 +96,12 @@ class CartValidationBanner extends StatelessWidget {
     final hasUnavailable = validationResult.itemResults.any((r) => r.isListingUnavailable);
     final count = validationResult.invalidItems.length;
 
-    final message = hasUnavailable
-        ? '$count saved listing(s) are no longer publicly available or have a stock issue. Keep them saved, or remove them; contact actions are disabled until a listing is active again.'
-        : 'Some saved listings exceed their currently reported stock. Reduce quantities or confirm availability directly with the sellers.';
+    final hasUnverified = validationResult.itemResults.any((r) => !r.isVerified);
+    final message = hasUnverified
+        ? 'Current listing availability could not be verified for some saved items. Their saved details are retained; reconnect and refresh before increasing quantities or contacting sellers.'
+        : hasUnavailable
+            ? '$count saved listing(s) are no longer publicly available or have a stock issue. Keep them saved, or remove them; contact actions are disabled until a listing is active again.'
+            : 'Some saved listings exceed their currently reported stock. Reduce quantities or confirm availability directly with the sellers.';
 
     return Container(
       margin: const EdgeInsets.all(16),
