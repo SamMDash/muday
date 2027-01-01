@@ -94,10 +94,10 @@ export default async function SellerProductsPage({
                   <input type="hidden" name="productId" value={product.id} />
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="text-xs font-semibold text-muted sm:col-span-2">Product name
-                      <input name="name" required maxLength={200} defaultValue={product.name} className={fieldClass} />
+                      <input name="name" required minLength={3} maxLength={160} defaultValue={product.name} className={fieldClass} />
                     </label>
                     <label className="text-xs font-semibold text-muted sm:col-span-2">Description
-                      <textarea name="description" required minLength={20} maxLength={5000} rows={4} defaultValue={product.description ?? ''} className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-normal text-ink outline-none focus:border-accent" />
+                      <textarea name="description" required minLength={20} maxLength={2000} rows={4} defaultValue={product.description ?? ''} className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-normal text-ink outline-none focus:border-accent" />
                     </label>
                     <label className="text-xs font-semibold text-muted">Main category
                       <select name="mainCategory" required defaultValue={product.main_category ?? product.brand ?? ''} className={fieldClass}>
@@ -160,10 +160,10 @@ export default async function SellerProductsPage({
                   <SellerImageUploader
                     name="imageUrls"
                     title="Add replacement or additional photos"
-                    description={`Add up to ${Math.max(0, 8 - (Array.isArray(product.images) ? product.images.length : 0))} additional photos · JPG, PNG, WebP or AVIF · 3 MB maximum each.`}
+                    description="Add replacement or additional photos · JPG, PNG, WebP or AVIF · 3 MB maximum each. The saved listing can contain up to eight photos."
                     folder="products"
                     preset="product"
-                    maxFiles={Math.max(0, 8 - (Array.isArray(product.images) ? product.images.length : 0))}
+                    maxFiles={8}
                     maxFileSizeMb={3}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-3">
