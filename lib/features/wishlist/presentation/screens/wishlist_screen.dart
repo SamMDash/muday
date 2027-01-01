@@ -561,7 +561,7 @@ class WishlistScreenState extends ConsumerState<WishlistScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'You can save items, but moving them to bag requires payment.',
+                              'You can save items now. Moving them to your bag is available after account registration is complete.',
                               style: AppDesignSystem.bodySmall.copyWith(
                                 color: AppDesignSystem.heading.withValues(alpha: 0.75),
                               ),
