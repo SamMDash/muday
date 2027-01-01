@@ -7,7 +7,6 @@ import { CATEGORIES } from '@/lib/catalogue';
 
 const ACCOUNT_LINKS = [
   { href: '/account', label: 'My account' },
-  { href: '/orders', label: 'My orders' },
   { href: '/wishlist', label: 'Wishlist' },
   { href: '/cart', label: 'My bag' },
 ];
@@ -269,7 +268,7 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
             <div className="mt-auto border-t border-line-light px-5 py-5">
               <p className="font-display text-sm text-heading">Made in Ethiopia. Shared with the world.</p>
               <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                Free delivery in Addis Ababa over 5,000 ETB. Prices in Ethiopian Birr.
+                Buyers and sellers arrange payment and exchange directly. Prices are confirmed with each seller.
               </p>
             </div>
           </div>
