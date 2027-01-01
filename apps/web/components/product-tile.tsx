@@ -71,9 +71,9 @@ export function ProductTile({ product, tall = false }: { product: ProductCard; t
       </div>
 
       <Link href={productHref(product)} className="mt-3 block space-y-1.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
-        {product.category && (
+        {(product.subcategory ?? product.category) && (
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-2">
-            {prettify(product.category)}
+            {prettify(product.subcategory ?? product.category)}
           </p>
         )}
         <h3 className="line-clamp-2 font-sans text-[14px] font-medium leading-snug tracking-normal text-ink transition-colors group-hover:text-accent sm:text-[15px]">
