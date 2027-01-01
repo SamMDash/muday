@@ -141,6 +141,12 @@ export default async function SellerProductsPage({
                         <option value="EUR">EUR · Euro</option>
                       </select>
                     </label>
+                    <label className="text-xs font-semibold text-muted">Price arrangement
+                      <select name="pricingStrategy" defaultValue={product.pricing_strategy ?? 'fixed'} className={fieldClass}>
+                        <option value="fixed">Fixed price</option>
+                        <option value="negotiable">Negotiable</option>
+                      </select>
+                    </label>
                     <label className="text-xs font-semibold text-muted">Availability
                       <select name="availabilityStatus" defaultValue={product.availability_status ?? (product.count_in_stock === null ? 'available' : Number(product.count_in_stock) > 0 ? 'available' : 'out_of_stock')} className={fieldClass}>
                         <option value="available">Available</option>
