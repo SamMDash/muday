@@ -198,6 +198,13 @@ class CartItemWidget extends ConsumerWidget {
     WidgetRef ref,
     BuildContext context,
   ) {
+    final liveValidation = ref.watch(cartValidationProvider).maybeWhen(
+      data: (result) => result.itemResults.where(
+        (entry) => entry.item.productId == item.productId,
+      ).firstOrNull,
+      orElse: () => null,
+    );
+    final listingUnavailable = liveValidation?.isUnavailable ?? false;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -239,6 +246,7 @@ class CartItemWidget extends ConsumerWidget {
                 tooltip: 'Increase quantity',
                 onTap: () => cartNotifier.increaseQuantity(item.productId),
                 isPrimary: true,
+                enabled: !listingUnavailable,
               ),
             ],
           ),
@@ -270,6 +278,7 @@ class CartItemWidget extends ConsumerWidget {
     required VoidCallback onTap,
     required String tooltip,
     bool isPrimary = false,
+    bool enabled = true,
   }) {
     return Semantics(
       button: true,
@@ -277,7 +286,7 @@ class CartItemWidget extends ConsumerWidget {
       child: Tooltip(
         message: tooltip,
         child: InkWell(
-          onTap: onTap,
+          onTap: enabled ? onTap : null,
           borderRadius: BorderRadius.circular(20),
           child: SizedBox(
             width: 44,
@@ -290,7 +299,7 @@ class CartItemWidget extends ConsumerWidget {
               child: Icon(
                 icon,
                 size: 18,
-                color: isPrimary ? AppDesignSystem.darkOnPrimary : AppDesignSystem.heading,
+                color: (isPrimary ? AppDesignSystem.darkOnPrimary : AppDesignSystem.heading).withValues(alpha: enabled ? 1 : 0.35),
               ),
             ),
           ),
