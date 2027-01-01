@@ -19,7 +19,7 @@ const flutterDashboard = read('lib/features/sellers/presentation/screens/seller_
 const flutterRoutes = read('lib/main.dart');
 const wishlist = read('apps/web/components/wishlist-view.tsx');
 
- test('product checkout is hard-disabled while signed legacy webhooks remain supported', () => {
+test('product checkout is hard-disabled while signed legacy webhooks remain supported', () => {
   assert.match(stripe, /if \(!isWebhookRequest\)/);
   assert.match(stripe, /PRODUCT_PAYMENTS_DISABLED/);
   assert.doesNotMatch(stripe, /PRODUCT_PAYMENTS_ENABLED/);
@@ -50,7 +50,7 @@ test('web buyer and seller transaction routes no longer render order workflows',
   assert.match(sellerAnalyticsRoute, /redirect\\('\\/seller\\/dashboard'\\)/);
   assert.doesNotMatch(sellerDashboard, /total_orders|revenue_by_currency|fulfillment/);
   assert.doesNotMatch(flutterDashboard, /sellerFulfillmentSummaryProvider|View Orders|Sales & Analytics/);
-  assert.match(flutterRoutes, /path: '\\/orders',[\\s\\S]*redirect: \(context, state\) => '\\/cart'/);
+  assert.ok(flutterRoutes.includes("GoRoute(path: '/orders', redirect: (context, state) => '/cart')"));
 });
 
 test('cart remains a shortlist and wishlist remains available without checkout or delivery totals', () => {
