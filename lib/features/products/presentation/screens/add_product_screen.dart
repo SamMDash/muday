@@ -1490,6 +1490,16 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             (value == null || value.trim().isEmpty)) {
                           return 'Enter the limited quantity available';
                         }
+                        if (_selectedAvailabilityStatus == 'available' &&
+                            value != null &&
+                            value.trim().isNotEmpty &&
+                            (int.tryParse(value.trim()) ?? 0) <= 0) {
+                          return 'Enter a positive quantity or leave it blank.';
+                        }
+                        if (_selectedAvailabilityStatus == 'limited' &&
+                            (int.tryParse(value?.trim() ?? '') ?? 0) <= 0) {
+                          return 'Enter a quantity greater than zero.';
+                        }
                         return ProductFormValidators.validateStock(value);
                       },
                       required: _selectedAvailabilityStatus == 'limited',
@@ -2323,9 +2333,11 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       // originalPrice removed; pricing handled via 'price' and 'discount'
 
       final parsedStock =
-          _stockController.text.trim().isNotEmpty
-              ? int.tryParse(_stockController.text.trim())
-              : null;
+          _selectedAvailabilityStatus == 'out_of_stock' || _selectedAvailabilityStatus == 'sold'
+              ? 0
+              : (_stockController.text.trim().isNotEmpty
+                  ? int.tryParse(_stockController.text.trim())
+                  : null);
 
       final productData = {
         'name': _nameController.text.trim(),
