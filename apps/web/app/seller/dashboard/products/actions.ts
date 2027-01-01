@@ -185,5 +185,7 @@ export async function deleteSellerProduct(formData: FormData) {
   revalidatePath('/seller/dashboard/products');
   revalidatePath('/products');
   revalidatePath('/product/' + productId);
+  revalidatePath('/sellers');
+  revalidatePath('/sellers/' + user.id);
   redirect('/seller/dashboard/products?deleted=1');
 }
