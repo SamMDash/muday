@@ -76,6 +76,49 @@ void main() {
     prefs = await SharedPreferences.getInstance();
   });
 
+  group('Cart item inventory parsing', () {
+    test('keeps an unspecified available quantity as unknown', () {
+      final item = CartItem.fromJson({
+        '_id': 'cart-unknown',
+        'product': {
+          'id': 'prod-unknown',
+          'name': 'Unknown stock listing',
+          'price': 100,
+          'availability_status': 'available',
+        },
+        'qty': 1,
+      });
+
+      expect(item.productId, 'prod-unknown');
+      expect(item.countInStock, -1);
+    });
+
+    test('preserves explicit unavailable and limited quantities', () {
+      final sold = CartItem.fromJson({
+        '_id': 'cart-sold',
+        'product': {
+          'id': 'prod-sold',
+          'name': 'Sold listing',
+          'availability_status': 'sold',
+        },
+        'qty': 1,
+      });
+      final limited = CartItem.fromJson({
+        '_id': 'cart-limited',
+        'product': {
+          'id': 'prod-limited',
+          'name': 'Limited listing',
+          'availability_status': 'limited',
+          'count_in_stock': 4,
+        },
+        'qty': 1,
+      });
+
+      expect(sold.countInStock, 0);
+      expect(limited.countInStock, 4);
+    });
+  });
+
   group('Cart Validation Workflow Integration Tests', () {
     // Setup test items:
     // prod-sufficient: quantity = 2, stock = 10 (Sufficient)
