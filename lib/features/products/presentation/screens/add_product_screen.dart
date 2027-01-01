@@ -811,6 +811,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
+    _specificationsController.dispose();
     _priceController.dispose();
     _styleController.dispose();
     // _countInStockController removed
