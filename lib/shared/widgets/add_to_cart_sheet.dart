@@ -96,7 +96,7 @@ class _AddToCartBottomSheetState extends ConsumerState<AddToCartBottomSheet> {
       images: prod.images ?? [],
       countInStock: prod.countInStock ?? -1,
       availabilityStatus: prod.availabilityStatus ??
-          ((prod.countInStock ?? 0) > 0 ? 'available' : 'out_of_stock'),
+          ((prod.countInStock == null || prod.countInStock! > 0) ? 'available' : 'out_of_stock'),
       rating: (prod.rating ?? 0.0) is int
           ? (prod.rating as int).toDouble()
           : prod.rating ?? 0.0,
