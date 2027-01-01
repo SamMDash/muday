@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 /// Client-side guardrails for cart quantities.
 ///
-/// Inventory is revalidated atomically by the order-creation RPC at checkout;
-/// this policy only prevents obviously invalid quantities in the shopping UI.
+/// Inventory is checked against the latest listing data when available. Since
+/// MUDAY does not process orders, sellers confirm final availability directly.
 @immutable
 class CartQuantityPolicy {
   const CartQuantityPolicy._();
