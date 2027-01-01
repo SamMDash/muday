@@ -169,21 +169,21 @@ class _CartScreenState extends ConsumerState<CartScreen>
 
 
 
-                  // Bottom padding for checkout bar (only when cart has items)
+                  // Bottom padding for the shortlist notice (only when the bag has items)
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height:
                           cartState.items.isNotEmpty
                               ? 100
-                              : 20, // Reduced from 120 to 100 since checkout bar is now shorter
-                    ), // Space for sticky checkout bar or just padding
+                              : 20, // The shortlist notice is intentionally compact
+                    ), // Space for the sticky shortlist notice or ordinary padding
                   ),
                 ],
               ),
             ),
           ),
 
-          // Sticky checkout bar at bottom
+          // Sticky shortlist guidance at bottom
           if (cartState.items.isNotEmpty)
             Positioned(
               bottom: 0,
