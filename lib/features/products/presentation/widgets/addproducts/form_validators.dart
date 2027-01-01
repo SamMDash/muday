@@ -534,6 +534,158 @@ class _EnhancedDropdownFormFieldState<T>
     );
   }
 }
+
+/// Dropdown form field with validation
+class EnhancedDropdownFormField<T> extends StatefulWidget {
+  final String label;
+  final T? value;
+  final List<DropdownMenuItem<T>> items;
+  final Function(T?)? onChanged;
+  final FormFieldValidator<T>? validator;
+  final String? hint;
+  final Widget? prefixIcon;
+  final bool required;
+  final String? emptyValueLabel;
+
+  const EnhancedDropdownFormField({
+    super.key,
+    required this.label,
+    required this.items,
+    this.value,
+    this.onChanged,
+    this.validator,
+    this.hint,
+    this.prefixIcon,
+    this.required = false,
+    this.emptyValueLabel,
+  });
+
+  @override
+  State<EnhancedDropdownFormField<T>> createState() =>
+      _EnhancedDropdownFormFieldState<T>();
+}
+
+class _EnhancedDropdownFormFieldState<T>
+    extends State<EnhancedDropdownFormField<T>> {
+  late T? _value;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = widget.value;
+  }
+
+  void _validateField() {
+    if (widget.validator != null) {
+      final error = widget.validator!(_value);
+      setState(() {
+        _errorText = error;
+      });
+    }
+  }
+
+  void _handleChanged(T? newValue) {
+    setState(() {
+      _value = newValue;
+    });
+    _validateField();
+    widget.onChanged?.call(newValue);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasError = _errorText != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Label with required indicator
+        Row(
+          children: [
+            Text(
+              widget.label,
+              style: AppDesignSystem.bodyMedium.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (widget.required)
+              const Text(
+                ' *',
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        // Dropdown with error styling
+        DropdownButtonFormField<T>(
+          initialValue: _value,
+          items: widget.items,
+          onChanged: _handleChanged,
+          decoration: InputDecoration(
+            hintText: widget.hint ?? 'Select ${widget.label.toLowerCase()}',
+            prefixIcon: widget.prefixIcon,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(
+                color: hasError ? Colors.red : Colors.grey[300]!,
+                width: hasError ? 2 : 1,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(
+                color: hasError ? Colors.red : Colors.black,
+                width: 2,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
+            ),
+            filled: true,
+            fillColor: hasError ? Colors.red.withValues(alpha: 0.05) : null,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
+            errorText: null, // We'll show error below
+          ),
+          validator: (_) => null, // We handle validation manually
+        ),
+
+        // Error message
+        const SizedBox(height: 6),
+        if (hasError)
+          Row(
+            children: [
+              const Icon(Icons.error_outline, size: 16, color: Colors.red),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  _errorText ?? '',
+                  style: AppDesignSystem.bodySmall.copyWith(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
 ).hasMatch(value.trim())) {
       return 'Enter a price with up to two decimal places';
     }
