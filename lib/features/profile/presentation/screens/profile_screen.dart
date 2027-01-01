@@ -216,17 +216,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onTap: () => context.push('/my-info'),
               ),
               _desktopAccountNavItem(
-                icon: Icons.receipt_long_outlined,
-                title: 'My Orders',
-                onTap: () {
-                  if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
-                    _openRegistrationFeeGate();
-                    return;
-                  }
-                  context.push('/orders');
-                },
-              ),
-              _desktopAccountNavItem(
                 icon: Icons.payment_outlined,
                 title: 'Payment Methods',
                 onTap: () => context.push('/payment-methods'),
@@ -894,17 +883,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          _buildAccountSectionHeading('SHOPPING & ORDERS'),
+          _buildAccountSectionHeading('SAVED ITEMS'),
           _buildMenuSection([
-            _buildMenuItem(context, icon: Icons.receipt_long_outlined,
-              title: 'My orders', subtitle: 'View purchases and follow delivery progress',
-              onTap: () {
-                if (authState.hasLimitedAccess || authState.pendingRegistrationFee) {
-                  _openRegistrationFeeGate();
-                  return;
-                }
-                context.push('/orders');
-              }),
             _buildMenuItem(context, icon: Icons.notifications_active_outlined,
               title: 'Notify me list', subtitle: 'Products you asked us to watch',
               onTap: () => context.push('/notify-me-list')),
@@ -937,7 +917,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         color: AppDesignSystem.onSurfaceSecondary, size: 20);
               })),
             _buildMenuItem(context, icon: Icons.notifications_none_rounded,
-              title: 'Notifications', subtitle: 'Order updates and account activity',
+              title: 'Notifications', subtitle: 'Messages and account activity',
               onTap: () => context.push('/notifications'),
               trailing: Consumer(builder: (context, ref, _) {
                 final count = ref.watch(notificationProvider).unreadCount;
