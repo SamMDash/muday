@@ -109,6 +109,10 @@ export default async function SellerProductsPage({
                       <input name="subcategory" required list={`product-subcategories-${product.id}`} defaultValue={product.subcategory ?? product.category ?? ''} className={fieldClass} />
                       <datalist id={`product-subcategories-${product.id}`}>{Object.values(PRODUCT_SUBCATEGORIES).flat().map((item) => <option key={item} value={item} />)}</datalist>
                     </label>
+                    <label className="text-xs font-semibold text-muted sm:col-span-2">Product specifications (optional)
+                      <textarea name="specifications" rows={4} maxLength={1500} defaultValue={Array.isArray(product.specifications) ? product.specifications.join("\n") : ""} placeholder="Size: M; Colour: Black; Material: Cotton" className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-normal text-ink outline-none focus:border-accent" />
+                      <span className="mt-1 block text-xs font-normal text-muted">One key: value detail per line. Add only attributes relevant to this product.</span>
+                    </label>
                     <label className="text-xs font-semibold text-muted">Product brand (optional)
                       <input name="productBrand" maxLength={120} defaultValue={product.product_brand ?? ''} placeholder="Actual product or brand name" className={fieldClass} />
                     </label>
