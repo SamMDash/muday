@@ -72,6 +72,7 @@ class ProductManagementService {
     final keyMappings = {
       'pricingStrategy': 'pricing_strategy',
       'countInStock': 'count_in_stock',
+      'availabilityStatus': 'availability_status',
       'thumbnailUrl': 'thumbnail_url',
       'isNewArrival': 'is_new_arrival',
       'isBestseller': 'is_bestseller',
@@ -112,6 +113,7 @@ class ProductManagementService {
       'images',
       'thumbnail_url',
       'count_in_stock',
+      'availability_status',
       'rating',
       'num_reviews',
       'tags',
