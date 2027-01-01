@@ -45,6 +45,7 @@ export async function GET(request: Request) {
     .from('products')
     .select('id,name,slug,price,currency,images,thumbnail_url,brand')
     .eq('status', 'approved')
+    .eq('listing_state', 'active')
     .or(`name.ilike.%${term}%,brand.ilike.%${term}%,category.ilike.%${term}%`)
     .order('rating', { ascending: false, nullsFirst: false })
     .limit(6);
