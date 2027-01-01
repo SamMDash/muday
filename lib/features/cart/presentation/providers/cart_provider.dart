@@ -255,52 +255,60 @@ class CartNotifier extends StateNotifier<CartState> {
       state = state.copyWith(error: 'This listing is not currently available.');
       return;
     }
+
+    final candidate = CartItem(
+      id: _uuid.v4(),
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: quantity,
+      imageUrl: product.imageUrl,
+      description: product.description,
+      category: product.category,
+      brand: product.brand,
+      countInStock: product.countInStock,
+      numReviews: product.numReviews,
+      rating: product.rating,
+      manufacturer: product.manufacturer,
+      discount: product.discountPercentage,
+      isNew: product.isNew,
+      color: const [],
+      images: product.images,
+    );
+    final live = await _validationService.validateItem(candidate);
+    if (!live.isVerified) {
+      state = state.copyWith(error: 'Reconnect to verify this listing before adding it to your selection.');
+      return;
+    }
+    if (live.isListingUnavailable || live.isOutOfStock) {
+      state = state.copyWith(error: 'This listing is no longer available.');
+      return;
+    }
+
     final existingIndex = state.items.indexWhere((item) => item.productId == product.id);
     final existingQuantity = existingIndex < 0 ? 0 : state.items[existingIndex].quantity;
     final incrementError = CartQuantityPolicy.validate(
       quantity: quantity,
-      availableStock: product.countInStock,
+      availableStock: live.availableStock,
     );
     final validationError = incrementError ?? CartQuantityPolicy.validate(
       quantity: existingQuantity + quantity,
-      availableStock: product.countInStock,
+      availableStock: live.availableStock,
     );
     if (validationError != null) {
       state = state.copyWith(error: validationError);
       return;
     }
 
-    // Update local state first for instant UI response
-
-    List<CartItem> updatedItems = List.from(state.items);
-
+    final updatedItems = List<CartItem>.from(state.items);
     if (existingIndex != -1) {
       final existingItem = updatedItems[existingIndex];
       updatedItems[existingIndex] = existingItem.copyWith(
         quantity: existingItem.quantity + quantity,
+        countInStock: live.availableStock,
       );
     } else {
-      updatedItems.add(
-        CartItem(
-          id: _uuid.v4(),
-          productId: product.id,
-          name: product.name,
-          price: product.price,
-          quantity: quantity,
-          imageUrl: product.imageUrl,
-          description: product.description,
-          category: product.category,
-          brand: product.brand,
-          countInStock: product.countInStock,
-          numReviews: product.numReviews,
-          rating: product.rating,
-          manufacturer: product.manufacturer,
-          discount: product.discountPercentage,
-          isNew: product.isNew,
-          color: const [],
-          images: product.images,
-        ),
-      );
+      updatedItems.add(candidate.copyWith(countInStock: live.availableStock));
     }
 
     state = state.copyWith(items: updatedItems);
