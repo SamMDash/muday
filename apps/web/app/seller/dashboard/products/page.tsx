@@ -144,10 +144,10 @@ export default async function SellerProductsPage({
                   <SellerImageUploader
                     name="imageUrls"
                     title="Add replacement or additional photos"
-                    description="Up to eight new photos per save · JPG, PNG, WebP or AVIF · 3 MB maximum each."
+                    description={`Add up to ${Math.max(0, 8 - (Array.isArray(product.images) ? product.images.length : 0))} additional photos · JPG, PNG, WebP or AVIF · 3 MB maximum each.`}
                     folder="products"
                     preset="product"
-                    maxFiles={8}
+                    maxFiles={Math.max(0, 8 - (Array.isArray(product.images) ? product.images.length : 0))}
                     maxFileSizeMb={3}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-3">
