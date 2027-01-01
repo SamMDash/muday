@@ -160,8 +160,14 @@ class CartItem {
 
       brand = productData['brand'] ?? '';
       countInStock = _resolveStock(
-        productData['countInStock'] ?? productData['count_in_stock'],
-        productData['availabilityStatus'] ?? productData['availability_status'],
+        productData['countInStock'] ??
+            productData['count_in_stock'] ??
+            json['countInStock'] ??
+            json['count_in_stock'],
+        productData['availabilityStatus'] ??
+            productData['availability_status'] ??
+            json['availabilityStatus'] ??
+            json['availability_status'],
       );
       numReviews = _toInt(productData['numReviews']);
       rating = _toDouble(productData['rating']);
