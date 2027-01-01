@@ -17,16 +17,23 @@ class CartItemStockWarning extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final isUnavailable = validationResult!.isListingUnavailable;
     final isOutOfStock = validationResult!.isOutOfStock;
-    final text = isOutOfStock
-        ? 'OUT OF STOCK'
-        : 'ONLY ${validationResult!.availableStock} LEFT IN STOCK (REQUESTED: ${validationResult!.item.quantity})';
+    final text = isUnavailable
+        ? 'LISTING NO LONGER AVAILABLE — IT MAY BE PAUSED, UNDER REVIEW, OR REMOVED'
+        : isOutOfStock
+            ? 'SOLD OR OUT OF STOCK'
+            : 'ONLY ${validationResult!.availableStock} LEFT IN STOCK (SAVED: ${validationResult!.item.quantity})';
 
-    final textColor = isOutOfStock ? AppDesignSystem.error : AppDesignSystem.warning;
-    final containerColor = isOutOfStock
+    final textColor = validationResult!.isUnavailable
+        ? AppDesignSystem.error
+        : AppDesignSystem.warning;
+    final containerColor = validationResult!.isUnavailable
         ? AppDesignSystem.errorContainer.withValues(alpha: 0.8)
         : AppDesignSystem.warningContainer.withValues(alpha: 0.8);
-    final icon = isOutOfStock ? Icons.error_outline_rounded : Icons.warning_amber_rounded;
+    final icon = validationResult!.isUnavailable
+        ? Icons.error_outline_rounded
+        : Icons.warning_amber_rounded;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
@@ -84,12 +91,12 @@ class CartValidationBanner extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final hasOutOfStock = validationResult.outOfStockItems.isNotEmpty;
+    final hasUnavailable = validationResult.itemResults.any((r) => r.isListingUnavailable);
     final count = validationResult.invalidItems.length;
-    
-    final message = hasOutOfStock
-        ? '$count listing(s) are unavailable or have insufficient stock. Adjust the quantity or remove unavailable listings, then confirm availability with the seller.'
-        : 'Some listings exceed their currently reported stock. Adjust the quantities or confirm availability directly with the sellers.';
+
+    final message = hasUnavailable
+        ? '$count saved listing(s) are no longer publicly available or have a stock issue. Keep them saved, or remove them; contact actions are disabled until a listing is active again.'
+        : 'Some saved listings exceed their currently reported stock. Reduce quantities or confirm availability directly with the sellers.';
 
     return Container(
       margin: const EdgeInsets.all(16),
