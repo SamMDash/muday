@@ -16,6 +16,9 @@ void main() {
         'Only 5 item(s) are currently available.',
       );
     });
+    test('allows adding a product when exact quantity is unspecified', () {
+      expect(CartQuantityPolicy.validate(quantity: 3, availableStock: -1), isNull);
+    });
     test('rejects products with no available stock', () {
       expect(
         CartQuantityPolicy.validate(quantity: 1, availableStock: 0),
