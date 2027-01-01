@@ -17,7 +17,8 @@ class Product {
   final String mainCategory;
   final String subcategory;
   final String? productBrand;
-  final String manufacturer; // Manufacturer name
+  @Deprecated('Legacy listing field; use productBrand for an actual product brand.')
+  final String manufacturer;
   final String pricingStrategy; // Pricing strategy: fixed/dynamic/negotiable
   final String section; // Section within the category
   final String material;
@@ -515,7 +516,6 @@ class Product {
       'mainCategory': mainCategory,
       'subcategory': subcategory,
       'productBrand': productBrand,
-      'manufacturer': manufacturer,
       'pricingStrategy': pricingStrategy,
       'section': section,
       'material': material,
