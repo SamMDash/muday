@@ -31,8 +31,9 @@ function makeSlug(value: string) {
 export async function createSellerProduct(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim();
-  const brand = String(formData.get('brand') ?? '').trim();
-  const category = String(formData.get('category') ?? '').trim().toUpperCase();
+  const mainCategory = String(formData.get('mainCategory') ?? '').trim();
+  const subcategory = String(formData.get('subcategory') ?? '').trim().toUpperCase();
+  const productBrand = String(formData.get('productBrand') ?? '').trim();
   const manufacturer = String(formData.get('manufacturer') ?? '').trim();
   const priceRaw = String(formData.get('price') ?? '').trim();
   const stockRaw = String(formData.get('stock') ?? '').trim();
@@ -45,9 +46,9 @@ export async function createSellerProduct(formData: FormData) {
   if (!name || name.length > 160 || description.length < 20 || description.length > 5000) {
     fail('Enter a product name and a description between 20 and 5,000 characters.');
   }
-  if (!CATEGORIES.some((item) => item.code === brand)) fail('Choose a valid product category.');
-  const validSubcategories = PRODUCT_SUBCATEGORIES[brand as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
-  if (!validSubcategories.some((value) => value === category)) {
+  if (!CATEGORIES.some((item) => item.code === mainCategory)) fail('Choose a valid product category.');
+  const validSubcategories = PRODUCT_SUBCATEGORIES[mainCategory as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
+  if (!validSubcategories.some((value) => value === subcategory)) {
     fail('Choose a subcategory that belongs to the selected main category.');
   }
   if (!priceRaw || !Number.isFinite(price) || price <= 0) fail('Enter a valid price greater than zero.');
@@ -75,8 +76,11 @@ export async function createSellerProduct(formData: FormData) {
     description,
     price,
     currency,
-    brand,
-    category,
+    brand: mainCategory,
+    category: subcategory,
+    main_category: mainCategory,
+    subcategory,
+    product_brand: productBrand || null,
     manufacturer: manufacturer || null,
     count_in_stock: stock,
     images: imageUrls,
