@@ -78,10 +78,10 @@ export default async function CreateSellerProductPage({
               </div>
               <div className="mt-6 grid gap-x-5 gap-y-5 sm:grid-cols-2">
                 <label className={`${labelClass} sm:col-span-2`}>Product name <span className="text-danger">*</span>
-                  <input name="name" required maxLength={160} placeholder="e.g. Handwoven Habesha Netela" className={fieldClass} />
+                  <input name="name" required minLength={3} maxLength={160} placeholder="e.g. Handwoven Habesha Netela" className={fieldClass} />
                 </label>
                 <label className={`${labelClass} sm:col-span-2`}>Description <span className="text-danger">*</span>
-                  <textarea name="description" required minLength={20} maxLength={5000} rows={5} placeholder="Describe materials, craftsmanship, fit, dimensions and what makes this product distinctive." className="mt-2 w-full rounded-xl border border-line bg-bg px-4 py-3 text-sm leading-6 text-ink placeholder:text-muted-2 transition-colors focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20" />
+                  <textarea name="description" required minLength={20} maxLength={2000} rows={5} placeholder="Describe materials, craftsmanship, fit, dimensions and what makes this product distinctive." className="mt-2 w-full rounded-xl border border-line bg-bg px-4 py-3 text-sm leading-6 text-ink placeholder:text-muted-2 transition-colors focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20" />
                   <span className="mt-1.5 block text-xs font-normal text-muted">Be specific. Helpful descriptions reduce uncertainty before purchase.</span>
                 </label>
                 <label className={labelClass}>Main category <span className="text-danger">*</span>
