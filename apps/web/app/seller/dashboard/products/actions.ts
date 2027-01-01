@@ -24,6 +24,7 @@ export async function updateSellerProduct(formData: FormData) {
   const productId = String(formData.get('productId') ?? '').trim();
   const name = String(formData.get('name') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim();
+  const specifications = String(formData.get('specifications') ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 30);
   const mainCategory = String(formData.get('mainCategory') ?? '').trim();
   const subcategory = String(formData.get('subcategory') ?? '').trim().toUpperCase();
   const productBrand = String(formData.get('productBrand') ?? '').trim();
@@ -79,6 +80,7 @@ export async function updateSellerProduct(formData: FormData) {
     .update({
       name,
       description,
+      specifications,
       brand: mainCategory,
       category: subcategory,
       main_category: mainCategory,
