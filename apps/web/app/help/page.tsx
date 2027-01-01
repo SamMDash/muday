@@ -5,40 +5,35 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 
 export const metadata: Metadata = {
-  title: 'Help centre',
-  description: 'Guidance for MUDAY orders, product details, sizing and checkout.',
+  title: 'Marketplace help',
+  description: 'How to browse MUDAY, contact independent sellers and arrange exchanges directly.',
 };
 
 const FAQ = [
-  ['Where can I check my order status?', 'Open Orders from your account to review the latest status and details recorded for each order. A carrier tracking reference is shown only when one is available for that order.'],
-  ['How can I learn about an item’s materials and craftsmanship?', 'Review the individual product description and seller information. Materials, construction methods and origin can vary between listings.'],
-  ['Can I request a different size or custom measurements?', 'Check the product listing and size guide first. If a seller contact option is available on the listing, confirm sizing and customization details before placing your order.'],
-  ['Which payment methods are available?', 'The payment options shown during checkout are the options currently available for that order. Availability can vary by checkout channel.'],
-  ['How do returns and exchanges work?', 'Review the current Terms of Service and any product-specific conditions before ordering. If an order has an issue, start with the order details in your account.'],
+  ['How does MUDAY work?', 'MUDAY is a marketplace that helps buyers discover products and connect with independent sellers. You can save products in your bag or wishlist, then contact each seller directly to discuss the listing.'],
+  ['Does MUDAY process product payments or provide delivery?', 'No. MUDAY does not process product payments, arrange delivery, manage orders or handle handovers. Buyers and sellers agree on payment and exchange arrangements independently.'],
+  ['How do I confirm availability?', 'Open the product listing and contact the seller using the available chat, phone or WhatsApp options. Confirm that the item is still available before making arrangements.'],
+  ['Can I negotiate the price?', 'Listings marked “Negotiable” indicate that the seller is open to discussing the asking price. Contact the seller to agree on the final price.'],
+  ['What is the bag for?', 'Your bag is a shortlist of products you are interested in. It is not an order and does not reserve stock or initiate payment. You can keep items there while you contact sellers.'],
+  ['Are product reviews verified purchases?', 'Reviews are community-submitted feedback. MUDAY does not verify that a reviewer purchased a product through the platform. A Verified Seller badge refers to seller verification, not a verified purchase.'],
 ];
 
 export default async function HelpPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
   return (
     <>
       <SiteHeader userEmail={user?.email ?? null} />
       <main id="main" className="container-page py-12 lg:py-16">
         <header className="max-w-3xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">MUDAY · Customer care</p>
-          <h1 className="mt-3 font-display text-[36px] leading-tight tracking-tight text-heading sm:text-[46px]">
-            Help centre
-          </h1>
-          <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted">
-            Clear information about orders, product details, sizing and checkout. Order-specific information is shown in your account.
-          </p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">MUDAY · Marketplace support</p>
+          <h1 className="mt-3 font-display text-[36px] leading-tight tracking-tight text-heading sm:text-[46px]">How MUDAY works</h1>
+          <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted">MUDAY brings buyers and independent sellers together. Explore listings, ask sellers questions and arrange exchanges directly with them.</p>
           <nav aria-label="Help topics" className="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
             <a href="#questions" className="rounded-full border border-line px-4 py-2 text-ink transition-colors hover:border-accent hover:text-accent">Common questions</a>
-            <a href="#delivery" className="rounded-full border border-line px-4 py-2 text-ink transition-colors hover:border-accent hover:text-accent">Delivery</a>
-            <a href="#returns" className="rounded-full border border-line px-4 py-2 text-ink transition-colors hover:border-accent hover:text-accent">Returns</a>
+            <a href="#contact-sellers" className="rounded-full border border-line px-4 py-2 text-ink transition-colors hover:border-accent hover:text-accent">Contact sellers</a>
+            <a href="#safe-exchange" className="rounded-full border border-line px-4 py-2 text-ink transition-colors hover:border-accent hover:text-accent">Safe exchange</a>
           </nav>
         </header>
 
@@ -59,45 +54,39 @@ export default async function HelpPage() {
               </dl>
             </section>
 
-            <section id="delivery" className="mt-12 scroll-mt-28 rounded-[var(--radius)] border border-line bg-surface p-6 sm:p-7">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Before you order</p>
-              <h2 className="mt-2 font-display text-2xl text-heading">Delivery information</h2>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                Delivery availability, charges and any applicable estimates are presented during checkout for the selected address and items. Review the order summary before confirming your purchase.
-              </p>
+            <section id="contact-sellers" className="mt-12 scroll-mt-28 rounded-[var(--radius)] border border-line bg-surface p-6 sm:p-7">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Direct communication</p>
+              <h2 className="mt-2 font-display text-2xl text-heading">Contact the seller</h2>
+              <p className="mt-3 text-sm leading-6 text-muted">Open a product to see the seller’s available contact options. Ask about the item, confirm availability and agree on the final price and exchange details before meeting.</p>
+              <Link href="/products" className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Browse products</Link>
             </section>
 
-            <section id="returns" className="mt-6 scroll-mt-28 rounded-[var(--radius)] border border-line bg-surface p-6 sm:p-7">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Order changes</p>
-              <h2 className="mt-2 font-display text-2xl text-heading">Returns and exchanges</h2>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                Return and exchange conditions are governed by the current Terms of Service and any product-specific information shown before purchase. Check those details before placing an order.
-              </p>
-              <Link href="/terms" className="mt-4 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline">
-                Read the Terms of Service
-              </Link>
+            <section id="safe-exchange" className="mt-6 scroll-mt-28 rounded-[var(--radius)] border border-line bg-surface p-6 sm:p-7">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Buyer awareness</p>
+              <h2 className="mt-2 font-display text-2xl text-heading">Arrange exchanges carefully</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
+                <li>Confirm the product condition, availability and agreed price directly with the seller.</li>
+                <li>Agree on a suitable exchange location and inspect the item before completing the exchange.</li>
+                <li>Use your own judgement when choosing payment methods; MUDAY does not hold or transfer product payments.</li>
+                <li>Use the product or seller reporting controls if you encounter misleading or suspicious listings.</li>
+              </ul>
             </section>
           </div>
 
           <aside className="h-fit space-y-4 lg:sticky lg:top-32">
             <section className="rounded-[var(--radius)] border border-line bg-surface p-6">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Your account</p>
-              <h2 className="mt-2 font-display text-xl text-heading">Need help with an order?</h2>
-              <p className="mt-2 text-sm leading-6 text-muted">
-                Open your order history to review its current status and the information available for that purchase.
-              </p>
-              <Link href="/orders" className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">
-                View orders
-              </Link>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Your selection</p>
+              <h2 className="mt-2 font-display text-xl text-heading">Keep products together</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">Save interesting listings in your bag or wishlist while you compare products and speak with sellers.</p>
+              <div className="mt-5 flex flex-col gap-2">
+                <Link href="/cart" className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">Open your bag</Link>
+                <Link href="/wishlist" className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent">Open wishlist</Link>
+              </div>
             </section>
             <section className="rounded-[var(--radius)] border border-line-light bg-surface-variant p-6">
-              <h2 className="text-sm font-semibold text-heading">Product questions</h2>
-              <p className="mt-2 text-xs leading-5 text-muted">
-                Product specifications and seller information are provided on each listing. Check the listing before purchase for the most relevant details.
-              </p>
-              <Link href="/products" className="mt-3 inline-flex text-xs font-semibold text-accent underline-offset-4 hover:underline">
-                Browse products
-              </Link>
+              <h2 className="text-sm font-semibold text-heading">Selling on MUDAY</h2>
+              <p className="mt-2 text-xs leading-5 text-muted">Independent sellers manage their own listings and communicate directly with interested buyers.</p>
+              <Link href="/seller" className="mt-3 inline-flex text-xs font-semibold text-accent underline-offset-4 hover:underline">Seller information</Link>
             </section>
           </aside>
         </div>
