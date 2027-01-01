@@ -67,9 +67,20 @@ export function WishlistView() {
             <p className="tnum mt-1.5 text-sm font-semibold text-heading">
               {money(item.price, item.currency)}
             </p>
+            {item.availability === 'unavailable' || item.availability === 'out_of_stock' ? (
+              <p className="mt-2 text-xs font-medium text-danger" role="status">
+                {item.availability === 'unavailable'
+                  ? 'Listing paused, under review, or removed. Kept in your wishlist.'
+                  : 'Sold or out of stock. Kept in your wishlist.'}
+              </p>
+            ) : item.availability === 'unknown' || !item.availability ? (
+              <p className="mt-2 text-xs text-muted" role="status">Checking listing availability…</p>
+            ) : null}
             <button
               type="button"
+              disabled={item.availability !== 'active'}
               onClick={() => {
+                if (item.availability !== 'active') return;
                 add({
                   id: item.id,
                   name: item.name,
@@ -80,9 +91,9 @@ export function WishlistView() {
                 });
                 remove(item.id);
               }}
-              className="mt-3 h-10 w-full rounded-full bg-accent text-xs font-semibold text-on-accent hover:bg-accent-hover"
+              className="mt-3 h-10 w-full rounded-full bg-accent text-xs font-semibold text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-container disabled:text-muted"
             >
-              Move to bag
+              {item.availability === 'active' ? 'Move to bag' : 'Unavailable to move'}
             </button>
           </div>
         </li>
