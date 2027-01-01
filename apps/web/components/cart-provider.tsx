@@ -139,7 +139,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (existing) {
           return current.map((item) =>
             item.id === line.id
-              ? { ...item, quantity: Math.min(99, item.quantity + requestedQuantity) }
+              ? { ...item, quantity: Math.min(99, item.quantity + requestedQuantity), availability: 'active' }
               : item,
           );
         }
