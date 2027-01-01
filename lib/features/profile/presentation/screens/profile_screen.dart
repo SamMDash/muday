@@ -216,11 +216,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onTap: () => context.push('/my-info'),
               ),
               _desktopAccountNavItem(
-                icon: Icons.payment_outlined,
-                title: 'Payment Methods',
-                onTap: () => context.push('/payment-methods'),
-              ),
-              _desktopAccountNavItem(
                 icon: Icons.straighten_outlined,
                 title: 'Size Guide',
                 onTap: () => context.push('/size-guide'),
@@ -706,11 +701,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         'Keep the pieces you love together in one place.',
       ),
       (
-        Icons.local_shipping_outlined,
-        'Follow every order',
-        'Check purchase history and delivery progress.',
-      ),
-      (
         Icons.chat_bubble_outline_rounded,
         'Connect with sellers',
         'Keep conversations and product questions close.',
@@ -721,7 +711,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'MEMBER BENEFITS',
+          'MARKETPLACE BENEFITS',
           style: AppDesignSystem.labelSmall.copyWith(
             color: AppDesignSystem.onSurfaceSecondary,
             fontWeight: FontWeight.w800,
