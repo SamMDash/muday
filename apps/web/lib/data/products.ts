@@ -126,7 +126,7 @@ export async function getProducts(options: {
   if (options.categoryCode) builder = builder.eq('brand', options.categoryCode);
   if (options.inStock) {
     builder = builder.or(
-      'availability_status.eq.available,and(availability_status.eq.limited,count_in_stock.gt.0)',
+      'and(availability_status.eq.available,or(count_in_stock.is.null,count_in_stock.gt.0)),and(availability_status.eq.limited,count_in_stock.gt.0)',
     );
   }
   if (options.minPrice != null) builder = builder.gte('price', options.minPrice);
