@@ -27,6 +27,9 @@ class ProductPreviewWidget extends StatelessWidget {
   /// Number of items in stock
   final int stockCount;
 
+  /// Seller-declared availability state.
+  final String availabilityStatus;
+
   /// List of product images
   final List<XFile> images;
 
@@ -43,6 +46,7 @@ class ProductPreviewWidget extends StatelessWidget {
     required this.basePrice,
     required this.discountPercentage,
     required this.stockCount,
+    this.availabilityStatus = 'available',
     required this.images,
     this.isFullScreen = false,
     this.currency = 'ETB',
@@ -59,13 +63,22 @@ class ProductPreviewWidget extends StatelessWidget {
 
   /// Get stock status text and color
   ({String text, Color color}) _getStockStatus() {
-    if (stockCount == 0) {
-      return (text: 'Out of Stock', color: AppDesignSystem.error);
-    } else if (stockCount < 5) {
-      return (text: 'Low Stock', color: AppDesignSystem.warningContainer);
-    } else {
-      return (text: 'In Stock', color: AppDesignSystem.success);
+    if (availabilityStatus == 'sold') {
+      return (text: 'Sold', color: AppDesignSystem.error);
     }
+    if (availabilityStatus == 'out_of_stock') {
+      return (text: 'Out of Stock', color: AppDesignSystem.error);
+    }
+    if (availabilityStatus == 'limited') {
+      return (
+        text: stockCount > 0 ? 'Limited · $stockCount available' : 'Limited quantity',
+        color: AppDesignSystem.warningContainer,
+      );
+    }
+    if (stockCount > 0 && stockCount < 5) {
+      return (text: 'Low Stock', color: AppDesignSystem.warningContainer);
+    }
+    return (text: 'Available', color: AppDesignSystem.success);
   }
 
   @override
@@ -181,7 +194,11 @@ class ProductPreviewWidget extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      stockCount == 0 ? 'Out of Stock' : 'Preview Only',
+                      availabilityStatus == 'sold'
+                          ? 'Sold'
+                          : availabilityStatus == 'out_of_stock'
+                              ? 'Out of Stock'
+                              : 'Preview Only',
                       style: TextStyle(
                         color:
                             AppDesignSystem.onSurfaceVariant,
