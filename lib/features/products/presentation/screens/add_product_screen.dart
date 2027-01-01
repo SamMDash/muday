@@ -74,7 +74,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
   final List<ProductImageEntry> _selectedImages = [];
 
   // Product classification toggles
-  bool _isNewArrival = true; // default true for convenience
+  bool _isNewArrival = false; // New-arrival classification is system-managed
   bool _isBestseller = false;
   bool _isOnSale = false;
 
@@ -428,9 +428,9 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _stockController.text = draft.stock ?? '';
       _selectedAvailabilityStatus = draft.availabilityStatus;
       _discountController.text = draft.discount ?? '';
-      _isNewArrival = draft.isNewArrival;
-      _isBestseller = draft.isBestseller;
-      _isOnSale = draft.isOnSale;
+      _isNewArrival = false; // Do not let sellers self-assign promotional classifications.
+      _isBestseller = false;
+      _isOnSale = false;
 
       // Note: Variants with images cannot be fully restored from JSON
       // as XFile requires file paths. This would need additional implementation
@@ -2473,7 +2473,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
       _selectedBrand = null;
       _selectedCategory = null;
       _availableCategories = const [];
-      _isNewArrival = true;
+      _isNewArrival = false;
       _isBestseller = false;
       _isOnSale = false;
       _selectedAvailabilityStatus = 'available';
