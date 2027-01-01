@@ -24,8 +24,9 @@ export async function updateSellerProduct(formData: FormData) {
   const productId = String(formData.get('productId') ?? '').trim();
   const name = String(formData.get('name') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim();
-  const brand = String(formData.get('brand') ?? '').trim();
-  const category = String(formData.get('category') ?? '').trim().toUpperCase();
+  const mainCategory = String(formData.get('mainCategory') ?? '').trim();
+  const subcategory = String(formData.get('subcategory') ?? '').trim().toUpperCase();
+  const productBrand = String(formData.get('productBrand') ?? '').trim();
   const manufacturer = String(formData.get('manufacturer') ?? '').trim();
   const priceRaw = String(formData.get('price') ?? '').trim();
   const stockRaw = String(formData.get('stock') ?? '').trim();
@@ -36,9 +37,9 @@ export async function updateSellerProduct(formData: FormData) {
 
   if (!productId || !name || name.length > 200) return fail('Enter a product name of up to 200 characters.');
   if (description.length < 20 || description.length > 5000) return fail('The product description must be between 20 and 5,000 characters.');
-  if (!CATEGORIES.some((item) => item.code === brand)) return fail('Choose a valid product category.');
-  const validSubcategories = PRODUCT_SUBCATEGORIES[brand as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
-  if (!validSubcategories.some((value) => value === category)) {
+  if (!CATEGORIES.some((item) => item.code === mainCategory)) return fail('Choose a valid product category.');
+  const validSubcategories = PRODUCT_SUBCATEGORIES[mainCategory as keyof typeof PRODUCT_SUBCATEGORIES] ?? [];
+  if (!validSubcategories.some((value) => value === subcategory)) {
     return fail('Choose a subcategory that belongs to the selected main category.');
   }
   if (!priceRaw || !Number.isFinite(price) || price <= 0) return fail('Enter a valid price greater than zero.');
@@ -78,8 +79,11 @@ export async function updateSellerProduct(formData: FormData) {
     .update({
       name,
       description,
-      brand,
-      category,
+      brand: mainCategory,
+      category: subcategory,
+      main_category: mainCategory,
+      subcategory,
+      product_brand: productBrand || null,
       manufacturer: manufacturer || null,
       price,
       count_in_stock: stock,
